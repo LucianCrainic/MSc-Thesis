@@ -6,11 +6,11 @@
 \textbf{Model weights} are learned numerical tensors: arrays with shapes
 and element types that specify the model's transformations.  They
 include embedding tables, attention projection matrices, feed-forward
-matrices, learned normalization coefficients, and the output projection.
+matrices, learned normalisation coefficients, and the output projection.
 Some architectures tie the embedding and output tensors, so two uses need
 not imply two independent allocations.  Ordinary inference uses the
 trained parameters without updating them; no training gradients or
-optimizer state are required for that computation.
+optimiser state are required for that computation.
 
 A linear operation makes the distinction precise:
 \begin{equation}
@@ -34,72 +34,37 @@ workload's histories.
 
 \subsection{From model files to runtime tensors}
 
-A checkpoint or inference model file stores serialized tensors and
+A checkpoint or inference model file stores serialised tensors and
 metadata describing such properties as names, shapes and numerical
-representations.  Architecture configuration and tokenizer information
-may be provided alongside it.  Large models can be split across several
-files.  Files are persistent storage artifacts; kernels ultimately need
-addressable tensor representations in the process's memory space.
-\figref{fig:weight-loading} separates this preparation from repeated
-execution.
-
-One loading path reads tensor data and copies it into allocated buffers.
-Another maps file-backed storage into the virtual address space.
-\textbf{Memory mapping} establishes an addressable range without
-necessarily populating all its physical pages immediately.  Accesses
-can fault pages in on demand; prefetching and explicit population can
-change when that cost occurs.  The runtime may use the mapped
-representation directly or create additional tensors.  PyTorch's
-checkpoint-loading documentation illustrates both mapped loading and
-copying checkpoint tensors into a model's parameter allocations; these
+representations; large models can be split across several files.
+Kernels, however, need addressable tensors in the process's memory
+space.  One loading path reads tensor data and copies it into allocated
+buffers.  Another maps the file into the virtual address space:
+\textbf{memory mapping} establishes an addressable range without
+necessarily populating its physical pages, which accesses then fault in
+on demand.  PyTorch's checkpoint loading, for example, supports both
+mapped loading and copying into a model's parameter allocations; these
 are alternatives, not a universal loading sequence~\cite{pytorchloading2026}.
 
-\begin{figure}[htbp]
-\centering
-\input{figures/weight-loading}
-\caption{From model files to weight operands.  The upper path shows
-preparation of addressable tensors: reading and mapping are alternatives,
-and conversion or packing is optional.  Mapping does not imply immediate
-physical residency.  Below, a highlighted row illustrates weight data
-fetched from backing memory into CPU caches as a cache-line fill; a
-kernel then uses its operands.  Cache hits reuse retained data without
-another main-memory transfer.  Pages can become resident during startup
-or on demand.  Array cells and hardware drawings are schematic; the cache
-hierarchy and transfers within it are collapsed.}
-\label{fig:weight-loading}
-\end{figure}
-\FloatBarrier
-
-Representation preparation can convert element types, unpack or pack
-quantized blocks, or arrange matrices in a layout suited to a kernel.
-\textbf{Packing} changes the storage order or layout to make accesses
-and arithmetic more efficient; it need not change the represented
-values or their precision.  Such preparation can use temporary buffers
-or retain an additional representation.  A loader's peak memory use can
-therefore exceed the final tensor payload.  A short loading timer also
-does not prove that every mapped page has already been read from storage.
-
-The operating system backs virtual addresses with physical pages.
-Where these pages reside depends on the allocation type, page-fault
-behavior and applicable memory policy, as well as on the loading path.
-File-backed mappings and anonymous tensor allocations need not obey the
-same locality assumptions.  In particular, the thread that prepares a
-representation and the threads that later read it may run on different
-CPU locality domains.  Allocation locality is developed in
-\secref{sec:cpu-memory-systems}.
+Preparation can also convert element types or \textbf{pack} matrices
+into a layout suited to a kernel, which need not change the represented
+values or their precision.  Temporary buffers or a retained additional
+representation can make a loader's peak memory exceed the final tensor
+payload.  Where the resulting pages reside depends on the allocation
+type, page-fault behaviour and memory policy, as well as on the loading
+path; the thread that prepares a tensor and the threads that later read
+it may run in different locality domains (\secref{sec:cpu-memory-systems}).
 
 \subsection{Repeated use and numerical representation}
 
-Once prepared, weights can remain available across requests.  This
-avoids repeating file loading, but it does not keep all weights
-permanently in CPU caches.  Each kernel requests its operands through
-the cache hierarchy; cache misses fetch data from the backing memory.
-A large weight working set can require repeated main-memory traffic
-across layer evaluations and generation steps.  Model loading is thus
-a storage-to-memory preparation activity, whereas operand fetching is
-part of ongoing computation.
+Once prepared, weights can remain available across requests, but not
+permanently in CPU caches.  Each kernel fetches its operands through the
+cache hierarchy, so a large weight working set can require repeated
+main-memory traffic across layer evaluations and generation steps.
+Model loading is a one-off preparation, whereas operand fetching is part
+of ongoing computation.
 
-Access behavior also depends on the operation.  A dense matrix product
+Access behaviour also depends on the operation.  A dense matrix product
 uses its matrix entries across the evaluated activation rows.  An
 embedding lookup selects rows for particular token IDs and does not
 necessarily read the whole embedding table.  Sparse or conditionally
@@ -108,7 +73,7 @@ therefore unsafe to equate the full model size with the exact bytes read
 on every generation step.
 
 FP32 stores four bytes per scalar; FP16 and BF16 store two, with
-different distributions of exponent and significand bits.  Quantization
+different distributions of exponent and significand bits.  Quantisation
 represents values with fewer bits and uses associated information, such
 as scale factors and sometimes zero points, to interpret groups of
 values.  A nominal four-bit weight payload is half a byte per parameter,
@@ -117,7 +82,13 @@ tensors must use the same type.  Kernels may compute directly on a
 compressed representation or reconstruct values as part of execution;
 the accumulation type can differ from the stored type.  Storage savings
 therefore do not by themselves establish either arithmetic speed or
-numerical quality~\cite{llamacppproject2026}.
+numerical quality.
+
+\info[inline,size=\normalsize]{\textbf{NOTE (BG-1f):} Removed the
+citation \texttt{llamacppproject2026} from the sentence above, since it is
+a logical caveat that a repository cannot support. Which llama.cpp entry is
+canonical (\texttt{llamacppproject2026} or \texttt{llamacpp2026}) is still
+an open author decision (OQ-3).}
 
 A parameter count describes how many learned scalar values a model has,
 not its file size, process memory footprint, or inference traffic.  The

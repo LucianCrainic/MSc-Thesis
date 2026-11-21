@@ -3,67 +3,195 @@
 
 \section{Motivation}
 
-Large language models generate text by repeatedly evaluating a trained
-model on a growing sequence of tokens.  Providing useful inference
+Large language models (LLMs) generate text by repeatedly evaluating a
+trained model on a growing sequence of tokens.  The model's learned
+parameters remain available across requests, while the keys and values
+retained for attention, the key--value (KV) state, grow with the
+histories of the sequences being processed.  Temporary results and runtime workspaces add further
+demands.  Model size alone consequently does not describe the memory
+required to serve a workload (\secref{sec:memory-requirements}).
+
+CPUs are a relevant setting for studying these demands.  They support
+larger memory sizes than most GPUs, and recent processors add dedicated
+matrix accelerators and combine DDR with high-bandwidth memory (HBM).
+Their inference performance depends on the numerical representation of
+the model, the kernels that execute it, the available parallelism, and
+the memory system supplying their operands~\cite{na2024llmcpu}.  The
+parameter counts of LLMs demand large memory capacity and high memory
+bandwidth, and CPU runtimes address them with weight-only quantisation
+and optimised kernels~\cite{shen2023efficientcpu}.
+
+Memory bandwidth matters because low-batch decoding reuses little of
+each weight it reads.  If the weights are fetched from main memory once
+per generated token, the token rate is bounded by the bytes read per
+step divided by the available bandwidth, not by arithmetic throughput
+(\secref{sec:roofline}, \secref{sec:platform-token-bounds}).  A
+processor can have considerable arithmetic capability while an
+application spends much of its time waiting for data.  Conversely,
+increasing memory bandwidth is useful only when the computation can
+exploit it.
+
+Systems combining HBM and conventional DDR memory make this
+relationship particularly important, and they create a tension.  They
+provide memory resources with different bandwidth, capacity and
+locality characteristics.  Depending on the hardware configuration, HBM
+may be exposed as separately addressable memory or used as a
+hardware-managed cache for DDR~\cite{intelmaxoverview}.  On the Xeon
+CPU Max of the CRESCO8 cluster, the nominal bandwidth of one socket is
+1\,TB/s from HBM against 307.2\,GB/s from DDR5, a ratio of about 3.3
+(\tabref{tab:token-bounds}), but the HBM holds 64\,GB against 512\,GB of
+DDR5 (\secref{sec:xeon-max-platform}).  The KV state grows with context
+length and concurrency, so weights and KV compete for the smaller tier;
+a 70B-parameter model in 4-bit precision fits in the HBM of one socket
+alone, but not together with sixteen concurrent 8k-token contexts
+(\secref{sec:platform-capacity}).
+
+Whether the higher bandwidth is realised for inference, and how it
+should be shared between weights and KV state, is therefore not settled
+by nominal figures.  Studies of the Xeon CPU Max have examined
+bandwidth-bound high-performance computing (HPC)
+applications~\cite{reguly2023xeonmax} and the effect of its memory and
+clustering modes on HPC applications~\cite{ibeid2025aurora}.  Work on tiered memory for LLM
+inference chooses where tensors are stored across GPU, CPU memory and
+disk~\cite{sheng2023flexgen}, and formulates the placement of KV state
+across HBM and off-package DRAM, deriving an upper bound that suggests
+room for runtime optimisation~\cite{fang2025kvplacement}.
+How the hardware modes and the software placement of weights and KV
+state affect inference latency and throughput on a CPU with both memory
+types is the question this thesis addresses
+(\secref{sec:intro-objective}).
+
+\info[inline,size=\normalsize]{\textbf{NOTE (INT-2):} The motivation was
+rewritten as a causal argument.  Removed: ``Providing useful inference
 performance therefore requires both numerical computation and timely
-access to substantial amounts of data.  The model's learned parameters
-remain available across requests, while attention state grows with the
-histories of the sequences being processed.  Temporary results and
-runtime workspaces add further demands.  Model size alone consequently
-does not describe the memory required to serve a workload.
-
-CPUs provide a relevant setting for studying these demands.  Their
-inference performance depends on the numerical representation of the
-model, the kernels that execute it, the available parallelism, and the
-memory system supplying their operands~\cite{na2024llmcpu}.  A processor
-can have considerable arithmetic capability while an application spends
-much of its time waiting for data.  Conversely, increasing memory
-bandwidth is useful only when the computation can exploit it.
-
-Systems combining high-bandwidth memory (HBM) and conventional DDR
-memory make this relationship particularly important.  They provide
-memory resources with different bandwidth, capacity and locality
-characteristics.  Depending on the hardware configuration, HBM may be
-exposed as separately addressable memory or used as a hardware-managed
-cache for DDR~\cite{intelmaxoverview}.  Understanding the benefit of such
-systems requires considering both the data retained by inference and
-the traffic generated while using it.
+access to substantial amounts of data''; ``Understanding the benefit of
+such systems requires considering both the data retained by inference
+and the traffic generated while using it''.  Preserved: the weights,
+attention-state and workspace distinction, the pair of sentences on
+arithmetic capability and bandwidth, and the Flat/Cache sentence.  All
+numbers are taken from the platform chapter.  The citations for
+\texttt{reguly2023xeonmax}, \texttt{ibeid2025aurora},
+\texttt{sheng2023flexgen}, \texttt{fang2025kvplacement} and
+\texttt{shen2023efficientcpu} were checked against their arXiv or
+proceedings abstracts only, not the full texts; \texttt{na2024llmcpu}
+was checked against the abstract of the local PDF.  The unsupported
+claim that CPU nodes are widely available in HPC centres was dropped.}
 
 \section{Objective and scope}
+\label{sec:intro-objective}
 
 This thesis investigates the memory requirements and performance of
 CPU-based LLM inference on systems combining HBM and DDR, considering
-the storage and access behavior of model weights and KV state.
+the storage and access behaviour of model weights and KV state.
 
 The central problem is the relationship between inference execution and
 the memory resources available within a compute node.  Weights and
 cached keys and values have different origins, lifetimes and access
 patterns.  The former encode the trained model; the latter retain
-information computed for a sequence's attention history.  Both must be
-considered alongside runtime buffers when reasoning about capacity,
-data movement and performance.  Prompt length, generation length,
+information computed for a sequence's attention history.  Capacity,
+data movement and performance therefore depend on both, alongside
+runtime buffers.  Prompt length, generation length,
 concurrency and execution batching can change this balance even when
 the model remains fixed.
 
+\subsection*{Research questions}
+
+The thesis is organised around one umbrella question: on the Intel Xeon
+CPU Max, how do HBM and DDR in different memory configurations (Flat
+and Cache), and the placement and scheduling of model weights and KV
+blocks, affect inference latency and throughput across model size,
+context length and concurrency?  Latency and throughput are the
+metrics defined in \secref{sec:metrics}.  Cache mode and Flat mode are
+separate treatments rather than two ways of running one policy, so the
+question is split as follows.
+
+\begin{enumerate}[label=\textbf{RQ\arabic*},leftmargin=*,itemsep=2pt]
+  \item \textbf{(Cache mode)} How do latency and throughput change with
+    model size, context length and concurrency when HBM acts as a
+    hardware-managed cache for DDR?
+  \item \textbf{(Flat mode)} How does placing weights and KV blocks in
+    HBM or DDR, and scheduling work across the two tiers, affect the
+    same metrics for the same model sizes, context lengths and
+    concurrency?
+  \item \textbf{(Bottlenecks)} Which of bandwidth, capacity, latency and
+    runtime overhead limits the prefill and decode phases in each
+    configuration, as identified with an instrumented engine?
+\end{enumerate}
+
+Placement and scheduling apply only to RQ2.
+
+\unsure[inline,size=\normalsize]{\textbf{REVIEW (INT-1):} The umbrella
+question follows decision D1, but the split into RQ1--RQ3 was proposed
+during the review and not dictated by the author.  Please confirm the
+wording, in particular whether RQ3 should stay, and align the provisional
+research questions in the methodology.}
+
+\subsection*{Contributions}
+
+The thesis makes the following contributions.
+
+\begin{enumerate}[label=\textbf{C\arabic*},leftmargin=*,itemsep=2pt]
+  \item A framework relating weights, KV state and workspaces to memory
+    capacity and traffic, and the performance models built on it
+    (\secref{sec:memory-requirements} and
+    \secref{sec:performance-background}).
+  \item A characterisation of the CRESCO8 Xeon CPU Max platform and of
+    its measured memory and compute limits, with projection benchmarks
+    that relate those limits to inference
+    (\chapref{chap:experimental-platform}).
+  \item A C inference engine written from scratch and used as the
+    measurement instrument for the memory-system effects.
+  \item Experiments with that engine that answer RQ1--RQ3, including a
+    comparison with \lcpp{} and vLLM as baselines.
+\end{enumerate}
+
+\todo[inline,size=\normalsize]{\textbf{TODO (INT-1):} Contribution C3:
+cross-reference the chapter describing the C inference engine once it
+exists.}
+
+\todo[inline,size=\normalsize]{\textbf{TODO (INT-1):} Contribution C4:
+cross-reference the experimental chapters once they exist, and confirm
+that they answer RQ1--RQ3.}
+
+\todo[inline,size=\normalsize]{\textbf{TODO (INT-1):} Baseline
+comparison: cross-reference the chapter reporting the \lcpp{} and vLLM
+measurements once it exists.}
+
+\subsection*{Scope}
+
 The scope is inference with trained transformer language models, with
 particular attention to autoregressive generation on CPUs.  Training
-and distributed inference across compute nodes are outside the scope
-of the memory-system analysis developed here.  The experimental setting
-is the CRESCO8 CPU platform described in
-\chapref{chap:experimental-platform}.  Architecture and runtime
-configuration are relevant because they determine which storage and
-execution mechanisms an experiment can actually exercise.
+and distributed inference across compute nodes are outside the scope of
+the memory-system analysis developed here, which concerns single-node
+inference.  The experimental setting is the CRESCO8 platform with Intel
+Xeon CPU Max 9480 nodes described in
+\chapref{chap:experimental-platform}, in the Flat and Cache memory modes
+(\secref{sec:hbm-modes}).  The primary instrument is an inference engine
+written from scratch in C, so that the effects of the HBM and DDR memory
+system and the resulting bottlenecks can be studied directly.
+\lcpp{} and the latest stock vLLM release for CPU are also measured, as
+baselines, to show that the measurements of the C engine are
+representative of production engines.
 
-The investigation considers weight storage, KV storage and their
-interaction under declared workloads.  Allocation, placement and
-scheduling affect the resources available to computation; their effects
-must be assessed together with any preparation or data-movement costs.
-Comparisons require explicit memory configurations, workload definitions
-and timing boundaries, so that observed performance can be related to
-the data being stored and accessed.
+\unsure[inline,size=\normalsize]{\textbf{REVIEW (INT-3):} The reason for
+including the baselines (representativeness of the C engine) is the
+reviewer's suggestion, not the author's wording.  Please replace it with
+your own justification if it differs.}
 
-\section{Thesis organization}
+\todo[inline,size=\normalsize]{\textbf{TODO (INT-3):} State the model families, sizes and
+precisions studied once they are fixed; use the same set across the C engine,
+llama.cpp and vLLM, or explain any differences.}
 
-\todo[inline,size=\normalsize]{\textbf{TODO:} Write the thesis organization
+All comparisons declare their memory configuration, workload definition
+and timing boundaries.
+
+\todo[inline,size=\normalsize]{\textbf{TODO (INT-3):} Add a reference
+to the methodology chapter after this sentence once
+\texttt{07-thesis-methodology.tex} is included in \texttt{thesis.tex}.
+Record the exact vLLM version there.}
+
+\section{Thesis organisation}
+
+\todo[inline,size=\normalsize]{\textbf{TODO:} Write the thesis organisation
 once the thesis is complete, describing the final chapters and appendices
 in their actual order.}

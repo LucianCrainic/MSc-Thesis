@@ -1,8 +1,5 @@
-\section{Memory requirements and performance models}
-\label{sec:performance-background}
+\section{Memory requirements}
 \label{sec:memory-requirements}
-
-\subsection{Weight, KV and workspace capacity}
 
 \tabref{tab:inference-data} compares the main data classes.  Their
 lifetimes explain why process memory does not simply follow a request's
@@ -33,14 +30,13 @@ Sharing & Shared by requests using the same representation & Per sequence logica
 Size drivers & Parameter count, types, format, packing, copies & Layers, KV heads, head size, retained positions, type, pool policy & Batch, prompt chunk, operator, implementation \\[3pt]
 \tabrowsep
 \tabplainRow
-Access & Dense transforms reuse matrix tiles; embeddings select rows & Append state and read permitted history & Short-lived reads and writes; fusion can reduce materialization \\[3pt]
+Access & Dense transforms reuse matrix tiles; embeddings select rows & Append state and read permitted history & Short-lived reads and writes; fusion can reduce materialisation \\[3pt]
 \tabbottomrule
 \end{tabularx}
-\caption{Origins, storage roles and access behavior of inference data.
+\caption{Origins, storage roles and access behaviour of inference data.
 A logical lifetime does not imply immediate deallocation or page eviction.}
 \label{tab:inference-data}
 \end{table}
-\FloatBarrier
 
 For \(N\) distinct stored parameters, uniform payload size \(s_W\)
 bytes per parameter, and representation overhead \(M_{\mathrm{format}}\),
@@ -50,24 +46,15 @@ a weight representation occupies approximately
  M_W \approx Ns_W + M_{\mathrm{format}}.
 \end{equation}
 \eqcaption{Weight representation estimate.  Format overhead includes
-quantization metadata, alignment and padding; additional runtime copies
+quantisation metadata, alignment and padding; additional runtime copies
 are accounted for separately.}
 
 With mixed tensor types, the payload term becomes
 \(\sum_j N_j s_j\), counting shared storage once.  Packing overhead must
 be included in the representation it affects.  A training checkpoint
-may additionally contain optimizer state that inference does not need,
-so checkpoint bytes need not equal the inference weight payload.
-
-As an illustrative example, exactly \(8\times10^9\) parameters stored
-in BF16 require \(16\times10^9\) payload bytes: 16\,GB or approximately
-14.90\,GiB.  Four-bit storage gives an ideal payload of 4\,GB
-(3.73\,GiB).  If that illustrative format also stores one two-byte scale
-per 32 weights, the scales add 0.5\,GB, giving 4.5\,GB (4.19\,GiB)
-before other metadata and padding.  This is an example format, not a
-size claim for every four-bit model.  A retained second copy of the
-BF16 representation would add another 16\,GB regardless of the file's
-size.  Here GB denotes \(10^9\) bytes and GiB denotes \(2^{30}\) bytes;
+may additionally contain optimiser state that inference does not need,
+so checkpoint bytes need not equal the inference weight payload.  In
+this thesis GB denotes \(10^9\) bytes and GiB denotes \(2^{30}\) bytes;
 KiB similarly denotes \(2^{10}\) bytes.
 
 For \(L\) layers with uniform full-history attention, \(n_{\mathrm{KV}}\)
@@ -86,20 +73,10 @@ The dimensions are layers times heads times scalars per head times
 bytes per scalar times positions, hence bytes.  \(S_i\) counts cached
 positions, not automatically every emitted token, since the final
 output may not have been evaluated.  Nonuniform layers require summing
-per-layer payloads; bounded histories, shared prefixes, quantization
+per-layer payloads; bounded histories, shared prefixes, quantisation
 metadata and padding require corresponding adjustments.  Occupied block
 capacity rounds each independently allocated length to block boundaries.
 Reserved pool capacity can be larger still.
-
-For an illustrative 32-layer model with eight KV heads, \(d_h=128\)
-and two-byte entries, each retained position occupies
-\(2\times32\times8\times128\times2=131{,}072\) bytes, or 128\,KiB.
-An 8{,}192-position history therefore holds 1\,GiB of live KV payload.
-Thirty-two independent sequences of that length hold 32\,GiB.
-Replacing eight KV heads with 32, while keeping the other assumptions,
-multiplies these sizes by four; using one KV head divides them by eight.
-The examples isolate architecture and workload effects, without assuming
-a particular named model or allocator.
 
 A capacity budget must include allocations that coexist:
 \begin{equation}
@@ -111,48 +88,29 @@ A capacity budget must include allocations that coexist:
 its allocated pool or buffers, so live KV payload must not be added a
 second time.  Other storage includes runtime metadata and allocator overhead.}
 
-Combining the illustrative BF16 weights with the 32 unshared histories
-gives about 46.90\,GiB of weight and live-KV payload before workspace and
-allocation overhead.  A reserved pool larger than the live state raises
-the allocation budget.  Temporary conversion buffers can instead make
-loading the peak-memory interval.  The sum describes allocated storage,
-not necessarily resident pages or controller traffic; neither logical
+A reserved pool larger than the live state raises the allocation
+budget.  Temporary conversion buffers can instead make loading the
+peak-memory interval.  The sum describes allocated storage, not
+necessarily resident pages or controller traffic; neither logical
 payload formulas nor process RSS alone identify all these components.
+\secref{sec:platform-capacity} applies these estimates to concrete models
+and to the memory tiers of the experimental platform.
 
-\subsection{Reuse and access traffic}
+\section{Performance models}
+\label{sec:performance-background}
 
-For the dense operation in \eqnref{eq:weights-activations}, there are
-approximately \(2m d_{\mathrm{in}}d_{\mathrm{out}}\) floating-point
-operations.  If its weight matrix is fetched once across the memory
-boundary, weight traffic is \(s_W d_{\mathrm{in}}d_{\mathrm{out}}\)
-bytes.  Neglecting all other traffic then gives the illustrative ratio
-\(2m/s_W\) FLOP/byte.  It is a weight-only estimate: input and output
-traffic, packing, cache reuse between evaluations and repeated tile
-loads determine the actual arithmetic intensity.  Quantized kernels
-also require a suitable operation-count convention.
-
-Prefill and batches with several evaluated positions can reuse a weight
-tile across activation rows.  Low-batch decode offers less of this
-reuse, while longer histories increase attention's KV reads.  Distinct
-sequences generally access distinct histories, although grouped heads,
-shared prefixes and kernel tiling can allow further reuse.  Temporary
-buffers can contribute significant traffic when intermediate results
-are materialized.  Neither weights nor KV state should therefore be
-declared universally dominant: the relevant balance depends on the
-model, representation, phase, workload and memory boundary.
-
-An estimated logical read of \(D\) bytes is not a measurement of
-main-memory traffic.  Cache hits, writeback, prefetching and transfers
-between locality domains alter the observed byte counts.  If some data
-resides in HBM and some in DDR, their separate traffic and available
-paths must be considered.  A single bandwidth ceiling cannot simply
-be applied to the sum of both tiers' capacities.  Simultaneous transfers
-may overlap, but they can also share compute resources or interconnects.
-Migration adds its own reads, writes, synchronization and possible
-capacity peak; a benefit must cover these costs over the interval in
-which the new placement is used.
-
-\subsection{Compute throughput and practical ceilings}
+\info[inline,size=\normalsize]{\textbf{NOTE (BG-3):} The former Section~2.6
+(``Memory requirements and performance models'') was split in two.  The
+capacity material is now Section~2.6, ``Memory requirements''.  This section
+is the new Section~2.7, and the metrics section is Section~2.8.  Old
+subsection order: 2.6.1 weight, KV and workspace capacity; 2.6.2 reuse and
+access traffic; 2.6.3 compute throughput and practical ceilings; 2.6.4
+bandwidth requires concurrency; 2.6.5 reading a Roofline plot.  New order:
+2.6 (capacity, text unchanged, former 2.6.1 heading dropped as redundant);
+2.7 opening paragraphs (former 2.6.3, merged into the introduction of the
+Roofline); 2.7.1 Roofline (former 2.6.5); 2.7.2 reuse and access traffic
+(former 2.6.2); 2.7.3 bandwidth requires concurrency (former 2.6.4).  This
+removes the forward use of the intensity ratio before its definition.}
 
 \textbf{Compute throughput} counts operations per unit time.  Floating-point
 rates use FLOP/s; a multiplication and addition count as two operations,
@@ -166,31 +124,7 @@ establish practical compute and bandwidth ceilings for a chosen
 configuration, while application measurements show how much of that
 capability is used~\cite{nerscroofline2026}.  The capacity, latency and
 bandwidth distinctions in \secref{sec:cpu-memory-systems} remain important:
-low bandwidth utilization alone does not establish a compute bottleneck.
-
-\subsection{Bandwidth requires concurrency}
-\label{sec:littles-law}
-
-High bandwidth requires enough independent transfers to keep memory
-busy.  Little's law relates sustained bandwidth \(B\), mean access
-latency \(\tau\), and mean bytes in flight \(C\):
-\begin{equation}
-\label{eq:little}
- C=B\tau.
-\end{equation}
-\eqcaption{Mean memory concurrency required in steady state.  Bytes/s
-multiplied by seconds gives bytes in flight.}
-
-Dividing \(C\) by cache-line size gives the corresponding outstanding
-line count.  Finite per-core tracking resources limit how many misses
-can overlap.  More cores, independent software accesses and prefetching
-can supply additional requests, subject to those limits.  Use loaded
-latency: queueing near saturation can raise it above idle latency, so an
-idle measurement gives only an optimistic concurrency requirement.
-Regular streams can expose this parallelism; dependent load chains may
-not.  \secref{sec:platform-concurrency} applies the relationship to the
-experimental platform.  This memory-request concurrency differs from
-both active inference requests and execution-batch size.
+low bandwidth utilisation alone does not establish a compute bottleneck.
 
 \subsection{Reading a Roofline plot}
 \label{sec:roofline}
@@ -243,11 +177,7 @@ part is the compute limit \(P_{\max}\).  They meet at the
   font=\small\sffamily, text=roofink,
   axis/.style={-{Stealth[length=5pt,width=4pt]},
                draw=roofink!80, line width=0.8pt},
-  note/.style={font=\footnotesize\sffamily, align=center},
-  card/.style={draw=roofborder, fill=roofink!3, rounded corners=4pt,
-               line width=0.65pt, inner xsep=7pt, inner ysep=7pt,
-               text width=4.3cm, minimum height=2.5cm, align=left,
-               font=\footnotesize\sffamily}
+  note/.style={font=\footnotesize\sffamily, align=center}
 ]
   % x = 3 log10(I / 0.1); y = 1.5 log10(P / 10).
   % Illustrative ceilings: 100 GB/s and 1000 GFLOP/s; ridge at 10 FLOP/byte.
@@ -299,17 +229,6 @@ part is the compute limit \(P_{\max}\).  They meet at the
   \draw[roofink!60, densely dashed] (7.8,2.6) -- (7.8,3);
   \fill[roofink] (7.8,2.6) circle (2.6pt);
   \node[note, anchor=north] at (7.8,2.45) {Kernel B};
-
-  \node[card, draw=roofblue!45, fill=roofblue!4] at (2.2,-2.3)
-    {\textbf{Left of the ridge}\\
-     Limited by data movement.\\
-     More bandwidth lifts the roof.\\
-     Reuse moves a kernel right.};
-  \node[card, draw=roofaccent!45, fill=roofaccent!4] at (7.2,-2.3)
-    {\textbf{Right of the ridge}\\
-     Limited by arithmetic.\\
-     Better use of compute units\\
-     brings a kernel closer to the roof.};
 \end{tikzpicture}%
 }
 \endgroup
@@ -333,13 +252,75 @@ whereas intensity \(20\) permits at most 1{,}000\,GFLOP/s.
 
 A point below the roof does not establish the cause of the gap.
 Latency, limited parallelism, inefficient instructions and runtime overhead
-can all reduce performance.  Compare kernels with ceilings for the same
-cores, precision and memory boundary~\cite{nerscroofline2026}; integer
-kernels require matching integer-operation counts and ceilings, not FLOP/s.
+can all reduce performance.  A kernel is meaningfully compared only with
+ceilings for the same cores, precision and memory
+boundary~\cite{nerscroofline2026}; integer kernels are compared with
+integer-operation counts and ceilings, not FLOP/s.
 
 Prefill's weight reuse and low-batch decode's smaller reuse motivate
 separate phase analysis.  Their actual intensity depends on batching,
 history length, representation and kernels~\cite{na2024llmcpu}.
 Roofline describes numerical work; request timing also includes scheduling
 and other runtime overhead.
+\FloatBarrier
+
+\subsection{Reuse and access traffic}
+\label{sec:reuse-traffic}
+
+For the dense operation in \eqnref{eq:weights-activations}, there are
+approximately \(2m d_{\mathrm{in}}d_{\mathrm{out}}\) floating-point
+operations.  If its weight matrix is fetched once across the memory
+boundary, weight traffic is \(s_W d_{\mathrm{in}}d_{\mathrm{out}}\)
+bytes.  Neglecting all other traffic then gives an illustrative
+arithmetic intensity (\eqnref{eq:arithmetic-intensity}) of \(2m/s_W\)
+FLOP/byte.  It is a weight-only estimate: input and output traffic,
+packing, cache reuse between evaluations and repeated tile loads
+determine the actual arithmetic intensity.  Quantised kernels
+also require a suitable operation-count convention.
+
+Prefill and batches with several evaluated positions can reuse a weight
+tile across activation rows.  Low-batch decode offers less of this
+reuse, while longer histories increase attention's KV reads.  Distinct
+sequences generally access distinct histories, although grouped heads,
+shared prefixes and kernel tiling can allow further reuse.  Temporary
+buffers can contribute significant traffic when intermediate results
+are materialised.  Neither weights nor KV state should therefore be
+declared universally dominant: the relevant balance depends on the
+model, representation, phase, workload and memory boundary.
+
+An estimated logical read of \(D\) bytes is not a measurement of
+main-memory traffic.  Cache hits, writeback, prefetching and transfers
+between locality domains alter the observed byte counts.  If some data
+resides in HBM and some in DDR, their separate traffic and available
+paths each matter.  A single bandwidth ceiling cannot simply
+be applied to the sum of both tiers' capacities.  Simultaneous transfers
+may overlap, but they can also share compute resources or interconnects.
+Migration adds its own reads, writes, synchronisation and possible
+capacity peak; a benefit must cover these costs over the interval in
+which the new placement is used.
+
+\subsection{Bandwidth requires concurrency}
+\label{sec:littles-law}
+
+High bandwidth requires enough independent transfers to keep memory
+busy.  Little's law relates sustained bandwidth \(B\), mean access
+latency \(\tau\), and mean bytes in flight \(C\)~\cite{little1961proof}:
+\begin{equation}
+\label{eq:little}
+ C=B\tau.
+\end{equation}
+\eqcaption{Mean memory concurrency required in steady state.  Bytes/s
+multiplied by seconds gives bytes in flight.}
+
+Dividing \(C\) by cache-line size gives the corresponding outstanding
+line count.  Finite per-core tracking resources limit how many misses
+can overlap.  More cores, independent software accesses and prefetching
+can supply additional requests, subject to those limits.  The relevant
+\(\tau\) is the loaded latency: queueing near saturation can raise it
+above idle latency, so an idle measurement gives only an optimistic
+concurrency requirement.
+Regular streams can expose this parallelism; dependent load chains may
+not.  \secref{sec:platform-concurrency} applies the relationship to the
+experimental platform.  This memory-request concurrency differs from
+both active inference requests and execution-batch size.
 \FloatBarrier

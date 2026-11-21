@@ -1,4 +1,4 @@
-% Original schematic: a vertical model path and a pre-normalized layer.
+% Original schematic: a vertical model path and a pre-normalised layer.
 % Expansion is shown by one horizontal annotation, not diagonal guides.
 \begingroup
 \resizebox{\textwidth}{!}{%
@@ -38,11 +38,11 @@
 \draw[draw=tabline,fill=none,rounded corners=5pt,line width=0.7pt]
  (4.05,0.35) rectangle (8.65,6.65);
 \node[box,text width=3.3cm] (input) at (6.6,-0.45) {Layer input activations};
-\node[layerop] (norm1) at (6.6,1.05) {Normalization};
+\node[layerop] (norm1) at (6.6,1.05) {Normalisation};
 \node[layerop,minimum height=1.1cm] (attention) at (6.6,2.2)
  {Causal self-attention\\$W_Q,W_K,W_V,W_O$};
 \node[add] (add1) at (6.6,3.2) {$+$};
-\node[layerop] (norm2) at (6.6,4.05) {Normalization};
+\node[layerop] (norm2) at (6.6,4.05) {Normalisation};
 \node[layerop,minimum height=1.05cm] (ffn) at (6.6,5.2)
  {Feed-forward network\\learned weights};
 \node[add] (add2) at (6.6,6.2) {$+$};
@@ -55,7 +55,7 @@
 \draw[arrow] (ffn)--(add2);
 \draw[arrow] (add2)--(output);
 
-% Branch before normalization, rejoin only at the corresponding addition.
+% Branch before normalisation, rejoin only at the corresponding addition.
 \coordinate (branch1) at (6.6,0.58);
 \coordinate (branch2) at (6.6,3.6);
 \fill[black!65] (branch1) circle (1.3pt);

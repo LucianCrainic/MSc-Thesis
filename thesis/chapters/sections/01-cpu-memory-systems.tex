@@ -9,7 +9,7 @@ CPU caches and main memory.  Caches retain recently used cache lines,
 not whole model objects as an indivisible unit.  A cache hit can serve
 an access without fetching the line from main memory; a miss requires
 data from a lower level.  Cache levels differ in capacity, latency and
-sharing, and the exact organization is processor dependent.
+sharing, and the exact organisation is processor dependent.
 
 The \textbf{working set} is the data used during the interval under
 study.  Cache capacity can allow a tile of a large matrix to be reused
@@ -20,14 +20,14 @@ writeback, and some store paths fetch a line before updating it.  The
 bytes logically consumed by a kernel are consequently different from
 the bytes observed at a memory controller.
 
-File size describes persistent storage.  Virtual address space describes
-addressable ranges.  Allocated capacity describes storage assigned to
-objects or pools.  \textbf{Physical residency} describes which pages are
-currently backed in RAM.  Operating-system resident-set measurements
-must be interpreted with care when pages are shared or file backed;
-summing process footprints can count shared pages more than once.
-These quantities answer different questions and should not be used as
-interchangeable measures of model memory use.
+File size, virtual address space and allocated capacity describe
+persistent storage, addressable ranges and assigned storage; none of them
+says which pages are currently backed in RAM, the physical residency
+defined for KV storage in \secref{sec:kv-logical-physical}.
+Operating-system resident-set measurements are ambiguous when pages are
+shared or file backed, and summing process footprints can count shared
+pages more than once.  These quantities answer different questions and
+are not interchangeable measures of model memory use.
 
 \subsection{HBM, DDR and memory modes}
 
@@ -48,29 +48,12 @@ low.  A working set can fit in a tier yet fail to use its bandwidth, or
 require more capacity than that tier provides despite modest traffic.
 
 In a separately addressable, often called \textbf{Flat}, configuration,
-software can allocate physical pages from exposed memory domains.
-Placement can then determine which tier backs weight tensors or KV
-storage.  In a hardware-managed \textbf{Cache} configuration, HBM acts
-as a cache for DDR backing memory; software does not assign every tensor
-a separate HBM address range in the same way~\cite{intelmaxoverview}.
-\figref{fig:cpu-memory-organization} shows the distinction.  Neither
-mode is a universal default; the actual firmware mode and exposed
-memory topology belong to the platform description.
-
-\begin{figure}[htbp]
-\centering
-\input{figures/cpu-memory-organization}
-\caption{Flat and Cache memory organizations.  In Flat mode, backing
-pages for each weight or KV allocation can reside in either exposed
-tier.  Dashed arrows show possible backing storage, without choosing a
-placement policy.  In Cache mode, allocations have DDR backing storage;
-hardware manages the HBM cache, and an HBM miss accesses DDR.  CPU
-caches form a separate hierarchy in both modes.  Solid arrows show
-access paths, not all individual transfers.  Symbols and sizes are
-schematic; stacked dies represent HBM and a module represents DDR.}
-\label{fig:cpu-memory-organization}
-\end{figure}
-\FloatBarrier
+software can allocate physical pages from exposed memory domains, so
+placement can determine which tier backs weight tensors or KV storage.
+In a hardware-managed \textbf{Cache} configuration, HBM acts as a cache
+for DDR backing memory, and software does not assign tensors to
+it~\cite{intelmaxoverview}.  \secref{sec:hbm-modes} describes both modes
+on the experimental platform.
 
 \subsection{Sockets, NUMA and allocation locality}
 
@@ -81,34 +64,20 @@ can traverse an inter-socket link and compete for resources beyond the
 local memory channels.  A socket can also expose several locality
 domains.  NUMA is therefore a relationship between initiator cores and
 memory targets, not simply a synonym for socket count~\cite{linuxnumaperf}.
-\figref{fig:numa-access-paths} contrasts local and remote access from
-the same executing core.
-
-\begin{figure}[htbp]
-\centering
-\input{figures/numa-access-paths}
-\caption{Local and remote NUMA access from a core in domain A.  Local
-access targets pages in A; remote access reaches pages in B through an
-interconnect.  The additional path and resource contention can change
-latency and attainable bandwidth, without a universal numerical penalty.
-Domains can lie within one socket or across sockets.  Arrows indicate
-access requests; CPU caches and memory controllers are omitted to focus
-on locality.  Page symbols do not identify a particular memory tier.}
-\label{fig:numa-access-paths}
-\end{figure}
-\FloatBarrier
+\figref{fig:node-locality} shows the locality domains of the experimental
+platform.
 
 \textbf{Thread affinity} determines where threads execute; memory policy
 influences which domains provide pages.  They are separate controls.
 For ordinary anonymous allocations under a local default policy,
 physical pages are commonly established on first touch rather than when
-a virtual range is merely reserved.  Parallel initialization can thus
-produce different locality from serial initialization.  Binding or
-interleaving policies change allocation behavior, and file-backed mappings
+a virtual range is merely reserved.  Parallel initialisation can thus
+produce different locality from serial initialisation.  Binding or
+interleaving policies change allocation behaviour, and file-backed mappings
 have their own policy rules~\cite{linuxnumapolicy2026}.  Touching a tensor
 on one core does not guarantee that later accesses by all other cores
-are local.  Observed page placement and the loading mechanism must
-support such a claim.
+are local; that depends on the observed page placement and the loading
+mechanism.
 
 \textbf{Placement} describes where backing storage resides.
 \textbf{Access traffic} describes bytes transferred while using it.
@@ -119,9 +88,10 @@ copies.  Cache-line fills do not by themselves constitute migration of
 the tensor's backing pages.  These distinctions apply to both weight
 and KV storage, independent of which policies a later design examines.
 
-A cluster connects independently booted nodes and allocates them
-through a scheduler.  Shared-memory access within a node differs from
-explicit communication between nodes.  The actual topology, scheduler
-workflow and operating conditions are developed in the platform and
-methodology material.
 \FloatBarrier
+
+\info[inline,size=\normalsize]{\textbf{NOTE (BG-2):} The rule that observed
+page placement and the loading mechanism must support a locality claim was
+recast as a description of what locality depends on; the appendix
+checklist covers it (``Memory'' row: ``verified page residency'', and
+``I/O'' row: ``how it was loaded'').}

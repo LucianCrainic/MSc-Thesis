@@ -9,7 +9,7 @@ next-token distribution and extends the prefix before producing another:
 \label{eq:autoregressive-factorization}
  p(x_1,\ldots,x_T)=\prod_{t=1}^{T}p(x_t\mid x_{<t}).
 \end{equation}
-\eqcaption{Autoregressive factorization: each token is conditioned on
+\eqcaption{Autoregressive factorisation: each token is conditioned on
 the preceding tokens.}
 
 The model's logits can be turned into probabilities and a token can be
@@ -38,9 +38,9 @@ At each layer, the input activations generate keys and values using the
 layer's trained projections.  A later position's query compares against
 the available keys, and the resulting attention coefficients combine
 the associated values.  Since earlier positions cannot attend to later
-ones under causal attention, their keys and values need not be recomputed
-when the sequence is extended.  The \textbf{KV cache} retains these
-per-layer values for reuse~\cite{pope2023efficient}.
+ones under causal attention, their keys and values do not change when the
+sequence is extended and can be reused.  The KV cache retains these
+per-layer values (the KV state) for reuse~\cite{pope2023efficient}.
 
 Prefill establishes entries for the evaluated prompt positions.  Decode
 reads the retained history and adds entries for the position being
@@ -50,22 +50,23 @@ needed.  The cache avoids repeating computation of the previous
 positions' KV state; it does not eliminate reading that state or
 computing attention for a new query.  With full-history attention, longer
 histories increase both retained payload and the state a query can access.
-The logical attention expression need not be implemented by materializing
+The logical attention expression can be evaluated without materialising
 its whole score matrix; kernels can operate on tiles.
 
 The number of \textbf{KV heads} controls how many distinct key/value
 vectors are retained per position.  In multi-head attention (MHA), each
 query head has its own KV head.  Multi-query attention (MQA) shares one
-KV head across all query heads.  Grouped-query attention (GQA) shares a
-KV head within each group of query heads, giving an intermediate KV
-count~\cite{ainslie2023gqa}.  For fixed layer count, head dimension,
-precision and retained length, fewer KV heads reduce the KV payload
-proportionally.  The query-head count can remain larger, so a small KV
+KV head across all query heads~\cite{shazeer2019mqa}.  Grouped-query
+attention (GQA) shares a KV head within each group of query heads,
+giving an intermediate KV count~\cite{ainslie2023gqa}.  For fixed layer
+count, head dimension, precision and retained length, fewer KV heads
+reduce the KV payload proportionally.  The query-head count can remain larger, so a small KV
 payload does not mean that all attention computation shrinks by the same
 factor.  The attention arrangement is a property of the model architecture,
 not a storage policy chosen freely by an allocator.
 
 \subsection{Logical history and physical storage}
+\label{sec:kv-logical-physical}
 
 A sequence has a logical set of valid KV entries.  A runtime may store
 these in a contiguous buffer or map them to fixed-size physical blocks.
@@ -76,7 +77,7 @@ this mechanism for GPU serving; its distinction between logical tokens
 and physical blocks is also useful when describing CPU runtime storage,
 without assuming identical implementation or performance.
 
-Four quantities must remain distinct.  \textbf{Populated entries} hold
+Four distinct quantities describe KV capacity.  \textbf{Populated entries} hold
 valid state for evaluated positions.  \textbf{Occupied blocks} include
 storage assigned to these entries and any unused space within their
 blocks.  \textbf{Reserved pool capacity} is the storage set aside for
@@ -84,14 +85,14 @@ KV management, including blocks not currently assigned to requests.
 \textbf{Resident memory} is the portion currently backed by physical
 pages in RAM.  A reserved virtual allocation, a committed pool and its
 resident pages can have different sizes.  Lazy page population, eager
-initialization and operating-system behavior affect their relationship.
+initialisation and operating-system behaviour affect their relationship.
 
 For example, with 16 positions per block, a 17-position sequence occupies
 two blocks: 32 positions of block capacity but only 17 populated entries.
 A pool of 100 such blocks reserves 1{,}600 positions of capacity even if
 only those two blocks are occupied.  Completing the request releases its
 logical ownership, but a runtime can keep the pool allocated for later
-requests.  Process memory need not drop when the request finishes.
+requests.  Process memory can stay high when the request finishes.
 \figref{fig:inference-memory-lifetimes} shows these distinct lifetimes.
 
 \begin{figure}[htbp]
@@ -110,17 +111,20 @@ residency depend on the runtime and memory policy.  The final emitted
 token need not have a KV entry.}
 \label{fig:inference-memory-lifetimes}
 \end{figure}
-\FloatBarrier
 
-Sequences are not always physically independent.  \textbf{Prefix caching}
-can reuse compatible KV blocks for a common prefix; reference counting
-allows several requests to share these blocks.  Compatibility depends
-on the model and the context that produced the state, not merely on
-matching a suffix of text.  Shared blocks must remain valid while in
-use, and an engine may keep reusable prefix blocks after individual
-requests complete~\cite{vllmprefix2026}.  Summing every sequence's logical
-length therefore gives an unshared payload estimate, not necessarily
-the number of physical bytes occupied.  Sliding-window or other bounded
-attention arrangements can also limit retained history.  Capacity models
-must state which attention and sharing assumptions they use.
-\FloatBarrier
+Sequences are not always physically independent.  \textbf{Prefix
+caching} lets requests with a compatible common prefix share KV blocks
+through reference counting, and an engine may keep reusable prefix
+blocks after individual requests complete~\cite{vllmprefix2026}.
+Summing every sequence's logical length therefore gives an unshared
+payload estimate, not necessarily the physical bytes occupied.
+Sliding-window or other bounded attention can also limit retained
+history, so a capacity model depends on its attention and sharing
+assumptions.
+
+\info[inline,size=\normalsize]{\textbf{NOTE (BG-2):} The rule that capacity
+models state their attention and sharing assumptions was recast as a
+description of what a capacity model depends on.  The appendix checklist
+does not cover it (its ``Memory'' row lists modes, NUMA matrix, node IDs,
+huge-page state and verified page residency, but nothing on attention or
+sharing assumptions); consider adding it to the methodology.}
