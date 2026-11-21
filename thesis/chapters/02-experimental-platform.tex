@@ -1,17 +1,22 @@
-\chapter{Experimental Platform}
+\chapter{Hardware Characterisation}
 \label{chap:experimental-platform}
 
 The experiments run on Intel Xeon CPU Max 9480 processors installed in
-Lenovo ThinkSystem SD650~V3 nodes of the CRESCO8 cluster.  This chapter
-describes that platform from the processor outwards.  It begins with the
-processor's tiles, cores, caches and instruction sets, then its two
-local memory systems and the firmware modes that decide how software
-sees them.  It continues with the node that houses two processors and
-with the cluster that provides access to it, including the configuration
-actually observed on the HBM nodes.  It closes by deriving, from the
-specification alone, what the platform implies for LLM inference.  The
-measured limits of the hardware are the subject of the next chapter, and
-the behaviour of real inference back ends on it of the chapter after.
+Lenovo ThinkSystem SD650~V3 nodes of the CRESCO8 cluster.  The Xeon Max
+family has also been studied on Aurora~\cite{ibeid2025aurora,goto2026aurorahpl}.
+This chapter describes the processor, its two memory tiers, and the
+Flat and Cache configurations used in the experiments.  It derives capacity and
+throughput bounds from the specification
+(\secref{sec:platform-llm}), then uses microbenchmarks to establish how
+core count, placement and working-set size affect memory performance
+(\secref{sec:measured-memory}).  Measured projection Rooflines show how
+the benefit of HBM changes as more input positions share the same
+weights (\secref{sec:measured-projections}).
+
+\info[inline,size=\normalsize]{\textbf{NOTE (INT-4):} Removed the
+closing clause promising a later chapter on the behaviour of
+real inference software on this platform.  The chapter list is not fixed, so
+no forward reference to engine experiments is made here.}
 
 \input{chapters/sections/02-xeon-max-processor}
 \FloatBarrier
@@ -22,5 +27,7 @@ the behaviour of real inference back ends on it of the chapter after.
 \input{chapters/sections/03-cresco8-cluster}
 \FloatBarrier
 \input{chapters/sections/03b-platform-llm}
+\FloatBarrier
+\input{chapters/sections/03c-hardware-measurements}
 
 \cleardoublepage

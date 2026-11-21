@@ -42,52 +42,6 @@ Every result must therefore name the access path it exercised:
 An apparently node-wide 128\,GB of HBM is consequently two 64\,GB local
 tiers.  A workload uses the aggregate capacity and bandwidth only if its
 data and threads are balanced across the sockets.
-\tabref{tab:storage-levels} summarises the levels visible to one socket
-and, for each, what decides its contents.
-
-\begin{table}[htbp]
-\centering
-\small
-\tabsetup
-\begin{tabularx}{\textwidth}{P{2.3cm}P{3.3cm}P{3.3cm}Y}
-\headrow
-\headcell{Level} & \headcell{Capacity} & \headcell{Contents decided by} &
-\headcell{Role in inference} \\[3pt]
-\tabheadrule
-\tabstripeRow
-L1 data & 48\,KB per core & Hardware & Operands of the inner kernel
-  loop. \\[3pt]
-
-\tabrowsep
-\tabplainRow
-L2 & 2\,MB per core & Hardware & Kernel tiles and activations. \\[3pt]
-
-\tabrowsep
-\tabstripeRow
-Last-level cache & 112.5\,MB, shared & Hardware & Smaller than any
-  model's weights; reuse within a step. \\[3pt]
-
-\tabrowsep
-\tabplainRow
-HBM2e & 64\,GB, four stacks & Software in Flat and HBM-only mode;
-  hardware in Cache mode & Bandwidth tier. \\[3pt]
-
-\tabrowsep
-\tabstripeRow
-DDR5 & 512\,GB, eight 64\,GB DIMMs on CRESCO8 & Software & Capacity
-  tier. \\[3pt]
-
-\tabrowsep
-\tabplainRow
-Remote memory & The other socket's tiers & Software, through thread
-  and page binding & Reached over UPI; avoided by binding. \\[3pt]
-\tabbottomrule
-\end{tabularx}
-\caption{Storage levels visible to one Max 9480 socket on a CRESCO8 HBM
-node.  Cache capacities are those reported by \texttt{lscpu} on the
-allocated node~\cite{intel9480}.}
-\label{tab:storage-levels}
-\end{table}
 
 Published STREAM measurements show both the size of the bandwidth gap
 and how much it varies between systems.  Na et al.\ report 588\,GB/s for
@@ -207,12 +161,9 @@ internal caches~\cite{lp1603,lp1738,intelmaxtuning}.}
 \end{figure}
 
 \begin{description}
-  \item[HBM-only mode.] HBM is the only main memory and DDR5 is absent
-  from the operating system's address space.  Lenovo documents this
-  topology for nodes without installed DDR5~\cite{lp1738}.  Applications
-  need no placement mechanism, but the operating system, services and
-  jobs share 64\,GB per socket.  It is the simplest route to HBM
-  bandwidth when the whole workload fits.
+  \item[HBM-only mode.] HBM is the only main memory, and the operating
+  system, services and jobs share 64\,GB per socket.  Lenovo documents
+  this topology for nodes without installed DDR5~\cite{lp1738}.
 
   \item[Flat mode (1LM).] HBM and DDR5 are separate NUMA nodes.  Both
   capacities are available, and software can put a bandwidth-critical
@@ -231,8 +182,6 @@ internal caches~\cite{lp1603,lp1738,intelmaxtuning}.}
   partitions, and \secref{sec:cache-mode} describes it in detail.
 \end{description}
 
-The choice follows the working set and the control the software has
-over placement.  HBM-only removes tier selection when everything fits;
 Flat gives an HBM-aware program deterministic control over the hot set;
 Cache gives the same large capacity with a transparent policy.  For
 comparing the two tiers, Flat mode is the strongest design, because local
@@ -310,70 +259,20 @@ SNC4 can raise local bandwidth for a NUMA-aware program, but it reduces
 the largest local HBM allocation from 64\,GB to 16\,GB and creates more
 ways to access memory remotely~\cite{lp1738,intelmaxtuning}.
 
-Crossing three memory modes with two clustering modes gives the six
-configurations in \tabref{tab:hbm-six-configurations}.  The NUMA counts
-are for a complete dual-socket node, the unit allocated on CRESCO8, and
-describe Flat mode after its DAX devices have been converted to system
-RAM.  The axes are independent: every memory mode can be paired with
-either clustering mode, so an experiment must report both.
-
-\begin{table}[htbp]
-\centering
-\small
-\tabsetup
-\begin{tabularx}{\textwidth}{P{1.8cm}P{1.95cm}P{4.0cm}Y}
-\headrow
-\headcell{Memory mode} & \headcell{Cluster\-ing} &
-\headcell{Visible topology (two sockets)} &
-\headcell{Operational consequence} \\[3pt]
-\tabheadrule
-\tabstripeRow
-HBM-only & Quadrant
-  & 2 HBM nodes: one 64\,GB node per socket
-  & Bind work per socket; all software consumes HBM. \\[3pt]
-
-\tabrowsep
-\tabplainRow
-HBM-only & SNC4
-  & 8 HBM nodes: four 16\,GB nodes per socket
-  & Bind each worker and its allocation to the same tile. \\[3pt]
-
-\tabrowsep
-\tabstripeRow
-Flat & Quadrant
-  & 4 nodes: two DDR5 nodes with CPUs and two 64\,GB HBM memory-only nodes
-  & Select the tier explicitly and pair each HBM node with cores on its
-    local socket.  \textbf{Available on one CRESCO8 node.} \\[3pt]
-
-\tabrowsep
-\tabplainRow
-Flat & SNC4
-  & 16 nodes: eight DDR5 nodes with CPUs and eight 16\,GB HBM memory-only
-    nodes
-  & Select the tier and the matching tile; a misplaced page can be local
-    to the socket but remote to the worker. \\[3pt]
-
-\tabrowsep
-\tabstripeRow
-Cache & Quadrant
-  & 2 DDR5 nodes, one per socket; HBM is hidden
-  & Bind by socket; HBM contents are hardware-managed.  \textbf{Regular
-    CRESCO8 HBM partitions.} \\[3pt]
-
-\tabrowsep
-\tabplainRow
-Cache & SNC4
-  & 8 DDR5 nodes, four per socket; HBM is hidden
-  & Bind by tile; software still cannot choose what HBM holds. \\[3pt]
-\tabbottomrule
-\end{tabularx}
-\caption{The six Xeon Max memory configurations and their OS-visible
-NUMA topology on a dual-socket node.  ``Memory-only'' means a NUMA node
-with capacity but no CPUs.  Node identifiers are assigned at boot and
-must be read from the running system.  Synthesised from Lenovo's mode
-and topology diagrams~\cite{lp1738}.}
-\label{tab:hbm-six-configurations}
-\end{table}
+The two settings are independent, so three memory modes and two
+clustering modes give six configurations~\cite{lp1738}, and an
+experiment must report both settings.  Both are fixed at boot and the
+nodes are shared with other users, so the configuration is not a
+per-job variable; two configurations are available on CRESCO8
+(\secref{sec:cresco8-observed}).  The regular HBM partitions run Cache
+mode with Quadrant clustering, in which a dual-socket node exposes two
+DDR5 NUMA nodes, one per socket, and hides HBM.  One dedicated node runs
+Flat mode with Quadrant clustering, which exposes two CPU-bearing DDR5
+nodes and two 64\,GB HBM \emph{memory-only} nodes, with capacity but no
+CPUs, once its DAX devices are converted to system RAM.  SNC4 and
+HBM-only would each require a separate configuration arranged with the
+administrators.  Node identifiers are assigned at boot and are read from
+the running system.
 
 Flat mode is unforgiving because the HBM nodes it creates have no CPUs.
 A default allocation by a thread on a CPU-bearing node lands in DDR5, and

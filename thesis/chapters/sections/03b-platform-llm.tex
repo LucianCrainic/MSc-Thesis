@@ -5,30 +5,29 @@
 \section{What the platform implies for LLM inference}
 \label{sec:platform-llm}
 
-The preceding sections describe the platform; this one states what its
-specification implies for the workload studied in the thesis.  Every
-number here is derived from nominal peaks (\tabref{tab:xeon-max-peaks})
-and from model architecture, not measured.  The next chapter replaces the
-nominal ceilings with measured ones and builds the measured Rooflines of
-both memory configurations; the chapter after it compares what two
-inference back ends, \lcpp{} and vLLM, actually achieve against those
-ceilings.
+The nominal peaks in \tabref{tab:xeon-max-peaks} and the model
+architecture provide first estimates of the capacity and performance
+available to inference.  The measured memory references and projection
+Rooflines follow in \secref{sec:measured-memory} and
+\secref{sec:measured-projections}.
+
+\info[inline,size=\normalsize]{\textbf{NOTE (INT-4):} Removed the
+promise that the following chapter compares what \lcpp{} and vLLM
+achieve against these ceilings.  Those engines are measured as baselines
+in the experimental chapters, not in this hardware characterisation.}
 
 \subsection{Where inference sits on the Roofline}
 \label{sec:platform-nominal-roofline}
 
 \tabref{tab:nominal-ridge} gives the ridge point of each compute path
 against each memory tier, the arithmetic intensity at which a kernel stops
-being limited by bandwidth (\secref{sec:roofline}).  A matrix-vector
-product in decode performs approximately two operations per matrix
-weight for each evaluated sequence.  If the matrix is fetched once
-from main memory and other traffic is neglected, then with \(b\)
-evaluated sequences and \(w\) bytes per weight its intensity is about
-\(2b/w\): roughly \(b\) FLOP/byte for BF16 and \(2b\) operations per
-byte for INT8.  Prefill of \(P\) positions evaluated together gives the
-analogous weight-only estimate of \(P\) FLOP/byte in BF16~\cite{na2024llmcpu}.
-These estimates describe dense products, not every parameter access or
-the complete phase (\secref{sec:memory-requirements}).
+being limited by bandwidth (\secref{sec:roofline}).  The weight-only
+estimate of \secref{sec:reuse-traffic}, \(2m/s_W\), gives roughly \(m\)
+FLOP/byte for BF16 weights and \(2m\) operations per byte for INT8,
+where \(m\) is the number of evaluated positions: one per sequence in a
+decode batch, or the prompt positions evaluated together in
+prefill~\cite{na2024llmcpu}.  These estimates describe dense products,
+not every parameter access or the complete phase.
 
 \begin{table}[htbp]
 \centering
@@ -53,7 +52,8 @@ AMX INT8 & 217.9\,TOP/s & 218\,OP/byte & 709\,OP/byte \\[3pt]
 \end{tabularx}
 \caption{Nominal ridge points of one Max 9480 socket, from the peaks in
 \tabref{tab:xeon-max-peaks}.  Integer paths use operations rather than
-FLOP.  Measured ridge points follow in the next chapter.}
+FLOP.  \secref{sec:measured-projections} gives the corresponding
+empirical AMX ridge points.}
 \label{tab:nominal-ridge}
 \end{table}
 
@@ -197,9 +197,8 @@ only if each socket reads its half locally.}
 \label{sec:platform-concurrency}
 
 Little's law (\eqnref{eq:little}) converts these bandwidths into a
-demand on the cores.  The latency to use is the loaded latency of the
-platform, which the next chapter measures.  An optimistic lower bound
-follows from the idle latencies Ibeid et al.\ measured on a Xeon Max
+demand on the cores.  An optimistic lower bound follows from the idle
+latencies Ibeid et al.\ measured on a Xeon Max
 9470C, 134.9\,ns for HBM and 112.9\,ns for DDR5~\cite{ibeid2025aurora}.
 Sustaining the nominal 1\,TB/s of HBM against 134.9\,ns requires about
 135\,KB in flight, some 2{,}100 cache lines, or 38 per core across 56
@@ -207,15 +206,10 @@ cores.  Sustaining DDR5's 307.2\,GB/s against 112.9\,ns requires about
 540 lines, or 10 per core.  Under load the latencies grow and so do both
 requirements.
 
-Thirty-eight outstanding lines per core is more than twice the 16 L1 fill
-buffers of a Golden Cove core and close to the 48 misses it can track in
-total (\secref{sec:xeon-max-cores}).  Approaching HBM bandwidth therefore
-needs nearly every core of the socket, with the L2 hardware prefetchers
-generating most of the requests, and an access pattern regular enough for
-them to predict.  The weight stream of decode is such a pattern; the
-dependent chain through the layers and the attention reads over a
-growing KV cache are less so.  Two consequences follow for the
-experiments.  The number of cores is a first-class factor, not a
-constant set to ``all cores''.  And a disappointing HBM result has to be
-explained by the bandwidth actually achieved before it is reported as an
-absence of effect.
+Thirty-eight outstanding lines per core exceeds the 16 L1 fill
+buffers of a Golden Cove core and approaches the 48 misses it can
+track in total (\secref{sec:xeon-max-cores}).  The number of active cores
+and the regularity of their accesses therefore matter when estimating
+how much of the nominal bandwidth a workload can use.
+\secref{sec:measured-memory} measures both the scaling of a regular
+read stream and the latency of a dependent load under that traffic.

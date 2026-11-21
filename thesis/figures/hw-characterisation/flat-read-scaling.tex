@@ -1,0 +1,37 @@
+% HW Bench notebook 00, report.read_scaling: socket 0, Flat read, 8 GiB.
+% flat-bandwidth2-20261011T230637Z. Columns are cores, median GB/s, SD.
+\begin{tikzpicture}
+  \begin{semilogxaxis}[
+    hw bench axis, width=.88\linewidth, height=5.0cm,
+    log basis x=2, xmin=.85, xmax=65, ymin=0, ymax=600,
+    xtick={1,2,4,8,14,28,56}, xticklabels={1,2,4,8,14,28,56},
+    ytick distance=100,
+    xlabel={Active physical cores}, ylabel={Useful read rate (GB/s)},
+    legend pos=north west,
+  ]
+    \addplot[hw bench hbm, error bars/.cd, y dir=both, y explicit]
+      table[row sep=\\, x=cores, y=rate, y error=sd] {
+        cores rate sd\\
+        1 16.53 0.002\\
+        2 33.05 0.016\\
+        4 65.25 0.018\\
+        8 129.59 0.077\\
+        14 223.34 0.345\\
+        28 387.12 6.437\\
+        56 541.86 23.338\\
+      };
+    \addlegendentry{HBM}
+    \addplot[hw bench ddr, error bars/.cd, y dir=both, y explicit]
+      table[row sep=\\, x=cores, y=rate, y error=sd] {
+        cores rate sd\\
+        1 17.01 0.003\\
+        2 31.01 0.033\\
+        4 66.33 0.021\\
+        8 129.34 0.055\\
+        14 213.74 0.116\\
+        28 267.83 0.258\\
+        56 261.92 0.068\\
+      };
+    \addlegendentry{DDR}
+  \end{semilogxaxis}
+\end{tikzpicture}
