@@ -96,99 +96,18 @@ the model remains fixed.
 
 \subsection*{Research questions}
 
-The thesis is organised around one umbrella question: on the Intel Xeon
-CPU Max, how do HBM and DDR in different memory configurations (Flat
-and Cache), and the placement and scheduling of model weights and KV
-blocks, affect inference latency and throughput across model size,
-context length and concurrency?  Latency and throughput are the
-metrics defined in \secref{sec:metrics}.  Cache mode and Flat mode are
-separate treatments rather than two ways of running one policy, so the
-question is split as follows.
-
-\begin{enumerate}[label=\textbf{RQ\arabic*},leftmargin=*,itemsep=2pt]
-  \item \textbf{(Cache mode)} How do latency and throughput change with
-    model size, context length and concurrency when HBM acts as a
-    hardware-managed cache for DDR?
-  \item \textbf{(Flat mode)} How does placing weights and KV blocks in
-    HBM or DDR, and scheduling work across the two tiers, affect the
-    same metrics for the same model sizes, context lengths and
-    concurrency?
-  \item \textbf{(Bottlenecks)} Which of bandwidth, capacity, latency and
-    runtime overhead limits the prefill and decode phases in each
-    configuration, as identified with an instrumented engine?
-\end{enumerate}
-
-Placement and scheduling apply only to RQ2.
-
-\unsure[inline,size=\normalsize]{\textbf{REVIEW (INT-1):} The umbrella
-question follows decision D1, but the split into RQ1--RQ3 was proposed
-during the review and not dictated by the author.  Please confirm the
-wording, in particular whether RQ3 should stay, and align the provisional
-research questions in the methodology.}
+\todo[inline,size=\normalsize]{Formulate the research questions once the
+thesis direction and experimental results are clearer.}
 
 \subsection*{Contributions}
 
-The thesis makes the following contributions.
-
-\begin{enumerate}[label=\textbf{C\arabic*},leftmargin=*,itemsep=2pt]
-  \item A framework relating weights, KV state and workspaces to memory
-    capacity and traffic, and the performance models built on it
-    (\secref{sec:memory-requirements} and
-    \secref{sec:performance-background}).
-  \item A characterisation of the CRESCO8 Xeon CPU Max platform and of
-    its measured memory and compute limits, with projection benchmarks
-    that relate those limits to inference
-    (\chapref{chap:experimental-platform}).
-  \item A C inference engine written from scratch and used as the
-    measurement instrument for the memory-system effects.
-  \item Experiments with that engine that answer RQ1--RQ3, including a
-    comparison with \lcpp{} and vLLM as baselines.
-\end{enumerate}
-
-\todo[inline,size=\normalsize]{\textbf{TODO (INT-1):} Contribution C3:
-cross-reference the chapter describing the C inference engine once it
-exists.}
-
-\todo[inline,size=\normalsize]{\textbf{TODO (INT-1):} Contribution C4:
-cross-reference the experimental chapters once they exist, and confirm
-that they answer RQ1--RQ3.}
-
-\todo[inline,size=\normalsize]{\textbf{TODO (INT-1):} Baseline
-comparison: cross-reference the chapter reporting the \lcpp{} and vLLM
-measurements once it exists.}
+\todo[inline,size=\normalsize]{Describe the thesis contributions once
+the research questions and results are clearer.}
 
 \subsection*{Scope}
 
-The scope is inference with trained transformer language models, with
-particular attention to autoregressive generation on CPUs.  Training
-and distributed inference across compute nodes are outside the scope of
-the memory-system analysis developed here, which concerns single-node
-inference.  The experimental setting is the CRESCO8 platform with Intel
-Xeon CPU Max 9480 nodes described in
-\chapref{chap:experimental-platform}, in the Flat and Cache memory modes
-(\secref{sec:hbm-modes}).  The primary instrument is an inference engine
-written from scratch in C, so that the effects of the HBM and DDR memory
-system and the resulting bottlenecks can be studied directly.
-\lcpp{} and the latest stock vLLM release for CPU are also measured, as
-baselines, to show that the measurements of the C engine are
-representative of production engines.
-
-\unsure[inline,size=\normalsize]{\textbf{REVIEW (INT-3):} The reason for
-including the baselines (representativeness of the C engine) is the
-reviewer's suggestion, not the author's wording.  Please replace it with
-your own justification if it differs.}
-
-\todo[inline,size=\normalsize]{\textbf{TODO (INT-3):} State the model families, sizes and
-precisions studied once they are fixed; use the same set across the C engine,
-llama.cpp and vLLM, or explain any differences.}
-
-All comparisons declare their memory configuration, workload definition
-and timing boundaries.
-
-\todo[inline,size=\normalsize]{\textbf{TODO (INT-3):} Add a reference
-to the methodology chapter after this sentence once
-\texttt{07-thesis-methodology.tex} is included in \texttt{thesis.tex}.
-Record the exact vLLM version there.}
+\todo[inline,size=\normalsize]{Define the thesis scope once the research
+questions and experimental plan are clearer.}
 
 \section{Thesis organisation}
 
