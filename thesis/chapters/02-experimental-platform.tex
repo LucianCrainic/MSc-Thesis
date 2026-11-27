@@ -1,33 +1,23 @@
 \chapter{Hardware Characterisation}
 \label{chap:experimental-platform}
 
-The experiments run on Intel Xeon CPU Max 9480 processors installed in
-Lenovo ThinkSystem SD650~V3 nodes of the CRESCO8 cluster.  The Xeon Max
-family has also been studied on Aurora~\cite{ibeid2025aurora,goto2026aurorahpl}.
-This chapter describes the processor, its two memory tiers, and the
-Flat and Cache configurations used in the experiments.  It derives capacity and
-throughput bounds from the specification
-(\secref{sec:platform-llm}), then uses microbenchmarks to establish how
-core count, placement and working-set size affect memory performance
-(\secref{sec:measured-memory}).  Measured projection Rooflines show how
-the benefit of HBM changes as more input positions share the same
-weights (\secref{sec:measured-projections}).
-
-\info[inline,size=\normalsize]{\textbf{NOTE (INT-4):} Removed the
-closing clause promising a later chapter on the behaviour of
-real inference software on this platform.  The chapter list is not fixed, so
-no forward reference to engine experiments is made here.}
+This chapter characterises the hardware under study: Intel Xeon CPU Max
+9480 processors in the Lenovo ThinkSystem SD650~V3 nodes of CRESCO8.  It
+describes the processor (\secref{sec:xeon-max-processor}), its two memory
+tiers (\secref{sec:xeon-max-platform}) and the platform configuration
+(\secref{sec:cresco8-observed}).  It then measures memory performance
+(\secref{sec:measured-memory}) and projection Rooflines
+(\secref{sec:measured-projections}), and derives what these ceilings imply
+for LLM inference (\secref{sec:platform-llm}).
 
 \input{chapters/sections/02-xeon-max-processor}
 \FloatBarrier
 \input{chapters/sections/02b-memory-subsystem}
 \FloatBarrier
-\input{chapters/sections/02c-sd650-v3-node}
-\FloatBarrier
 \input{chapters/sections/03-cresco8-cluster}
 \FloatBarrier
-\input{chapters/sections/03b-platform-llm}
-\FloatBarrier
 \input{chapters/sections/03c-hardware-measurements}
+\FloatBarrier
+\input{chapters/sections/03b-platform-llm}
 
 \cleardoublepage

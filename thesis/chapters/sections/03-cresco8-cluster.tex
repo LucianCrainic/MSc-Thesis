@@ -1,203 +1,133 @@
 %======================================================================
-%  CRESCO8: the cluster and the observed configuration of its HBM nodes
+%  Platform configuration: node, cluster and observed HBM-node settings
+%  (merges the former 02c-sd650-v3-node.tex)
 %======================================================================
 
-\section{CRESCO8}
+\section{Platform configuration}
 \label{sec:cresco8}
 
-CRESCO8 is an ENEA compute system at the Portici research centre, in
-service since 2025~\cite{cresco8doc,eneapress}.  Besides 760 general
-CPU nodes and 17 GPU nodes~\cite{cresco8doc}, it has 16 CPU--HBM nodes,
-each with two Xeon CPU Max 9480 processors, 1{,}024\,GB of DDR5 and
-128\,GB of HBM (the count listed by Slurm on 11 October 2026; the
-documentation lists 15).  This thesis uses only the HBM nodes.  The
-general CPU nodes, with Emerald Rapids Xeon Platinum 8592+ processors,
-differ from them in core count, memory speed and last-level cache as
-well as in lacking HBM~\cite{intel8592}, so a comparison between the two
-classes could not isolate an HBM effect.
+\subsection{Node and cluster}
+\label{sec:sd650-node}
 
-Each HBM node has one InfiniBand port active at 200\,Gb/s (NDR200),
-25\,GB/s in each direction: about a fortieth of one socket's nominal HBM
-bandwidth (\tabref{tab:xeon-max-peaks}).  Distributing a model across
-nodes would make the network, not the memory tier, the dominant cost,
-which is one reason the experiments stay within one node.
+Each node is a Lenovo ThinkSystem SD650~V3 with two Xeon CPU Max 9480
+sockets.  Two nodes share a tray and six trays share a 6U enclosure
+(DW612S)~\cite{lp1603}.  Direct water cooling sustains all-core load but
+does not fix the clock: the package power limit still applies
+(\secref{sec:xeon-max-peaks}).  The node has power meters~\cite{lp1603};
+that CRESCO8 restricts them to administrators is the author's own
+observation (RAPL and MSR registers were readable only by root).
 
-\subsection{Scheduler and allocation policy}
-\label{sec:cresco8-scheduler}
+CRESCO8 is an ENEA system at Portici, in service since
+2025~\cite{cresco8doc,eneapress}.  It has about 790 compute nodes.  The
+documentation lists 15 CPU--HBM nodes (14 in its partition table), each
+with 1{,}024\,GiB of DDR5 and 128\,GiB of HBM.  Nodes are linked by
+Mellanox NDR InfiniBand at 200\,Gb/s per node~\cite{cresco8doc}.  Only
+the HBM nodes are characterised: the general CPU nodes use Xeon Platinum
+8592+ processors with different core counts, memory speed and
+last-level cache~\cite{intel8592}, so a comparison with them could not
+isolate an HBM effect.
 
-Compute nodes are reached only through Slurm; the front-end nodes are
-for editing, compilation and submission, not for measurement.  The HBM
-nodes are split between two partitions with disjoint node lists.
-\texttt{cresco8\_hbm} contains \texttt{cresco8-hbm01} to \texttt{hbm14},
-with a 24-hour limit and a quality-of-service limit of five nodes per
-user.  \texttt{cresco8\_hbm\_dbg} contains \texttt{hbm15} and
-\texttt{hbm16}, with a one-hour limit.
+\subsection{Platform properties that affect interpretation}
+\label{sec:cresco8-properties}
 
-The scheduler (Slurm 25.11.8) allocates individual cores
-(\texttt{select/cons\_tres} with \texttt{CR\_CORE}) and does not allow jobs
-of different users to be excluded from a node unless a job asks for it.
-Without \texttt{-{}-exclusive}, another user's job can therefore run on the
-other cores of the same node and compete for the same memory bandwidth
-and, in Cache mode, the same HBM cache.  Every measurement in this thesis
-uses an exclusive allocation.  Jobs run inside cgroup-v2 containers with
-core and memory confinement: a job may use only the memory it requests,
-and 10\,GB per node are reserved for the system.  The memory set of the
-cgroup, by contrast, is not restricted (\secref{sec:hbm-clustering}).
+Slurm allocates individual cores, so a job without an exclusive
+allocation can share a node with another user's job.  Such a job would
+compete for the same memory bandwidth and, in Cache mode, the same HBM
+cache.  The shared storage is Lustre.  A model file mapped from it with
+\texttt{mmap} becomes page-cache pages of a network file, which can be
+evicted and fetched again, and whose placement is decided at first read
+rather than by any binding.  Staging the model to node-local storage
+and loading it into anonymous memory avoids this.  The kernel boots
+with \texttt{mitigations=off} and \texttt{intel\_pstate=disable}, so
+frequency is governed by \texttt{acpi-cpufreq} and is not fixed.
 
-\subsection{Storage and model staging}
-\label{sec:cresco8-storage}
-
-ENEAGRID provides AFS for home directories and the Lustre file system
-\texttt{/lpor1}, 6.9\,PB in size and 90\% occupied at the time of the
-check, for parallel I/O~\cite{cresco8doc}.  Each HBM node also has a
-960\,GB Micron 7450 NVMe drive.  It holds the operating system, and its
-root file system, including \texttt{/tmp}, had 104\,GB free; Slurm does
-not manage it as a resource.  \texttt{/dev/shm} is a memory-backed file
-system of up to 504\,GB.
-
-Where the model file lives affects the measurement.  Runtimes such as
-\lcpp{} map the model file into memory by default, so the weights become
-page-cache pages of a Lustre file.  Those pages can be evicted and fetched
-again over the network during a run, and their placement is decided when
-they are first read rather than by the experiment's binding.  Models are
-therefore staged to node-local storage before a run, and the weights are
-loaded into anonymous memory (for \lcpp{} with \texttt{-{}-no-mmap}) so
-that the binding applies to them.  The staging method is recorded with
-each result.
-
-\subsection{Software environment}
-\label{sec:cresco8-software}
-
-The HBM nodes run Red Hat Enterprise Linux~9.4 with kernel
-5.14.0-427.13.1.  The kernel is booted with \texttt{mitigations=off} and
-\texttt{intel\_pstate=disable}, and a site-specific \texttt{tuned}
-profile is active.  The system compiler is GCC~11.4.1.  Environment
-modules provide GCC~12, 14 and 15.1 and the Intel oneAPI 2025, 2025.3
-and 2026.1 toolchains; oneAPI and an Intel-built Open MPI are loaded at
-login by default.  \texttt{hwloc}~2.4.1 and \texttt{numactl} are
-installed.  The versions of the inference runtimes and their libraries
-are fixed per experiment, as described in the methodology.
+Counter access depends on the node.  Unprivileged jobs see
+\texttt{perf\_\allowbreak event\_\allowbreak paranoid} = 2, which permits only per-thread,
+user-mode counters.  Since 2026-10-19 the Flat node (\texttt{hbm14}) has
+allowed \texttt{sudo perf stat}; this provided the uncore
+memory-controller counts, RAPL power and uncore clock used in
+\secref{sec:measured-memory}~\cite{hwbench2026}.  Cache-mode counts of
+the same kind became available after a probe of 2026-10-31
+(\texttt{hbm13}).
 
 \subsection{Observed configuration of the HBM nodes}
 \label{sec:cresco8-observed}
 
-The configuration of the regular HBM partitions was captured on
-\texttt{cresco8-hbm15} by an exclusive job on 11 October 2026, with the
-probes listed in \appref{app:reproducibility}.  The same probes are part
-of the platform record that the benchmark suite stores with every
-campaign~\cite{hwbench2026}, so the hardware measurements in this
-chapter have their own platform records.  An earlier allocation on
-the same node, on 29 September 2026, had already shown two NUMA nodes and
-no separate HBM node.  \tabref{tab:cresco8-manifest} lists what was
-observed and why each item matters for the experiments.
+\tabref{tab:cresco8-manifest} lists the configuration, with the probes of
+\appref{app:configuration-probes}.  The Cache column was captured inside
+an exclusive allocation on \texttt{cresco8-hbm15} on 11 October 2026.
+The Flat column is the platform record of \texttt{cresco8-hbm14} from a
+login shell on the same date~\cite{hwbench2026}.  One node ran Flat mode
+at that date; NUMA node identifiers are assigned at boot and differ
+between modes.  Site facts and the \texttt{lstopo} topology are in
+\appref{app:cresco8-site}.
 
-\todo[inline,size=\normalsize]{\textbf{TODO (INT-4):} The paragraph
-``The Flat-mode node'' below already describes the Flat-mode node and its
-NUMA topology (decision D4), but unlike the Cache-mode record here it
-gives no date of the check or the probes used.  Add them, and confirm
-that the described configuration is the one the experiments use.}
+% TODO(INT-4): the author must confirm that hbm14 is the Flat node the
+% experiments use.  The engine ledger names two Flat nodes (hbm13, hbm14)
+% from late November 2026, but hw-bench records hbm13 as a Cache node
+% until at least 2026-10-31 (D8): "one Flat node" is kept for October.
 
 \begin{table}[htbp]
 \centering
 \small
 \tabsetup
-\begin{tabularx}{\textwidth}{P{2.7cm}P{5.0cm}Y}
+\begin{tabularx}{\textwidth}{P{2.4cm}YY}
 \headrow
-\headcell{Item} & \headcell{Observed} & \headcell{Consequence} \\[3pt]
+\headcell{Item} & \headcell{Cache node} & \headcell{Flat node} \\[3pt]
 \tabheadrule
 \tabstripeRow
 Memory mode
-  & Cache: two NUMA nodes of 503\,GB, each behind a 64\,GiB direct-mapped,
-    write-back memory-side cache with 64\,B lines
-  & HBM use is decided by footprint and physical placement, not by
-    binding. \\[3pt]
+  & Two NUMA nodes of 503\,GiB behind a 64\,GiB direct-mapped,
+    write-back cache with 64\,B lines
+  & Four NUMA nodes, two of them CPU-less HBM
+    (\secref{sec:hbm-clustering}) \\[3pt]
 
 \tabrowsep
 \tabplainRow
 Clustering
-  & Quadrant: one NUMA node per socket
-  & Binding is per socket. \\[3pt]
+  & Quadrant
+  & Quadrant \\[3pt]
 
 \tabrowsep
 \tabstripeRow
-DDR5 population
-  & Eight 64\,GB DIMMs per socket, one per channel
-  & All eight channels available. \\[3pt]
+Threads and clock
+  & SMT inactive, 112 CPUs; \texttt{acpi-cpufreq}, \texttt{schedutil}
+  & The same \\[3pt]
 
 \tabrowsep
 \tabplainRow
-Threads
-  & SMT inactive; 112 logical CPUs, one per core
-  & Thread count equals core count. \\[3pt]
+Kernel page policy
+  & NUMA balancing and demotion off; \texttt{zone\_reclaim\_mode} = 1
+  & The same \\[3pt]
 
 \tabrowsep
 \tabstripeRow
-Frequency control
-  & \texttt{acpi-cpufreq} driver, \texttt{schedutil} governor
-  & Frequency is not fixed; it is sampled during runs. \\[3pt]
-
-\tabrowsep
-\tabplainRow
-NUMA balancing
-  & Disabled; memory-tier demotion disabled
-  & The kernel does not migrate pages behind the experiment. \\[3pt]
-
-\tabrowsep
-\tabstripeRow
-Zone reclaim
-  & \texttt{zone\_reclaim\_mode} = 1
-  & A full local node reclaims page cache before allocating remotely. \\[3pt]
-
-\tabrowsep
-\tabplainRow
 Huge pages
-  & Transparent huge pages \texttt{always}; defragmentation on
-    \texttt{madvise}
-  & Large allocations get 2\,MB pages when free memory allows. \\[3pt]
-
-\tabrowsep
-\tabstripeRow
-Counters and energy
-  & \texttt{perf\_event\_paranoid} = 2; no \texttt{perf}; MSR and RAPL
-    readable by root only
-  & No uncore traffic or RAPL energy for users
-    (\secref{sec:sd650-node}). \\[3pt]
+  & Transparent \texttt{always}; defragmentation \texttt{madvise}
+  & The same \\[3pt]
 
 \tabrowsep
 \tabplainRow
-Job cgroup
-  & \texttt{cpuset.mems.effective} = \texttt{0-1}
-  & Memory binding is not restricted by Slurm. \\[3pt]
+Counters
+  & \texttt{perf\_event\_paranoid} = 2; MSR and RAPL root only
+  & The same; \texttt{sudo perf stat} allowed since 2026-10-19
+    (\texttt{hbm14} only) \\[3pt]
+
+\tabrowsep
+\tabstripeRow
+Probe
+  & \texttt{hbm15}, 11 October 2026
+  & \texttt{hbm14}, 11 October 2026 \\[3pt]
 \tabbottomrule
 \end{tabularx}
-\caption{Configuration of a CRESCO8 HBM node as observed by an exclusive
-job on \texttt{cresco8-hbm15}, 11 October 2026.}
+\caption{Configuration of the CRESCO8 HBM nodes.  Cache: read inside an
+exclusive allocation on \texttt{hbm15}, 11 October 2026.  Flat: platform
+record from a login shell on \texttt{hbm14}, 11 October 2026; the
+\texttt{sudo perf stat} entry is from the hw-bench methods
+document~\cite{hwbench2026}.  DDR5 is eight 64\,GiB DIMMs per socket.}
 \label{tab:cresco8-manifest}
 \end{table}
 
-\figref{fig:cresco8-lstopo} is the topology reported by \texttt{lstopo}
-on the same node.  It confirms the Cache-mode picture: each package has
-one NUMA node of about 503\,GB, and the 64\,GB HBM appears only as a
-\texttt{MemCache} object in front of it, never as allocatable memory.
-
-\paragraph{The Flat-mode node.}  In addition to the regular partitions,
-one HBM node has been configured in Flat mode with Quadrant clustering
-for this work and is reached outside the regular partitions.  Its NUMA
-topology has the four nodes
-expected from \secref{sec:hbm-clustering}: two CPU-bearing DDR5
-nodes of about 503\,GiB and two memory-only HBM nodes of 64\,GiB, one per
-socket.  The firmware's distance from a socket's cores to its local HBM
-node is 13, and to the other socket's HBM node 23~\cite{hwbench2026}.
-Flat-mode placement experiments run on this node; the node identifiers
-are read from the running system before each run rather than assumed.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.9\textwidth]{cresco8-hbm-node-lstopo.png}
-\caption{Topology of \texttt{cresco8-hbm15} as reported by
-\texttt{lstopo} (hwloc~2.4.1) on 11 October 2026.  Two packages of 56
-cores, each with a 113\,MB L3 and one DDR5 NUMA node behind a 64\,GB
-memory-side cache (\texttt{MemCache}): the signature of Cache mode with
-Quadrant clustering.}
-\label{fig:cresco8-lstopo}
-\end{figure}
+With NUMA balancing and demotion off, the kernel does not migrate pages
+during a run.  With \texttt{zone\_reclaim\_mode} = 1, a full local node
+reclaims page cache before allocating remotely.

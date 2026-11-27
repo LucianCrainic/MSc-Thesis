@@ -5,18 +5,22 @@
 \section{Measured memory performance}
 \label{sec:measured-memory}
 
-The microbenchmarks pin workers to physical cores and place buffers on
-the NUMA nodes verified for each launch
-(\secref{sec:cresco8-observed}).  Flat and Cache were measured on
-different hosts in their respective firmware configurations.  The
-October results use the median of repeated timed windows in each
-launch.  The November placement study uses a separate exclusive Slurm
-allocation with three launches per configuration.  Bandwidth is stated
-in decimal GB/s and working-set size in GiB.  Useful bandwidth counts
-the bytes read by the benchmark, while controller bandwidth is
-estimated from memory transactions in intervals inside the timed
-window.  The archived campaign selection, timings and acceptance
-checks are part of HW Bench~\cite{hwbench2026}.
+Microbenchmarks pin workers to physical cores and place buffers on
+verified NUMA nodes (\secref{sec:cresco8-observed}); Flat and Cache were
+measured on different hosts.  October values are medians of timed
+windows, November values of three launches on an exclusive allocation.  Bandwidth is in decimal GB/s
+and working sets in GiB.  Four byte counts are kept apart:
+\begin{itemize}
+  \item \textbf{useful bytes} are those read by the benchmark;
+  \item \textbf{counted} (controller) \textbf{bytes} are memory
+        transactions estimated from counters inside the timed window;
+  \item \textbf{Cache lookup bytes} are requests to the HBM cache in
+        Cache mode; and
+  \item \textbf{DDR fill bytes} are data the cache fetches from DDR.
+\end{itemize}
+Measured values come from hw-bench revision \texttt{3865c21}
+(\texttt{hwbench2026})~\cite{hwbench2026}; published and derived values
+are marked.
 
 \begingroup
 \pgfplotsset{
@@ -32,15 +36,25 @@ checks are part of HW Bench~\cite{hwbench2026}.
 
 \subsection{Local Flat bandwidth and latency}
 \label{sec:measured-local-memory}
+\label{sec:platform-concurrency}
 
-In the 8\,GiB read sweep on socket~0, DDR reached 268\,GB/s with 28
-cores and stayed near that level at 56.  HBM rose from 387 to
-542\,GB/s over the same interval, yielding about 2.1 times the useful
-bandwidth of DDR at full socket occupancy (\figref{fig:flat-read-scaling}).
-In a separate counted run, HBM sustained 553\,GB/s, about 55\% of the
-nominal 1\,TB/s reference.  The counted DDR rate was 261\,GB/s
-(\tabref{tab:flat-memory-references}).  These controller rates anchor
-the projection Rooflines.
+In the 8\,GiB read sweep on socket~0, DDR reached 268\,GB/s of useful
+bandwidth with 28 cores and stayed near that level at 56, while HBM rose
+from 387 to 542\,GB/s (\figref{fig:flat-read-scaling}).  The ridges
+below use the counted rates of one October run, 553\,GB/s for HBM
+(55\% of the nominal 1\,TB/s) and 261\,GB/s for DDR
+(\tabref{tab:flat-memory-references}), a counted ratio of about 2.1
+(\(553/261\)).  The HBM figure is a convention: campaigns and sockets
+span 542--587\,GB/s (571 on socket~0, 587 on socket~1 in the November
+single-socket search), and 553 is kept because the GEMM ridges count
+bytes the same way.  Published STREAM results are on other SKUs, a 9468
+(588 and 233.8\,GB/s for HBM and DDR5~\cite{na2024llmcpu}) and a 9470C
+(680--840 and 235--245\,GB/s~\cite{ibeid2025aurora}), and the 9470C HBM
+figures exceed 553.
+% Spread sources: 542 = October 8 GiB useful read, 56 cores (flat-read-scaling);
+% 553 = October counted (flat-usweep-20261020, principal_memory.csv);
+% 571/587 = November search s0_split_h56 / s1_split_h56 (ranking.csv@3865c21).
+% CITE-A4: mccalpin2023bandwidth (555 read / 700 Triad, same SKU)
 
 \begin{figure}[htbp]
   \centering
@@ -51,22 +65,26 @@ the projection Rooflines.
   \label{fig:flat-read-scaling}
 \end{figure}
 
-In the October power-counter run, increasing the HBM reader from
-14 to 56 cores lowered the uncore clock from 2.50 to 1.54\,GHz.
-At 56 cores the package drew about 350\,W and the power-control unit
-recorded power clipping throughout the measured intervals, with zero
-recorded thermal clipping.  These readings establish the operating
-point for the tested package settings.
+In the October power-counter run, increasing the HBM reader from 14 to
+56 cores lowered the uncore clock from 2.50 to 1.54\,GHz.  At 56 cores
+the package drew about 350\,W, with power clipping throughout the
+measured intervals and no thermal clipping.  This is consistent with HBM
+saturating below the nominal rate because of a power-limited uncore
+clock, but no run varied the power limit: it is an interpretation, not a
+proof.
 
-The paired 1\,GiB pointer chase took 139\,ns per dependent load on idle
-HBM and 116\,ns on idle DDR.  With 55 other cores streaming from the
-same tier, the order reversed: latency rose to 209\,ns on HBM and
-373\,ns on DDR.  In this test HBM served more concurrent traffic with
-less growth in dependent-load latency.  Using 209\,ns as a latency
-proxy in Little's law (\eqnref{eq:little}), the measured 549\,GB/s
-under load implies about 33 outstanding 64-byte lines per streaming
-core.  The estimate depends on how closely the chase latency
-represents the streamers' requests.
+A 1\,GiB pointer chase took 139\,ns per dependent load on idle HBM and
+116\,ns on idle DDR, rising to 209 and 373\,ns with 55 other cores
+streaming from the same tier.  DDR saturates from
+about 28 cores and HBM does not, so these loads are compared at unequal
+traffic (549 against 262\,GB/s).  Using 209\,ns as a
+latency proxy in Little's law (\eqnref{eq:little}), 549\,GB/s implies
+about 33 outstanding 64-byte lines per streaming core (55 cores).
+Sustaining the nominal 1\,TB/s at 209\,ns would need about 58 lines per
+core across 56 cores (\(10^{12}\times209\times10^{-9}/64/56\)), more
+than the 48-miss L2 queue (\secref{sec:xeon-max-cores}).
+% FLAG(A4): the L2 queue of 48 is unverified.
+The chase latency is assumed to represent the streamers' requests.
 
 % data/processed/thesis/principal_memory.csv (Flat rows).
 % The paired stream rates are from report.loaded_latency.
@@ -89,9 +107,9 @@ represents the streamers' requests.
     \tabbottomrule
   \end{tabularx}
   \caption[Flat memory reference rates and latency]{Single-socket
-    Flat references from the October campaigns.  Latency is measured
-    on a 1\,GiB pointer chase.  During the loaded chase, the other
-    cores stream at 549\,GB/s on HBM and 262\,GB/s on DDR.}
+    Flat references (October).  Latency uses a 1\,GiB pointer chase;
+    during the loaded chase the other cores stream at 549\,GB/s on HBM
+    and 262\,GB/s on DDR.}
   \label{tab:flat-memory-references}
 \end{table}
 
@@ -99,25 +117,24 @@ represents the streamers' requests.
 \label{sec:measured-placement}
 
 In an October 56-core Flat read repeat, moving the HBM buffers to the
-other socket reduced useful bandwidth from about 539 to 46.5\,GB/s.
-Across six Flat streaming configurations, simultaneous socket-local
-workers delivered 99.1--101.7\% of the sum of their isolated rates.
-The November run confirmed the importance of local page ownership
-within a single process.  Its 112 threads reached 1{,}159\,GB/s with
-socket-local first touch and 254\,GB/s when pages were interleaved
+other socket reduced useful read bandwidth from about 539 to 46.5\,GB/s.
+Remote HBM reads thus run an order of magnitude below local
+ones.  In November, a single 112-thread process reached 1{,}159\,GB/s
+with socket-local first touch and 254\,GB/s with pages interleaved
 across both HBM nodes (\tabref{tab:flat-node-placement}).
 
-Using both tiers can increase aggregate throughput or expand the
-working set.  The highest observed aggregate median, 1{,}187\,GB/s,
-used 42 HBM and 14 DDR cores per socket.  Its observed range overlapped
-that of the 52/4 split.  The ranking changes if the step must finish
-reading every assigned shard.  For worker groups with simultaneous
-rates \(B_i\) and fractions \(f_i\) of the total bytes, completion at
-those rates is bounded by \(\min_i B_i/f_i\).  In the 256\,GiB run shown
-in the table, 112\,GiB resided in HBM and 144\,GiB in DDR.  The measured
-aggregate was 1{,}015\,GB/s, while the shard completion estimate was
-817\,GB/s.  It assumes the streaming rates persist through completion,
-before accounting for communication or inference work.
+The tiers are not additive.  With 56 cores per socket, replacing 14 HBM
+readers by 14 DDR readers changed the node aggregate from 1{,}164 to
+1{,}187\,GB/s (about 2\%; the 1{,}180--1{,}194 range overlaps that of the
+52/4 split), whereas the same core groups measured separately gave
+1{,}004 and 425\,GB/s, 1{,}429\,GB/s together.  A shared package power
+or uncore limit would explain this, but it is a hypothesis that the data
+do not test.
+% 1,004 + 425: ranking.csv@3865c21 rows s01_hbm_cores42 (1003.8) and s01_ddr_cores14 (425.3).
+% The 42/14 row is a 16 GiB pool; the 16 GiB 56/0 control s01_split_h56 gave 1,162.8.
+The 256\,GiB run (112\,GiB in HBM, 144\,GiB in DDR) reached
+1{,}015\,GB/s, against a shard-completion bound
+\(\min_i B_i/f_i\) of 817\,GB/s that assumes the rates persist.
 
 % data/processed/bandwidth_search/ranking.csv
 % span_hbm_membind, span_hbm_interleave, s01_striped_h42, s01_striped_h52,
@@ -151,24 +168,23 @@ before accounting for communication or inference work.
     \tabbottomrule
   \end{tabularx}
   \caption[Flat placement and capacity]{Selected placements from the
-    November Flat search.  Core allocations are per socket, pools in
-    GiB are whole-node totals, and rates are in GB/s.  Useful rates
-    summarise three launch medians, with the full range of retained
-    windows in brackets.  The first two rows each use one 112-thread
-    process.}
+    November Flat search.  Cores are per socket, pools (GiB) are
+    whole-node totals and rates are GB/s: launch medians with the range
+    of retained windows in brackets.  The first two rows each use one
+    112-thread process.}
   \label{tab:flat-node-placement}
 \end{table}
 
 \subsection{Working-set sensitivity in Cache mode}
 \label{sec:measured-cache}
 
-With HBM acting as the memory-side cache, working-set size alone
-does not determine residency.  In the 56-core read sweep
+With HBM acting as the memory-side cache, working-set size alone does
+not determine residency.  In the 56-core read sweep
 (\figref{fig:cache-working-set}), the lookup rate fell from 546\,GB/s at
-8\,GiB to 134\,GB/s at 64\,GiB and 82\,GB/s at 128\,GiB.  The estimated
-hit fractions were 92\%, 45\% and 12\%, respectively.  At only 16\,GiB,
-the counters already recorded 78\,GB/s of DDR fills.  The hit estimate
-uses one minus DDR fill bytes divided by lookup bytes.
+8\,GiB to 134\,GB/s at 64\,GiB and 82\,GB/s at 128\,GiB, with estimated
+hit fractions of 92\%, 45\% and 12\%.  At 16\,GiB, a quarter of the
+HBM capacity, the hit fraction was already about 85\%, with 78\,GB/s of
+DDR fills.
 
 \begin{figure}[!htbp]
   \centering
@@ -181,26 +197,24 @@ uses one minus DDR fill bytes divided by lookup bytes.
 \end{figure}
 
 At 56\,GiB, useful read bandwidth varied from 531\,GB/s in an earlier
-launch to 149--153\,GB/s across four later launches.  This is consistent
-with physical-address conflicts in the direct-mapped cache
-(\secref{sec:cache-mode}).  The earlier launch lacks comparable hit
-counters, so the cause of the spread remains unresolved.
+launch to 149--153\,GB/s in four later ones, consistent with
+direct-mapped conflicts (\secref{sec:cache-mode}); the earlier launch
+lacks hit counters, so the cause is unresolved.
 
 \section{Measured projection Rooflines}
 \label{sec:measured-projections}
 
-On Flat socket~0 at 1.99\,GHz, native AMX loops sustained
-112.95\,TFLOP/s in BF16 and \(225.92\times10^{12}\) integer operations
-per second in INT8, both about 99\% of their per-cycle references.
-The oneDNN AMX tests sweep \(M=1\)--\(4096\) input rows at a
-Llama~3.1-8B projection shape (\(N=14336\), \(K=4096\)), using a
-synthetic weight pool larger than the last-level cache.
+On Flat socket~0 at 1.99\,GHz, native AMX loops with no memory traffic
+sustained 112.95\,TFLOP/s in BF16 and \(225.92\times10^{12}\) integer
+operations per second in INT8, about 99\% of their per-cycle references.
+This is the register-only AMX tile ceiling.  The oneDNN tests sweep \(M=1\)--\(4096\) input rows at a Llama~3.1-8B
+projection shape (\(N=14336\), \(K=4096\)) over a weight pool larger than
+the last-level cache.
 
-\figref{fig:measured-projection-rooflines} uses \(2MNK\) operations
-per call divided by counted DDR and HBM bytes
-(\eqnref{eq:roofline}).  The native tile rates and counted read
-rates in \tabref{tab:flat-memory-references} give HBM and DDR ridges
-of 204 and 432\,FLOP/byte in BF16 and 409 and 864\,integer
+\figref{fig:measured-projection-rooflines} divides \(2MNK\) operations
+per call by counted DDR and HBM bytes (\eqnref{eq:roofline}).  With the
+counted rates of \tabref{tab:flat-memory-references}, the HBM and DDR
+ridges lie at 204 and 432\,FLOP/byte in BF16 and 409 and 864 integer
 operations/byte in INT8.
 
 \begin{figure}[htbp]
@@ -208,31 +222,25 @@ operations/byte in INT8.
   \input{figures/hw-characterisation/projection-rooflines}
   \caption[Flat BF16 and INT8 projection Rooflines]{Measured oneDNN
     projections on 56 Flat cores.  Solid and dashed slopes use the
-    HBM and DDR read rates.  The horizontal line marks the native AMX
-    tile rate.}
+    HBM and DDR counted read rates.  The horizontal line marks the
+    register-only AMX tile ceiling.}
   \label{fig:measured-projection-rooflines}
 \end{figure}
 
-At \(M=1\) both projections are far below their ridges, at about
-1.01\,FLOP/byte and 2.04\,integer operations/byte.  HBM raised BF16
+At \(M=1\) both projections lie far below their ridges, at about
+1.01\,FLOP/byte and 2.04 integer operations/byte.  HBM raised BF16
 throughput from 0.229 to 0.327\,TFLOP/s (\(1.43\times\)) and INT8
 throughput from 0.471 to 0.713 trillion integer operations per second
-(\(1.51\times\)).  At \(M=4096\) these gains narrowed to 7\% and
-0.4\%, respectively.  The HBM projections achieved about 35\% and
-31\% of their native tile rates at that size.
+(\(1.51\times\)).  At \(M=4096\) the HBM gains narrowed to 7\% and 0.4\%,
+and oneDNN reached about 35\% (BF16) and 31\% (INT8) of the tile
+ceiling.
 
-BF16 first crosses the HBM and DDR ridges at \(M=512\) and \(1024\).
-INT8 crosses the HBM ridge at \(M=256\) and remains below the DDR
-ridge.  Even beyond the ridge, attained rates can remain well below
-the reference.  At \(M=4096\), HBM BF16 attains 486\,FLOP/byte,
-compared with 1{,}792\,FLOP/byte when counting each tensor once.
-The aggregate counters leave the contributions of rereads, packing
-and scratch traffic unresolved.
-
-Local HBM helps most when little of the weight data is reused, as in
-single-sequence decode.  End-to-end inference also depends on KV
-traffic, other operators and any inter-socket synchronisation.  For
-Cache mode, the companion atlas builds separate references by working
-set and counts cache lookups and DDR fills separately~\cite{hwbench2026}.
+BF16 first crosses the HBM and DDR ridges at \(M=512\) and \(1024\);
+INT8 crosses the HBM ridge at \(M=256\) and stays below the DDR ridge.
+Crossing a ridge does not make a projection compute-bound: at
+\(M=4096\), HBM BF16 attains 486\,FLOP/byte against 1{,}792 when each
+tensor is counted once, and the counters do not resolve rereads,
+packing and scratch traffic.  End-to-end inference also depends on KV
+traffic, other operators and inter-socket synchronisation.
 
 \endgroup

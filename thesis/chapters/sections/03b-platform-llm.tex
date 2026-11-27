@@ -1,91 +1,29 @@
 %======================================================================
-%  From the specification to LLM inference
+%  Implications for LLM inference, built on the measured ceilings
 %======================================================================
 
-\section{What the platform implies for LLM inference}
+\section{Implications for LLM inference}
 \label{sec:platform-llm}
-
-The nominal peaks in \tabref{tab:xeon-max-peaks} and the model
-architecture provide first estimates of the capacity and performance
-available to inference.  The measured memory references and projection
-Rooflines follow in \secref{sec:measured-memory} and
-\secref{sec:measured-projections}.
-
-\info[inline,size=\normalsize]{\textbf{NOTE (INT-4):} Removed the
-promise that the following chapter compares what \lcpp{} and vLLM
-achieve against these ceilings.  Those engines are measured as baselines
-in the experimental chapters, not in this hardware characterisation.}
-
-\subsection{Where inference sits on the Roofline}
-\label{sec:platform-nominal-roofline}
-
-\tabref{tab:nominal-ridge} gives the ridge point of each compute path
-against each memory tier, the arithmetic intensity at which a kernel stops
-being limited by bandwidth (\secref{sec:roofline}).  The weight-only
-estimate of \secref{sec:reuse-traffic}, \(2m/s_W\), gives roughly \(m\)
-FLOP/byte for BF16 weights and \(2m\) operations per byte for INT8,
-where \(m\) is the number of evaluated positions: one per sequence in a
-decode batch, or the prompt positions evaluated together in
-prefill~\cite{na2024llmcpu}.  These estimates describe dense products,
-not every parameter access or the complete phase.
-
-\begin{table}[htbp]
-\centering
-\small
-\tabsetup
-\begin{tabularx}{\textwidth}{P{3.4cm}P{2.6cm}YY}
-\headrow
-\headcell{Compute path} & \headcell{Peak per socket} &
-\headcell{Ridge vs HBM (1\,TB/s)} & \headcell{Ridge vs DDR5 (307.2\,GB/s)} \\[3pt]
-\tabheadrule
-\tabstripeRow
-AVX-512 FP32 & 6.8\,TFLOP/s & 6.8\,FLOP/byte & 22\,FLOP/byte \\[3pt]
-
-\tabrowsep
-\tabplainRow
-AMX BF16 & 108.9\,TFLOP/s & 109\,FLOP/byte & 355\,FLOP/byte \\[3pt]
-
-\tabrowsep
-\tabstripeRow
-AMX INT8 & 217.9\,TOP/s & 218\,OP/byte & 709\,OP/byte \\[3pt]
-\tabbottomrule
-\end{tabularx}
-\caption{Nominal ridge points of one Max 9480 socket, from the peaks in
-\tabref{tab:xeon-max-peaks}.  Integer paths use operations rather than
-FLOP.  \secref{sec:measured-projections} gives the corresponding
-empirical AMX ridge points.}
-\label{tab:nominal-ridge}
-\end{table}
-
-Under the weight-only assumptions, single-sequence BF16 decode has an
-intensity of about one FLOP per byte, two orders of magnitude left of
-the nominal AMX ridge on either tier; even 32 evaluated sequences remain
-left of it on HBM.  This suggests a bandwidth constraint for these dense
-products if the assumed main-memory traffic occurs, rather than proving
-the bottleneck of every serving configuration.  Attention additionally
-accesses KV histories, generally distinct across sequences, with reuse
-depending on heads, sharing and tiling.  Prefill of a few hundred positions
-evaluated together can approach or cross the nominal AMX ridge in this
-estimate.  Actual phase intensity requires the measured traffic and
-kernel execution path.
 
 \subsection{What fits where}
 \label{sec:platform-capacity}
 
-Capacity decides which tier can hold a model at all.
-\tabref{tab:model-capacity} gives the weight footprint of two
-representative model sizes with the Llama~3.1 architecture, 8 and 70
-billion parameters~\cite{grattafiori2024llama3}, at three precisions,
-against the HBM available at the three levels of locality: one tile under
-SNC4 (16\,GB), one socket (64\,GB) and one node (128\,GB).
+\tabref{tab:model-capacity} gives the weight footprints of Llama~3.1
+models of 8.03 and 70.55 billion parameters~\cite{grattafiori2024llama3}
+% TODO(A4-cite): exact parameter counts need a source (HF config).
+
+in BF16 and in two llama.cpp quantisation formats, Q8\_0 at 8.5 and
+Q4\_K\_M at 4.89 bits per weight, scales included~\cite{llamacpp2026},
+against the HBM of one SNC4 tile (16\,GiB), one socket (64\,GiB) and one
+node (128\,GiB).
 
 \begin{table}[htbp]
 \centering
 \small
 \tabsetup
-\begin{tabularx}{\textwidth}{P{2.2cm}P{2.6cm}P{2.0cm}Y}
+\begin{tabularx}{\textwidth}{P{1.5cm}P{3.0cm}P{2.0cm}Y}
 \headrow
-\headcell{Model} & \headcell{Weight precision} & \headcell{Weights} &
+\headcell{Model} & \headcell{Weight format} & \headcell{Weights} &
 \headcell{Smallest HBM domain that holds them} \\[3pt]
 \tabheadrule
 \tabstripeRow
@@ -94,49 +32,64 @@ SNC4 (16\,GB), one socket (64\,GB) and one node (128\,GB).
 
 \tabrowsep
 \tabplainRow
-8B & INT8 & 8.0\,GB & One tile \\[3pt]
+8B & Q8\_0 (8.5 bits/weight) & 8.5\,GB & One tile \\[3pt]
 
 \tabrowsep
 \tabstripeRow
-8B & 4-bit (4.8\,bits/weight) & 4.9\,GB & One tile \\[3pt]
+8B & Q4\_K\_M (4.89 bits/weight) & 4.9\,GB & One tile \\[3pt]
 
 \tabrowsep
 \tabplainRow
-70B & BF16 & 141\,GB & None; exceeds the node's 128\,GB \\[3pt]
+70B & BF16 & 141\,GB & None; exceeds the node's 128\,GiB (137\,GB) \\[3pt]
 
 \tabrowsep
 \tabstripeRow
-70B & INT8 & 70.6\,GB & Both sockets, split between them \\[3pt]
+70B & Q8\_0 (8.5 bits/weight) & 75.0\,GB & Both sockets, split between them \\[3pt]
 
 \tabrowsep
 \tabplainRow
-70B & 4-bit (4.8\,bits/weight) & 42.5\,GB & One socket \\[3pt]
+70B & Q4\_K\_M (4.89 bits/weight) & 43.1\,GB & One socket \\[3pt]
 \tabbottomrule
 \end{tabularx}
-\caption{Weight footprints of representative model sizes against HBM
-capacity.  The 4-bit row uses the effective size of common 4-bit GGUF
-formats, including their scale factors~\cite{llamacpp2026}.  Usable
-capacity is lower than nominal: in HBM-only mode the operating system
-shares it, and KV cache and runtime buffers compete for it in every
-mode.}
+\caption{Weight footprints (GB, \(10^9\) bytes) against HBM capacity (GiB).
+Usable capacity is lower than nominal: in HBM-only mode the operating
+system shares it, and KV cache and runtime buffers compete for it in
+every mode.}
 \label{tab:model-capacity}
 \end{table}
 
-The KV cache adds a second, workload-dependent footprint.  With grouped-query
-attention, eight KV heads of dimension 128 and BF16 entries, one token
-occupies \(2 \times 32 \times 8 \times 128 \times 2\)\,bytes, or 128\,KiB,
-in the 8B model's 32 layers, and 320\,KiB in the 70B model's 80 layers.  A
-single 32k-token context therefore needs 4\,GiB and 10\,GiB respectively,
-and sixteen concurrent 8k-token contexts need 16\,GiB and 40\,GiB.  An 8B
-model in BF16 plus such a batch already fills half of a socket's HBM; a
-70B model in 4-bit precision plus the same batch does not fit in it.  This
-is the regime in which deciding what goes in HBM, weights or KV, becomes
-a real choice rather than a formality.
+The KV cache adds a workload-dependent footprint
+(\eqnref{eq:kv-live-payload}).  With eight KV heads of dimension 128 and
+BF16 entries, one token occupies 128\,KiB in the 8B model's 32 layers
+and 320\,KiB in the 70B model's 80 layers.  A 32k-token context therefore
+needs 4\,GiB and 10\,GiB, and sixteen 8k-token contexts need 16\,GiB and
+40\,GiB.  The 8B model in BF16 (15.0\,GiB) plus sixteen such contexts
+takes about 31\,GiB, half a socket's HBM; the 70B model in Q4\_K\_M
+(40.2\,GiB) plus the same contexts needs about 80\,GiB and fits only
+across both sockets.
 
-\subsection{Upper bounds on decode throughput}
+\subsection{Ridges and decode bounds}
 \label{sec:platform-token-bounds}
 
-For single-sequence decode, let \(D_W\) and \(D_{\mathrm{KV}}\) be
+\tabref{tab:token-bounds} gives the ridge of each AMX path against each
+tier (\secref{sec:roofline}) and the decode bound that each tier's
+bandwidth implies, with nominal values in brackets.  Measured ridges use
+the counted rates of \tabref{tab:flat-memory-references} and the
+register-only tile ceilings of \secref{sec:measured-projections}.
+The weight-only estimate of \secref{sec:reuse-traffic}, \(2m/s_W\),
+gives about \(m\) FLOP/byte for BF16 weights and \(2m\) operations per
+byte for INT8, where \(m\) is the number of evaluated positions: one per
+sequence in a decode batch, or the prompt positions evaluated together
+in prefill.  Single-sequence decode is therefore two orders of magnitude
+left of every ridge.  In the
+measured projections, BF16 crosses the HBM ridge at \(M=512\) and the DDR
+ridge at \(M=1024\); INT8 crosses the HBM ridge at \(M=256\) and does
+not cross the DDR ridge up to \(M=4096\).  Crossing is not
+compute-bound execution: oneDNN reaches 35\% and 31\% of the tile
+ceiling at \(M=4096\).  Attention additionally reads KV histories, generally distinct across
+sequences.
+
+For single-sequence decode, let \(D_W\) and \(D_{\mathrm{KV}}\) be the
 main-memory bytes read per evaluated position for weights and KV state.
 If both use the same memory boundary with bandwidth ceiling \(B\),
 neglecting other traffic gives the conditional bound
@@ -149,67 +102,103 @@ neglecting other traffic gives the conditional bound
 bandwidth divided by weight and KV read traffic per evaluated position.
 Payload size is not automatically equal to this traffic.}
 
-\tabref{tab:token-bounds} additionally assumes \(D_W\approx M_W\), a
-full weight representation fetch per position, and neglects KV traffic
-for a short context.  Cache reuse, embedding lookups and representation
-details can invalidate this approximation.  Under these assumptions,
-replacing the DDR5 ceiling with the HBM ceiling changes the estimate by
-their nominal ratio, about 3.3; this is not a demonstrated placement gain.
-Data split across tiers requires separate traffic and path accounting.
-Sustainable bandwidth is lower than the interface peaks, and the runtime
-may achieve only part of it; measurements establish that utilization.
+The table takes \(D_W\approx M_W\), one full weight fetch per position,
+and neglects KV traffic for a short context.  Cache reuse, embedding
+lookups and format details can invalidate this.  The HBM bound exceeds
+the DDR bound by the measured ratio, about 2.1 rather than the nominal
+3.3, and this is not a demonstrated placement gain: the oneDNN \(M=1\)
+projections gained only \(1.43\times\) and \(1.51\times\) from HBM.
+Splitting a model across both sockets can at most double a bound, if
+each reads its half locally.  Measurements establish the utilisation a
+runtime achieves.
 
 \begin{table}[htbp]
 \centering
 \small
 \tabsetup
-\begin{tabularx}{\textwidth}{P{3.6cm}P{2.2cm}YY}
+\begin{tabularx}{\textwidth}{P{4.4cm}P{1.8cm}YY}
 \headrow
-\headcell{Model and precision} & \headcell{Weights} &
-\headcell{Ceiling from HBM (1\,TB/s)} &
-\headcell{Ceiling from DDR5 (307.2\,GB/s)} \\[3pt]
+\headcell{Per socket} & \headcell{Weights} &
+\headcell{HBM [nominal]} & \headcell{DDR5 [nominal]} \\[3pt]
 \tabheadrule
 \tabstripeRow
-8B, BF16 & 16.1\,GB & 62\,tokens/s & 19\,tokens/s \\[3pt]
+Read ceiling (GB/s) & & 553 [1{,}000] & 261 [307.2] \\[3pt]
 
 \tabrowsep
 \tabplainRow
-8B, 4-bit & 4.9\,GB & 203\,tokens/s & 62\,tokens/s \\[3pt]
+BF16 ridge (FLOP/byte) & & 204 [109] & 432 [355] \\[3pt]
 
 \tabrowsep
 \tabstripeRow
-70B, 4-bit & 42.5\,GB & 24\,tokens/s & 7.2\,tokens/s \\[3pt]
+INT8 ridge (op/byte) & & 409 [218] & 864 [709] \\[3pt]
 
 \tabrowsep
 \tabplainRow
-70B, INT8 & 70.6\,GB & Does not fit one socket & 4.4\,tokens/s \\[3pt]
+Decode bound, 8B BF16 (tokens/s) & 16.1\,GB & 34 [62] & 16 [19] \\[3pt]
+
+\tabrowsep
+\tabstripeRow
+8B Q4\_K\_M & 4.9\,GB & 113 [204] & 53 [63] \\[3pt]
+
+\tabrowsep
+\tabplainRow
+70B Q4\_K\_M & 43.1\,GB & 13 [23] & 6.1 [7.1] \\[3pt]
+
+\tabrowsep
+\tabstripeRow
+70B Q8\_0 & 75.0\,GB & Does not fit one socket & 3.5 [4.1] \\[3pt]
 \tabbottomrule
 \end{tabularx}
-\caption{Nominal single-socket upper bounds on the decode rate of one
-sequence, from \eqnref{eq:token-bound} assuming one full weight
-representation fetch per position and neglecting KV and other traffic.
-Splitting a model across both sockets can at most double a bound, and
-only if each socket reads its half locally.}
+\caption{Measured ceilings, ridges and decode bounds of one Max 9480
+socket, with nominal values from \tabref{tab:xeon-max-peaks} in
+brackets.  Ridges divide the tile ceiling by the read ceiling (integer
+paths in operations).  Bounds use \eqnref{eq:token-bound} with
+\(D_W=M_W\) and \(D_{\mathrm{KV}}=0\), treating payload bytes as counted.}
 \label{tab:token-bounds}
 \end{table}
 
-\subsection{Concurrency needed to reach the bandwidth}
-\label{sec:platform-concurrency}
+\subsection{Measured platform limits}
+\label{sec:measured-limits}
 
-Little's law (\eqnref{eq:little}) converts these bandwidths into a
-demand on the cores.  An optimistic lower bound follows from the idle
-latencies Ibeid et al.\ measured on a Xeon Max
-9470C, 134.9\,ns for HBM and 112.9\,ns for DDR5~\cite{ibeid2025aurora}.
-Sustaining the nominal 1\,TB/s of HBM against 134.9\,ns requires about
-135\,KB in flight, some 2{,}100 cache lines, or 38 per core across 56
-cores.  Sustaining DDR5's 307.2\,GB/s against 112.9\,ns requires about
-540 lines, or 10 per core.  Under load the latencies grow and so do both
-requirements.
+\begin{table}[htbp]
+\centering
+\small
+\tabsetup
+\begin{tabularx}{\textwidth}{P{5.2cm}YY}
+\headrow
+\headcell{Measured limit} & \headcell{HBM} & \headcell{DDR5} \\[3pt]
+\tabheadrule
+\tabstripeRow
+Idle / loaded latency (ns) & 139 / 209 & 116 / 373 \\[3pt]
 
-Thirty-eight outstanding lines per core exceeds the 16 L1 fill
-buffers of a Golden Cove core and approaches the 48 misses it can
-track in total (\secref{sec:xeon-max-cores}).  The number of active cores
-and the regularity of their accesses therefore matter when estimating
-how much of the nominal bandwidth a workload can use.
-\secref{sec:measured-memory} measures both the scaling of a regular
-read stream and the latency of a dependent load under that traffic.
+\tabrowsep
+\tabplainRow
+Local / remote read (GB/s) & 539 / 46.5 & \\[3pt]
+
+\tabrowsep
+\tabstripeRow
+Two sockets, local / interleaved (GB/s) & 1{,}159 / 254 & \\[3pt]
+
+\tabrowsep
+\tabplainRow
+Node aggregate, 42 HBM + 14 DDR vs 56 HBM cores per socket (GB/s) &
+  \multicolumn{2}{c}{1{,}187 against 1{,}164} \\[3pt]
+
+\tabrowsep
+\tabstripeRow
+Cache-mode hit at 8 / 16 / 64 / 128\,GiB &
+  \multicolumn{2}{c}{92\% / 85\% / 45\% / 12\%} \\[3pt]
+\tabbottomrule
+\end{tabularx}
+\caption{Measured platform limits beyond the read ceilings and ridges of
+\tabref{tab:token-bounds} (\secref{sec:measured-memory}).  The
+local/remote and two-socket rows are useful read rates.}
+\label{tab:measured-limits}
+\end{table}
+
+Per socket, HBM streams about 553\,GB/s and DDR 261\,GB/s in counted
+bytes, a ratio of 2.1 rather than the nominal 3.3.  In these streaming
+measurements, replacing HBM readers by DDR readers within 56 cores per
+socket raised the node aggregate by only about 2\%, and Cache-mode hits
+fall from about 85\% at 16\,GiB to 12\% at 128\,GiB.  These measured
+limits are summarised for reference.

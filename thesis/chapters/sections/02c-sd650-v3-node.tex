@@ -1,28 +1,3 @@
-%======================================================================
-%  The node: Lenovo ThinkSystem SD650 V3
-%======================================================================
-
-\section{The SD650 V3 node}
-\label{sec:sd650-node}
-
-The processors are housed in Lenovo ThinkSystem SD650~V3 trays.  Each
-tray carries two independent dual-socket nodes, six trays share a 6U
-DW612S enclosure, and the unit that Slurm allocates is one
-node~\cite{lp1603}.  The HBM sits inside each processor package, which
-is why its capacity is fixed per socket.
-
-The node is cooled by direct water cooling, without fans.  This supports
-sustained all-core load in a dense enclosure, but it does not fix the
-clock frequency: the package power limit and the frequency reductions
-for vector and matrix code still apply (\secref{sec:xeon-max-peaks}).
-Frequency is therefore recorded during every measurement rather than
-assumed.
-
-The node's finer power meters are administrative interfaces on
-CRESCO8~\cite{lp1603}.  On an allocated node, RAPL energy counters and
-model-specific registers were readable only by root, so the only energy
-measurement available to users is Slurm's IPMI accounting of whole-node
-energy, sampled every 60 seconds (\tabref{tab:cresco8-manifest}).  It
-cannot separate processor from memory power or resolve an inference
-phase shorter than a minute, so energy per token is outside the scope of
-the measurements unless the administrators grant RAPL access.
+% Merged into 03-cresco8-cluster.tex (section "Platform configuration") during
+% the A2 revision; the node, cooling and power text now lives there.  This file
+% is intentionally empty and is no longer \input.
