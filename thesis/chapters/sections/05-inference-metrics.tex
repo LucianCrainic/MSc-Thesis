@@ -6,82 +6,45 @@
 \label{sec:metrics}
 
 Latency describes waiting and output pace; throughput describes a
-processing rate.  \tabref{tab:inference-metrics} defines the loading,
-phase and request measurements used to interpret inference~\cite{agrawal2025evaluating}.
-Each of them depends on where its timing boundaries are placed.
-
-\unsure[inline,size=\normalsize]{\textbf{REVIEW (BG-1e):} The definitions of
-TTFT and TPOT are supported by Sec.~2.2 of \texttt{agrawal2025evaluating}
-(checked in full text). That paper names the per-token interval
-\emph{time between tokens} (TBT), not ITL, and does not define model loading
-time or the throughput rows of the table. \texttt{vllm2026} (documentation
-root URL) is kept only for the vLLM-specific streaming remark in the TPOT
-paragraph. Confirm the ITL naming and consider a version-pinned vLLM
-metrics page.}
-
-Results depend on model, precision, prompt and output lengths,
-concurrency, execution-batch limits and scheduling.  More concurrency can
-improve aggregate throughput while increasing waiting.  The median
-describes typical latency; the 95th percentile (p95) is the value at or
-below which 95\% of observations fall, and the observation unit (requests, per-request
-averages or token intervals) changes what these values describe.  Memory
-footprint and hardware activity help explain results.
+processing rate.  \tabref{tab:inference-metrics} defines the measurements
+used to interpret inference.  Each depends on where its timing boundaries
+are placed, and the first three follow Agrawal et al.~\cite{agrawal2025evaluating}.
 
 \begin{table}[htbp]
 \centering
 \small
 \tabsetup
-\begin{tabularx}{\textwidth}{P{2.7cm}P{1.6cm}Y}
+\begin{tabularx}{\textwidth}{P{3.1cm}P{1.6cm}Y}
 \headrow
 \headcell{Metric} & \headcell{Unit} & \headcell{Meaning} \\[3pt]
 \tabheadrule
 \tabstripeRow
-Model loading time
+Time to first token (TTFT)~\cite{agrawal2025evaluating}
   & ms or s
-  & Time from starting model preparation to a declared ready state;
-    page population, conversion and packing may or may not be included. \\[3pt]
+  & Time from the declared request start to the first output token. \\[3pt]
 \tabrowsep
 \tabplainRow
-Time to first token (TTFT)
-  & ms or s
-  & Time from the declared request start to the first output token.
-    Describes the wait before generation becomes visible. \\[3pt]
+Time per output token (TPOT)~\cite{agrawal2025evaluating}
+  & ms/token
+  & Mean time per output token after the first, within one request. \\[3pt]
 \tabrowsep
 \tabstripeRow
-Inter-token latency (ITL)
+Time between tokens (TBT)~\cite{agrawal2025evaluating}; alias ITL
   & ms
-  & Time between successive output tokens.  Describes the pace and
+  & Interval between successive output tokens, describing the pace and
     variability of generation. \\[3pt]
 \tabrowsep
 \tabplainRow
-Time per output token (TPOT)
-  & ms/token
-  & Mean time per output token after the first, within one request.
-    Summarises the generation interval. \\[3pt]
-\tabrowsep
-\tabstripeRow
-End-to-end latency
+End-to-end latency (defined here)
   & ms or s
-  & Time from the declared request start to its completion.
-    Describes the wait for the full response. \\[3pt]
-\tabrowsep
-\tabplainRow
-Prefill throughput
-  & tokens/s
-  & Prompt tokens processed per second of prompt evaluation, using a
-    direct phase timer. \\[3pt]
+  & Time from the declared request start to its completion. \\[3pt]
 \tabrowsep
 \tabstripeRow
-Decode throughput
+Prefill and output (decode) throughput (defined here)
   & tokens/s
-  & Evaluated positions per second of decode evaluation, using a
-    direct phase timer. \\[3pt]
-\tabrowsep
-\tabplainRow
-Output throughput
-  & tokens/s
-  & Generated tokens per second over a stated interval, for one
-    sequence or aggregated across requests. \\[3pt]
+  & Prompt tokens processed per second of prompt evaluation; emitted
+    tokens per second of decode evaluation.  Both use direct phase
+    timers. \\[3pt]
 \tabbottomrule
 \end{tabularx}
 \caption{Common inference performance metrics.  Smaller latency and
@@ -90,43 +53,21 @@ comparable workloads.}
 \label{tab:inference-metrics}
 \end{table}
 
-For a request producing \(O>1\) tokens, let \(t_1\) and \(t_O\)
-be the times of the first and last output tokens.  Then
-
+For a request producing \(O>1\) tokens, with \(t_1\) and \(t_O\) the times
+of the first and last output tokens, TPOT is
 \begin{equation}
 \label{eq:tpot}
   T_{\mathrm{TPOT}} = \frac{t_O-t_1}{O-1}.
 \end{equation}
-\eqcaption{Mean generation time per output token, excluding the first.}
-
-With one token per emission event, TPOT averages a request's ITL
-intervals; streamed chunks instead measure delivery of several tokens~\cite{vllm2026}.
-TPOT is undefined for one-token responses.  Its reciprocal is the
-per-request generation rate, which differs from aggregate throughput.
+\eqcaption{Mean generation time per output token, excluding the first.
+It is undefined for one-token responses.}
+TPOT therefore averages a request's TBT intervals.
 
 TTFT can include queueing, input preparation, prefill and delivery,
-according to the declared client or engine boundary~\cite{agrawal2025evaluating}.
-Direct phase timers differ in whether scheduling, sampling and
-synchronisation fall inside the measured interval.  Decode throughput
-counts evaluated positions, whereas output throughput counts emitted
-tokens, the first of which comes from the prefill logits.  Loading and
-warm-up, with their page faults and initial allocations, differ from
-steady-state inference, and aggregate throughput depends on how they,
-unfinished requests and interval endpoints are treated.  Client and
-engine timestamps are comparable only when their boundaries match.
-
-\info[inline,size=\normalsize]{\textbf{NOTE (BG-2):} Reporting rules removed
-or recast as description in this section, with appendix coverage:
-(i)~timing boundaries stated explicitly, and client and engine timestamps
-using consistent boundaries: partly covered (``Telemetry'' row:
-``measurement boundaries''); (ii)~stating workload parameters (model,
-precision, lengths, concurrency, batch limits, scheduling): not covered
-except for the command line in the ``Software'' row; (iii)~stating the
-observation unit of percentiles: not covered; (iv)~reporting model
-loading and warm-up separately from steady-state inference: not covered
-(``I/O'' row records only how the model file was loaded); (v)~stating
-whether phase timers include scheduling, sampling and synchronisation: not
-covered; (vi)~evaluating numerical quality when the representation
-changes, deleted as BG-4a: not covered.  Also dropped under BG-4f: the
-millisecond form of the TPOT reciprocal and the remark that serving rate
-can be reported in completed requests/s.}
+according to the declared client or engine boundary.  Depending on where
+their boundaries are placed, phase timers may also include non-kernel
+runtime overhead such as scheduling, sampling and synchronisation, which an
+operation count does not reflect.  Output throughput counts emitted
+tokens, the first of which comes from the prefill logits.  Loading
+and warm-up differ from steady-state inference.  Medians and 95th
+percentiles describe different things according to the observation unit.

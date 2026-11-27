@@ -1,97 +1,48 @@
 \section{Model weights: representation, loading and use}
 \label{sec:model-weights}
 
-\subsection{Parameters and activations}
-
-\textbf{Model weights} are learned numerical tensors: arrays with shapes
-and element types that specify the model's transformations.  They
-include embedding tables, attention projection matrices, feed-forward
-matrices, learned normalisation coefficients, and the output projection.
-Some architectures tie the embedding and output tensors, so two uses need
-not imply two independent allocations.  Ordinary inference uses the
-trained parameters without updating them; no training gradients or
-optimiser state are required for that computation.
-
-A linear operation makes the distinction precise:
-\begin{equation}
-\label{eq:weights-activations}
- Y=XW,\qquad
- X\in\mathbb{R}^{m\times d_{\mathrm{in}}},\quad
- W\in\mathbb{R}^{d_{\mathrm{in}}\times d_{\mathrm{out}}},\quad
- Y\in\mathbb{R}^{m\times d_{\mathrm{out}}}.
-\end{equation}
-\eqcaption{A learned matrix \(W\) transforms \(m\) input activation
-vectors into \(m\) new activation vectors.  Biases are omitted.}
-
-Here \(W\) is persistent model data, whereas \(X\) and \(Y\) depend on
-the positions being evaluated.  The same \(W\) can serve many positions
-and many requests.  In attention, \(W_K\) and \(W_V\) are weights;
-\(K=XW_K\) and \(V=XW_V\) are computed values.  Retaining these values
-as KV state does not create additional trained parameters.  This
-separation explains why the weight payload is principally a property of
-the model and its representation, while KV payload also depends on the
-workload's histories.
+\textbf{Model weights} are learned tensors: embedding tables, attention and
+feed-forward matrices, normalisation coefficients and the output
+projection.  Inference reads them without updating them, so no gradients
+or optimiser state are needed; tied embedding and output tensors can share
+one allocation.  A parameter count is not a file size, a process footprint
+or an amount of memory traffic.
 
 \subsection{From model files to runtime tensors}
 
-A checkpoint or inference model file stores serialised tensors and
-metadata describing such properties as names, shapes and numerical
-representations; large models can be split across several files.
-Kernels, however, need addressable tensors in the process's memory
-space.  One loading path reads tensor data and copies it into allocated
-buffers.  Another maps the file into the virtual address space:
-\textbf{memory mapping} establishes an addressable range without
-necessarily populating its physical pages, which accesses then fault in
-on demand.  PyTorch's checkpoint loading, for example, supports both
-mapped loading and copying into a model's parameter allocations; these
-are alternatives, not a universal loading sequence~\cite{pytorchloading2026}.
+A checkpoint stores serialised tensors with metadata (names, shapes,
+types), possibly across several files.  Loading either copies the tensors
+into allocated buffers or memory-maps the file; PyTorch's checkpoint
+loading supports both~\cite{pytorchloading2026}.  \textbf{Memory mapping}
+establishes an address range without necessarily populating physical
+pages, which fault in on demand.  Preparation can
+also convert types or pack matrices into a kernel-friendly layout, so a
+loader's peak memory can exceed the final payload.  Page placement depends
+on the allocation type, page-fault behaviour, memory policy
+(\secref{sec:cpu-memory-systems}) and loading path.
 
-Preparation can also convert element types or \textbf{pack} matrices
-into a layout suited to a kernel, which need not change the represented
-values or their precision.  Temporary buffers or a retained additional
-representation can make a loader's peak memory exceed the final tensor
-payload.  Where the resulting pages reside depends on the allocation
-type, page-fault behaviour and memory policy, as well as on the loading
-path; the thread that prepares a tensor and the threads that later read
-it may run in different locality domains (\secref{sec:cpu-memory-systems}).
+Once prepared, weights stay available across requests but not in CPU
+caches: each kernel fetches its operands through the cache hierarchy, so a
+large working set causes repeated main-memory traffic.  Not every
+parameter is read at every step: an embedding lookup touches only the
+rows for the token IDs, and sparse or conditionally activated
+architectures use subsets of their parameters.  Model size is therefore
+not the exact bytes read per generation step.
 
-\subsection{Repeated use and numerical representation}
+\subsection{Numerical representation}
 
-Once prepared, weights can remain available across requests, but not
-permanently in CPU caches.  Each kernel fetches its operands through the
-cache hierarchy, so a large weight working set can require repeated
-main-memory traffic across layer evaluations and generation steps.
-Model loading is a one-off preparation, whereas operand fetching is part
-of ongoing computation.
-
-Access behaviour also depends on the operation.  A dense matrix product
-uses its matrix entries across the evaluated activation rows.  An
-embedding lookup selects rows for particular token IDs and does not
-necessarily read the whole embedding table.  Sparse or conditionally
-activated architectures can use subsets of their parameters.  It is
-therefore unsafe to equate the full model size with the exact bytes read
-on every generation step.
-
-FP32 stores four bytes per scalar; FP16 and BF16 store two, with
-different distributions of exponent and significand bits.  Quantisation
-represents values with fewer bits and uses associated information, such
-as scale factors and sometimes zero points, to interpret groups of
-values.  A nominal four-bit weight payload is half a byte per parameter,
-but its format also stores metadata and may add padding.  Not all
-tensors must use the same type.  Kernels may compute directly on a
-compressed representation or reconstruct values as part of execution;
-the accumulation type can differ from the stored type.  Storage savings
-therefore do not by themselves establish either arithmetic speed or
-numerical quality.
-
-\info[inline,size=\normalsize]{\textbf{NOTE (BG-1f):} Removed the
-citation \texttt{llamacppproject2026} from the sentence above, since it is
-a logical caveat that a repository cannot support. Which llama.cpp entry is
-canonical (\texttt{llamacppproject2026} or \texttt{llamacpp2026}) is still
-an open author decision (OQ-3).}
-
-A parameter count describes how many learned scalar values a model has,
-not its file size, process memory footprint, or inference traffic.  The
-next sections identify the other data retained by inference, before
-\secref{sec:memory-requirements} combines their capacity estimates.
+Weights are stored as FP32, FP16 or BF16 scalars, or quantised to fewer
+bits with scale factors and sometimes zero points that interpret groups of
+values.  A nominal 4-bit payload is half a byte per parameter, but the
+format also stores metadata and may add padding.  The effective rates of
+the \lcpp{} block formats are 8.5~bits per weight (bpw) for Q8\_0 and
+4.89~bpw for Q4\_K\_M~\cite{llamacpp2026}; the thesis uses these figures
+rather than the nominal 8 and 4 bits.  Weights, activations and KV
+storage may use different types, and the accumulation type can differ
+again: quantised weights can coexist with BF16 activations and a
+different KV type.  Kernels may compute on the compressed representation
+or reconstruct values during execution.  Lower storage precision changes
+the capacity and traffic models, while supported instructions and
+conversion costs determine its execution consequences; storage savings
+alone establish neither arithmetic speed nor numerical quality.
 \FloatBarrier

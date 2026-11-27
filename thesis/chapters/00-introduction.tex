@@ -4,78 +4,51 @@
 \section{Motivation}
 
 Large language models (LLMs) generate text by repeatedly evaluating a
-trained model on a growing sequence of tokens.  The model's learned
-parameters remain available across requests, while the keys and values
-retained for attention, the key--value (KV) state, grow with the
-histories of the sequences being processed.  Temporary results and runtime workspaces add further
-demands.  Model size alone consequently does not describe the memory
-required to serve a workload (\secref{sec:memory-requirements}).
+trained model on a growing sequence of tokens.  The model's parameters
+persist across requests, whereas the keys and values retained for
+attention, the key--value (KV) state, grow with the histories of the
+sequences being processed, and runtime workspaces add further demand.
+Model size alone therefore does not describe the memory required to
+serve a workload (\secref{sec:memory-requirements}).
 
-CPUs are a relevant setting for studying these demands.  They support
-larger memory sizes than most GPUs, and recent processors add dedicated
-matrix accelerators and combine DDR with high-bandwidth memory (HBM).
-Their inference performance depends on the numerical representation of
-the model, the kernels that execute it, the available parallelism, and
-the memory system supplying their operands~\cite{na2024llmcpu}.  The
-parameter counts of LLMs demand large memory capacity and high memory
-bandwidth, and CPU runtimes address them with weight-only quantisation
-and optimised kernels~\cite{shen2023efficientcpu}.
+Low-batch decoding reuses little of each weight it reads.  If the
+weights are read from main memory once per generated token, the token
+rate is bounded by the bytes read per step divided by the available
+memory bandwidth rather than by arithmetic throughput
+(\secref{sec:reuse-traffic}, \secref{sec:platform-token-bounds}).  CPU
+runtimes reduce this memory demand with weight-only quantisation and
+optimised kernels~\cite{shen2023efficientcpu}.  Recent CPUs also add
+matrix accelerators and combine DDR with high-bandwidth memory (HBM).  On
+the Xeon CPU Max, HBM may be exposed as separately addressable memory or
+used as a hardware-managed cache for DDR~\cite{intelmaxoverview}.
 
-Memory bandwidth matters because low-batch decoding reuses little of
-each weight it reads.  If the weights are fetched from main memory once
-per generated token, the token rate is bounded by the bytes read per
-step divided by the available bandwidth, not by arithmetic throughput
-(\secref{sec:roofline}, \secref{sec:platform-token-bounds}).  A
-processor can have considerable arithmetic capability while an
-application spends much of its time waiting for data.  Conversely,
-increasing memory bandwidth is useful only when the computation can
-exploit it.
+On the Xeon CPU Max 9480 nodes of CRESCO8, the measured ceilings
+already show a tension.  Per socket, HBM sustained 553\,GB/s against
+261\,GB/s for DDR5, counted at the memory controllers, a ratio of about
+2.1.  HBM reached about 55\% of its quoted 1\,TB/s and DDR5 about 85\%
+of its nominal 307.2\,GB/s (\tabref{tab:flat-memory-references}).  For a decode-shaped
+projection with \(M=1\), HBM raised throughput over DDR by only
+\(1.43\times\) (BF16) and \(1.51\times\) (INT8)
+(\secref{sec:measured-projections}).  Capacity pulls the other way:
+each socket has 64\,GiB of HBM against 512\,GiB of DDR5
+(\secref{sec:xeon-max-platform}).  The KV state grows with context
+length and concurrency, so weights and KV state compete for the smaller
+tier.  As an example, a 70B-parameter model in 4-bit precision fits in
+the HBM of one socket alone, but not together with sixteen concurrent
+8k-token contexts (\secref{sec:platform-capacity}).
 
-Systems combining HBM and conventional DDR memory make this
-relationship particularly important, and they create a tension.  They
-provide memory resources with different bandwidth, capacity and
-locality characteristics.  Depending on the hardware configuration, HBM
-may be exposed as separately addressable memory or used as a
-hardware-managed cache for DDR~\cite{intelmaxoverview}.  On the Xeon
-CPU Max of the CRESCO8 cluster, the nominal bandwidth of one socket is
-1\,TB/s from HBM against 307.2\,GB/s from DDR5, a ratio of about 3.3
-(\tabref{tab:token-bounds}), but the HBM holds 64\,GB against 512\,GB of
-DDR5 (\secref{sec:xeon-max-platform}).  The KV state grows with context
-length and concurrency, so weights and KV compete for the smaller tier;
-a 70B-parameter model in 4-bit precision fits in the HBM of one socket
-alone, but not together with sixteen concurrent 8k-token contexts
-(\secref{sec:platform-capacity}).
-
-Whether the higher bandwidth is realised for inference, and how it
-should be shared between weights and KV state, is therefore not settled
-by nominal figures.  Studies of the Xeon CPU Max have examined
-bandwidth-bound high-performance computing (HPC)
-applications~\cite{reguly2023xeonmax} and the effect of its memory and
-clustering modes on HPC applications~\cite{ibeid2025aurora}.  Work on tiered memory for LLM
-inference chooses where tensors are stored across GPU, CPU memory and
-disk~\cite{sheng2023flexgen}, and formulates the placement of KV state
-across HBM and off-package DRAM, deriving an upper bound that suggests
-room for runtime optimisation~\cite{fang2025kvplacement}.
-How the hardware modes and the software placement of weights and KV
-state affect inference latency and throughput on a CPU with both memory
-types is the question this thesis addresses
-(\secref{sec:intro-objective}).
-
-\info[inline,size=\normalsize]{\textbf{NOTE (INT-2):} The motivation was
-rewritten as a causal argument.  Removed: ``Providing useful inference
-performance therefore requires both numerical computation and timely
-access to substantial amounts of data''; ``Understanding the benefit of
-such systems requires considering both the data retained by inference
-and the traffic generated while using it''.  Preserved: the weights,
-attention-state and workspace distinction, the pair of sentences on
-arithmetic capability and bandwidth, and the Flat/Cache sentence.  All
-numbers are taken from the platform chapter.  The citations for
-\texttt{reguly2023xeonmax}, \texttt{ibeid2025aurora},
-\texttt{sheng2023flexgen}, \texttt{fang2025kvplacement} and
-\texttt{shen2023efficientcpu} were checked against their arXiv or
-proceedings abstracts only, not the full texts; \texttt{na2024llmcpu}
-was checked against the abstract of the local PDF.  The unsupported
-claim that CPU nodes are widely available in HPC centres was dropped.}
+Prior work addresses parts of this problem.  Na et al.\ studied AMX with
+BF16, core count, batch size and the memory and clustering modes for LLM
+inference on a Xeon Max 9468~\cite{na2024llmcpu}.  Other studies of the
+Xeon CPU Max examined bandwidth-bound high-performance computing (HPC)
+applications~\cite{reguly2023xeonmax} and the effect of its modes on
+them~\cite{ibeid2025aurora}.  Work on tiered memory for LLM inference
+chooses where tensors reside across GPU, CPU memory and
+disk~\cite{sheng2023flexgen}, and a simulation study formulates the
+placement of KV state across HBM and off-package DRAM, deriving an upper
+bound~\cite{fang2025kvplacement}.  This leaves open how the hardware
+modes and the placement of weights and KV state affect inference
+latency and throughput on a CPU with both memory types.
 
 \section{Objective and scope}
 \label{sec:intro-objective}
@@ -83,16 +56,6 @@ claim that CPU nodes are widely available in HPC centres was dropped.}
 This thesis investigates the memory requirements and performance of
 CPU-based LLM inference on systems combining HBM and DDR, considering
 the storage and access behaviour of model weights and KV state.
-
-The central problem is the relationship between inference execution and
-the memory resources available within a compute node.  Weights and
-cached keys and values have different origins, lifetimes and access
-patterns.  The former encode the trained model; the latter retain
-information computed for a sequence's attention history.  Capacity,
-data movement and performance therefore depend on both, alongside
-runtime buffers.  Prompt length, generation length,
-concurrency and execution batching can change this balance even when
-the model remains fixed.
 
 \subsection*{Research questions}
 

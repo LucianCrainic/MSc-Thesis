@@ -1,18 +1,15 @@
 \chapter{Background}
 \label{chap:theoretical-background}
 
-This chapter connects transformer computation to the data that a CPU
-inference engine stores and accesses.  It distinguishes learned model
-weights from input-dependent activations and retained attention state,
-then explains how execution and the memory hierarchy determine capacity
-requirements and performance.  Linear algebra and basic computer
-architecture are assumed; specialist knowledge of machine learning or
-high-performance computing is not required.
+This chapter follows one thread: the payload a model and its runtime
+must hold, the memory traffic that payload generates, and the memory tier
+that serves it.  Linear algebra and basic computer architecture are
+assumed; specialist knowledge of machine learning or high-performance
+computing is not required.
 
 \input{chapters/sections/00-llm-inference-foundations}
 \input{chapters/sections/00a-model-weights}
 \input{chapters/sections/00c-autoregressive-kv}
-\input{chapters/sections/00b-inference-engines}
 \input{chapters/sections/01-cpu-memory-systems}
 \input{chapters/sections/04-performance-background}
 \input{chapters/sections/05-inference-metrics}

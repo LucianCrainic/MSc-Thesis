@@ -2,49 +2,32 @@
 \section{Transformer computation}
 \label{sec:llm-inference-foundations}
 
-A language model takes a sequence of \textbf{tokens}, integer identifiers
-from a vocabulary, and produces scores for possible next tokens.  A
-tokeniser converts text into these identifiers; a token can represent a
-word, part of a word, or another text fragment.  Token counts and text
-lengths are therefore different quantities.  The decoder-only
-transformer is the computational architecture considered here, derived
-from the transformer introduced by Vaswani et al.~\cite{vaswani2017attention}.
+A language model maps a sequence of \textbf{tokens}, integer identifiers
+produced by a tokeniser, to scores for the next token.  Token counts and
+text lengths are different quantities.  The decoder-only transformer
+considered here derives from Vaswani et al.~\cite{vaswani2017attention}.
+An embedding lookup selects a learned vector per token; a stack of layers
+then combines \textbf{causal self-attention}, which mixes information from
+the available history, with feed-forward transformations applied to each
+\textbf{position}, one token slot of a sequence.  Normalisation and
+residual connections control the transformations and preserve a path for
+the layer input, and an output projection
+produces \textbf{logits}, one score per vocabulary entry.
+\figref{fig:transformer-overview} shows where learned parameters
+participate.  The keys and values that attention retains for later
+evaluations are the \textbf{KV state}; the runtime holds them in a
+\textbf{KV cache}.
 
-An embedding lookup selects a learned vector for each token.  Positional
-information allows the model to distinguish order.  A stack of layers
-then transforms these vectors, combining \textbf{causal self-attention},
-which mixes information from the available history, with feed-forward
-transformations applied to each \textbf{position}, one token slot of a
-sequence that the model evaluates.  Normalisation and residual
-connections control the transformations and preserve a path for the
-layer input.  Finally, an output projection produces \textbf{logits}, one
-score per vocabulary entry; these scores define a next-token distribution.
-\figref{fig:transformer-overview} identifies the main operations and
-where learned parameters participate.  The keys and values that attention
-retains for later evaluations are the \textbf{KV state}; the runtime holds
-them in a \textbf{KV cache}, which the figure shows as stored for use by
-attention rather than as another stage in the activation path.
-
-\unsure[inline,size=\normalsize]{\textbf{REVIEW (BG-1d):} The pre-normalised
-layer in Fig.~\ref{fig:transformer-overview} is still cited to
-\texttt{metallamamodel2026} (a source-code file). The Llama~3 paper
-(\texttt{grattafiori2024llama3}) was checked in full text and does not
-describe RMSNorm or pre-normalisation before each sublayer, so it was not
-substituted. Consider citing the paper that introduced RMSNorm or
-pre-normalisation instead, or keep the source file.}
-
+% TODO(A4-cite): pre-norm/RMSNorm needs a verified source (Touvron 2023
+% LLaMA; Zhang & Sennrich 2019); the figure currently cites a source file.
 \begin{figure}[htbp]
 \centering
 \input{figures/transformer-overview}
-\caption{Decoder-only transformer computation, read bottom to top.
-Panel (a) shows the model path; panel (b) expands one layer in a common
-pre-normalised form~\cite{metallamamodel2026}.  The legend distinguishes
-operations using learned parameters, input/output activations and retained
-request state.  The
-$+$ nodes add each sublayer's result to its input through a residual
-path.  Attention writes new keys and
-values and reads the permitted history.  Positional operations and
-architecture-specific normalisation and feed-forward details are omitted.}
+\caption{Decoder-only transformer, read bottom to top.  (a)~Model path.
+(b)~One layer in a common pre-normalised form~\cite{metallamamodel2026}.
+Colours distinguish learned parameters, activations and retained request
+state; positional operations and architecture-specific details are
+omitted.}
 \label{fig:transformer-overview}
 \end{figure}
 
@@ -61,24 +44,22 @@ projection matrices produce queries, keys and values:
 row-wise softmax.}
 \end{samepage}
 
-For \(S\) positions in this single-head notation, \(Q,K,V\) each have
-\(S\) rows and \(d_h\) columns; \(QK^{\mathsf T}\) has shape \(S\times S\).
-Multiple heads perform related computations and their outputs are
-combined by a learned projection.  Feed-forward sublayers use further
-learned matrices and nonlinear functions.  The \(W\) matrices are
-\textbf{persistent parameters}; \(X,Q,K,V,A\) are \textbf{input-dependent
-values}.  Some of these values are temporary, while keys and values
-may be retained as KV state to reuse the history in later evaluations.  These
-storage roles, rather than the details of training or sampling, are the
-basis of the following sections.
+For \(S\) positions, \(Q,K,V\) each have \(S\) rows and \(d_h\) columns.
+Multiple heads perform related computations, and feed-forward sublayers
+use further learned matrices.  A linear operation
+\begin{equation}
+\label{eq:weights-activations}
+ Y=XW,\qquad X\in\mathbb{R}^{m\times d_{\mathrm{in}}},\quad
+ W\in\mathbb{R}^{d_{\mathrm{in}}\times d_{\mathrm{out}}},\quad
+ Y\in\mathbb{R}^{m\times d_{\mathrm{out}}}
+\end{equation}
+\eqcaption{A learned matrix \(W\) transforms \(m\) input activation vectors
+into \(m\) new activation vectors.  Biases are omitted.}
 
-\info[inline,size=\normalsize]{\textbf{NOTE (BG-6):} The attention mask in
-\eqnref{eq:scaled-dot-product-attention} was renamed from \(C\) to
-\(\mathcal{M}\), so that \(C\) means only the mean bytes in flight of
-Little's law in \secref{sec:littles-law}.  The terms \emph{position} (first
-paragraph), \emph{KV state} and \emph{KV cache} are now defined at their
-first use in this section: state is the retained keys and values, and cache
-is the runtime structure that holds them.  The definition of the KV cache in
-\secref{sec:autoregressive-kv} was changed from bold to plain text so that
-it is defined once.}
+The \(W\) matrices are \textbf{persistent parameters}, the same
+for every position and request; \(X,Y,Q,K,V,A\) are
+\textbf{input-dependent values}.  Some are temporary, whereas keys and
+values may be retained as KV state.  The weight payload is therefore a
+property of the model and its representation, while the KV payload also
+depends on the workload's histories.
 \FloatBarrier
