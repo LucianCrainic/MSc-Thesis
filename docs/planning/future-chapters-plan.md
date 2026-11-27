@@ -563,6 +563,21 @@ node's operating point. Concurrency beats *serial* hybrid only when weights must
 The data already contain all three: win (70B 1S 4096), tie (fits, K/V spill with K/V matched), loss (rows-auto at 98304, 1S 32768).
 The thesis can present the result as a **map** over (fits / weight spill / K/V spill) × context, which is robust whatever c4g says.
 
+**What prior work predicts for each outcome.** Paraphrased at the verification level recorded in §8.
+- **Wins.**
+  - BW-AWARE (`agarwal2015bwaware`, T2 FT, simulated GPU) and BATMAN (`chou2017batman`, T2 FT, simulated 4× fast tier) predict a gain when traffic is split by bandwidth share and the fast tier alone saturates.
+  - Caption (`sun2023cxl`) and the Micron weighted-interleave study (`sehgal2024micronweighted`) observe such gains on real DDR+CXL hardware (T2 FT).
+  - The 70B 1S weight-spill result (+11.1% vs serial) is the case these papers describe: bytes that must sit in the slow tier are better read concurrently than in turn.
+- **Ties.** The aggregation papers assume both pools can run at their own peaks at the same time. BW-AWARE states the memory-level-parallelism assumption (T2).
+  - The thesis's mechanism is why that assumption fails here. The socket is at its about 350 W limit in every window, with core clock 1.4-1.7 GHz under HBM traffic (`E:docs/concurrent-tier-bandwidth.md@5e14327` §6).
+  - Cores moved to DDR remove HBM concurrency: E1 36+20 gives 521.2 GB/s vs 569.1 HBM-only (same doc, line 133).
+  - Little's-law per-core concurrency limits, which McCalpin applies to the 9480 (`mccalpin2023bandwidth`, T1 SL), make that cost expected rather than anomalous.
+  - Colloid (`vuppalapati2024colloid`, T2 slides only) predicts the same tie from loaded latency: HBM 206 ns stays below DDR 366 ns (§6.4 of the same doc).
+  - Fast-tier-first systems predict this outcome when the data fit: TPP (`maruf2023tpp`, T2 FT), HeMem (`raybuck2021hemem`, T2 FT), Memtis (`lee2023memtis`, T2 AB).
+- **Loses.** Camp (`liu2026camp`, T2 FT) reports that aggressive interleaving hurts latency-bound work.
+  - The measured losses (mismatched cores -34%, rows-auto -19% at 98304) are explained in the repository by lost HBM cores and K/V placement, not by latency.
+  - Whether Camp's mechanism also contributes is not established: to be measured with the latency and CAS counters already collected.
+
 ### 5.3 Decisive experiment and controls
 
 **Experiment:** 70B gs64 on one socket (forced weight spill: 68.8 GiB of weights vs 56 GiB budget), decode at 4096 and 32768,
@@ -570,17 +585,18 @@ comparing (i) planner default serial hybrid, (ii) `LLAMA_HYBRID_SPLIT=rows` with
 (iii) rows at the balance fraction, (iv) `ddr`, and (v) the same model on a **Cache-mode** node (hardware-managed HBM), plus the
 2S c4g grid (job 5963869) for K/V spill.
 
-| Control | Levels | Why |
-| --- | --- | --- |
-| Thread split | `LLAMA_HYBRID_DDR_CORES` 8, 14, 16, 20 (of 56) | gain exists only at matched finishing times (E5: 12 or 16 instead of 14 lose 3-5%) |
-| Interleave ratio | `LLAMA_HYBRID_DDR_FRACTION` auto, 0.15, 0.2, 0.28 | balance point vs minimum-fit fraction |
-| K/V placement held equal | `LLAMA_HYBRID_KV_HBM_LAYERS` = serial cell's | isolates the weight-row effect (kvmatch) |
-| Page size / aliasing | default 2 MiB with stagger vs `LLAMA_THP=never` | E5 gain differs by page size (§5.1 of P1) |
-| Clustering | Quad only; SNC4 not available | state as a limit |
-| Capacity pressure | 8B (fits), 70B 2S (fits ≤ 46k positions), 70B 2S ≥ 65536 (K/V spill), 70B 1S (weight spill) | the result depends on regime |
-| Node | repeat best cell on hbm13 and hbm14 | P1 replicated E5 on two nodes |
-| Power/clock | record RAPL and cycles per window | mechanism; no knob available to change PL1 (concurrent-tier-bandwidth §9) |
-| Stall | prewarm / synthetic min-seconds, pause scan | 46% artefact seen in 5950121 |
+| Control | Levels | Why | Prior work that predicts the effect (level per §8) |
+| --- | --- | --- | --- |
+| Thread split | `LLAMA_HYBRID_DDR_CORES` 8, 14, 16, 20 (of 56) | gain exists only at matched finishing times (E5: 12 or 16 instead of 14 lose 3-5%) | `mccalpin2023bandwidth` (T1 SL): bandwidth per core set is limited by outstanding misses, so DDR cores are HBM concurrency lost |
+| Interleave ratio | `LLAMA_HYBRID_DDR_FRACTION` auto, 0.15, 0.2, 0.28 | balance point vs minimum-fit fraction | `agarwal2015bwaware`, `chou2017batman` (T2 FT): optimum at the bandwidth share; `liu2026camp` (T2 FT): analytic best ratio. Compare both with `E:tools/hybrid_limits.py` |
+| K/V placement held equal | `LLAMA_HYBRID_KV_HBM_LAYERS` = serial cell's | isolates the weight-row effect (kvmatch) | `dulloor2016xmem` (T2 abstract + introduction), `liu2025soaralto` (T2 FT): place per object, not per page |
+| Page size / aliasing | default 2 MiB with stagger vs `LLAMA_THP=never` | E5 gain differs by page size (§5.1 of P1) | `lee2023memtis` (T2 AB): huge-page-aware tiering; no source predicts the aliasing itself |
+| Clustering | Quad only; SNC4 not available | state as a limit | `na2024llmcpu` (9468, T4 FT): Quad beat SNC for inference; `ibeid2025aurora`, `mccalpin2023bandwidth`: SNC4 raises STREAM. The sign for hybrid decode is unknown |
+| Capacity pressure | 8B (fits), 70B 2S (fits ≤ 46k positions), 70B 2S ≥ 65536 (K/V spill), 70B 1S (weight spill) | the result depends on regime | Fast-tier-first (`maruf2023tpp`, `raybuck2021hemem`) when it fits; aggregation (`chou2017batman`) once bytes must sit in DDR |
+| Cache comparator (block G) | 70B 1S/2S on a Cache node, fresh allocation per rep | hardware-managed alternative to explicit spill | `allen2017knl` (T1 FT): Flat > Cache and run-to-run variance on KNL; `yu2017banshee` (T2 FT): fill and tag bandwidth overhead; `asiminakis2026shambles` (T1 FT*, preprint): Cache ≈ HBM-only for cache-friendly HPCG on Xeon Max |
+| Node | repeat best cell on hbm13 and hbm14 | P1 replicated E5 on two nodes | — |
+| Power/clock | record RAPL and cycles per window | mechanism; no knob available to change PL1 (concurrent-tier-bandwidth §9) | none of the T2 aggregation papers models a power-capped package; this is the thesis's own explanation |
+| Stall | prewarm / synthetic min-seconds, pause scan | 46% artefact seen in 5950121 | — |
 
 Acceptance: a "win" needs the median above the competitor with non-overlapping ranges in 5 reps and replication on the second node
 (the P1 standard).
@@ -634,21 +650,116 @@ nodes.
 
 ## 8. Positioning against prior work
 
-Source of each reference: **bib** = `bibliography/references.bib`; **lit** = `docs/literature/parts/theme3-llm-systems.md`
-(literature team, abstract-level); **own** = verified by me in this session (level stated).
+Sources and verification levels, as recorded by whoever checked the reference. Paraphrases below stay at that level.
 
-| Chapter | Compares against | Source |
+| Tag | Meaning |
+| --- | --- |
+| **bib** | already in `bibliography/references.bib`. The level comes from the audit file where it has one. |
+| **T1** | `docs/literature/parts/theme1-xeonmax-hbm.md` (Xeon Max, KNL, method) |
+| **T2** | `docs/literature/parts/theme2-tiering.md` (tiering and bandwidth aggregation) |
+| **T3** | `docs/literature/parts/theme3-llm-systems.md` (LLM systems) |
+| **T4** | `docs/literature/parts/theme4-cpu-inference.md` (CPU inference, heterogeneous memory) |
+| **AU** | `docs/literature/parts/existing-citations-audit.md` (audit of existing citations) |
+| **own** | verified by me in this session (level stated) |
+
+Level codes: FT = full text; FT* = full text read through a summarising fetch; PFT = partial full text; SL = companion slides read in full plus registry metadata, paper body not read; AB = abstract only; WEB = web page only. None of the T1/T2/T4 keys are in `references.bib` yet (checked by grep); they live in the parts' `.bib` files.
+
+**Corrections that apply to every chapter (from T4 and AU):**
+- `na2024llmcpu` measured a Xeon Max **9468** (48 cores per socket), not a 9480 (T4, FT).
+  - Na et al. support claims about matrix instructions, core count, batch size, sequence length and memory or clustering mode.
+  - They do not study numerical representation or kernels (AU rows 1, 28; FT-local).
+- `fang2025kvplacement` is an IEEE CAL letter. It is a simulation of a GH200-class GPU with HBM plus LPDDR, with no implemented policy and no CPU (T4, AU row 7).
+  - Cite it only as a formulation and upper bound in a different system class.
+- `agrawal2025evaluating` defines TTFT, TBT and TPOT. It does not define loading time or the throughput rows (AU row 30). Use it in Ch.5 for request metrics only.
+- The TPOT/ITL definition in `05-inference-metrics.tex:103` is not supported by `vllm2026`. The vLLM metrics design page supports it (AU row 31). Ch.5 must cite the design page.
+- `llamacpp2026` and `llamacppproject2026` duplicate each other (T4). Ch.4-6 should cite the commit-pinned one consistently.
+
+### Chapter 4 (engine design)
+
+| Key | Source, level | Position of this thesis against it |
 | --- | --- | --- |
-| 4 Engine | llama.cpp (`llamacpp2026`), vLLM (`vllm2026`, `kwon2023pagedattention`), CPU inference optimisation (`shen2023efficientcpu`, `he2024distributedcpu`, `zhang2024nomad`, `wei2025tmac`), roofline method (`williams2009roofline`, `yuan2024roofline`), FlashAttention as IO-aware attention (`dao2022flashattention`) | bib; lit (dao) |
-| 4 Engine lineage | llama2.c (github.com/karpathy/llama2.c) | own, verified: repository page |
-| 5 Method | benchmarking methodology (`agrawal2025evaluating`, `salaria2025metametrics`, `stuhlmann2025bench360`), metrics (`zhong2024distserve`, `agrawal2024sarathi`) | bib; lit |
-| 6 Tiers | Xeon Max HBM characterisation (`reguly2023xeonmax`, `ibeid2025aurora`, `na2024llmcpu` incl. SNC4/HBM results), memory-bound decode (`chen2026memorybound`, `gholami2024memorywall`), quantisation formats (`dettmers2022llmint8`, `xiao2023smoothquant`, `kurt2026quantization`) | bib; lit |
-| 7 Hybrid | hybrid memory on HPC (`peng2017hybridmemory`), heterogeneous KV placement (`fang2025kvplacement`), offloading/tiered KV (`sheng2023flexgen`, `lee2024infinigen`, `gao2024cachedattention`), bandwidth-aware heterogeneous inference (`lu2026thinfer`), OS tiered-memory placement (TPP, arXiv 2206.02878) | bib; lit; own (TPP, verified: abstract) |
-| 8 Prefill/context/concurrency | phase split (`patel2024splitwise`, `zhong2024distserve`), batching (`yu2022orca`, `agrawal2024sarathi`), KV quantisation (`liu2024kivi`, `hooper2024kvquant`), CPU LLM characterisation (`na2024llmcpu`, `dongarra2026gpus`) | bib; lit |
-| 9 Future | MoE CPU/GPU (`chen2025ktransformers`; Fiddler arXiv 2402.07033; MoE-Infinity arXiv 2401.14361), CXL (`jang2026itme`, `jang2026hymcache`) | bib; own (verified: abstract) |
+| `chen2025ktransformers` | bib; T4 FT (add pp. 1014-1029) | Same kernel split as the engine: AMX for prefill, AVX-512 for decode, NUMA-aware tensor placement. It runs on a dual 8452Y with no HBM and offloads to a GPU. The engine adds verified per-tier placement inside one CPU. |
+| `he2024inferenceopt`, `xfastertransformer2026` | T4 PFT; README only | Intel AMX-era CPU engine with INT8 KV and cross-socket oneCCL; no HBM. Contrast: the engine studies placement rather than numerics. |
+| `he2024distributedcpu`, `shen2023efficientcpu` | bib; T4 / AU AB | CPU engines for 5th-generation Xeon or unnamed hardware; INT4 weight-only quantisation. Not HBM. |
+| `kim2024amx` | T1 AB | Places layers on AMX or GPU by arithmetic intensity. It is GPU-assisted, so cite it only for the intensity logic. |
+| `abouelhamayed2025sparamx` | T1 AB (preprint) | Sparse AMX decode kernels; treats decode as memory-bound on CPUs. |
+| `sanca2023postmoore` | T1 FT (workshop) | AMX gains depend on HBM locality: one AMX thread replaces fewer AVX-512 cores when data are remote. Supports §4.3, where the engine owns placement before AMX use. |
+| `gerogiannis2025deca` | T4 AB | Simulated 56-core Xeon with HBM; argues that with HBM the decompression path, not bandwidth, limits decode. Relevant to why Q8 decode reached only about 64% of the HBM bound before stagger. |
+| `williams2009roofline`, `doerfler2016roofline`, `yuan2024roofline` | bib / T1 FT (abstract, method, Table 1) / bib | Measured rather than nominal ceilings per tier and mode; Doerfler is the KNL precedent. |
+| `dao2022flashattention` | T3 AB | IO-aware tiled attention, the reference point for the engine's tiled prefill attention. |
+| `kwon2023pagedattention`, `vllm2026`, `llamacpp2026` | bib (AU: kwon FT-web) | The two baselines; vLLM's paged KV is GPU-origin. |
+| llama2.c (karpathy/llama2.c) | own, repository page | Engine lineage. |
 
-Not verified by me: HeMem (ACM page returned 403); McCalpin's ISC23 slides (cited by `H:docs/FINAL_RESEARCH_SUMMARY.md`; PDF not
-readable here). Do not cite either without verification.
+### Chapter 5 (method)
+
+| Key | Source, level | Use |
+| --- | --- | --- |
+| `agrawal2025evaluating` | bib; AU FT-web | TTFT, TBT and TPOT definitions only. |
+| vLLM metrics design page | AU FT-web (needs a bib entry) | ITL and TPOT on streamed outputs. |
+| `salaria2025metametrics`, `stuhlmann2025bench360` | bib (not audited) | Benchmarking methodology. |
+| `allen2017knl` | T1 FT | Cache-mode run-to-run variability from direct-mapped conflict misses on KNL, depending on which physical pages a job receives. Justifies repetitions across fresh allocations for every Cache-mode cell (§5.5). |
+| `ramos2017capability` | T1 FT | Precedent for "measure the tiers, then model". |
+| `little1961proof`, `mccalpin2023bandwidth` | bib; T1 SL | Concurrency × latency = bandwidth, applied to Xeon Max. Supports reading DDR-core counts as a concurrency budget. |
+| `mccalpin2007stream`, `mccalpin1995balance` | T1 WEB / AB | Benchmark and machine-balance citations, if STREAM figures appear in Ch.5. |
+
+### Chapter 6 (tiers and modes when the model fits)
+
+| Key | Source, level | Position |
+| --- | --- | --- |
+| `mccalpin2023bandwidth` | T1 SL (paper body not read; check numbers against the chapter before quoting) | Independent 9480 Flat/Quadrant measurement: HBM read bandwidth is far below the peak ratio over DDR, limited by per-core concurrency and loaded latency (Little's law). It also states that SNC4 raises sustained bandwidth. Ch.6 compares the engine's achieved GB/s (§6.5) with the ceiling McCalpin explains, rather than with Intel's peak. |
+| `wang2023memorybandwidth` | T1 SL | HBM-only vs DDR-only 9480 nodes; application gains track arithmetic intensity. Predicts the Ch.6 split: large HBM gain for decode, small for prefill. Measured 1.6-1.8× decode and ≤ 1.2× prefill (xengine). |
+| `siegmann2024sapphire` | T1 FT (9468, SNC4, preferred-HBM) | HBM helps only bandwidth-bound codes; AMX INT8 with HBM gains in some cases and not others. Same direction as the engine's tier result, on a different SKU and clustering mode. |
+| `na2024llmcpu` | bib; T4 FT (9468) | The only peer-reviewed LLM-on-Xeon-Max study (T4). It finds Flat + Quadrant best, AMX helping prefill and HBM helping decode. Ch.6 extends it to a 9480, verified placement, 70B, two-socket tensor parallelism and Cache mode, with engine-level bytes per token. |
+| `allen2017knl`, `sodani2016knights`, `peng2017hybridmemory` | T1 FT / T1 FT / bib (AU FT-web) | KNL precedent for Flat vs Cache. Allen measured a Flat > Cache STREAM gap and Cache-mode variability. Ch.6 §6.1 asks whether Xeon Max Cache mode shows the same gap for decode (measured: Cache keeps 54-75% of the HBM gain). |
+| `ibeid2025aurora`, `reguly2023xeonmax` | bib; AU FT-local / AB (T1: peer-reviewed SC-W'23 version exists) | Xeon Max 9470C modes on Aurora; HBM-only bandwidth-bound HPC codes. Context for SNC4, which the thesis cannot run. |
+| `asiminakis2026shambles` | T1 FT* (preprint) | On a 9468 in SNC4, Cache mode matched HBM-only for HPCG. Contrast with decode, which streams the whole model each token (Ch.3 Cache curve). |
+| `zhao2023intelllama2` | T4 web page (vendor) | Vendor statement that Xeon Max lowers Llama 2 latency. A pointer only. |
+| `chen2026memorybound`, `gholami2024memorywall` | bib / T3 AB | Decode is memory-bound. |
+| `dettmers2022llmint8`, `xiao2023smoothquant`, `kurt2026quantization` | T3 AB / T3 metadata / bib | W8A8 format context. |
+
+### Chapter 7 (hybrid placement): bandwidth aggregation vs fast-tier-first
+
+Framing from T2: no verified paper measures concurrent HBM+DDR reads on Xeon Max in Flat mode. The thesis result is therefore a new measurement, not a replication. T2 also notes that the 9480's HBM:DDR peak ratio (about 5:1) is closer to BATMAN's 4× simulated case than to DDR/CXL pairs.
+
+| Line of work | Key | Source, level | What it predicts or does | Position of the thesis |
+| --- | --- | --- | --- | --- |
+| Bandwidth aggregation | `agarwal2015bwaware` | T2 FT (simulated GPU) | Places pages in proportion to the pools' bandwidths so both serve requests at once. Assumes enough memory-level parallelism to saturate both pools. | Predicts a win at the bandwidth-share fraction. Its MLP assumption fails here: on a power-capped socket, cores moved to DDR take bandwidth from HBM (P1 E1). |
+| Bandwidth aggregation | `chou2017batman` | T2 FT (simulation, fast tier 4×) | Caps the fast tier's share of accesses at its share of total bandwidth, in both cache and flat modes. Average gains about 10-11% in simulation. | The direct precedent. The thesis tests it on real hardware and finds ≤ 1-4% (raw) and -0.8% to -3.5% (engine) when the model fits. |
+| Bandwidth aggregation, real SPR-class hardware | `sun2023cxl` (Caption) | T2 FT | Tunes the fraction of new pages sent to CXL; beats the best static split on Sapphire Rapids with DDR + CXL. | Same CPU generation, but the slow tier has its own link and controllers. The benefit appears when DDR saturates. |
+| Bandwidth aggregation, model | `liu2026camp` (Camp) | T2 FT | Closed-form model of weighted-interleave ratios across DRAM-CXL; aggressive interleaving hurts latency-bound work. | Compare Camp's predicted best ratio with the engine's limits model (`E:tools/hybrid_limits.py`) in §7.6. |
+| Bandwidth aggregation, Linux mechanism | `sehgal2024micronweighted` | T2 FT (vendor preprint) | Linux 6.9+ weighted interleave on Xeon 6 with DDR + CXL; the best weights shift with load. | Not available on CRESCO8: kernel 5.14, no `MPOL_WEIGHTED_INTERLEAVE` (`E:docs/campaign/hybrid-memory/LEDGER.md@5e14327:75`). The engine's row split and P1's per-chunk `mbind` (E3) are the substitutes. |
+| Latency balancing | `vuppalapati2024colloid` | T2 slides only (re-check the body before a stronger claim) | Move traffic to the alternate tier only when the default tier's loaded latency exceeds it. | Consistent with the tie: loaded HBM latency (206 ns) stays below loaded DDR (366 ns) (`E:docs/concurrent-tier-bandwidth.md` §6.4), so Colloid would not move traffic. |
+| Fast-tier-first | `maruf2023tpp` (TPP) | T2 FT; own AB | Promotes hot pages to the fast tier; its discussion leaves bandwidth-heavy placement in the slow tier open. | Matches the measured policy "HBM-only when it fits, weights first". |
+| Fast-tier-first | `raybuck2021hemem` (HeMem) | T2 FT (accepted manuscript); supersedes my unverified note | User-level, sampling-based hot-to-DRAM tiering, compared with hardware-managed Optane Memory mode. | Parallels the Flat (explicit) vs Cache (hardware) comparison. |
+| Fast-tier-first | `lee2023memtis` (Memtis) | T2 AB | Sizes the hot set to the fast tier's capacity; huge-page aware. | One sentence; relevant to 2 MiB weight mappings. |
+| Fast-tier-first | `yan2019nimble`, `kim2021autotiering` | T2 AB / FT | Migration cost; AutoNUMA-era baseline. | Weights are static, so a one-time placement avoids migration. |
+| Object-level placement | `dulloor2016xmem`, `liu2025soaralto` | T2 abstract + introduction / FT | Place per data structure, by access pattern or MLP-aware cost. | Closest to the engine's per-role arenas (weights vs K/V vs packed copy). |
+| Partial-HBM placement on Xeon Max | `asiminakis2026shambles` | T1 FT* (preprint) | Most of all-HBM HPCG performance retained with a minority of the footprint in HBM. | Contrast: decode reads every weight byte each token, so the serial model governs (§7.2). |
+| DRAM caches | `yu2017banshee`, `jevdjic2014unison`, `qureshi2012alloy` | T2 FT | DRAM caches spend bandwidth on tags and fills. | Predicts a weak Cache-mode comparator when the working set exceeds HBM (§5.3, block G). Do not claim Xeon Max uses the Alloy organisation (T2). |
+| LLM tiering | `fang2025kvplacement`, `sheng2023flexgen`, `lee2024infinigen`, `gao2024cachedattention`, `lu2026thinfer`, `jang2026itme`, `jang2026hymcache` | bib (fang: AU FT-web, T4); T3 AB | KV or weight placement across GPU, CPU, disk or CXL. Fang is a GPU-class simulation. | T2 and T4: bandwidth-balancing has not been shown for CPU LLM inference, and no verified paper studies weights-vs-K/V placement across HBM and DDR on Xeon Max. |
+| Tiered placement by access frequency | `song2024powerinfer`, `alizadeh2024flash` | T4 PFT / AB | Hot/cold placement across GPU/CPU or DRAM/flash. | Different tier pair, the same capacity logic. |
+
+### Chapter 8 (prefill, context, concurrency)
+
+| Key | Source, level | Use |
+| --- | --- | --- |
+| `patel2024splitwise` | T3 FT | Prefill and decode have different resource profiles. |
+| `zhong2024distserve`, `agrawal2024sarathi`, `yu2022orca` | T3 AB / bib | Phase split and iteration-level batching. Background for the E6 design and the baseline concurrency results. |
+| `jiang2025neo` | T4 AB | CPU-side attention over a host-resident KV cache; KV bandwidth on the CPU matters. |
+| `liu2024kivi`, `hooper2024kvquant`, `he2024inferenceopt` | T3 AB / T4 PFT | KV quantisation; INT8 KV on CPUs, the engine's missing lever. |
+| `cao2025moelightning` | T4 AB | Hierarchical roofline across tiers, related to the two-tier ceilings in §8.2. |
+| `na2024llmcpu` | bib; AU FT-local | Batch-size and sequence-length trends on a 9468. |
+
+### Chapter 9 (future work)
+
+| Topic | Keys | Source, level |
+| --- | --- | --- |
+| MoE hot experts in HBM | `chen2025ktransformers`, `kamahori2025fiddler`, `cao2025moelightning`, `song2024powerinfer` (hot/cold by activation frequency); MoE-Infinity arXiv 2401.14361 | bib + T4 FT; T4 PFT; T4 AB; T4 PFT; own AB |
+| Dynamic or weighted ratio | `sun2023cxl`, `liu2026camp`, `sehgal2024micronweighted` | T2 FT |
+| CXL as the next tier | `jang2026itme`, `jang2026hymcache`, `tang2024cxlkv` | bib; T4 FT (workshop) |
+| SNC4 | `ibeid2025aurora`, `na2024llmcpu`, `mccalpin2023bandwidth` | bib; T1 SL |
+
+Not usable: the Hot Chips Sapphire Rapids talk, Meswani HPCA 2015 and Goglin MEMSYS 2016 were dropped by T1/T2 because their content is unverified. The AnandTech "48 outstanding misses" source cannot be verified (AU row 38).
 
 ---
 
@@ -661,7 +772,7 @@ readable here). Do not cite either without verification.
 | 3 | Idle / loaded latency | HBM 139 / 209 ns, DDR 116 / 373 ns (`T:03c:61-64`) | HBM 156 / 206 ns, DDR 132 / 366 ns (concurrent-tier-bandwidth §6.4) | different chase sizes/harness |
 | 4 | Remote HBM, 56 cores | 46.5 GB/s (`T:03c:101-103`) | 50 GB/s (`E:docs/hbm-roofline.md` §1) | |
 | 5 | Two sockets, local HBM | 1,159 (`T:03c:106-108`); 1,164 for 56/0 (`T:03c:147`) | 1,127.8 node A / 1,148.4 node B (P1 E4); 1,104 (roofline) | |
-| 6 | Value of mixing tiers | Ch.3: "Using both tiers can increase aggregate throughput", 42/14 1,187 GB/s highest (`T:03c:110-113`) | P1: no split exceeds HBM-only; spread DDR cores +1-2% "at or below" reference (concurrent-tier-bandwidth §1, §3) | **substantive**: same question, different conclusions; Ch.3 compares a 16 GiB pool with a 112 GiB pool row |
+| 6 | Value of mixing tiers | Ch.3: "Using both tiers can increase aggregate throughput", 42/14 1,187 GB/s highest (`T:03c:110-113`) | P1: no split exceeds HBM-only; spread DDR cores +1-2% "at or below" reference (concurrent-tier-bandwidth §1, §3) | **substantive**: same question, different conclusions. **Status: being addressed in the Ch.3 revision** (Ch.3 is being edited to state non-additivity explicitly). Details:<br>- The 42/14 range 1,180-1,194 overlaps the 52/4 range 1,162-1,182 (`T:03c:141,144`; Ch.3 says so at `03c:112-113`).<br>- The 42/14 row is a **16 GiB pool** (`working_set_gib` 16.0 in `H:ranking.csv@3865c21`, row `s01_striped_h42`). The 56/0 row it is set against in the table is a 112 GiB pool (`T:03c:147`).<br>- The same-pool 56/0 control `s01_split_h56` (16 GiB) gives 1,162.8 [1,138.8-1,169.7] (same CSV).<br>- The 42/14 shard bound, 1,147, is below its own aggregate and below 1,159 local HBM (`T:03c:141`, `:135`). |
 | 7 | 28+28 combined, one socket | 483.4 (`H:data/processed/thesis/concurrent_tiers.csv@3865c21`) | 501.1 (P1 E1); 490.7 (job 5904726, `E:LEDGER` Prior evidence) | |
 | 8 | Uncore clock at 56 HBM cores | 1.54 GHz (`T:03c:54-55`) | 1.7 [1.5-1.9] GHz turbostat (concurrent-tier-bandwidth §6.2) | |
 | 9 | Package power | ≈ 350 W (`T:03c:56`) | 362-363 W (hw-bench Nov search); 348-355 W (P1) | two operating points |
