@@ -139,3 +139,10 @@ Editors fix attribution in their own files. They add no new keys; new or updated
 | D7 | `llamacpp2026` quantize README gives Q4_K_M = 4.89 bpw. Use 4.89 for both rows: 8B ≈ 4.91 GB, 70B ≈ 43.1 GB, from the parameter counts already in the text. Recompute derived bounds accordingly (E6). |
 
 Metadata-only fixes (`shen2023efficientcpu` author order, `intelmaxoverview` year/author, `peng2017` sixth author, `fang2025kvplacement` → IEEE CAL, `reguly2023xeonmax` → SC'23-W, `goto2026aurorahpl` v2 title) are done in A4 on `references.bib`.
+
+## 7. Additional decisions raised by Workstream B (`docs/planning/future-chapters-plan.md` §6, §9)
+
+| ID | Question | Recommendation |
+|---|---|---|
+| D8 | Number of Flat-mode nodes: the thesis says one (`03-cresco8-cluster:183-185`, `02b:269-270`), but the engine ledger and capacity study use two (hbm13, hbm14). | Use what the platform records show. E5 states "two Flat-mode nodes (hbm13, hbm14)" only if the hw-bench/engine records name both with probe dates. Otherwise keep "one" and flag. |
+| D9 | Concurrency: the engine is single-request (the batched-decode gate failed, job 5875687). How should the thesis treat concurrency? | Not a Ch.1–3 edit. Decide before the experiments: (a) N independent processes per socket plus baselines, (b) single-stream for the engine with concurrency via baselines only, or (c) implement batched decode. The plan recommends (a). |
