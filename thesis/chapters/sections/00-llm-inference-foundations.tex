@@ -18,13 +18,13 @@ participate.  The keys and values that attention retains for later
 evaluations are the \textbf{KV state}; the runtime holds them in a
 \textbf{KV cache}.
 
-% TODO(A4-cite): pre-norm/RMSNorm needs a verified source (Touvron 2023
-% LLaMA; Zhang & Sennrich 2019); the figure currently cites a source file.
 \begin{figure}[htbp]
 \centering
 \input{figures/transformer-overview}
 \caption{Decoder-only transformer, read bottom to top.  (a)~Model path.
-(b)~One layer in a common pre-normalised form~\cite{metallamamodel2026}.
+(b)~One layer in pre-normalised form, as in Llama models, which normalise
+the input of each sub-layer with
+RMSNorm~\cite{touvron2023llama,zhang2019rmsnorm,metallamamodel2026}.
 Colours distinguish learned parameters, activations and retained request
 state; positional operations and architecture-specific details are
 omitted.}

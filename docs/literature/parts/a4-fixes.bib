@@ -1,0 +1,249 @@
+% a4-fixes.bib -- Task A new entries and Task B replacements.
+% Verification details are in docs/literature/parts/a4-gap-sources.md.
+% Not merged into bibliography/references.bib.
+
+% ===================== TASK A: NEW =====================
+
+% NEW
+@misc{touvron2023llama,
+  author        = {Touvron, Hugo and Lavril, Thibaut and Izacard, Gautier and
+                   Martinet, Xavier and Lachaux, Marie-Anne and
+                   Lacroix, Timoth{\'e}e and Rozi{\`e}re, Baptiste and
+                   Goyal, Naman and Hambro, Eric and Azhar, Faisal and
+                   Rodriguez, Aurelien and Joulin, Armand and
+                   Grave, Edouard and Lample, Guillaume},
+  title         = {{LLaMA}: Open and Efficient Foundation Language Models},
+  year          = {2023},
+  eprint        = {2302.13971},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2302.13971},
+  urldate       = {2026-11-28}
+}
+
+% NEW
+@inproceedings{zhang2019rmsnorm,
+  author    = {Zhang, Biao and Sennrich, Rico},
+  title     = {Root Mean Square Layer Normalization},
+  booktitle = {Advances in Neural Information Processing Systems 32 (NeurIPS 2019)},
+  year      = {2019},
+  eprint    = {1910.07467},
+  archivePrefix = {arXiv},
+  url       = {https://proceedings.neurips.cc/paper_files/paper/2019/hash/1e8a19426224ca89e83cef47f1e7f53b-Abstract.html},
+  urldate   = {2026-11-28}
+}
+
+% NEW  (exact count: Hugging Face model metadata, safetensors.total = 8,030,261,248)
+@misc{meta2024llama31eightb,
+  author       = {{Meta Llama}},
+  title        = {{Llama-3.1-8B} (model repository and metadata)},
+  howpublished = {Hugging Face Hub},
+  year         = {2024},
+  url          = {https://huggingface.co/meta-llama/Llama-3.1-8B},
+  urldate      = {2026-11-28},
+  note         = {Exact parameter count from the Hub API metadata
+                  \texttt{https://huggingface.co/api/models/meta-llama/Llama-3.1-8B}
+                  (safetensors total 8\,030\,261\,248, BF16); the model card itself
+                  gives only the rounded ``8B''}
+}
+
+% NEW  (exact count: Hugging Face model metadata, safetensors.total = 70,553,706,496)
+@misc{meta2024llama31seventyb,
+  author       = {{Meta Llama}},
+  title        = {{Llama-3.1-70B} (model repository and metadata)},
+  howpublished = {Hugging Face Hub},
+  year         = {2024},
+  url          = {https://huggingface.co/meta-llama/Llama-3.1-70B},
+  urldate      = {2026-11-28},
+  note         = {Exact parameter count from the Hub API metadata
+                  \texttt{https://huggingface.co/api/models/meta-llama/Llama-3.1-70B}
+                  (safetensors total 70\,553\,706\,496, BF16); the model card itself
+                  gives only the rounded ``70B''}
+}
+
+% NEW
+@manual{onednn2026dispatcher,
+  author       = {{oneDNN Contributors}},
+  title        = {{CPU} Dispatcher Control},
+  organization = {UXL Foundation},
+  howpublished = {oneDNN developer guide},
+  url          = {https://uxlfoundation.github.io/oneDNN/dev_guide_cpu_dispatcher_control.html},
+  urldate      = {2026-11-28}
+}
+
+% NEW  (slides; also keeps single-core 16 L1D / 48 L2 outstanding-miss limits)
+@misc{mccalpin2023slides,
+  author       = {McCalpin, John D.},
+  title        = {Bandwidth Limits in the {Intel Xeon Max} ({Sapphire Rapids} with {HBM}) Processors},
+  howpublished = {Slides, IXPUG Workshop at ISC High Performance 2023},
+  year         = {2023},
+  month        = may,
+  url          = {https://www.ixpug.org/images/docs/ISC23/McCalpin_SPR_BW_limits_2023-05-24_final.pdf},
+  urldate      = {2026-11-28}
+}
+
+% ===================== TASK B: REPLACE =====================
+
+% REPLACE shen2023efficientcpu  (author order: Shen, Chang, Dong, Luo, Meng)
+@inproceedings{shen2023efficientcpu,
+  author    = {Shen, Haihao and Chang, Hanwen and Dong, Bo and
+               Luo, Yu and Meng, Hengyu},
+  title     = {Efficient {LLM} Inference on {CPU}s},
+  booktitle = {NeurIPS 2023 Workshop on Efficient Natural Language and
+               Speech Processing (ENLSP)},
+  year      = {2023},
+  month     = nov,
+  eprint    = {2311.00502},
+  archivePrefix = {arXiv},
+  url       = {https://arxiv.org/abs/2311.00502},
+  urldate   = {2026-11-28}
+}
+
+% REPLACE intelmaxoverview  (page byline David Mulnix, dated 8/4/2022, doc ID 766083)
+@manual{intelmaxoverview,
+  author       = {Mulnix, David},
+  title        = {Technical Overview of the {Intel Xeon Scalable} Processor {Max} Series},
+  organization = {Intel Corporation},
+  year         = {2022},
+  url          = {https://www.intel.com/content/www/us/en/developer/articles/technical/xeon-scalable-processor-max-series.html},
+  urldate      = {2026-11-28},
+  note         = {Intel document ID 766083; page dated 4 August 2022 (as displayed, 8/4/2022)}
+}
+
+% REPLACE peng2017hybridmemory  (six authors per IEEE/Crossref; arXiv preprint lists five, without Cicotti)
+@inproceedings{peng2017hybridmemory,
+  author    = {Peng, Ivy Bo and Gioiosa, Roberto and Kestor, Gokcen and
+               Cicotti, Pietro and Laure, Erwin and Markidis, Stefano},
+  title     = {Exploring the Performance Benefit of Hybrid Memory
+               System on {HPC} Environments},
+  booktitle = {2017 IEEE International Parallel and Distributed
+               Processing Symposium Workshops (IPDPSW)},
+  year      = {2017},
+  month     = may,
+  pages     = {683--692},
+  doi       = {10.1109/IPDPSW.2017.115},
+  eprint    = {1704.08273},
+  archivePrefix = {arXiv},
+  url       = {https://doi.org/10.1109/IPDPSW.2017.115},
+  urldate   = {2026-11-28}
+}
+
+% REPLACE fang2025kvplacement  (published: IEEE CAL vol. 24, no. 2, pp. 337-340, 2025; Crossref issue date 2025-07)
+@article{fang2025kvplacement,
+  author  = {Fang, Yunhua and Xie, Rui and Haq, Asad Ul and
+             Ma, Linsen and El Maghraoui, Kaoutar and
+             Wang, Naigang and Wang, Meng and Liu, Liu and
+             Zhang, Tong},
+  title   = {Accelerating {LLM} Inference via Dynamic {KV} Cache
+             Placement in Heterogeneous Memory System},
+  journal = {IEEE Computer Architecture Letters},
+  volume  = {24},
+  number  = {2},
+  pages   = {337--340},
+  year    = {2025},
+  doi     = {10.1109/LCA.2025.3622724},
+  url     = {https://doi.org/10.1109/LCA.2025.3622724},
+  urldate = {2026-11-28},
+  note    = {arXiv:2508.13231; simulation-based study on a GH200-like
+             HBM3/LPDDR5X hierarchy}
+}
+
+% REPLACE reguly2023xeonmax  (published version; ACM, SC-W 2023, Denver)
+@inproceedings{reguly2023xeonmax,
+  author    = {Reguly, Istv{\'a}n Z.},
+  title     = {Comparative Evaluation of Bandwidth-Bound
+               Applications on the {Intel Xeon CPU MAX} Series},
+  booktitle = {Proceedings of the SC '23 Workshops of the International
+               Conference on High Performance Computing, Network,
+               Storage, and Analysis},
+  publisher = {ACM},
+  address   = {New York, NY, USA},
+  year      = {2023},
+  pages     = {1236--1244},
+  doi       = {10.1145/3624062.3624195},
+  eprint    = {2309.09084},
+  archivePrefix = {arXiv},
+  url       = {https://doi.org/10.1145/3624062.3624195},
+  urldate   = {2026-11-28}
+}
+
+% REPLACE goto2026aurorahpl  (arXiv title as of v2, revised 23 Sep 2026)
+@misc{goto2026aurorahpl,
+  author        = {Goto, Kazushige and Ibeid, Huda and Kumaran, Kalyan and
+                   Muralidharan, Servesh and Nguyen, Anthony-Trung and
+                   Nishtala, Aditya},
+  title         = {{HPL} and {HPL-MxP} at Exascale on {Aurora}:
+                   Performance Engineering and Characterization},
+  year          = {2026},
+  month         = apr,
+  eprint        = {2604.09517},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.DC},
+  doi           = {10.48550/arXiv.2604.09517},
+  note          = {arXiv:2604.09517v2 (v1 submitted 10 April 2026, revised
+                   23 September 2026); v1 title was ``Sustaining Exascale
+                   Performance: Lessons from HPL and HPL-MxP on Aurora''},
+  url           = {https://arxiv.org/abs/2604.09517},
+  urldate       = {2026-11-28}
+}
+
+% REPLACE vllm2026  (metrics design page; TTFT, ITL, TPOT, e2e latency)
+@manual{vllm2026,
+  author       = {{vLLM Contributors}},
+  title        = {Metrics},
+  organization = {vLLM Project},
+  howpublished = {vLLM documentation, design section},
+  year         = {2026},
+  url          = {https://docs.vllm.ai/en/latest/design/metrics/},
+  urldate      = {2026-11-28}
+}
+
+% REPLACE agrawal2025evaluating  (authors were already present in the supplied
+% references.bib text; the order below matches arXiv listing, v1 11 Jul 2025)
+@misc{agrawal2025evaluating,
+  author        = {Agrawal, Amey and Kedia, Nitin and Agarwal, Anmol and
+                   Mohan, Jayashree and Kwatra, Nipun and
+                   Kundu, Souvik and Ramjee, Ramachandran and
+                   Tumanov, Alexey},
+  title         = {On Evaluating Performance of {LLM} Inference Serving
+                   Systems},
+  year          = {2025},
+  month         = jul,
+  eprint        = {2507.09019},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.DC},
+  url           = {https://arxiv.org/abs/2507.09019},
+  urldate       = {2026-11-28}
+}
+
+% REPLACE anandtech2021goldencove  -- RECOMMEND REMOVAL. Original URL now redirects to the
+% AnandTech forum root. A Wayback snapshot exists (20250704083257, per the Internet Archive
+% availability API) but could not be opened here, so its content is NOT verified. If kept,
+% use the archive URL below; otherwise cite mccalpin2023slides for the 16/48 figures.
+@misc{anandtech2021goldencove,
+  author  = {Frumusanu, Andrei and Cutress, Ian},
+  title   = {Golden Cove Microarchitecture ({P}-Core) Examined},
+  howpublished = {AnandTech, in ``A Deep Dive into Intel's Alder Lake Microarchitectures''},
+  year    = {2021},
+  month   = aug,
+  url     = {http://web.archive.org/web/20250704083257/https://www.anandtech.com/show/16881/a-deep-dive-into-intels-alder-lake-microarchitectures/3},
+  urldate = {2026-11-28},
+  note    = {Archived copy (Internet Archive, 4 July 2025; snapshot listed but not opened);
+             original URL https://www.anandtech.com/show/16881/a-deep-dive-into-intels-alder-lake-microarchitectures/3
+             is dead}
+}
+
+% REPLACE mccalpin2023bandwidth  (only if the theme1 entry is promoted; Crossref confirms pages 403--413,
+% Springer Nature Switzerland, Cham, DOI; editors and volume NOT confirmed, so omitted)
+@incollection{mccalpin2023bandwidth,
+  author    = {McCalpin, John D.},
+  title     = {Bandwidth Limits in the {Intel Xeon Max} ({Sapphire Rapids} with {HBM}) Processors},
+  booktitle = {High Performance Computing: ISC High Performance 2023 International Workshops},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer Nature Switzerland},
+  address   = {Cham},
+  year      = {2023},
+  pages     = {403--413},
+  doi       = {10.1007/978-3-031-40843-4_30},
+  url       = {https://doi.org/10.1007/978-3-031-40843-4_30},
+  urldate   = {2026-11-28}
+}

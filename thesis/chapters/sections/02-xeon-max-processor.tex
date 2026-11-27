@@ -111,12 +111,10 @@ The cores are Golden Cove server cores.  On the allocated node
 shared by the 56 cores of a socket.  % FLAG(E4): "non-inclusive LLC" removed;
 % intelmaxoverview does not support it and no other cited source was verified.
 The last-level cache is smaller than the weights of the models considered in \secref{sec:platform-llm}, so
-decode streams them from memory.  The number of misses a core can keep outstanding is bounded: a Golden Cove
-core has 16 L1 data-cache fill buffers, and its L2 queue tracks 48
-outstanding misses, which bounds the prefetched streams a core can sustain%
-% FLAG(E4): the "48" figure rests on anandtech2021goldencove, whose URL is
-% dead; number kept, source to be re-verified in A4.
-~\cite{anandtech2021goldencove}.  With Little's law (\secref{sec:littles-law}) they set how many cores
+decode streams them from memory.  The number of misses a core can keep outstanding is bounded: on the
+Max 9480 a core can have up to 16 L1 data-cache misses and up to 48 L2
+misses in flight, the latter only with L2 hardware
+prefetching~\cite{mccalpin2023slides}.  With Little's law (\secref{sec:littles-law}) they set how many cores
 a memory tier needs (\secref{sec:platform-concurrency}).
 
 \subsection{Vector and matrix instructions}
@@ -125,16 +123,21 @@ a memory tier needs (\secref{sec:platform-concurrency}).
 Each core has two 512-bit FMA units and supports AVX-512 VNNI, BF16 and
 FP16.  Advanced Matrix Extensions (AMX) add eight 1\,KiB tile registers and a
 tile multiply unit for BF16 and INT8, with peaks of 1{,}024 BF16 and 2{,}048
-INT8 operations per cycle per core~\cite{intelarchday2021}, against 256 for
-VNNI INT8 and 32 for AVX-512 BF16 (\texttt{vdpbf16ps}, uops.info
-throughput).  The 64 of \tabref{tab:xeon-max-peaks} is the FP32 FMA rate.
-% FLAG(E4): VNNI = 256 kept as originally cited (intelarchday2021); BF16 = 32
-% per hw-bench configs/theory.toml@3865c21 (uops.info; chain sweep on node).
+INT8 operations per cycle per core, against 256 INT8 operations with
+VNNI~\cite{intelarchday2021}.  For AVX-512 BF16 (\texttt{vdpbf16ps}) this
+thesis uses 32 operations per cycle, from the instruction's listed
+throughput of one instruction every two cycles on cores of the same
+family; the hw-bench throughput kernel
+on the node sustained 4.18\,TOP/s per socket at 2.49\,GHz, about 30 per cycle
+per core (hw-bench \texttt{principal\_compute.csv}, revision
+\texttt{3865c21}).  Intel quotes 64 BF16 operations per cycle without
+AMX~\cite{intelarchday2021}, which the measurement does not reach.  The
+64\,FLOP/cycle of \tabref{tab:xeon-max-peaks} is the FP32 FMA rate.
 
-AMX makes matrix--matrix work such as prompt prefill practical on this CPU:
-oneDNN dispatches BF16 and INT8 GEMMs to it.
-% FLAG(E4): no cited source for the oneDNN dispatch claim; no oneDNN key in
-% references.bib.
+AMX makes matrix--matrix work such as prompt prefill practical on this CPU.
+The oneDNN library lists AMX with BF16 and INT8 support among the
+instruction sets it can target~\cite{onednn2026dispatcher}, and the
+projection measurements of \secref{sec:measured-projections} use it.
 It does little for low-batch decode, which is limited by weight
 delivery rather than arithmetic (\secref{sec:platform-llm}).
 
@@ -150,10 +153,14 @@ bounds.  The measured effective clocks on the Flat node (campaign of 11 October 
 \tabref{tab:xeon-max-peaks} lists the nominal per-socket peaks: compute rows
 are the per-core rate times 56 cores at the base frequency, the DDR5 row is
 channel arithmetic, and the HBM row is Intel's quoted
-figure~\cite{intelmaxoverview}.
-% FLAG(E4): requested derivation 4 stacks x 1,024 bit x 3.2 GT/s = 1,638.4 GB/s
-% NOT added: the 3.2 GT/s pin rate is not confirmed in hw-bench (theory.toml
-% states the per-pin rate is not published) or in a cited source.
+figure~\cite{intelmaxoverview}.  McCalpin gives 1{,}638.4\,GB/s as the
+theoretical peak of the four HBM stacks of a socket~\cite{mccalpin2023slides}.
+This thesis uses Intel's quoted figure of about 1\,TB/s as its nominal HBM
+reference, and all HBM fractions are stated against it; against
+1{,}638.4\,GB/s, the measured 553\,GB/s of \secref{sec:measured-memory}
+would be about 34\%.
+% A4: 1,638.4 GB/s from McCalpin's IXPUG/ISC23 slides (text read); pin-rate
+% derivation still not stated because the per-pin rate is not in a cited source.
 Sustainable ceilings are measured in \secref{sec:measured-memory}.
 
 \begin{table}[htbp]

@@ -10,8 +10,8 @@
 
 \tabref{tab:model-capacity} gives the weight footprints of Llama~3.1
 models of 8.03 and 70.55 billion parameters~\cite{grattafiori2024llama3}
-% TODO(A4-cite): exact parameter counts need a source (HF config).
-
+(safetensors totals of the published
+checkpoints~\cite{meta2024llama31eightb,meta2024llama31seventyb})
 in BF16 and in two llama.cpp quantisation formats, Q8\_0 at 8.5 and
 Q4\_K\_M at 4.89 bits per weight, scales included~\cite{llamacpp2026},
 against the HBM of one SNC4 tile (16\,GiB), one socket (64\,GiB) and one

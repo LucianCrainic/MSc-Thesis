@@ -37,7 +37,7 @@ tier.  As an example, a 70B-parameter model in 4-bit precision fits in
 the HBM of one socket alone, but not together with sixteen concurrent
 8k-token contexts (\secref{sec:platform-capacity}).
 
-Prior work addresses parts of this problem.  Na et al.\ studied AMX with
+Prior work addresses parts of this problem (\secref{sec:related-work}).  Na et al.\ studied AMX with
 BF16, core count, batch size and the memory and clustering modes for LLM
 inference on a Xeon Max 9468~\cite{na2024llmcpu}.  Other studies of the
 Xeon CPU Max examined bandwidth-bound high-performance computing (HPC)

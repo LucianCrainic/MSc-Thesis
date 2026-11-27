@@ -50,11 +50,15 @@ single-socket search), and 553 is kept because the GEMM ridges count
 bytes the same way.  Published STREAM results are on other SKUs, a 9468
 (588 and 233.8\,GB/s for HBM and DDR5~\cite{na2024llmcpu}) and a 9470C
 (680--840 and 235--245\,GB/s~\cite{ibeid2025aurora}), and the 9470C HBM
-figures exceed 553.
+figures exceed 553.  On the 9480 itself, in Flat mode with Quadrant
+clustering, McCalpin reports all-read HBM bandwidth of about 575\,GB/s
+with 56 cores and a maximum of about 590\,GB/s~\cite{mccalpin2023slides},
+close to the upper end of the spread observed here.
 % Spread sources: 542 = October 8 GiB useful read, 56 cores (flat-read-scaling);
 % 553 = October counted (flat-usweep-20261020, principal_memory.csv);
 % 571/587 = November search s0_split_h56 / s1_split_h56 (ranking.csv@3865c21).
-% CITE-A4: mccalpin2023bandwidth (555 read / 700 Triad, same SKU)
+% A4: mccalpin2023slides, slides 14 and 19 (text read); the 555/700 figures
+% attributed to the LNCS paper were not confirmed and are not used.
 
 \begin{figure}[htbp]
   \centering
@@ -83,7 +87,6 @@ about 33 outstanding 64-byte lines per streaming core (55 cores).
 Sustaining the nominal 1\,TB/s at 209\,ns would need about 58 lines per
 core across 56 cores (\(10^{12}\times209\times10^{-9}/64/56\)), more
 than the 48-miss L2 queue (\secref{sec:xeon-max-cores}).
-% FLAG(A4): the L2 queue of 48 is unverified.
 The chase latency is assumed to represent the streamers' requests.
 
 % data/processed/thesis/principal_memory.csv (Flat rows).
