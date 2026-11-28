@@ -32,9 +32,12 @@ into `bibliography/references.bib` (verification levels in
 unconfirmed 555/700 GB/s figures attributed to McCalpin's paper are not used.
 A Related work section closes Chapter 2.
 
+Author decision, 28 November 2026: the nominal HBM reference stays at Intel's
+quoted figure of about 1 TB/s for all HBM fractions. McCalpin's 1,638.4 GB/s
+stack peak is stated once in Chapter 3 for comparison only.
+
 Still open for the author: see the A5 sign-off summary (Flat node identity,
-concurrency approach, HBM nominal reference 1 TB/s vs 1,638.4 GB/s, Chapter 3
-length).
+concurrency approach, Chapter 3 length).
 
 ## 11 September 2026 - LLM inference primer and fifth-pass review
 
