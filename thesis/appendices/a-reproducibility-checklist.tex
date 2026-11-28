@@ -178,7 +178,7 @@ configuration rather than in a user's job~\cite{lp1738}.
 \tabref{tab:cresco8-site} gives the scheduler, storage and software facts
 of the HBM nodes.  Each value carries its source: the site documentation
 \cite{cresco8doc}, a hw-bench platform record~\cite{hwbench2026}, or an
-author probe on \texttt{cresco8-hbm15} on 11 October 2026 that is not in
+author probe on a Cache node on 11 October 2026 that is not in
 the benchmark records.  Free space and occupancy of file systems change
 with use and are not reported.
 
@@ -192,10 +192,9 @@ with use and are not reported.
 \tabheadrule
 \tabstripeRow
 Partitions
-  & \texttt{cresco8\_hbm}, 14 nodes (\texttt{hbm01}--\texttt{hbm14}),
-    24-hour limit; \texttt{cresco8\_hbm\_dbg}, 2 nodes
-    (\texttt{hbm15}, \texttt{hbm16}), one-hour limit
-  & \cite{cresco8doc}; node names: probe, 11 October 2026 \\[3pt]
+  & \texttt{cresco8\_hbm}, 14 nodes,
+    24-hour limit; \texttt{cresco8\_hbm\_dbg}, 2 nodes, one-hour limit
+  & \cite{cresco8doc}; probe, 11 October 2026 \\[3pt]
 
 \tabrowsep
 \tabplainRow
@@ -209,7 +208,7 @@ Quality of service
 Slurm
   & Version 25.11.8; one job per node with \texttt{OverSubscribe=NO}
     when exclusive
-  & Slurm records, \texttt{hbm01} and \texttt{hbm14}, 11--12 October 2026 \\[3pt]
+  & Slurm records of two nodes, 11--12 October 2026 \\[3pt]
 
 \tabrowsep
 \tabplainRow
@@ -230,7 +229,7 @@ Reserved memory
 Network
   & One InfiniBand port active, 200\,Gb/s (2X NDR); a 25\,Gb/s
     Ethernet port active
-  & Platform record, \texttt{hbm14}, 11 October 2026; \cite{cresco8doc} \\[3pt]
+  & Platform record, Flat node, 11 October 2026; \cite{cresco8doc} \\[3pt]
 
 \tabrowsep
 \tabstripeRow
@@ -243,7 +242,7 @@ Shared storage
 Local storage
   & One 960\,GB Micron 7450 NVMe drive holding the operating system and
     \texttt{/tmp} (about 200\,GiB); \texttt{/dev/shm} about 504\,GiB
-  & Platform record, \texttt{hbm14}, 11 October 2026 \\[3pt]
+  & Platform record, Flat node, 11 October 2026 \\[3pt]
 
 \tabrowsep
 \tabstripeRow
@@ -251,7 +250,7 @@ Operating system
   & Red Hat Enterprise Linux 9.4, kernel 5.14.0-427.13.1; microcode
     \texttt{0x2c0003e0}; \texttt{mitigations=off},
     \texttt{intel\_pstate=disable}
-  & Platform record, \texttt{hbm14}, 11 October 2026 \\[3pt]
+  & Platform record, Flat node, 11 October 2026 \\[3pt]
 
 \tabrowsep
 \tabplainRow
@@ -276,8 +275,9 @@ nodes.}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.9\textwidth]{cresco8-hbm-node-lstopo.png}
-\caption{Topology of \texttt{cresco8-hbm15} as reported by
+\includegraphics[width=0.9\textwidth,trim=0 150 0 0,clip]{cresco8-hbm-node-lstopo.png}%
+% Trim removes the lstopo footer, which prints the host name.
+\caption{Topology of a Cache node as reported by
 \texttt{lstopo} (hwloc~2.4.1) on 11 October 2026.  Two packages of 56
 cores, each with a 113\,MB L3 (as printed by \texttt{lstopo}) and one DDR5 NUMA node behind a 64\,GiB
 memory-side cache (\texttt{MemCache}): the signature of Cache mode with
@@ -309,8 +309,8 @@ grep N /proc/<pid>/numa_maps             # per-node pages of the process
 Residency can also be queried with \texttt{move\_pages}(2).  The batch system must also admit the binding.  In the regular partitions
 the job cgroup contains every NUMA node of the machine:
 \texttt{cpuset.mems.effective} was \texttt{0-1} in an exclusive
-allocation on \texttt{hbm01} (Slurm job record, 12 October 2026) and in an
+allocation (Slurm job record, 12 October 2026) and in an
 earlier 56-core allocation.  The platform record of the Flat node
-\texttt{hbm14} was taken from a login shell and carries no Slurm cpuset,
+was taken from a login shell and carries no Slurm cpuset,
 so whether a job cpuset admits its memory-only HBM nodes is not shown
 by these records.

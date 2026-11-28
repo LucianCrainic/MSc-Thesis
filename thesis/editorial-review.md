@@ -36,8 +36,13 @@ Author decision, 28 November 2026: the nominal HBM reference stays at Intel's
 quoted figure of about 1 TB/s for all HBM fractions. McCalpin's 1,638.4 GB/s
 stack peak is stated once in Chapter 3 for comparison only.
 
-Still open for the author: see the A5 sign-off summary (Flat node identity,
-concurrency approach, Chapter 3 length).
+Author decision, 28 November 2026: the thesis does not name individual
+CRESCO8 nodes. Nodes are identified by role (Cache node, Flat node), the
+INT-4 comment on node identity was removed, and the lstopo figure is cropped
+so that its host-name footer is not printed.
+
+Still open for the author: see the A5 sign-off summary (concurrency
+approach, Chapter 3 length).
 
 ## 11 September 2026 - LLM inference primer and fifth-pass review
 

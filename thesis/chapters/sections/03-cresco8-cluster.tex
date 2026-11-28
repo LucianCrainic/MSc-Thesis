@@ -43,29 +43,23 @@ frequency is governed by \texttt{acpi-cpufreq} and is not fixed.
 
 Counter access depends on the node.  Unprivileged jobs see
 \texttt{perf\_\allowbreak event\_\allowbreak paranoid} = 2, which permits only per-thread,
-user-mode counters.  Since 2026-10-19 the Flat node (\texttt{hbm14}) has
+user-mode counters.  Since 2026-10-19 the Flat node has
 allowed \texttt{sudo perf stat}; this provided the uncore
 memory-controller counts, RAPL power and uncore clock used in
-\secref{sec:measured-memory}~\cite{hwbench2026}.  Cache-mode counts of
-the same kind became available after a probe of 2026-10-31
-(\texttt{hbm13}).
+\secref{sec:measured-memory}~\cite{hwbench2026}.  The same counts became
+available on a Cache node after a probe of 2026-10-31.
 
 \subsection{Observed configuration of the HBM nodes}
 \label{sec:cresco8-observed}
 
 \tabref{tab:cresco8-manifest} lists the configuration, with the probes of
 \appref{app:configuration-probes}.  The Cache column was captured inside
-an exclusive allocation on \texttt{cresco8-hbm15} on 11 October 2026.
-The Flat column is the platform record of \texttt{cresco8-hbm14} from a
+an exclusive allocation on a Cache node on 11 October 2026.
+The Flat column is the platform record of the Flat node, taken from a
 login shell on the same date~\cite{hwbench2026}.  One node ran Flat mode
 at that date; NUMA node identifiers are assigned at boot and differ
 between modes.  Site facts and the \texttt{lstopo} topology are in
 \appref{app:cresco8-site}.
-
-% TODO(INT-4): the author must confirm that hbm14 is the Flat node the
-% experiments use.  The engine ledger names two Flat nodes (hbm13, hbm14)
-% from late November 2026, but hw-bench records hbm13 as a Cache node
-% until at least 2026-10-31 (D8): "one Flat node" is kept for October.
 
 \begin{table}[htbp]
 \centering
@@ -111,18 +105,18 @@ Huge pages
 Counters
   & \texttt{perf\_event\_paranoid} = 2; MSR and RAPL root only
   & The same; \texttt{sudo perf stat} allowed since 2026-10-19
-    (\texttt{hbm14} only) \\[3pt]
+    (this node only) \\[3pt]
 
 \tabrowsep
 \tabstripeRow
 Probe
-  & \texttt{hbm15}, 11 October 2026
-  & \texttt{hbm14}, 11 October 2026 \\[3pt]
+  & Exclusive allocation, 11 October 2026
+  & Login shell, 11 October 2026 \\[3pt]
 \tabbottomrule
 \end{tabularx}
 \caption{Configuration of the CRESCO8 HBM nodes.  Cache: read inside an
-exclusive allocation on \texttt{hbm15}, 11 October 2026.  Flat: platform
-record from a login shell on \texttt{hbm14}, 11 October 2026; the
+exclusive allocation, 11 October 2026.  Flat: platform record from a
+login shell, 11 October 2026; the
 \texttt{sudo perf stat} entry is from the hw-bench methods
 document~\cite{hwbench2026}.  DDR5 is eight 64\,GiB DIMMs per socket.}
 \label{tab:cresco8-manifest}
