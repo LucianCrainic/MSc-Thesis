@@ -349,7 +349,7 @@ picture to attach the argument to. Five images are now in the document:
   configured.
 - Twelve nodes in the 6U enclosure, to make clear what an allocation yields.
 - The rear water manifolds, in the cooling subsection.
-- An `lstopo` capture from `cresco8x001.portici.enea.it`, which is a *real
+- An `lstopo` capture from a CRESCO8 login node, which is a *real
   observation* rather than a vendor illustration. It shows two packages of 64
   cores with no memory-only NUMA nodes, identifying it as a general CPU
   partition node. An HBM node in Flat mode should show them, and confirming that
