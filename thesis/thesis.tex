@@ -21,7 +21,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{hyperref}
 \usepackage{listings}
-\usepackage{xcolor}
+\usepackage[dvipsnames]{xcolor}
 \usepackage{geometry} 
 \usepackage{caption}  
 \usepackage[edges]{forest}
@@ -45,6 +45,8 @@
 \usepackage{placeins}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta, positioning, fit, calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 \usepackage{xurl}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[colorinlistoftodos,prependcaption,textsize=tiny]{todonotes}
@@ -211,8 +213,8 @@
 \input{chapters/02-experimental-platform}
 
 % ================== APPENDICES ==================
-% \appendix
-% \input{appendices/a-reproducibility-checklist}
+\appendix
+\input{appendices/a-reproducibility-checklist}
 
 % ================== ACKNOWLEDGMENTS ==================
 % \input{front-matter/acknowledgements}

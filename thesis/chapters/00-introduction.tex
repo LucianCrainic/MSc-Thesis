@@ -3,67 +3,77 @@
 
 \section{Motivation}
 
-Large language models generate text by repeatedly evaluating a trained
-model on a growing sequence of tokens.  Providing useful inference
-performance therefore requires both numerical computation and timely
-access to substantial amounts of data.  The model's learned parameters
-remain available across requests, while attention state grows with the
-histories of the sequences being processed.  Temporary results and
-runtime workspaces add further demands.  Model size alone consequently
-does not describe the memory required to serve a workload.
+Large language models (LLMs) generate text by repeatedly evaluating a
+trained model on a growing sequence of tokens.  The model's parameters
+persist across requests, whereas the keys and values retained for
+attention, the key--value (KV) state, grow with the histories of the
+sequences being processed, and runtime workspaces add further demand.
+Model size alone therefore does not describe the memory required to
+serve a workload (\secref{sec:memory-requirements}).
 
-CPUs provide a relevant setting for studying these demands.  Their
-inference performance depends on the numerical representation of the
-model, the kernels that execute it, the available parallelism, and the
-memory system supplying their operands~\cite{na2024llmcpu}.  A processor
-can have considerable arithmetic capability while an application spends
-much of its time waiting for data.  Conversely, increasing memory
-bandwidth is useful only when the computation can exploit it.
+Low-batch decoding reuses little of each weight it reads.  If the
+weights are read from main memory once per generated token, the token
+rate is bounded by the bytes read per step divided by the available
+memory bandwidth rather than by arithmetic throughput
+(\secref{sec:reuse-traffic}, \secref{sec:platform-token-bounds}).  CPU
+runtimes reduce this memory demand with weight-only quantisation and
+optimised kernels~\cite{shen2023efficientcpu}.  Recent CPUs also add
+matrix accelerators and combine DDR with high-bandwidth memory (HBM).  On
+the Xeon CPU Max, HBM may be exposed as separately addressable memory or
+used as a hardware-managed cache for DDR~\cite{intelmaxoverview}.
 
-Systems combining high-bandwidth memory (HBM) and conventional DDR
-memory make this relationship particularly important.  They provide
-memory resources with different bandwidth, capacity and locality
-characteristics.  Depending on the hardware configuration, HBM may be
-exposed as separately addressable memory or used as a hardware-managed
-cache for DDR~\cite{intelmaxoverview}.  Understanding the benefit of such
-systems requires considering both the data retained by inference and
-the traffic generated while using it.
+On the Xeon CPU Max 9480 nodes of CRESCO8, the measured ceilings
+already show a tension.  Per socket, HBM sustained 553\,GB/s against
+261\,GB/s for DDR5, counted at the memory controllers, a ratio of about
+2.1.  HBM reached about 55\% of its quoted 1\,TB/s and DDR5 about 85\%
+of its nominal 307.2\,GB/s (\tabref{tab:flat-memory-references}).  For a decode-shaped
+projection with \(M=1\), HBM raised throughput over DDR by only
+\(1.43\times\) (BF16) and \(1.51\times\) (INT8)
+(\secref{sec:measured-projections}).  Capacity pulls the other way:
+each socket has 64\,GiB of HBM against 512\,GiB of DDR5
+(\secref{sec:xeon-max-platform}).  The KV state grows with context
+length and concurrency, so weights and KV state compete for the smaller
+tier.  As an example, a 70B-parameter model in 4-bit precision fits in
+the HBM of one socket alone, but not together with sixteen concurrent
+8k-token contexts (\secref{sec:platform-capacity}).
+
+Prior work addresses parts of this problem (\secref{sec:related-work}).  Na et al.\ studied AMX with
+BF16, core count, batch size and the memory and clustering modes for LLM
+inference on a Xeon Max 9468~\cite{na2024llmcpu}.  Other studies of the
+Xeon CPU Max examined bandwidth-bound high-performance computing (HPC)
+applications~\cite{reguly2023xeonmax} and the effect of its modes on
+them~\cite{ibeid2025aurora}.  Work on tiered memory for LLM inference
+chooses where tensors reside across GPU, CPU memory and
+disk~\cite{sheng2023flexgen}, and a simulation study formulates the
+placement of KV state across HBM and off-package DRAM, deriving an upper
+bound~\cite{fang2025kvplacement}.  This leaves open how the hardware
+modes and the placement of weights and KV state affect inference
+latency and throughput on a CPU with both memory types.
 
 \section{Objective and scope}
+\label{sec:intro-objective}
 
 This thesis investigates the memory requirements and performance of
 CPU-based LLM inference on systems combining HBM and DDR, considering
-the storage and access behavior of model weights and KV state.
+the storage and access behaviour of model weights and KV state.
 
-The central problem is the relationship between inference execution and
-the memory resources available within a compute node.  Weights and
-cached keys and values have different origins, lifetimes and access
-patterns.  The former encode the trained model; the latter retain
-information computed for a sequence's attention history.  Both must be
-considered alongside runtime buffers when reasoning about capacity,
-data movement and performance.  Prompt length, generation length,
-concurrency and execution batching can change this balance even when
-the model remains fixed.
+\subsection*{Research questions}
 
-The scope is inference with trained transformer language models, with
-particular attention to autoregressive generation on CPUs.  Training
-and distributed inference across compute nodes are outside the scope
-of the memory-system analysis developed here.  The experimental setting
-is the CRESCO8 CPU platform described in
-\chapref{chap:experimental-platform}.  Architecture and runtime
-configuration are relevant because they determine which storage and
-execution mechanisms an experiment can actually exercise.
+\todo[inline,size=\normalsize]{Formulate the research questions once the
+thesis direction and experimental results are clearer.}
 
-The investigation considers weight storage, KV storage and their
-interaction under declared workloads.  Allocation, placement and
-scheduling affect the resources available to computation; their effects
-must be assessed together with any preparation or data-movement costs.
-Comparisons require explicit memory configurations, workload definitions
-and timing boundaries, so that observed performance can be related to
-the data being stored and accessed.
+\subsection*{Contributions}
 
-\section{Thesis organization}
+\todo[inline,size=\normalsize]{Describe the thesis contributions once
+the research questions and results are clearer.}
 
-\todo[inline,size=\normalsize]{\textbf{TODO:} Write the thesis organization
+\subsection*{Scope}
+
+\todo[inline,size=\normalsize]{Define the thesis scope once the research
+questions and experimental plan are clearer.}
+
+\section{Thesis organisation}
+
+\todo[inline,size=\normalsize]{\textbf{TODO:} Write the thesis organisation
 once the thesis is complete, describing the final chapters and appendices
 in their actual order.}

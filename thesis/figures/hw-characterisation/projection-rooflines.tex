@@ -1,0 +1,64 @@
+% HW Bench notebook 00 and data/processed/thesis/principal_gemm.csv.
+% Points: flat-ugemmconv-20261020T201733Z. Read slopes:
+% flat-usweep-20261020T210357Z. AMX caps: flat-isa-20261011T225342Z.
+\pgfplotsset{hw bench roofline axis/.style={
+  hw bench axis, width=.47\linewidth, height=5.35cm,
+  xmin=.5, xmax=1600, ymin=.1,
+  xtick={1,10,100,1000}, xticklabels={1,10,100,1000},
+  ytick={.1,1,10,100}, yticklabels={0.1,1,10,100},
+  xlabel={Operations per controller byte},
+  title style={font=\small\bfseries}, legend pos=south east,
+}}
+\begin{tikzpicture}
+  \begin{loglogaxis}[
+    hw bench roofline axis, title={Plain BF16},
+    ylabel={TFLOP/s}, ymax=280,
+  ]
+    \addplot[black!55, forget plot] coordinates {(204.243,112.9453) (1600,112.9453)};
+    \addplot[hw bench hbm, no marks, forget plot] coordinates {(.5,0.2765) (204.243,112.9453)};
+    \addplot[hw bench ddr, no marks, forget plot] coordinates {(.5,0.1307) (432.1059,112.9453)};
+    \addplot[hw bench hbm, only marks] coordinates {
+      (1.0144,0.3272) (2.0366,0.6424) (4.0741,1.3115)
+      (8.1445,2.5004) (16.2553,5.0636) (32.4077,9.4816)
+      (64.3943,15.8786) (99.7204,20.3306) (181.0724,27.267)
+      (349.1337,35.3221) (506.7727,40.4631) (470.2662,38.967)
+      (486.2613,39.2583)
+    };
+    \addlegendentry{HBM}
+    \addplot[hw bench ddr, only marks] coordinates {
+      (1.0129,0.2287) (2.0314,0.4698) (4.0663,0.9157)
+      (8.1303,1.7502) (16.2395,3.6696) (32.3805,7.0813)
+      (64.3115,13.6147) (100.3729,15.9465) (183.1493,23.8551)
+      (351.2321,31.8438) (505.8932,37.922) (454.9486,35.7859)
+      (488.0248,36.7451)
+    };
+    \addlegendentry{DDR}
+  \end{loglogaxis}
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}
+  \begin{loglogaxis}[
+    hw bench roofline axis, title={Prepacked INT8},
+    ylabel={Trillion integer op/s}, ymax=430,
+  ]
+    \addplot[black!55, forget plot] coordinates {(408.5461,225.9239) (1600,225.9239)};
+    \addplot[hw bench hbm, no marks, forget plot] coordinates {(.5,0.2765) (408.5461,225.9239)};
+    \addplot[hw bench ddr, no marks, forget plot] coordinates {(.5,0.1307) (864.3391,225.9239)};
+    \addplot[hw bench hbm, only marks] coordinates {
+      (2.0454,0.7134) (4.0867,1.4432) (8.1651,2.8462)
+      (16.2942,5.672) (32.5063,11.206) (64.5825,20.2907)
+      (127.4136,33.7994) (249.8986,52.6487) (486.5748,69.4585)
+      (781.2361,61.8331) (653.6923,55.4181) (764.1667,65.3429)
+      (778.9306,70.4772)
+    };
+    \addlegendentry{HBM}
+    \addplot[hw bench ddr, only marks] coordinates {
+      (2.0406,0.4713) (4.079,0.9418) (8.1498,1.8769)
+      (16.2755,3.7267) (32.4569,7.3669) (64.5761,13.6706)
+      (127.0625,24.5752) (249.1639,40.0238) (493.1298,61.6637)
+      (719.5086,60.0786) (658.5673,58.3518) (760.759,65.3545)
+      (786.7672,70.2057)
+    };
+    \addlegendentry{DDR}
+  \end{loglogaxis}
+\end{tikzpicture}

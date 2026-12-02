@@ -1,5 +1,49 @@
 # Editorial review
 
+## 28 November 2026 - Chapters 1-3 condensed, review boxes resolved, related work added
+
+Chapters 1-3 were cut by removing repetition, not argument or measured
+evidence (audit and approved cut map in `docs/reviews/2026-11-27-audit/`).
+Body pages: Chapter 1 from 3 to 2, Chapter 2 from 17 to 11 (including the new
+three-page Related work), Chapter 3 from 17 to 13; 37 to 26 in total. Chapter 3 now runs processor, memory subsystem,
+platform configuration, measurements, then implications, so every
+implication rests on a measured ceiling rather than a nominal one; site and
+placement-verification detail moved to Appendix A.
+
+All rendered NOTE and REVIEW boxes were removed. Their rationale, in brief:
+
+- Introduction (INT-2): motivation recast as a causal argument on measured
+  HBM/DDR ceilings; prior-work claims checked, Na et al. corrected to the 9468.
+- Background (BG-1b, BG-1d, BG-1e, BG-1f, BG-2, BG-3, BG-6): unsourced
+  fixed-overhead claim dropped; pre-norm/RMSNorm now cited to Touvron et al.
+  and Zhang and Sennrich; TTFT/TPOT/TBT follow Agrawal et al., ITL kept as
+  vLLM's alias; `llamacpp2026` cites formats, `llamacppproject2026` the
+  project; reporting rules recast as description; locality claims tied to
+  observed placement (Appendix A checklist); mask and KV terms defined at
+  first use.
+- Hardware chapter (INT-4): forward promises about engine comparisons removed;
+  the Flat-mode node is stated from the platform record, with a comment asking
+  the author to confirm it is the experiments' node.
+
+Citations: 59 verified candidates and 16 corrected or new entries were merged
+into `bibliography/references.bib` (verification levels in
+`docs/literature/`). The dead AnandTech source is no longer cited; the
+16/48 outstanding-miss limits now rest on McCalpin's ISC 2023 slides. The
+unconfirmed 555/700 GB/s figures attributed to McCalpin's paper are not used.
+A Related work section closes Chapter 2.
+
+Author decision, 28 November 2026: the nominal HBM reference stays at Intel's
+quoted figure of about 1 TB/s for all HBM fractions. McCalpin's 1,638.4 GB/s
+stack peak is stated once in Chapter 3 for comparison only.
+
+Author decision, 28 November 2026: the thesis does not name individual
+CRESCO8 nodes. Nodes are identified by role (Cache node, Flat node), the
+INT-4 comment on node identity was removed, and the lstopo figure is cropped
+so that its host-name footer is not printed.
+
+Still open for the author: see the A5 sign-off summary (concurrency
+approach, Chapter 3 length).
+
 ## 11 September 2026 - LLM inference primer and fifth-pass review
 
 ### Outcome
@@ -305,7 +349,7 @@ picture to attach the argument to. Five images are now in the document:
   configured.
 - Twelve nodes in the 6U enclosure, to make clear what an allocation yields.
 - The rear water manifolds, in the cooling subsection.
-- An `lstopo` capture from `cresco8x001.portici.enea.it`, which is a *real
+- An `lstopo` capture from a CRESCO8 login node, which is a *real
   observation* rather than a vendor illustration. It shows two packages of 64
   cores with no memory-only NUMA nodes, identifying it as a general CPU
   partition node. An HBM node in Flat mode should show them, and confirming that

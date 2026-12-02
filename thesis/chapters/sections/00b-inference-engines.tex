@@ -13,9 +13,15 @@ engines evaluate the same model.
 \lcpp{} and vLLM are examples with different interfaces, representation
 support and execution paths~\cite{llamacppproject2026,vllm2026}.  Their
 names do not uniquely specify a kernel or memory policy: backend,
-build options, model format and version all matter.  The background uses
-engines to illustrate responsibilities; the experimental chapters must
-identify the actual implementations and configurations compared.
+build options, model format and version all matter, which is why each
+engine compared in this thesis is identified by its version and
+configuration.  The background uses these responsibilities as a common
+vocabulary for the from-scratch C engine developed for this thesis and
+for the \lcpp{} and vLLM baselines.
+
+\todo[inline,size=\normalsize]{\textbf{TODO (BG-2):} Add a forward
+reference here to the chapter that describes the C engine and the
+llama.cpp and vLLM baselines, once that chapter exists (decision D2).}
 
 \subsection{Requests, sequences and execution batches}
 
@@ -26,49 +32,69 @@ can contain one position from each selected sequence, whereas a prefill
 batch can contain many positions from one or several prompts.  Queueing,
 chunking and admission limits can leave some concurrent requests outside
 a particular execution batch.  Request count, sequence count and number
-of evaluated positions should therefore be named separately.
+of evaluated positions are therefore distinct quantities.
 
 For instance, 32 requests can be active while an engine evaluates only
 eight sequences in a decode batch.  Alternatively, one prompt can supply
 hundreds of positions to a prefill evaluation.  Continuous batching
 allows completed sequences to leave and new work to enter between
 iterations, changing both the amount of numerical work and the KV
-histories being accessed~\cite{kwon2023pagedattention}.  An execution batch
+histories being accessed.  This iteration-level scheduling originates in
+Orca~\cite{yu2022orca} and is used with paged KV allocation in
+vLLM~\cite{kwon2023pagedattention}.  An execution batch
 can increase weight reuse, but its effect on response latency depends
 also on waiting and scheduling.
 
 \subsection{Kernels, parallelism and precision}
 
 A \textbf{kernel} implements a numerical operation such as a matrix
-product, normalization, embedding lookup or attention.  Dense products
+product, normalisation, embedding lookup or attention.  Dense products
 with several activation rows can use matrix-matrix operations; a
-single activation row gives a matrix-vector-like case.  Optimized
+single activation row gives a matrix-vector-like case.  Optimised
 implementations tile work so that subsets of operands can be reused in
 caches or registers.  Fusing operations can reduce intermediate writes,
-but may change workspace needs and parallelization opportunities.
+but may change workspace needs and parallelisation opportunities.
 
 CPU execution combines instruction-level parallelism with work shared
 across cores.  SIMD instructions process several values per instruction;
 some processors provide matrix instructions for supported types.
 Threads can divide output elements, matrix tiles or attention work.
-Their efficiency depends on sufficient independent work, synchronization
+Their efficiency depends on sufficient independent work, synchronisation
 cost, load balance and the locality of their operands.  Adding threads
-can improve utilization until a compute resource or memory path
+can improve utilisation until a compute resource or memory path
 saturates; it can also introduce overhead or remote accesses.  Logical
 hardware threads are not equivalent to additional physical cores.
 
 The types used for weights, KV storage, temporary activations and
-accumulation need not match.  Quantized weights can coexist with BF16
+accumulation can differ.  Quantised weights can coexist with BF16
 activations and a different KV type.  Lower storage precision changes
 the capacity and traffic models, while the supported instructions and
-conversion costs determine its execution consequences.  Numerical
-accuracy and generated outputs must be evaluated under the chosen
-representation rather than assumed identical after quantization.
+conversion costs determine its execution consequences.
 
-For performance analysis, phase timers should be complemented by an
-understanding of the dispatched kernels and runtime work.  Tokenization,
-sampling, scheduling, allocation and synchronization contribute time
+For performance analysis, phase timers alone do not reveal the
+dispatched kernels or the runtime work.  Tokenisation,
+sampling, scheduling, allocation and synchronisation contribute time
 without necessarily appearing in a matrix kernel's operation count.
 The distinction becomes particularly relevant for small batches or
 short requests, where fixed overhead is a larger fraction of elapsed
-time~\cite{na2024llmcpu}.
+time.
+
+\info[inline,size=\normalsize]{\textbf{NOTE (BG-1b):} Removed the
+citation \texttt{na2024llmcpu} from the fixed-overhead sentence above and
+rephrased it as reasoning. A text search of the local PDF found no
+statement that fixed overhead dominates small batches or short requests
+(it mentions overhead only for offloading). Add a source if you know one.}
+
+\info[inline,size=\normalsize]{\textbf{NOTE (BG-2):} Deleted or recast as
+description in this section: (i)~the rule that the experimental chapters
+identify each engine by version and configuration, now a descriptive
+clause; the appendix checklist covers it (``Software'' row: ``runtime
+commit, linked libraries, build flags and complete command line'');
+(ii)~the rule that request, sequence and position counts be named
+separately, recast as a statement that they are distinct; not covered by
+the checklist; (iii)~the rule that accuracy and generated outputs be
+evaluated under the chosen representation, deleted as part of BG-4a; not
+covered by the checklist (the caveat survives in
+\secref{sec:model-weights}); (iv)~the advice to complement phase timers
+with knowledge of the dispatched kernels, recast as description; not
+covered by the checklist.}

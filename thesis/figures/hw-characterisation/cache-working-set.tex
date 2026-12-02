@@ -1,0 +1,45 @@
+% HW Bench notebook 00, report.cache_capacity_table, read-only rows.
+% cache-ucapacity-20261031T192305Z. Traffic in GB/s and hit fraction in %.
+\pgfplotstableread[row sep=\\]{
+  gib lookup fill hit\\
+  8   546.08  44.33 91.88\\
+  16  517.15  78.30 84.86\\
+  24  451.35 102.87 77.23\\
+  32  386.17 113.46 70.52\\
+  40  304.33 111.21 63.54\\
+  48  176.89  77.11 56.39\\
+  56  151.11  74.93 50.47\\
+  64  134.13  74.44 44.76\\
+  96   97.39  72.60 25.40\\
+  128  81.66  71.83 12.11\\
+}\cacheworkingdata
+\pgfplotsset{hw bench cache axis/.style={
+  hw bench axis, width=.47\linewidth, height=4.8cm, log basis x=2,
+  xmin=7.3, xmax=140, xtick={8,16,32,64,128},
+  xticklabels={8,16,32,64,128}, xlabel={Working set (GiB)},
+}}
+\begin{tikzpicture}
+  \begin{semilogxaxis}[
+    hw bench cache axis, ymin=0, ymax=600,
+    ylabel={Traffic (GB/s)}, ytick={0,150,300,450,600},
+    legend pos=north east,
+  ]
+    \addplot[black!50, densely dotted, forget plot] coordinates {(64,0) (64,600)};
+    \addplot[teal!80!black, thick, mark=*, mark size=1.5pt]
+      table[x=gib,y=lookup] {\cacheworkingdata};
+    \addlegendentry{Lookups}
+    \addplot[hw bench ddr] table[x=gib,y=fill] {\cacheworkingdata};
+    \addlegendentry{DDR fills}
+  \end{semilogxaxis}
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}
+  \begin{semilogxaxis}[
+    hw bench cache axis, ymin=0, ymax=100,
+    ylabel={Estimated hits (\%)}, ytick={0,25,50,75,100},
+  ]
+    \addplot[black!50, densely dotted, forget plot] coordinates {(64,0) (64,100)};
+    \addplot[teal!80!black, thick, mark=*, mark size=1.5pt]
+      table[x=gib,y=hit] {\cacheworkingdata};
+  \end{semilogxaxis}
+\end{tikzpicture}

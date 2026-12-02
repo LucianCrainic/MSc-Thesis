@@ -1,25 +1,22 @@
-\chapter{Experimental Platform}
+\chapter{Hardware Characterisation}
 \label{chap:experimental-platform}
 
-The experiments run on Intel Xeon CPU Max 9480 processors installed in
-Lenovo ThinkSystem SD650~V3 nodes of the CRESCO8 cluster.  This chapter
-describes that platform from the processor outwards.  It begins with the
-processor's tiles, cores, caches and instruction sets, then its two
-local memory systems and the firmware modes that decide how software
-sees them.  It continues with the node that houses two processors and
-with the cluster that provides access to it, including the configuration
-actually observed on the HBM nodes.  It closes by deriving, from the
-specification alone, what the platform implies for LLM inference.  The
-measured limits of the hardware are the subject of the next chapter, and
-the behaviour of real inference back ends on it of the chapter after.
+This chapter characterises the hardware under study: Intel Xeon CPU Max
+9480 processors in the Lenovo ThinkSystem SD650~V3 nodes of CRESCO8.  It
+describes the processor (\secref{sec:xeon-max-processor}), its two memory
+tiers (\secref{sec:xeon-max-platform}) and the platform configuration
+(\secref{sec:cresco8-observed}).  It then measures memory performance
+(\secref{sec:measured-memory}) and projection Rooflines
+(\secref{sec:measured-projections}), and derives what these ceilings imply
+for LLM inference (\secref{sec:platform-llm}).
 
 \input{chapters/sections/02-xeon-max-processor}
 \FloatBarrier
 \input{chapters/sections/02b-memory-subsystem}
 \FloatBarrier
-\input{chapters/sections/02c-sd650-v3-node}
-\FloatBarrier
 \input{chapters/sections/03-cresco8-cluster}
+\FloatBarrier
+\input{chapters/sections/03c-hardware-measurements}
 \FloatBarrier
 \input{chapters/sections/03b-platform-llm}
 
