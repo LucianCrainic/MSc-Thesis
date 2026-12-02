@@ -1,7 +1,7 @@
 # Candidate literature
 
-Result of a targeted literature search (28 August 2026) against the four
-research questions in `research/analysis/sections/04-gaps.tex`. This file is a
+Result of a targeted literature search (28 August 2026) against the
+thesis's early research questions. This file is a
 **shortlist to read and triage**, not a bibliography — entries graduate into
 `references.bib` once they have been read and are actually cited.
 
@@ -123,7 +123,7 @@ part of the core argument. Do not let these expand the scope.
 ## 8. What the search did *not* find
 
 These absences are the evidence for the novelty claim that
-`research/analysis/sections/04-gaps.tex` deliberately declines to make yet.
+the thesis deliberately declines to make yet.
 They are stated as search outcomes, not as proof.
 
 - **No study measuring verified local-HBM versus local-DDR placement for quantized `llama.cpp` inference on Xeon Max, with prefill and decode reported separately.** The nearest neighbours each miss one axis: 2309.09084 has the hardware but no LLM; 2508.13231 has the tiering question but is theoretical and accelerator-side; 2606.25353 has the CPU and the runtime but targets LLC, not HBM.

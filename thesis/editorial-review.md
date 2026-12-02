@@ -163,8 +163,7 @@ document now has four draft body chapters and one appendix:
 
 The abstract is now a one-sentence placeholder. The title-page metadata,
 advisor, author, course, academic-year, dedication, and acknowledgements were
-not edited. The old standalone notes driver and notes build target were removed;
-`research/notes/` is intentionally empty.
+not edited. The old standalone notes driver and notes build target were removed.
 
 ### Structural review
 
@@ -254,8 +253,8 @@ requires a dated scheduler manifest instead of silently choosing a count.
 
 ### Methodology and statistical review
 
-The research-gap section listed four questions while the methodology table
-listed three. They are now consistent: RQ1-RQ3 define the core empirical study;
+The earlier research-gap section listed four questions while the methodology
+table listed three. They are now consistent: RQ1-RQ3 define the core empirical study;
 RQ4, independent weight/KV placement, is conditional on first observing both a
 repeatable tier effect and a capacity constraint.
 
@@ -368,7 +367,7 @@ colons, and several sentences were split where the dash was holding together two
 clauses that did not need joining. A few read better for it, since a dash often
 concealed a sentence doing two jobs. Worth re-checking after any new writing:
 
-    grep -rn -- '---' research/*/sections/*.tex research/*/*.tex thesis/front-matter/*.tex
+    grep -rn -- '---' thesis/front-matter/*.tex
 
 ---
 
@@ -449,7 +448,7 @@ a value" now share one wide column with an italic *Reading it:* lead-in.
 equations purple, sections grey — applied both to the in-text reference and to
 the caption label, so a caption and the reference pointing at it match. Use
 `\figref`, `\tabref`, `\eqnref`, `\secref` rather than writing `Figure~\ref`
-by hand. The same system is now in `research-gap-analysis.tex`.
+by hand.
 
 **Equations.** The displayed equations that carry the argument are numbered and
 captioned in the style of figures (`\eqcaption`), so they can be cited as
