@@ -16,7 +16,6 @@ BUILD = ROOT / "build"
 DOCUMENTS = {
     "thesis": ROOT / "thesis" / "thesis.tex",
     "slides": ROOT / "slides" / "slides.tex",
-    "analysis": ROOT / "research" / "analysis" / "research-gap-analysis.tex",
 }
 
 
@@ -49,14 +48,6 @@ def thesis(c, open_pdf=False):
 def slides(c, open_pdf=False):
     """Build the presentation slides."""
     pdf = compile_document(c, DOCUMENTS["slides"])
-    if open_pdf:
-        c.run(f'open "{pdf}"')
-
-
-@task(help={"open_pdf": "Open the PDF when the build succeeds."})
-def analysis(c, open_pdf=False):
-    """Build the critical review and research-gap analysis."""
-    pdf = compile_document(c, DOCUMENTS["analysis"])
     if open_pdf:
         c.run(f'open "{pdf}"')
 

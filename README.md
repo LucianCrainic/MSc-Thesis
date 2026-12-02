@@ -13,8 +13,6 @@
 <p align="center">
   <a href="thesis/"><b>Thesis</b></a> ·
   <a href="slides/"><b>Slides</b></a> ·
-  <a href="research/README.md"><b>Research</b></a> ·
-  <a href="research/analysis/README.md"><b>Gap analysis</b></a> ·
   <a href="bibliography/references.bib"><b>Bibliography</b></a>
 </p>
 
@@ -34,12 +32,7 @@
 - [ ] Record the headline numbers and where they sit against related work
 
 The theoretical background, platform description and provisional
-methodology live in the [`thesis/`](thesis/thesis.tex). The former
-literature review is parked in
-[research notes](research/notes/related-work/README.md) while its scope
-and research question are revised. The earlier research questions and
-hypotheses remain as historical material in the
-[gap analysis](research/analysis/README.md).
+methodology live in the [`thesis/`](thesis/thesis.tex).
 
 ## Building
 
@@ -56,8 +49,7 @@ Then, from the repository root:
 |---|---|
 | `inv thesis` | `build/thesis.pdf` — the thesis |
 | `inv slides` | `build/slides.pdf` — the defence deck |
-| `inv analysis` | `build/research-gap-analysis.pdf` — the critical review and research gap |
-| `inv all` | All of the above |
+| `inv all` | Both of the above |
 | `inv list` | Lists every buildable document |
 | `inv clean` | Removes `build/` |
 

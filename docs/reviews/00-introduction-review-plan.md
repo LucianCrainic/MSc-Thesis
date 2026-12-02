@@ -62,8 +62,7 @@ two sources. What's there is accurate and in keeping with the thesis's careful t
 
 **Main weaknesses.**
 1. **No research questions or contributions.** The objective (lines 34–36) names a topic, not a question.
-   The author's notes already contain a working umbrella question
-   (`research/notes/related-work/review-2026-10-04.md`, "Decision"). The chapter doesn't state it.
+   The author's notes already contain a working umbrella question. The chapter doesn't state it.
 2. **Motivation is abstract.** It never makes the causal argument the thesis depends on:
    - low-batch decode reads roughly the whole weight representation per step, so it is bandwidth-sensitive;
    - Xeon Max HBM has about 3.3× DDR5's nominal bandwidth but only 64 GB per socket;
@@ -111,8 +110,7 @@ substantial rework once the author fixes the research questions. §1.3 is writte
        baselines.
 
      Each contribution must point to a chapter or section with `\chapref`/`\secref`.
-  5. Use the old RQs in `research/analysis/sections/04-gaps.tex` only as history. Don't copy them;
-     the October review supersedes them.
+  5. Don't reuse the earlier research questions; the October review supersedes them.
   6. **Markers:**
      - Add a REVIEW after the RQ list, asking the author to confirm the sub-question wording, which
        the reviewer proposed and the author did not dictate.

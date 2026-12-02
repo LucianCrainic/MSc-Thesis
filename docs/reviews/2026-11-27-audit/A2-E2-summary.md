@@ -36,7 +36,7 @@
 ## (e) Labels
 - Kept: `sec:llm-inference-foundations`, `fig:transformer-overview`, `eq:scaled-dot-product-attention`, `sec:model-weights`, `sec:autoregressive-kv`, `sec:kv-logical-physical` (referenced by 01-cpu-memory-systems:26).
 - `eq:weights-activations` (referenced by 04-performance-background:270) relocated to the `Y=XW` equation in 2.1 (same name).
-- Dropped as unreferenced: `eq:autoregressive-factorization`, `fig:inference-memory-lifetimes` (figure file kept, `\input` removed), `sec:inference-engines` (00b file kept, not input). Only other mention: `research/notes/related-work/05-literature-review.tex` uses `sec:llm-inference-foundations` (still exists).
+- Dropped as unreferenced: `eq:autoregressive-factorization`, `fig:inference-memory-lifetimes` (figure file kept, `\input` removed), `sec:inference-engines` (00b file kept, not input).
 - The 00b timers/overhead paragraph held no labels. Other labels in 00b: only `sec:inference-engines`.
 - Possible break: 04-performance-background text may still say "the final token need not be evaluated" and 05 may repeat it; E3 should point to §2.3 (CE-R13).
 
