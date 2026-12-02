@@ -163,7 +163,7 @@ document now has four draft body chapters and one appendix:
 
 The abstract is now a one-sentence placeholder. The title-page metadata,
 advisor, author, course, academic-year, dedication, and acknowledgements were
-not edited. The old standalone notes driver and notes build target were removed.
+not edited.
 
 ### Structural review
 
@@ -253,8 +253,8 @@ requires a dated scheduler manifest instead of silently choosing a count.
 
 ### Methodology and statistical review
 
-The earlier research-gap section listed four questions while the methodology
-table listed three. They are now consistent: RQ1-RQ3 define the core empirical study;
+The research-gap section listed four questions while the methodology table
+listed three. They are now consistent: RQ1-RQ3 define the core empirical study;
 RQ4, independent weight/KV placement, is conditional on first observing both a
 repeatable tier effect and a capacity constraint.
 
