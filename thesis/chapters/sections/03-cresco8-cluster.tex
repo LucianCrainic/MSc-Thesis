@@ -59,7 +59,7 @@ The Flat column is the platform record of the Flat node, taken from a
 login shell on the same date~\cite{hwbench2026}.  One node ran Flat mode
 at that date; NUMA node identifiers are assigned at boot and differ
 between modes.  Both nodes then used Quadrant clustering; the SNC4
-column is filled when the reconfigured node is probed
+column is filled when a reconfigured node is probed
 (\secref{sec:clustering-modes}).  Site facts and the \texttt{lstopo}
 topology are in \appref{app:cresco8-site}.
 
@@ -128,7 +128,7 @@ Probe
 exclusive allocation, 11 October 2026.  Flat: platform record from a
 login shell, 11 October 2026; the
 \texttt{sudo perf stat} entry is from the hw-bench methods
-document~\cite{hwbench2026}.  SNC4: node reconfigured on 4 December
+document~\cite{hwbench2026}.  SNC4: HBM nodes reconfigured on 4 December
 2026, not yet probed; expected node counts from \tabref{tab:snc4-topology}.
 DDR5 is eight 64\,GiB DIMMs per socket.}
 \label{tab:cresco8-manifest}

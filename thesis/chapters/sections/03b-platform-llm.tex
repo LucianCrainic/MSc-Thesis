@@ -54,8 +54,8 @@ node (128\,GiB).
 \caption{Weight footprints (GB, \(10^9\) bytes) against HBM capacity (GiB).
 Usable capacity is lower than nominal: in HBM-only mode the operating
 system shares it, and KV cache and runtime buffers compete for it in
-every mode.  ``One tile'' is the HBM of one SNC4 domain, which only a
-domain-local placement can use in full (\secref{sec:clustering-modes}).}
+every mode.  ``One tile'' is the HBM of one SNC4 domain, which only that domain's
+14 cores read at local latency (\secref{sec:clustering-modes}).}
 \label{tab:model-capacity}
 \end{table}
 

@@ -234,8 +234,10 @@ under SNC4, if time allows.}
 %  56 HBM readers:
 %   src: hw-bench:data/processed/measurements.csv@3865c21
 %   (flat-ustreams-20261019T205225Z, notes u1_read, steady medians:
-%   ctrl_bandwidth_gbs 226.16 / 212.73 at 14 threads; uncore_ghz_s0 1.535,
-%   pkg_power_w_s0 350.00 at 56 HBM threads)
+%   ctrl_bandwidth_gbs 226.16 / 212.73 at 14 threads, cpu_bind 0-13;
+%   uncore_ghz_s0 1.535, pkg_power_w_s0 350.00 at 56 HBM threads; the five
+%   windows span 1.51-1.71 GHz and 349-377 W, and the November search
+%   s0_split_h56 gave 1.61 GHz and 362 W)
 %  Local idle / loaded latency 139 / 209 and 116 / 373:
 %   src: hw-bench:data/processed/thesis/principal_memory.csv@3865c21
 %  Remote-socket idle latency 250 / 222:
@@ -243,7 +245,7 @@ under SNC4, if time allows.}
 %   (flat-thesis-20261011T182357Z, socket 0, remote, 250.32 / 222.48)
 %  Mixed readers 587 against 571:
 %   src: hw-bench:data/processed/bandwidth_search/ranking.csv@3865c21
-%   (s0_striped_h42 586.99, s0_split_h56 571.19)
+%   (column gbs, useful: s0_striped_h42 586.99, s0_split_h56 571.19)
 \begin{table}[htbp]
   \centering
   \small
@@ -274,7 +276,7 @@ under SNC4, if time allows.}
       \tbd[S0] / \tbd[S0]; \tbd[S0] / \tbd[S0] \\[3pt]
     \tabrowsep
     \tabplainRow
-    Idle / loaded latency, other socket (ns) & 250 / \tbd; 222 / \tbd &
+    Idle / loaded latency, other socket (ns) & 250 / --; 222 / -- &
       \tbd[S0] / \tbd[S0]; \tbd[S0] / \tbd[S0] \\[3pt]
     \tabrowsep
     \tabstripeRow
@@ -282,7 +284,7 @@ under SNC4, if time allows.}
       1.54 and 350 & \tbd[S0] and \tbd[S0] \\[3pt]
     \tabrowsep
     \tabplainRow
-    42 HBM + 14 DDR readers against 56 HBM readers (GB/s) &
+    42 HBM + 14 DDR readers against 56 HBM readers, useful (GB/s) &
       587 against 571 & \tbd[S0] against \tbd[S0] \\[3pt]
     \tabbottomrule
   \end{tabularx}
@@ -294,8 +296,8 @@ under SNC4, if time allows.}
     latency runs with the other cores of the socket streaming from the
     same tier.  The last row uses the November search, the others the
     October campaigns.  A dash marks a measurement with no Quadrant
-    counterpart; the remote-socket loaded latency was not measured under
-    Quadrant.}
+    counterpart or, for the remote-socket loaded latency, one not
+    measured under Quadrant.}
   \label{tab:quadrant-snc4-references}
 \end{table}
 
@@ -306,6 +308,7 @@ under SNC4, if time allows.}
   overlaid.}{SNC4 read scaling, one domain and four domains, HBM and
   DDR; Quadrant overlay from flat-bandwidth2-20261011T230637Z}
 
+\FloatBarrier
 \section{Measured projection Rooflines}
 \label{sec:measured-projections}
 

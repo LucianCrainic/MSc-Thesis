@@ -56,7 +56,7 @@ The first block decides the comparison; run it first. "S0" means socket 0, the r
 
 | # | Placeholder | Measurement | hw-bench producer |
 |---|---|---|---|
-| 2.1 | row "Idle / loaded latency, other socket" (03c:278), incl. the two Quadrant `\tbd` loaded cells (03c:277) | Chase from domain 0 into socket 1, domain 0; loaded. The Quadrant loaded remote-socket value was never measured: rerun it on a Quadrant node if one is available, or leave the cell and state it | `thesis` locality (`flat-thesis-20261011T182357Z`, idle 250.32 / 222.48), `uloaded` for loaded |
+| 2.1 | row "Idle / loaded latency, other socket" (03c:278), the Quadrant loaded cells are dashes (03c:277) | Chase from domain 0 into socket 1, domain 0; loaded. The Quadrant loaded remote-socket value was never measured; the table shows a dash. Add it only if a Quadrant node is available again | `thesis` locality (`flat-thesis-20261011T182357Z`, idle 250.32 / 222.48), `uloaded` for loaded |
 | 2.2 | `tab:measured-limits` "Local / remote read" (03b:179) | 56-core read, local domains against the other socket | `remotehbm`, `uremote` |
 | 2.3 | row "Uncore clock and package power, 56 HBM readers" (03c:282) | `sudo perf stat` uncore clock and RAPL power during 1.1 | `ustreams` (Quadrant: `uncore_ghz_s0` 1.535, `pkg_power_w_s0` 350.0) |
 | 2.4 | row "42 HBM + 14 DDR against 56 HBM" (03c:286); `tab:measured-limits` node-aggregate cell (03b:189) | Per socket and per domain (for example 10 HBM + 4 DDR cores in a domain, against 14 HBM): does non-additivity hold within one tile? | `bandwidth_search` (Quadrant: `s0_striped_h42` 586.99, `s0_split_h56` 571.19; node `s01_striped_h42` 1,186.65 vs `s01_hbm_capacity56` 1,164.03). Needs the rewrite in section 0 |
@@ -92,7 +92,10 @@ The first block decides the comparison; run it first. "S0" means socket 0, the r
 - Na et al. (`na2024llmcpu`) used a Xeon Max 9468 and, according to
   `benchmark/docs/history/06_LITERATURE_RESULTS.md`, Intel Extension for PyTorch 2.3, not llama.cpp.
   The thesis text says "LLM inference" only.
+- LP1738: its text says SNC4 with binding is "more than 25%" above Quad, but its STREAM chart
+  (`thesis/figures/lenovo-lp1738-stream-bandwidth.png`) shows 13–17% bound against bound
+  (Flat 228% vs 201%); >25% holds only against unbound Quad. The thesis quotes the chart.
 - LP1738: Flat + SNC4 has 16 NUMA nodes (DDR 0–7, HBM 8–15 in its figure); Cache + SNC4 has four DDR
-  nodes per CPU; SNC4 with binding gives "more than 25%" more STREAM bandwidth than Quad. Its SNC4
+  nodes per CPU. Its SNC4
   `numactl` example binds `-C 0-13` to the first HBM node, which suggests that cores 0–13 form
   domain 0. This is still to be confirmed on CRESCO8.

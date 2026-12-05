@@ -168,9 +168,10 @@ node; those contrasts need the Flat node.  Hit and fill counts need privileged u
 A second firmware setting, independent of the memory mode, decides how
 each socket is partitioned (\figref{fig:quadrant-vs-snc4}).  With
 sub-NUMA clustering disabled, which Lenovo calls \emph{Quadrant}, the
-socket is one locality domain: addresses are interleaved across the
+socket is one locality domain: addresses are spread across the
 memory of all four tiles, so a core's requests reach every DDR5 channel
-and HBM stack of the socket and every core sees the same average
+and HBM stack of the socket, some of them across die-to-die
+links~\cite{mccalpin2023slides}, and every core sees the same average
 distance to them.  Under \emph{SNC4} each tile, with its 14 cores, its
 two DDR5 channels and its HBM stack, becomes a domain of its
 own~\cite{lp1738}, and a domain's addresses stay on that tile's memory.
@@ -189,6 +190,8 @@ and 16 in Flat/SNC4; in Cache mode, where HBM stays hidden, it shows 2
 and 8~\cite{lp1738}.  Until December 2026 CRESCO8 ran the regular
 partitions in Cache with Quadrant and one dedicated node in Flat with
 Quadrant; since 4 December 2026 the HBM nodes run SNC4.
+% src: author's information (revision brief of 5 December 2026); no site
+% notice in the repositories.  Confirm with the site notice or e-mail.
 \phtodo[SNC4]{Confirm which HBM nodes (Flat, Cache) now run SNC4.}
 \tabref{tab:snc4-topology} lists the Quadrant topology observed on the
 Flat node and the SNC4 topology expected from Lenovo's description of
@@ -253,19 +256,30 @@ another domain's memory generates remote traffic within the socket, and
 binding and first touch (\tabref{tab:placement-policies}) must hold per
 domain rather than per socket.
 
-The published evidence points both ways.  Lenovo reports more than 25\%
-higher STREAM bandwidth with SNC4 and binding than with Quadrant on the
-Max 9480~\cite{lp1738}, and McCalpin's slides give an all-read rate of
-about 707\,GB/s per 9480 socket under SNC4, measured with Intel's Memory
-Latency Checker and not yet reproduced with
-instrumentation~\cite{mccalpin2023slides}, against at most about
-590\,GB/s in mostly Quadrant runs.  On a Max 9470C, Ibeid et al.\ obtain
+The published evidence points both ways.  In Lenovo's STREAM
+comparison on the Max 9480, SNC4 with binding is 13--17\% faster than
+Quadrant with binding in each memory mode (228\% against 201\% of the
+DDR5 baseline in Flat mode, on a relative scale)~\cite{lp1738}.
+McCalpin's slides report an all-read rate of about 707\,GB/s per 9480
+socket under SNC4 from Intel's Memory Latency Checker, against a maximum
+of about 590\,GB/s with his own read kernel in tests run mostly under
+Quadrant; he calls the SNC4 results variable and not yet reproduced with
+instrumentation~\cite{mccalpin2023slides}.
+% lp1738: values read off its STREAM chart (thesis/figures/
+% lenovo-lp1738-stream-bandwidth.png): bound Quad / SNC4 = 174/197 (Cache),
+% 201/228 (Flat), 203/237 (HBM-only); its text says "more than 25%", which
+% holds only against unbound Quadrant (101%).
+% mccalpin2023slides: PDF page 12 (~590 GB/s, own read kernel), page 18
+% (SNC4: MLC All Read ~707 GB/s per socket; "variable and somewhat
+% confusing"; "Not yet reproduced with instrumentation"), page 3 ("Most
+% tests run in flat, quadrant mode").
+On a Max 9470C, Ibeid et al.\ obtain
 their highest single-socket STREAM Triad bandwidth with Flat and SNC4,
 840 against 680\,GB/s with Quadrant~\cite{ibeid2025aurora}.  For LLM
 inference on a Max 9468, by contrast, Na et al.\ find the Quadrant
 modes faster than the SNC modes and attribute the loss to frequent
-remote cache accesses, as allocation was not managed per
-domain~\cite{na2024llmcpu}.  The measurements of
+remote cache accesses, as allocation was not
+managed~\cite{na2024llmcpu}.  The measurements of
 \secref{sec:measured-memory} and \secref{sec:measured-projections} were
 taken under Quadrant in October and November 2026; SNC4 is measured on
 the same nodes from \tbd{} (\secref{sec:snc4-measurements}).
