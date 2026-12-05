@@ -6,18 +6,88 @@
 % Written by the chapter writer: decode at context 4096 and 32768 for c1 and c2; the finding that
 %   HBM-only does not fit.
 % Open: 70B weight size differs between Chapter 3 and the engine results (consistency item 13).
+% Sources read: E:docs/results/hybrid-memory.md@5ddb243 (sections 0.1, 2, 4.2, 4.3, 7; Validation
+%   record sections 1-3); data/thesis/ch6/decode-70b-context.csv.
+
+The 70B model needs both sockets (\tabref{tab:model-capacity}), and even there \texttt{hbm-only} cannot hold it, because that
+placement also puts the packed prefill copy in HBM: at 8192 positions it would charge 73.2\,GiB
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 2, C1 description), job -, derived, tree -
+per socket, 33.9\,GiB of it for the packed copy, against the budget of 56\,GiB.
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 2: packed 33.9 GiB; 56 GiB budget), job -, derived, tree -
+The HBM-resident layout of this chapter is therefore the hybrid placement with all
+80 weight layers and all 80 K/V layers in HBM and the packed copy in DDR
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 2, c1), job 5950121, derived, tree 5bdaa80
+(\texttt{LLAMA\_HYBRID\_PACKED=ddr}).
+Decode does not read the packed copy (\secref{sec:eng-placement-planner}), and in its decode
+window this layout reads 0.1\,\% of its counted bytes from DDR.
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 2, c1 DDR share of CAS bytes), job 5950121, measured, tree 5bdaa80
+It is admitted up to 32768 positions; from 65536 on, the three K/V slices of every layer and the
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 2, Reading), job 5962575, derived, tree 9496baf
+36.9\,GB weights arena exceed the budget by 9.6\,GB, and the planner admits only part of the K/V
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 2, Reading: not admitted at 65536), job 5962575, derived, tree 9496baf
+layers to HBM (\secref{sec:eng-placement-planner}).\phtodo[CONSISTENCY]{items 13 and 14 (this
+paragraph): the engine's weights arena (36.9\,GB per socket) and its FP32 K/V with a BF16 copy
+against the Q8\_0 footprint and the BF16 K/V of \secref{sec:platform-capacity}.}
+
+% F6.3
+\begin{figure}[htbp]
+  \centering
+  \input{figures/tiers/decode-70b-context}
+  \caption[70B decode against context on two sockets]{Decode rate of 70B on two sockets of a
+    Flat node against context length for the HBM-resident layout (all weight and K/V layers in
+    HBM, packed prefill copy in DDR), the planner's layout and DDR; medians, with bars from the
+    minimum to the maximum of 3 repetitions (5 for the planner's layout). % src: E:docs/results/hybrid-memory.md@5ddb243 (sections 2 and 4.2), jobs 5950121 and 5962577, derived, tree 5bdaa80, 9496baf
+    The HBM-resident layout is not admitted from 65536 positions on, so the planner's layout, % src: E:docs/results/hybrid-memory.md@5ddb243 (section 2, Reading), job 5962575, derived, tree 9496baf
+    which keeps part of the K/V layers in DDR, is a different placement.
+    Hollow markers use synthetic K/V.}
+  \label{fig:decode-70b-context}
+\end{figure}
+
+\figref{fig:decode-70b-context} shows the decode rate against the warm context; each job ran on
+one Flat node.
+At d4096 and d32768 the HBM-resident layout and \texttt{ddr} ran in one job on one Flat node,
+with real K/V fills and 3 repetitions each, so they form a primary contrast.
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 2; Validation record section 1), job 5950121, derived, tree 5bdaa80
+The HBM-resident layout decodes 1.78 times as fast as \texttt{ddr} at d4096 and 1.55 times at
+% src: derived from E:docs/results/hybrid-memory.md@5ddb243 section 2 (10.515/5.894 and 7.202/4.655), job 5950121, derived, tree 5bdaa80
+d32768 (derived from the medians); the ranges are disjoint at both contexts, so HBM leads in the
+terms of \secref{sec:method-protocol}.
+Both layouts read the same counted bytes per token, 76.6 and 76.9\,GB at d4096 and 96.0 and
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 2, HBM / DDR GB per token), job 5950121, measured, tree 5bdaa80
+96.1\,GB at d32768, so each ratio is the ratio of the read rates that the two tiers sustain.
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 2, HBM / DDR GB per token), job 5950121, measured, tree 5bdaa80
+The token bound (\eqnref{eq:token-bound}) sets that ratio at the ratio of the read ceilings,
+about 2.1 (\secref{sec:platform-token-bounds}).
+% src: T:thesis/chapters/sections/03b-platform-llm.tex (sec:platform-token-bounds, 553 / 261), job -, derived, tree -
+The measured ratio stays below it because the HBM-resident layout sustains 73\,\% of the counted
+% src: derived: 10.515 x 76.6 GB / 2 sockets / 553 GB/s (T:03b tab:token-bounds), job 5950121, derived, tree 5bdaa80
+HBM ceiling at d4096 and 63\,\% at d32768, while \texttt{ddr} sustains 87\,\% and 86\,\% of the
+% src: derived: 7.202 x 96.0 / 2 / 553; 5.894 x 76.9 / 2 / 261; 4.655 x 96.1 / 2 / 261 (T:03b tab:token-bounds), job 5950121, derived, tree 5bdaa80
+DDR ceiling (derived from the rates, the counted bytes and \tabref{tab:token-bounds}).
+\phtodo[CONSISTENCY]{item 1: HBM ceiling 553\,GB/s counted in Chapter 3 against the engine
+harness's 569.1\,GB/s.}
+
+From 65536 positions on, the points use synthetic K/V fills
+% src: E:docs/results/hybrid-memory.md@5ddb243 (sections 0.1 and 4.2), job 5962577, derived, tree 9496baf
+(\secref{sec:method-instrumentation}); at d32768 a synthetic fill decodes within +0.8\,\% of the
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 2, Reading: synthetic fill; 7.259/7.202 and 4.674/4.655), job 5962577, derived, tree 9496baf
+real fill for the HBM-resident layout and within +0.4\,\% for \texttt{ddr}.
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 2, Reading: synthetic fill; 7.259/7.202 and 4.674/4.655), job 5962577, derived, tree 9496baf
+The planner's layout keeps every weight layer in HBM and moves the K/V layers that do not fit to
+DDR; at 131072 positions it reads 34.5\,\% of its counted bytes from DDR.
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2, serial-w80 at 131072), job 5962577, measured, tree 9496baf
+In the same job, \texttt{ddr} was run at 130816 positions, and the planner's layout decodes 1.25
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 2, c2 ddr warm 130816; Validation record section 1), job 5962577, derived, tree 9496baf
+times as fast (derived from the medians), with disjoint ranges over 5 and 3 repetitions: again a
+% src: derived from E:docs/results/hybrid-memory.md@5ddb243 sections 2 and 4.2 (3.420/2.739), job 5962577, derived, tree 9496baf
+lead, at a ratio that falls with context, from 1.78 at d4096 and 1.55 at d32768.
+% src: derived from E:docs/results/hybrid-memory.md@5ddb243 section 2 (10.515/5.894, 7.202/4.655), job 5950121, derived, tree 5bdaa80
+Whether a row split does better than the planner's layout there is the question of
+\secref{sec:hybrid-kv-spill}.
 
 \phtodo[DECIDE]{%
   T6.2 (engine against llama.cpp Q8\_0 on 70B): two competing data sets, the committed xengine set
   and the exploratory benchmark-repository set (Q8).}
-
-% ph: id=F6.3; block=none; blocker=none, data exist, plot and CSV transcription (Q9) in the drafting phase; source=E:docs/results/hybrid-memory.md sections 2 and 4.2 (jobs 5950121, 5962577)
-\phfigure{fig:decode-70b-context}{5.0cm}%
-  {Decode throughput of 70B on two sockets against context length from 4096 to 131072 positions
-   for the HBM-resident hybrid placement and for DDR, with model ceilings as lines.  Synthetic
-   fills are marked.}%
-  {Data exist; plotted in the drafting phase. Target file figures/tiers/decode-70b-context.tex,
-   label fig:decode-70b-context.}
 
 % ph: id=T6.2; block=Q8,L2; blocker=two competing data sets; source=E:docs/results/xengine-70b.md:44-59, K: 70B set (uncommitted)
 \begin{table}[htbp]

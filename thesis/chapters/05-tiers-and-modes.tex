@@ -1,7 +1,17 @@
 \chapter{Memory Tiers and Modes When the Model Fits in HBM}
 \label{chap:tiers-and-modes}
 
-% chapter introduction: one paragraph, written by the chapter writer
+This chapter reports how much the memory tier and the way HBM is managed change the decode and
+prefill of \enginename{} on the Quadrant configuration, for a model that fits in the HBM of one
+socket (8B) and for one that does not (70B, which needs both sockets and fits in their HBM only
+when its packed prefill copy stays in DDR).
+The tier effect is the primary contrast of \secref{sec:method-questions}, HBM against DDR with
+everything else fixed, while Flat against Cache compares two ways of managing HBM on different
+nodes.
+In this draft the cross-engine rows of \tabref{tab:cross-engine-8b} are interim and await the
+baseline campaign, the socket-scaling and efficiency sections (\secref{sec:tiers-sockets},
+\secref{sec:tiers-efficiency}) follow from the same rows and remain placeholders, and the SNC4
+comparison (\secref{sec:tiers-snc4}) is unmeasured.
 
 % Source keys in the evidence comments: E = TinyLlama.c develop; S = TinyLlama.c branch
 % feat/snc4-domains (unmerged); K = benchmark repository develop; B = llm-backend-analysis;
