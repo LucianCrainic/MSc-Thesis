@@ -1,0 +1,23 @@
+# source: LucianCrainic/TinyLlama.c:docs/results/hybrid-memory.md (origin/develop)
+# commit: 5ddb243
+# kind: measured (decode_median, decode_min, decode_max); modelled (model_ceiling, the "ceiling (cal.)" column)
+# job: 5950120 (C0, 8B, one and two sockets; 240 runs, 0 failed)
+# tree: 5bdaa80 (engine code is develop's)
+# node: one Flat node (Quadrant), 56 threads per socket, one job; the document calls it "one Flat node of the HBM partition"
+# table: section 1.1 "One socket" and section 1.2 "Two sockets", subsection "Decode, 4096 positions" (rows hyb-32, hyb-24, hyb-16, hyb-8, hyb-0); columns "layers in HBM (weights/K/V)", "DDR share of CAS bytes (modelled)" (first value, measured), "decode tok/s median [min-max]", "ceiling (cal.)"
+# transcribed: 5 December 2026; decode tok/s, 256 decode steps, real fill at 4096 positions; the 32768-position cells are in serial-ladder-32768.csv
+# caveat: x is the measured DDR share of the CAS bytes (the first value of the table's share column; the modelled byte fraction in brackets differs by at most 0.5 percentage points); section 1.4 calibrates against this share
+# caveat: the ceiling column is the calibrated limits model (tools/hybrid_limits.py), not a measurement; the model is calibrated on this job's anchor cells
+# caveat: 3 repetitions per cell, interleaved; one node; error bars are min-max; the document finds the serial hybrid 0.8 to 7.2% faster than a straight line in time between the hbm-only and ddr cells (section 1.4)
+# caveat: the hbm-only and ddr anchor cells of the same tables (44.128, 25.036 on one socket; 74.754, 45.077 on two) are not plotted
+sockets,layers,ddr_share_pct,n,decode_median,decode_min,decode_max,model_ceiling
+1,32,0.1,3,44.036,43.928,44.178,42.81
+1,24,23.5,3,38.112,38.069,38.318,37.33
+1,16,47.0,3,33.781,33.674,33.842,33.10
+1,8,70.3,3,29.764,29.496,29.983,29.73
+1,0,93.7,3,26.694,26.585,26.740,26.98
+2,32,0.1,3,74.755,74.599,74.824,82.14
+2,24,23.5,3,66.141,66.077,66.220,71.27
+2,16,46.9,3,59.450,59.172,59.483,62.95
+2,8,70.3,3,54.809,54.537,54.837,56.36
+2,0,93.7,3,47.101,46.948,47.285,51.02
