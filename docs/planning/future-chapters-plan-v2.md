@@ -1,4 +1,6 @@
-# Plan v2 for Chapters 4–9 (draft, 5 December 2026)
+# Plan v2 for Chapters 4–9 (5 December 2026)
+
+**Gate 1 (5 December 2026): the author accepted every recommendation of §13.** The resulting section states are in `DECISIONS.md` D19–D20.
 
 Planning document, not thesis text. Supersedes `future-chapters-plan.md` (v1, 28 Nov 2026) where §0 says so; other v1 sections stay valid by reference ("v1 §n"); v1 Appendix A is not carried over.
 Sources: `docs/planning/recon/{A-build,B-thesis,C-engine-paths,D-evidence}.md`, `HASH-MAP.md`, `DECISIONS.md`, branch `docs/ch3-quadrant-snc4`, and the repositories of §1. Nodes are named by role.
