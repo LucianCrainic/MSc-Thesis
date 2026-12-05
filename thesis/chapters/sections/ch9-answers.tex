@@ -8,9 +8,9 @@
 % - Sockets: tensor parallelism is needed; NUMA-oblivious engines lose on HBM.
 % - Capacity and placement (plan v2 section 8): a win only for weight spill, largest at short
 %   context and shrinking with context; a tie or small loss when everything fits and when only
-%   K/V spills (no split won in the c4g grid); a loss for mismatched layouts. The old 'hybrid
+%   KV spills (no split won in the c4g grid); a loss for mismatched layouts. The old 'hybrid
 %   wins' narrative is restricted to weight spill at short context.
-% - Context: K/V traffic overtakes weight traffic for 70B at long context.
+% - Context: KV traffic overtakes weight traffic for 70B at long context.
 % - Concurrency: baselines only (Q1); the engine decodes one stream.
 % - SNC4: open cell, whether per-tile reading changes the tie (S3) or the weight-spill gain (S4);
 %   stated as measured or as not run.

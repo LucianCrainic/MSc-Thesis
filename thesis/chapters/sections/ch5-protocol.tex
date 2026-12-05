@@ -69,7 +69,7 @@ The cross-engine campaign ran each cell as 3 sequential runs with different coun
     \tabrowsep
     % E:docs/results/hybrid-memory.md@5ddb243 sections 0.1 and 7
     \tabplainRow
-    Synthetic K/V fill: may decode at another rate than a real fill & Checked against a real fill
+    Synthetic KV fill: may decode at another rate than a real fill & Checked against a real fill
       at d32768; slow-step guard & \secref{sec:tiers-70b}, \secref{sec:hybrid-kv-spill} \\[3pt]
 
     \tabrowsep
@@ -108,7 +108,7 @@ ranges over 5 repetitions in one job, is a lead, as is any gain of the SNC4 bloc
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 5), job 5962626, measured, tree c26a7b9
 repetitions.
 % src: DECISIONS.md D19 Q12 (S-blocks with 3 repetitions), job -, derived, tree -
-\phtodo[DECIDE]{author: confirm the win, lead, tie and loss rule; under it the K/V-spill grid
+\phtodo[DECIDE]{author: confirm the win, lead, tie and loss rule; under it the KV-spill grid
   cells and the fit cases are small losses (disjoint ranges), and the weight-spill gain is a lead
   until a second-node replication exists}
 

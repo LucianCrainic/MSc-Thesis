@@ -44,10 +44,10 @@ the run without (median per tier and phase on the Flat nodes), with a first-run 
     \tabrowsep
     \tabplainRow
     % src: H:docs/06_COUNTERS.md@3865c21 (64 B per DDR CAS); E:docs/results/hybrid-memory.md@5ddb243 Validation record section 2, job 5950120, derived, tree 5bdaa80
-    DDR reads, \texttt{ddr\_cas\_rd} & CAS \(\times\) 64\,B & 0.7\,\% above weights plus K/V
+    DDR reads, \texttt{ddr\_cas\_rd} & CAS \(\times\) 64\,B & 0.7\,\% above weights plus KV
       % src: E:docs/results/hybrid-memory.md@5ddb243 (section 2, Bytes: 96.07 GB measured, 95.4 GB derived), job 5950121, derived from 96.07/95.4, tree 5bdaa80
       (70B, DDR, d32768)\phtodo[CONSISTENCY]{items 13, 14}%
-      % items 13, 14: the closure rests on 73.86 GB of weights and FP32 K/V
+      % items 13, 14: the closure rests on 73.86 GB of weights and FP32 KV
       & DDR bytes per token (H, X) \\[3pt]
 
     \tabrowsep
@@ -91,7 +91,7 @@ the run without (median per tier and phase on the Flat nodes), with a first-run 
 \end{table}
 
 In the hybrid-memory campaign a run enters the medians when \texttt{check\_\allowbreak
-placement.py -{}-planned -{}-allow-sampled} finds every arena, the active K/V pages and every
+placement.py -{}-planned -{}-allow-sampled} finds every arena, the active KV pages and every
 worker team where the admitted plan puts them, in a stratified sample of 16384 pages
 % src: E:docs/results/hybrid-memory.md@5ddb243 (Validation record sections 2 and 3: LLAMA_VERIFY_SAMPLES=16384, --allow-sampled); E:docs/configuration.md@b227bf5 (LLAMA_VERIFY_SAMPLES, Planned placement), job 5950120, derived, tree 5bdaa80
 per region (\texttt{LLAMA\_VERIFY\_SAMPLES}), and when all runs of one model, socket count,

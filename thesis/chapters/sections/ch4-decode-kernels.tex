@@ -1,4 +1,4 @@
-\section{Decode kernels and K/V layout}
+\section{Decode kernels and KV layout}
 \label{sec:eng-decode-kernels}
 
 % STATE: SKELETON
@@ -9,7 +9,7 @@
 %   assigned to a section in plan v2 section 3 and is placed here with the ladder.
 
 \phtodo[RUN]{%
-  GEMV and attention kernels, VNNI W8A8, head-major K/V layout and the stagger. Needs block K, the
+  GEMV and attention kernels, VNNI W8A8, head-major KV layout and the stagger. Needs block K, the
   one-tree ablation, so that F4.1 sits on one tree; the stagger is re-checked on SNC4.}
 
 % ph: id=F4.1; block=K; blocker=mixed trees and unrun one-tree ablation; source=E:docs/results/simd-kernels.md, numa-placement.md:34, tensor-parallel.md, gemv-stagger.md:80-84 (jobs 5713411, 5839003, 5839004, 5934862, 5934863, 5934864)
@@ -57,7 +57,7 @@
 
     \tabrowsep
     \tabstripeRow
-    Tiled prefill attention and head-major K/V & \tbd[K] & \tbd[K] & \tbd[K] & \tbd[K] \\[3pt]
+    Tiled prefill attention and head-major KV & \tbd[K] & \tbd[K] & \tbd[K] & \tbd[K] \\[3pt]
 
     \tabrowsep
     \tabplainRow
@@ -85,7 +85,7 @@
 
     \tabrowsep
     \tabplainRow
-    70B port with synthetic K/V & \tbd[K] & \tbd[K] & \tbd[K] & \tbd[K] \\[3pt]
+    70B port with synthetic KV & \tbd[K] & \tbd[K] & \tbd[K] & \tbd[K] \\[3pt]
 
     \tabrowsep
     \tabstripeRow

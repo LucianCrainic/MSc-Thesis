@@ -1,7 +1,7 @@
 % 70B decode against context, two sockets, Flat node (Quadrant): HBM-resident, planner layout, DDR.
 % src: hybrid-memory.md@5ddb243 sections 2 and 4.2, jobs 5950121 (tree 5bdaa80), 5962577 (tree 9496baf).
 % Measured; medians, bars show min-max of 3 (5 for the planner layout) repetitions (smaller than the
-% markers). Hollow markers: synthetic K/V (65536 positions and above), not joined to real points.
+% markers). Hollow markers: synthetic KV (65536 positions and above), not joined to real points.
 % The 80/80 hybrid is not admitted from 65536 on. The longest cells of the planner layout and of ddr
 % fill 130816 positions (context 131072, the model's limit; the source table labels the planner
 % cell 131072): both are plotted at x = 130816.
@@ -53,6 +53,6 @@
         130816 2.739 2.737 2.741 3 5962577\\
       };
     \addlegendimage{only marks, mark=o, mark options={fill=white, draw=black!70}}
-    \addlegendentry{Synthetic K/V}
+    \addlegendentry{Synthetic KV}
   \end{semilogxaxis}
 \end{tikzpicture}

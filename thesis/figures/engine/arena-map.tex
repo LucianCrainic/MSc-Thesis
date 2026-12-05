@@ -4,7 +4,7 @@
 % (hot = HBM, cold = DDR under hybrid; logits and embedding arenas on socket 0 only; packed default DDR);
 % E:src/model/shards.c@c52f2d8 shards_place (norms in the hot tier, classifier tier, DDR rows of the split).
 % Read paths: E:docs/architecture.md@d4c7071 section 7 (decode reads the original weights; the packed copy and
-% the BF16 K/V copy serve batched prefill only, configuration.md LLAMA_ATTN); scratch released after the load.
+% the BF16 KV copy serve batched prefill only, configuration.md LLAMA_ATTN); scratch released after the load.
 % K, V and the BF16 copy are drawn at equal width: the three slices are equal (E:docs/configuration.md@b227bf5,
 % the copy is half the layer's FP32 caches; E:src/model/tp.c@bc9794a kv_layer_bytes, kv_bf16_layer_bytes).
 \begin{tikzpicture}[
@@ -35,7 +35,7 @@
   \amArena{hbm}{1.75}{4.05}{\yh}{weights}{classifier, norms}
   \amArena{hbm}{4.05}{5.35}{\yh}{K}{FP32}
   \amArena{hbm}{5.35}{6.65}{\yh}{V}{FP32}
-  \amArena{hbm, prefill}{6.65}{7.95}{\yh}{BF16}{K/V copy}
+  \amArena{hbm, prefill}{6.65}{7.95}{\yh}{BF16}{KV copy}
   \amArena{hbm}{7.95}{9.45}{\yh}{work}{activations}
   \amArena{hbm}{9.45}{11.0}{\yh}{exchange}{two sockets}
   \amArena{hbm}{11.0}{11.85}{\yh}{logits}{}
@@ -54,7 +54,7 @@
   \amArena{ddr}{1.75}{4.05}{\yd}{weights}{(\texttt{rows}: last rows)}
   \amArena{ddr}{4.05}{5.35}{\yd}{K}{FP32}
   \amArena{ddr}{5.35}{6.65}{\yd}{V}{FP32}
-  \amArena{ddr, prefill}{6.65}{7.95}{\yd}{BF16}{K/V copy}
+  \amArena{ddr, prefill}{6.65}{7.95}{\yd}{BF16}{KV copy}
   \amArena{ddr, prefill}{7.95}{9.45}{\yd}{packed}{prefill copy}
   \amArena{ddr}{9.45}{11.1}{\yd}{embedding}{untied}
   \amArena{ddr, gone}{11.1}{12.15}{\yd}{scratch}{loader}

@@ -85,10 +85,10 @@
   \end{tabularx}
   \caption[Cross-engine decode and TTFT, 8B]{Decode of 8B (86-token prompt, % src: E:docs/results/xengine-8b.md@6be6533 (Headline, workload D), job 5892201, derived, tree 4432ede
     128 generated tokens) and time to first token of a 2048-token prompt for \enginename{}, % src: E:docs/results/xengine-8b.md@6be6533 (Headline), job 5892201, derived, tree 4432ede
-    \lcpp{} (build b1b770d90) and vLLM 0.34.0, each in its own INT8 weight and K/V format, by % src: E:docs/results/xengine-8b.md@6be6533 (status line and pins; format differences: line 77), jobs 5892201, 5892202, 5892196, derived, tree 4432ede
+    \lcpp{} (build b1b770d90) and vLLM 0.34.0, each in its own INT8 weight and KV format, by % src: E:docs/results/xengine-8b.md@6be6533 (status line and pins; format differences: line 77), jobs 5892201, 5892202, 5892196, derived, tree 4432ede
     memory tier and socket count; medians of 3 repetitions, engines compared within a column, % src: E:docs/results/xengine-8b.md@6be6533 (status line; Headline: engines compared within a column), jobs 5892201, 5892202, 5892196, derived, tree 4432ede
     and TTFT, which each engine defines differently, only within its row.\phtodo[DATA]{T6.1:
-    per-engine weight and K/V formats belong in \secref{sec:method-workloads}.}
+    per-engine weight and KV formats belong in \secref{sec:method-workloads}.}
     % TTFT definitions: xengine-8b.md@6be6533 line 127, note (b): engine includes tokenisation; vLLM client-side over HTTP
     Every value is interim (\(\dagger\)): the engine's prefill and decode defaults changed after
     this tree, and no cell had a prewarm or a pause scan.\phtodo[CONSISTENCY]{items 11 and 31:

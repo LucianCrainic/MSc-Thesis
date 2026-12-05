@@ -32,12 +32,12 @@ records the page query of every planned region for the acceptance check of
 
 Under \texttt{hybrid} the activations, the exchange buffers, the logits and the norm weights stay
 in HBM, while the untied embedding, the loader scratch and the packed prefill copies default to
-DDR: decode streams the original weights and never reads the packed copies.  Weights and K/V
+DDR: decode streams the original weights and never reads the packed copies.  Weights and KV
 state are split by layer.  \texttt{LLAMA\_HYBRID\_WEIGHTS\_HBM\_LAYERS} and
 \texttt{LLAMA\_HYBRID\_KV\_HBM\_LAYERS} put the weights and the caches of the first layers in HBM
 and the rest in DDR, and a layer's BF16 copy follows its caches.  Each count is given or left to
 \texttt{auto}, which places the classifier in HBM if it fits, then the longest prefix of weight
-layers that fits, then the longest prefix of K/V layers in the HBM that remains, identically on
+layers that fits, then the longest prefix of KV layers in the HBM that remains, identically on
 both sockets.  This is the \emph{serial layer hybrid}: each layer reads its weights from one tier,
 so the HBM idles while the DDR layers are read.
 
@@ -51,7 +51,7 @@ seven large matrices move to the socket's DDR weights arena: a fraction
 Within the same team job of the decode GEMV, the last members of the team, a quarter of it by
 % src: E:src/kernels/gemv.c@5d234f5 (k_gemv_ddr_workers: 14 of 56 members, scaled to the team), job -, derived, tree ffab59f
 default (\texttt{LLAMA\_HYBRID\_DDR\_CORES}), read the DDR rows and the others read the HBM rows.
-Under \texttt{auto} the fraction is the smallest at which HBM fits its budget with every K/V
+Under \texttt{auto} the fraction is the smallest at which HBM fits its budget with every KV
 layer in HBM, or a fixed share when everything fits anyway.  The split changes no bit of the
 logits: in decode, every output row is computed by the same dot-product kernel, whose
 accumulation order is fixed by the kernel, whatever the arena that holds the row or the team
@@ -59,8 +59,8 @@ member that computes it, and the engine's checks found the logits of batched pre
 equal to those of \texttt{hbm-only}.
 % src: E:src/kernels/gemv.c@5d234f5 (q8_dots, q8_team_split); E:docs/results/concurrent-tiers.md@5ddb243 section 3 ("Bitwise", "Prefill") and Validation record section 3, job 5935771, measured, tree 6b45f5c (engine code of d623f27)
 
-The planner charges the K/V state as the engine stores it, not as \secref{sec:platform-capacity}
-counts it.  With the AMX prefill attention, the default for W8A8 on AMX hosts, a K/V layer in HBM
+The planner charges the KV state as the engine stores it, not as \secref{sec:platform-capacity}
+counts it.  With the AMX prefill attention, the default for W8A8 on AMX hosts, a KV layer in HBM
 costs three equal slices sized for the whole allocated context: the FP32 K cache, the FP32 V
 % src: E:docs/results/hybrid-memory.md@5ddb243 section 4.3; E:docs/configuration.md@b227bf5 (BF16 copy half the layer's FP32 caches); E:src/model/tp.c@bc9794a (kv_layer_bytes), job -, derived, tree ffab59f
 cache and the BF16 copy of both, which is as large as one FP32 cache.  Per position this is three
@@ -71,11 +71,11 @@ Capacity statements in Chapters 6-7 must use the engine's three-slice cost}.
 % src: E:docs/results/hybrid-memory.md@5ddb243 section 4.3 and E:src/model/tp.c@bc9794a, job -, derived, tree ffab59f
 For the 70B Q8\_0 model on two sockets with all 80 weight layers in HBM, the planner therefore
 % src: E:docs/results/hybrid-memory.md@5ddb243 section 4.2, job 5962577, derived, tree 9496baf
-admits 56, 37 and 28 of the 80 K/V layers to HBM in the campaign's cells d65536, d98304 and
+admits 56, 37 and 28 of the 80 KV layers to HBM in the campaign's cells d65536, d98304 and
 % src: E:docs/results/hybrid-memory.md@5ddb243 sections 4.2-4.3, job 5962577, derived, tree 9496baf
 d130816, named by the positions filled (\secref{sec:method-questions}; derived from the plan
 % Cell names (DECISIONS D34): the allocated context is filled + 256, capped at the model's limit of 131072 (E:docs/results/hybrid-memory.md@5ddb243 Validation record section 2; E:scripts/hybrid-campaign.sbatch@e6359cb:73).
-reports of the 70B campaign); the other layers' K/V state goes to DDR.
+reports of the 70B campaign); the other layers' KV state goes to DDR.
 
 % F4.3
 \begin{figure}[tbp]
@@ -84,7 +84,7 @@ reports of the 70B campaign); the other layers' K/V state goes to DDR.
   \caption[Arenas of one socket under the hybrid placement]{Arenas of the first socket of a
     two-socket \texttt{runq} run under \texttt{hybrid} with the default AMX prefill, by role and by the node
     that holds them by default; sizes are not to scale.  The first \(n_w\) weight layers and the
-    first \(n_{kv}\) K/V layers sit in HBM; under the row split every layer is in HBM except the
+    first \(n_{kv}\) KV layers sit in HBM; under the row split every layer is in HBM except the
     last rows of each large matrix.  The dashed line is the HBM budget that the charge of the
     HBM node must not exceed.}
   \label{fig:arena-map}
