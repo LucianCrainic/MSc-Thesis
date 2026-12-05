@@ -16,9 +16,9 @@ whose 32 layers fit in HBM, by moving both the weights and the K/V state of whol
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 1, cells; section 0.1), job 5950120, derived, tree 5bdaa80
 repetitions per cell in one job on one Flat node.
 The decode rate falls steadily as the DDR share of the bytes read grows
-(\figref{fig:serial-ladder}), and the measured DDR share of the counted bytes equals the byte
-fraction the layout implies within 0.5 percentage points in every cell of the ladder.
-% src: E:docs/results/hybrid-memory.md@5ddb243 (section 1.4, Reading), job 5950120, derived, tree 5bdaa80
+(\figref{fig:serial-ladder}), and the measured DDR share of the counted bytes differs from the
+byte fraction the layout implies by at most 0.6 percentage points in every cell of the ladder.
+% src: E:docs/results/hybrid-memory.md@5ddb243 (sections 1.1 and 1.2, share columns: largest difference 96.0 against 96.6 % for 1S d32768 hyb-0; the section 1.4 Reading prints 0.5), job 5950120, derived, tree 5bdaa80
 With 32 layers in HBM the hybrid ties with \texttt{hbm-only} (44.04 against 44.13\,tok/s on
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 1.4, Reading; section 1.1 ranges), job 5950120, measured, tree 5bdaa80
 one socket), so the mechanism itself costs nothing measurable.
@@ -29,21 +29,26 @@ Interpolated in this way between the two measured cells of the same job (derived
 cells are 0.8 to 7.2\,\% faster than that time line, at every DDR share from 23 to 96\,\% and in
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 1.4, table and Reading), job 5950120, derived, tree 5bdaa80
 both contexts and socket counts.
-Against the calibrated ceilings of the limits model (\secref{sec:method-protocol}), which are
-modelled, the serial cells measure 0.91 to 1.09 times their ceiling; the two-socket cells at
+Against the calibrated predictions of the limits model (\secref{sec:method-protocol}), which are
+modelled and which the result documents call ceilings, the serial cells measure 0.91 to 1.09
 % src: E:docs/results/hybrid-memory.md@5ddb243 (sections 1.1, 1.2, ratio columns; section 1.4), job 5950120, derived, tree 5bdaa80
-d4096 lie 3 to 9\,\% below it.
+times their prediction; the two-socket cells at d4096 lie 3 to 9\,\% below it.
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 1.4, Reading), job 5950120, derived, tree 5bdaa80
 The cost of a serial layout is therefore set by how many of its bytes are read from DDR, which
 the planner fixes when it places the layers; the K/V and weight bytes of one layer are not told
 apart by this ladder, since both move together.
 
+% src: E:docs/results/hbm-ddr-70b.md@5ddb243 (sections "Original pilot results", "Matched 70B
+%   replication", "Sub-token controller activity", "Fixed active history, different reservations
+%   and tier policies"; Validation record, Jobs), jobs 5892715, 5904620, 5904742, 5904621,
+%   measured, tree - (older trees)
 \phtodo[DECIDE]{Older-tree 70B points: keep them labelled (\texttt{\textbackslash interim}) or
-  drop them (author decision). They are the 40/40 serial hybrid against its HBM and DDR controls
-  and a timing-only serial estimate (jobs 5892715, 5904620), the anti-correlated controller
-  activity of the two tiers at 10\,ms (5904742) and weights-first against K/V-heavy layouts at
-  8192 positions (5904621), all in E:docs/results/hbm-ddr-70b.md, which labels them not comparable
-  with current-tree measurements.}
+  drop them (author decision). They come from the 70B hybrid campaign that preceded the
+  hybrid-memory campaign: the 40/40 serial hybrid against its HBM and DDR controls and a
+  timing-only serial estimate (its pilot and matched-replication steps), the anti-correlated
+  controller activity of the two tiers at 10\,ms (its sub-token controller step) and
+  weights-first against K/V-heavy layouts at 8192 positions (its placement-policy step). Its
+  result document labels them not comparable with current-tree measurements.}
 
 % F7.2
 \begin{figure}[htbp]
@@ -53,6 +58,6 @@ apart by this ladder, since both move together.
     two sockets against the measured DDR share of the counted bytes, with 32, 24, 16, 8 and 0 % src: E:docs/results/hybrid-memory.md@5ddb243 (sections 1.1, 1.2), job 5950120, derived, tree 5bdaa80
     layers in HBM (medians and min--max of 3 repetitions, one Flat node).
     % src: E:docs/results/hybrid-memory.md@5ddb243 (section 0.1), job 5950120, derived, tree 5bdaa80
-    Dashed lines are the calibrated ceilings of the limits model: modelled, not measured.}
+    Dashed lines are calibrated predictions of the limits model: modelled, not measured.}
   \label{fig:serial-ladder}
 \end{figure}

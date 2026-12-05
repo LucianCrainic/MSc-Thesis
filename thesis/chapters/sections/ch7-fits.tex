@@ -10,7 +10,9 @@
 %   the P4 cells cover the fits case on develop code.
 % Tie/loss below: derived from the printed ranges. 8B best cells: disjoint from hbm-only
 %   (e.g. 21.760 [21.744-21.770] against 21.924 [21.881-21.954]); 70B f0.2 c14 7.140 [7.10-7.15]
-%   overlaps serial 7.199 [7.14-7.21]; f0.1 c8 7.115 [7.09-7.12] does not.
+%   overlaps serial 7.199 [7.14-7.21]; f0.1 c8 7.115 [7.09-7.12] does not. Against hyb-32 (the
+%   all-HBM hybrid of the same step) the 8B best cells are disjoint below at 1S d4096, 1S d32768
+%   and 2S d4096, and overlap at 2S d32768 (39.182 [38.892-39.318] against 39.450 [39.294-40.024]).
 
 When the model fits in HBM, the row split can only move weight bytes from a tier that holds them
 already to a slower one.
@@ -20,27 +22,27 @@ K/V layer in HBM, on one and two sockets at d4096 and d32768; step C3 ran the 70
 sockets at d32768 with a real K/V fill, at fractions 0.1 and 0.2 with 8 and 14 DDR cores, against
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.1), job 5962577, derived, tree 9496baf
 the layout with all weights and K/V in HBM.
-Every row-split cell decodes more slowly than the all-HBM layout of its job.
-The best cell of each case is 0.7 to 3.5\,\% below it for 8B and 0.8\,\% below for 70B
-% src: E:docs/results/hybrid-memory.md@5ddb243 (sections 1.1, 1.2, 1.4, 4.1), jobs 5950120 and 5962577, measured, tree 5bdaa80 and 9496baf
-(\figref{fig:rows-vs-serial}), and the worst 8B cell is 9.7\,\% below.
-% src: E:docs/results/hybrid-memory.md@5ddb243 (section 0; section 1.1), job 5950120, measured, tree 5bdaa80
-In the terms of \secref{sec:method-protocol} the best split is a loss in all four 8B cases,
-with ranges disjoint from the reference over 3 repetitions, and a tie for 70B, over 5
+Every row-split cell decodes more slowly than the all-HBM layout of its job
+(\figref{fig:rows-vs-serial}), the worst 8B cell by 9.7\,\%.
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 0; section 1.1, rows-r0.1-c14 at d4096), job 5950120, derived, tree 5bdaa80
+In the terms of \secref{sec:method-protocol} the best split is a loss against \texttt{hbm-only}
+in all four 8B cases, with disjoint ranges over 3 repetitions, and a tie for 70B, over 5
 % src: E:docs/results/hybrid-memory.md@5ddb243 (sections 1.1, 1.2, 4.1, n column), jobs 5950120 and 5962577, derived, tree 5bdaa80 and 9496baf
-repetitions, whose ranges overlap.
+repetitions, whose ranges overlap; against the all-HBM hybrid, the matched control of step C0,
+the two-socket d32768 case of 8B is a tie (39.182 [38.892--39.318] against 39.450
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 1.2, d32768, rows-r0.2-c14 and hyb-32; section 1.4), job 5950120, measured, tree 5bdaa80
+[39.294--40.024]\,tok/s).
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 1.2, d32768, hyb-32), job 5950120, measured, tree 5bdaa80
 The campaign used two Flat nodes, each job on one of them, and repeated no comparison on the
+% src: E:docs/campaign/hybrid-memory/LEDGER.md@5ddb243 (job entries: 5950120, 5962578, 5962626 and 5963862 on node A; 5950121, 5962577, 5963868 and 5963869 on node B), job -, derived, tree -
 other; every lead and every loss of this and the following sections is therefore provisional to
-the same degree.
+the same degree.%
+\phtodo[CONSISTENCY]{item 11: one Flat node in Chapter 3, two in the campaign ledger}
 
-The sign is the one \secref{sec:hybrid-bandwidth} leads to.
-Without a split, all 56 cores of a socket stream the weights from HBM; the split hands 8 to 14 of
-% src: E:docs/results/hybrid-memory.md@5ddb243 (Validation record section 2, LLAMA_THREADS=56; sections 1, 4.1), jobs 5950120 and 5962577, derived, tree 5bdaa80 and 9496baf
-them to DDR, where each reads less than it did on HBM, while the HBM tier, not saturated at 56
-% src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (section 6, items 4 and 5), job 5916195 (inferred), measured, tree 5968de4
-cores, loses their requests.
-The combined read rate therefore falls, and the cores given to DDR add less than they remove;
-no split of the cores in the raw study read more than the HBM-only socket either.
+The sign matches the raw split-team result of \secref{sec:hybrid-bandwidth}, in which no split
+of a socket's cores read more than its HBM-only reference, and the result document reads the
+loss in the same way: the cores given to DDR add less than they remove from HBM.
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.1, last sentence), job -, derived, tree -
 
 % F7.3
 \begin{figure}[htbp]
