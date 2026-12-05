@@ -3,7 +3,7 @@
 
 Generated with `python3 scripts/todo_register.py`; verified with `python3 scripts/todo_register.py --check`.
 
-87 rows. Items counts individual cells or values for DATA and RUN rows.
+88 rows. Items counts individual cells or values for DATA and RUN rows.
 
 | Tag | Rows | Items |
 | --- | --- | --- |
@@ -11,13 +11,13 @@ Generated with `python3 scripts/todo_register.py`; verified with `python3 script
 | DATA | 14 | 194 |
 | DECIDE | 14 | 14 |
 | FIG | 14 | 14 |
-| LIT | 3 | 3 |
-| RUN | 12 | 41 |
+| LIT | 4 | 4 |
+| RUN | 12 | 40 |
 | SNC4 | 17 | 17 |
 
 | Chapter | Rows |
 | --- | --- |
-| 4 | 16 |
+| 4 | 17 |
 | 5 | 17 |
 | 6 | 22 |
 | 7 | 17 |
@@ -26,6 +26,7 @@ Generated with `python3 scripts/todo_register.py`; verified with `python3 script
 
 | id | file:line | tag | what is missing | plan block | blocker | data source |
 | --- | --- | --- | --- | --- | --- | --- |
+| TODO-4-1 | thesis/chapters/03-engine-design.tex:10 | RUN | draft status: sections 4.2--4.6 are placeholders; the design ladder awaits the one-tree ablation (block K) and the SNC4 branch is not merged | — | — | — |
 | TODO-4-1 | thesis/chapters/sections/ch4-decode-kernels.tex:11 | RUN | GEMV and attention kernels, VNNI W8A8, head-major K/V layout and the stagger. Needs block K, the one-tree ablation, so that F4.1 sits on one tree; the stagge... | — | — | — |
 | F4.1 | thesis/chapters/sections/ch4-decode-kernels.tex:16 | FIG | Missing: one-tree ablation (block K). Today the steps sit on four trees of one node: simd-kernels, numa-placement, tensor-parallel and gemv-stagger result ta... | K | mixed trees and unrun one-tree ablation | E:docs/results/simd-kernels.md, numa-placement.md:34, tensor-parallel.md, gemv-stagger.md:80-84 (jobs 5713411, 5839003, 5839004, 5934862, 5934863, 5934864) |
 | tab:design-steps:K | thesis/chapters/sections/ch4-decode-kernels.tex:36 | DATA | 64 cells marked TBD in table tab:design-steps (lines 36-96) | K | — | — |
@@ -33,14 +34,14 @@ Generated with `python3 scripts/todo_register.py`; verified with `python3 script
 | F4.4 | thesis/chapters/sections/ch4-execution.tex:15 | FIG | Diagram from architecture sections 4.3 and 8. Redrawn if the N-rank exchange of the SNC4 branch merges (Q4). | Q4 | exchange is redrawn if the N-rank form merges | E:docs/architecture.md sections 4.3 and 8 |
 | TODO-4-1 | thesis/chapters/sections/ch4-memory-ownership.tex:8 | SNC4 | Bound regions, first touch, page-move verification and strict mode. Waits for the SNC4 rewrite of numa.c (domains, explicit map per domain), an A6 rerun on o... | — | — | — |
 | TODO-4-1 | thesis/chapters/sections/ch4-placement-planner.tex:26 | SNC4 | On the unmerged SNC4 branch the budget semantics become per rank: each rank's HBM node gets its own budget (56 GiB when unset on a node of at least 60 GB, el... | — | — | — |
-| TODO-4-2 | thesis/chapters/sections/ch4-placement-planner.tex:65 | CONSISTENCY | item 14: Chapter 3 sizes the KV state in BF16; the engine stores FP32 K and V plus a BF16 copy. Capacity statements in Chapters 6-7 must use the engine's thr... | — | — | — |
+| TODO-4-2 | thesis/chapters/sections/ch4-placement-planner.tex:67 | CONSISTENCY | item 14: Chapter 3 sizes the KV state in BF16; the engine stores FP32 K and V plus a BF16 copy. Capacity statements in Chapters 6-7 must use the engine's thr... | — | — | — |
 | TODO-4-1 | thesis/chapters/sections/ch4-prefill.tex:9 | RUN | Precision ladder from per-token to AMX-INT8, tiled attention and the prefill-gap fixes. Needs block K for F4.2 on one tree; the perf/prefill-amx branch is un... | — | — | — |
 | F4.2 | thesis/chapters/sections/ch4-prefill.tex:14 | FIG | Missing: one-tree ablation (block K). Today three trees on two nodes: numa-tp-prefill, prefill-gap and gs64-gemm tables. | K | mixed trees (3 trees, 2 nodes) and unrun one-tree ablation | E:docs/results/numa-tp-prefill.md, prefill-gap.md, gs64-gemm.md (jobs 5845031, 5845032, 5892439, 5910223) |
-| TBD-ch4-requirements:run | thesis/chapters/sections/ch4-requirements.tex:31 | RUN | 2 interim values in outside tables (line 31): measured on an older tree; rerun pending | — | — | — |
-| TODO-4-1 | thesis/chapters/sections/ch4-requirements.tex:46 | CONSISTENCY | item 18: the engine README lists 1B, 8B and 70B; architecture.md section 1 also names 3B, whose acceptance is pending real 3B weights (timeline.md, Phase 2);... | — | — | — |
-| TODO-4-2 | thesis/chapters/sections/ch4-requirements.tex:51 | LIT | no bibliography key for llama2.c (karpathy/llama2.c); add one | — | — | — |
-| TODO-4-3 | thesis/chapters/sections/ch4-requirements.tex:53 | LIT | no bibliography key for the engine repository (LucianCrainic/TinyLlama.c); add one | — | — | — |
-| tab:feature-status:Q4 | thesis/chapters/sections/ch4-requirements.tex:128 | DATA | 2 cells marked TBD in table tab:feature-status (line 128) | Q4 | — | — |
+| TODO-4-1 | thesis/chapters/sections/ch4-requirements.tex:21 | LIT | no bibliography key for the TinyLlama language model | — | — | — |
+| TODO-4-2 | thesis/chapters/sections/ch4-requirements.tex:44 | CONSISTENCY | item 18: the engine README lists 1B, 8B and 70B; architecture.md section 1 also names 3B, whose acceptance is pending real 3B weights (timeline.md, Phase 2);... | — | — | — |
+| TODO-4-3 | thesis/chapters/sections/ch4-requirements.tex:49 | LIT | no bibliography key for llama2.c (karpathy/llama2.c); add one | — | — | — |
+| TODO-4-4 | thesis/chapters/sections/ch4-requirements.tex:51 | LIT | no bibliography key for the engine repository (LucianCrainic/TinyLlama.c); add one | — | — | — |
+| tab:feature-status:Q4 | thesis/chapters/sections/ch4-requirements.tex:120 | DATA | 2 cells marked TBD in table tab:feature-status (line 120) | Q4 | — | — |
 | TODO-4-1 | thesis/chapters/sections/ch4-tensor-parallel.tex:9 | SNC4 | Row and column shards, vocabulary-split classifier, socket-local K/V and the per-layer reductions. Waits for the rewrite of tp.c (N-rank exchange, two-level... | — | — | — |
 | TODO-5-1 | thesis/chapters/sections/ch5-instrumentation.tex:28 | RUN | Merge gate 5968583 and prewarm gate 5962597 have no recorded result; record or rerun. | — | — | — |
 | TODO-5-2 | thesis/chapters/sections/ch5-instrumentation.tex:52 | CONSISTENCY | New item: sec:cresco8-properties has privileged counts on a Cache node (31 October 2026), the cross-engine Cache job none (hw-bench docs/06_COUNTERS.md: sudo... | — | — | — |
