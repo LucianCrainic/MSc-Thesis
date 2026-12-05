@@ -1,64 +1,28 @@
 \section{Run protocol and statistics}
 \label{sec:method-protocol}
 
-% STATE: MIXED. Protocol, statistics, acceptance rule and limits-model reference written; F5.1
-%   stays a placeholder.
-% Evidence: E:docs/results/hybrid-memory.md section 0.1, sections 5 and 7, Validation record;
-%   E:docs/results/xengine-8b.md section 8 and Validation record; E:docs/cluster.md;
-%   E:docs/results/concurrent-tier-bandwidth.md sections 1 and 8; E:docs/research/hybrid-limits.md;
+% STATE: MIXED. Protocol, statistics, acceptance rule and stop rule written; F5.1 stays a
+%   placeholder.
+% Evidence: E:docs/results/hybrid-memory.md section 0.1, sections 5, 6 and 7, Validation record;
+%   E:docs/results/xengine-8b.md section 8 and Validation record;
+%   E:docs/campaign/hybrid-memory/LEDGER.md@5ddb243 (node of every P4 job);
 %   salvage of T:thesis/chapters/sections/07-thesis-methodology.tex:313-421 (unused file).
 % Acceptance rule: plan v1 section 5.3 (P1 standard); Gate 1 Q12 (DECISIONS.md D19).
 % Node-hours (consistency item 27) and the C0 run count (item 28) are not used in the text.
+% The raw concurrent-read study states its own method in sec:hybrid-bandwidth.
 
-Every job runs alone on an exclusive node; its result document records the job, the engine tree,
-the node role and the environment.
-% E:docs/cluster.md@205524f (Node and mode rules; Campaign rules, Records); hybrid-memory.md Validation record
-A \emph{cell} is one setting (model, socket count, placement and its knobs, kernels) at one
-context or prompt, a \emph{step} is the set of cells that one job compares, and a \emph{block} is
-the set of steps that answers one question, such as S1.
-In the hybrid-memory campaign each repetition is a separate engine process, and repetition \(r\)
-starts at cell \(r \bmod n\) of the step's \(n\) cells, so drift is spread over every cell.
-A cell has 3 repetitions, or 5 when its step forms A/B pairs, plus one profiled run
-% src: E:docs/results/hybrid-memory.md@5ddb243 (section 0.1), job 5950120, derived, tree 5bdaa80
-(\texttt{LLAMA\_PROFILE}) outside the medians; the cross-engine campaign ran its 3
-% src: E:docs/results/xengine-8b.md@6be6533 (section 8, sequential repeats), job 5892201, derived, tree 4432ede
-repetitions in sequence.
-
-A cell is reported as the median of its repetitions with the range, written median [min--max];
-the unit of replication is a run.
-Comparisons stay inside one job: a cell is set against a reference cell of the same step, with the
-count of repetitions in which it beat the reference of the same repetition, and a second copy of
-the reference measures the drift of the job.
-% E:docs/results/hybrid-memory.md@5ddb243 section 5 (serial-b, the drift anchor)
-The raw concurrent-read study (\secref{sec:hybrid-bandwidth}) used 7 repetitions and a
-% src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (section 1), job -, derived, tree -
-one-sided exact permutation test, and repeated its key points on a second Flat node.
-% E:docs/results/concurrent-tier-bandwidth.md@5ddb243 section 8
-
-A \emph{win} needs a higher median than the competitor, ranges that do not overlap in 5
-% src: plan v1 section 5.3 (P1 standard); E:docs/cluster.md@205524f (Campaign rules, Repeats); DECISIONS.md D19 Q12, job -, derived, tree -
-repetitions, and the same result on a second node.
-A higher median with disjoint ranges but fewer repetitions or one node is a \emph{lead};
-overlapping ranges are a \emph{tie}; a lower median with disjoint ranges is a \emph{loss}.
-No comparison of the hybrid-memory campaign has been repeated on a second node, so the one-socket
-weight-spill gain (\secref{sec:hybrid-weight-spill}), with disjoint ranges in 5 of 5
-% src: E:docs/results/hybrid-memory.md@5ddb243 (section 5), job 5962626, measured, tree c26a7b9
-repetitions of one job, is a lead, as is any gain of the SNC4 blocks with their 3 repetitions.
-% src: DECISIONS.md D19 Q12 (S-blocks with 3 repetitions), job -, derived, tree -
-\phtodo[DECIDE]{Weight-spill gain of Chapter 7 reported as a lead (one node; Gate 1 Q12)?
-  Second-node replication planned?}
-
-Every engine decode cell is also set against a modelled ceiling from the limits model
-(\texttt{tools/hybrid\_limits.py}): the bytes each tier serves per token under the planner's
-layout, divided by that tier's read rate and scaled by efficiencies calibrated at anchor runs.
-% E:docs/research/hybrid-limits.md@ca56c4d sections 1 and 3.2
-\phtodo[CONSISTENCY]{item 1: model uses the engine's 569.1 GB/s stream rate, Chapter 3
-  553 GB/s counted.}
-When a decode cell lies further than 30\,\% from its ceiling, the runs halt until the model or the
-% src: E:docs/plans/hbm-capacity-study.md@2c91b0c (section 6, stop rule); E:docs/results/hybrid-memory.md@5ddb243 section 7, job -, derived, tree -
-placement is corrected; in the hybrid-memory campaign this stop rule fired on the first form of
-the concurrent model, which was then corrected.
-% E:docs/results/hybrid-memory.md@5ddb243 section 1.4 and section 7; Validation record section 3
+A \emph{step} is the set of cells (\secref{sec:method-questions}) that one job compares, and a
+\emph{block} the set of steps that answers one question, such as S1.
+In the hybrid-memory campaign each \emph{repetition} of a cell is a separate engine process;
+repetition \(r\) starts at cell \(r \bmod n\) of the step's \(n\) cells, so drift is spread over
+every cell.
+A cell has 3 repetitions, or 5 in the steps built for pairwise comparison, and one
+% src: E:docs/results/hybrid-memory.md@5ddb243 (header; section 0.1: 5 repetitions for the A/B steps), job 5950120, derived, tree 5bdaa80
+\emph{profiled run} (\texttt{LLAMA\_PROFILE}) with per-phase times, outside the medians (step c4g
+profiled its reference cell only).
+% E:docs/results/hybrid-memory.md@5ddb243 (section 0.1; section 6: the grid job profiled only the serial anchor)
+The cross-engine campaign ran each cell as 3 sequential runs with different counter groups.
+% src: E:docs/results/xengine-8b.md@6be6533 (section 8, sequential repeats; Validation record, Matrix), job 5892201, derived, tree 4432ede
 
 \phtodo[DECIDE]{%
   Block set of F5.1: Gate 1 fixes Q1 and Q4; Q3 (a Flat + Quadrant node after maintenance) open.}
@@ -72,7 +36,8 @@ the concurrent model, which was then corrected.
 
 % T5.3. Salvage of 07-thesis-methodology.tex:365-421, updated with plan v2 sections 5 and 9.
 % Columns kept from the skeleton; the effect of each threat is the second clause of its first
-% cell.
+% cell. Rows on run-to-run noise, node differences and clustering mode dropped: the prose of
+% sections 5.1 and 5.5 states them.
 \begin{table}[htbp]
   \centering
   \footnotesize
@@ -81,9 +46,10 @@ the concurrent model, which was then corrected.
     \headrow
     \headcell{Threat} & \headcell{Response} & \headcell{Reported in} \\[3pt]
     \tabheadrule
-    % E:docs/results/hybrid-memory.md@5ddb243 sections 0, 0.1, 7
+    % E:docs/results/hybrid-memory.md@5ddb243 sections 0, 0.1, 7; E:docs/results/xengine-8b.md@6be6533 (run 21 November, before the stall finding of 26 November in LEDGER.md@5ddb243)
     \tabstripeRow
-    Kernel stall: an overlapping window loses rate & Prewarm; synthetic primer; pause scan &
+    Kernel stall: an overlapping window loses rate & Prewarm; synthetic primer; pause scan; the
+      cross-engine rows predate the finding and had neither prewarm nor pause scan &
       \secref{sec:method-instrumentation}, \secref{sec:ctx-ttft} \\[3pt]
 
     \tabrowsep
@@ -100,30 +66,17 @@ the concurrent model, which was then corrected.
       older trees interim & \chapref{chap:engine-design}, \secref{sec:tiers-decode} \\[3pt]
 
     \tabrowsep
-    % E:docs/results/xengine-8b.md@6be6533 sections 7 and 8; hybrid-memory.md Validation record
-    \tabplainRow
-    Node differences: a cross-node comparison carries a node term & A/B pairs inside one job;
-      anchor cell across Flat nodes, none for Cache \phtodo[CONSISTENCY]{item 11} &
-      \secref{sec:method-questions} \\[3pt]
-
-    \tabrowsep
     % E:docs/results/hybrid-memory.md@5ddb243 section 3
-    \tabstripeRow
+    \tabplainRow
     Cold start: first use and the stall raise TTFT & Prewarmed and cold TTFT reported apart &
       \secref{sec:ctx-ttft} \\[3pt]
 
     \tabrowsep
     % E:docs/results/xengine-8b.md@6be6533 (pins); B:docs/methodology.md@8564696 (vLLM version)
-    \tabplainRow
+    \tabstripeRow
     Baseline drift: releases differ between campaigns & Version per row; baselines compared
       within one campaign; patched vLLM labelled diagnostic & \secref{sec:method-platform},
       \secref{sec:tiers-decode} \\[3pt]
-
-    \tabrowsep
-    % E:docs/results/hybrid-memory.md@5ddb243 section 0.1; E:docs/cluster.md@205524f (Repeats)
-    \tabstripeRow
-    Run-to-run noise: small differences fall inside the spread & Interleaving, ranges, paired
-      counts, the win rule & \secref{sec:method-protocol} \\[3pt]
 
     \tabrowsep
     % E:docs/results/hybrid-memory.md@5ddb243 sections 0.1 and 7
@@ -132,19 +85,49 @@ the concurrent model, which was then corrected.
       at d32768; slow-step guard & \secref{sec:tiers-70b}, \secref{sec:hybrid-kv-spill} \\[3pt]
 
     \tabrowsep
-    % S:docs/cluster.md@80dd65f (Flat/SNC4 nodes); plan v2 section 9, R13
+    % E:docs/results/xengine-8b.md@6be6533 (Deviations: no uncore or RAPL counters; user-mode cycles, instructions, EXE.AMX_BUSY)
     \tabstripeRow
-    Clustering mode: every result is Quadrant & SNC4 as a second configuration, not a
-      replication & \secref{sec:tiers-snc4}, \secref{sec:hybrid-snc4} \\[3pt]
-
-    \tabrowsep
-    % E:docs/results/xengine-8b.md@6be6533 (Deviations: no uncore or RAPL counters)
-    \tabplainRow
-    Cache node without counters: no bytes or energy & Rates only; Cache-mode traffic from
-      \secref{sec:measured-cache} & \secref{sec:tiers-decode} \\[3pt]
+    Cache node without privileged counters: no bytes or energy & Rates only; Cache-mode traffic
+      from \secref{sec:measured-cache} & \secref{sec:tiers-decode} \\[3pt]
     \tabbottomrule
   \end{tabularx}
   \caption{Threats to validity, with the effect of each after its name, the response in this
     thesis and the section that reports what remains.}
   \label{tab:threats}
 \end{table}
+
+A cell is reported as median [min--max] of its repetitions; the unit of replication is a run.
+Comparisons stay inside one job: a cell is set against a reference cell of the same step, with
+its \emph{paired count}, the number of repetitions in which it beat the reference of the same
+repetition; in step C6b a \emph{drift copy}, a second copy of the reference cell, measures the
+drift of the job.
+% E:docs/results/hybrid-memory.md@5ddb243 section 5 (serial-b, the drift anchor)
+
+A cell is \emph{better} than its competitor when its decode rate is higher or its time to first
+token lower; the range test asks whether their min--max ranges are disjoint, and the paired count
+is reported beside it.
+A \emph{win} needs a better median, disjoint ranges over 5 repetitions and the same outcome on a
+% src: plan v1 section 5.3 (P1 standard); DECISIONS.md D19 Q12, job -, derived, tree -
+second node; a better median with disjoint ranges on one node or with fewer repetitions is a
+\emph{lead}; overlapping ranges are a \emph{tie}; a worse median with disjoint ranges is a
+\emph{loss}.
+A lead and a loss measured on one node are equally provisional, and a loss is always reported
+with its size.
+\phtodo[DECIDE]{author: confirm the win, lead, tie and loss rule; under it the grid cells of the
+  K/V-spill step and the cases where the model fits are small losses (disjoint ranges), not ties}
+The hybrid-memory campaign used two Flat nodes, one per job, and repeated no comparison on the
+% E:docs/campaign/hybrid-memory/LEDGER.md@5ddb243 (P4 C1/C2/C7, C3/C4 and c4g, C6b, TTFT entries: node of every job)
+other node, so the one-socket weight-spill gain (\secref{sec:hybrid-weight-spill}), with disjoint
+ranges over 5 repetitions in one job, is a lead, as is any gain of the SNC4 blocks with their 3
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 5), job 5962626, measured, tree c26a7b9
+repetitions.
+% src: DECISIONS.md D19 Q12 (S-blocks with 3 repetitions), job -, derived, tree -
+\phtodo[DECIDE]{Weight-spill gain of Chapter 7 reported as a lead (one node; Gate 1 Q12)?
+  Second-node replication planned?}
+
+Every engine decode cell is also set against its modelled ceiling (\secref{sec:hybrid-policy});
+when one lies further than 30\,\% from it, the runs halt until the model or the placement is
+% src: E:docs/plans/hbm-capacity-study.md@2c91b0c (section 6, stop rule); E:docs/results/hybrid-memory.md@5ddb243 section 7, job -, derived, tree -
+corrected (the \emph{stop rule}).
+\phtodo[CONSISTENCY]{item 1: model uses the engine's 569.1 GB/s stream rate, Chapter 3
+  553 GB/s counted.}

@@ -2,50 +2,27 @@
 \label{sec:method-questions}
 
 % STATE: MIXED. Measured part written; the SNC4 contrast is planned only (blocks S1-S4).
-% Evidence: E:docs/results/hybrid-memory.md (section 0.1, Validation record);
-%   E:docs/results/xengine-8b.md (sections 7, 8, Deviations); salvage of
+% Evidence: E:docs/results/hybrid-memory.md (sections 0.1, 2, Validation record);
+%   E:docs/results/xengine-8b.md (sections 7, 8, Validation record Provenance);
+%   E:docs/campaign/hybrid-memory/LEDGER.md@5ddb243 (node of every P4 job); salvage of
 %   T:thesis/chapters/sections/07-thesis-methodology.tex:80-115 (unused file).
 % Gate 1 (DECISIONS.md D19): engine single-stream, concurrency with baselines only (Q1); patched
-%   vLLM as a labelled diagnostic row (Q5); S-blocks with 3 repetitions (Q12).
+%   vLLM as a labelled diagnostic row (Q5, in tab:threats); S-blocks with 3 repetitions (Q12).
 
-The research questions (\secref{sec:intro-objective}) are answered by contrasts that change one
-factor of \tabref{tab:factors} and hold the others fixed.
-\enginename{} is the instrument: it binds every arena to a named NUMA node and verifies the
-binding page by page (\chapref{chap:engine-design}).
-\lcpp{} and vLLM are baselines that show whether an effect belongs to the platform or to one
-engine; a vLLM build patched to reach HBM appears only as a labelled diagnostic row.
-
-The primary contrast is verified local HBM against verified local DDR with the same engine binary,
-model, socket count, cores and workload.
-In the hybrid-memory campaign it is a same-node contrast: each job interleaved its HBM and DDR
-cells on one Flat node.
-% E:docs/results/hybrid-memory.md@5ddb243 (Validation record; section 0.1), job 5950120, tree 5bdaa80
-The cross-engine HBM and DDR rows ran on two Flat nodes, whose anchor cell differs by a decode
-ratio of 1.004.
-% src: E:docs/results/xengine-8b.md@6be6533 (section 8, anchor), jobs 5892201 and 5892202, derived, tree 4432ede
-\phtodo[CONSISTENCY]{items 11 and 31: one Flat node in Chapter 3, two here.}
-Flat against Cache compares two ways of managing HBM (\secref{sec:cache-mode}) on different
-nodes, and no anchor cell bounds the node term of the Cache node.
-
-Quadrant against SNC4 compares two clustering configurations (\secref{sec:hbm-clustering}).
-Every existing result is Quadrant; the HBM nodes have run SNC4 since 4 December 2026, and the
-% src: T3:thesis/chapters/sections/02b-memory-subsystem.tex@68eb6d5 (author's information), job -, derived, tree -
-engine's SNC4 support is on an unmerged branch (\secref{sec:method-snc4-ranks}).
-The SNC4 cells are planned as blocks S1 to S4 and will form a second configuration, not a
-replication of the Quadrant results.
-\phtodo[SNC4]{S1--S4 not run: write the clustering contrast (cells, layouts, Quadrant
-  reference cells) after S1; ref sec:clustering-modes.}
-
-Each value carries one of the evidence levels of \chapref{chap:experimental-platform}:
-\emph{published} (product guides and site documentation), \emph{measured} (a named Slurm job on a
-node of named role, with its engine tree), \emph{derived} (arithmetic on stated inputs) or
-\emph{modelled} (the limits model of \secref{sec:method-protocol} or a result document's own
-model, never reported as a measurement).
-A measured value from an engine tree whose defaults have since changed is \emph{interim} and
-carries a dagger; the Quadrant cross-engine rows are interim, as they predate the default GEMV
-stagger (\secref{sec:eng-decode-kernels}).
-A decode cell written dN runs after N positions are filled untimed (\texttt{--warm-context}); tN
-is the TTFT of an N-token prompt.
+The research questions are answered by contrasts that change one factor of \tabref{tab:factors}
+and hold the others fixed.
+The \emph{hybrid-memory campaign} ran the engine alone on the 8B and 70B, one Flat node per job;
+the \emph{cross-engine campaign} ran the engine, \lcpp{} and vLLM on the 8B in one job on
+each of two Flat nodes (HBM rows on one, DDR rows on the other) and one on the Cache node.
+% E:docs/results/hybrid-memory.md@5ddb243 (Validation record); E:docs/results/xengine-8b.md@6be6533 (Validation record, Provenance: jobs 5892201, 5892202, 5892196)
+A \emph{cell} is one setting at one context or prompt (other run terms:
+\secref{sec:method-protocol}).
+\enginename{} binds every arena to a named NUMA node and verifies the binding by querying its
+pages (\chapref{chap:engine-design}), in the hybrid-memory campaign a sample of them; \lcpp{}
+and vLLM, the baselines, show whether an effect belongs to the platform or to one engine, and as
+the engine serves one request at a time, concurrency is examined with the baselines only
+(\secref{sec:ctx-concurrency}).
+% E:docs/architecture.md@d4c7071 section 1; DECISIONS.md D19 Q1
 
 % T5.1. Rows from plan v2 section 5, each support cell checked against the source above its row.
 \begin{table}[htbp]
@@ -57,9 +34,11 @@ is the TTFT of an N-token prompt.
     \headcell{Factor} & \headcell{Levels} & \headcell{Support today} & \headcell{Decision} \\[3pt]
     \tabheadrule
     % E:README.md@6647545 (Supported models); E:docs/architecture.md@d4c7071 section 1
+    % Item 18: README 1B/8B/70B against architecture.md 1B/3B/8B/70B.
     \tabstripeRow
-    Model & Llama~3.1 8B, 70B Instruct & 1B, 8B, 70B checkpoints & 8B fits in HBM; 70B exceeds
-      one socket's HBM \\[3pt]
+    Model & Llama~3.1 8B, 70B Instruct & 1B, 8B, 70B
+      checkpoints\phtodo[CONSISTENCY]{item 18} & Measure 8B (fits in HBM) and 70B (exceeds one
+      socket's HBM) \\[3pt]
 
     \tabrowsep
     % E:docs/architecture.md@d4c7071 section 1; E:docs/configuration.md@b227bf5 (LLAMA_PRECISION)
@@ -76,53 +55,37 @@ is the TTFT of an N-token prompt.
 
     \tabrowsep
     % E:docs/configuration.md@b227bf5 (LLAMA_ATTN=amx); E:docs/results/hybrid-memory.md@5ddb243 section 8 (C5)
+    % Item 14: FP32 K/V plus BF16 copy here; Chapter 3 sizes K/V in BF16.
     \tabplainRow
-    K/V precision & FP32, BF16 copy for AMX attention & No BF16-only or INT8 K/V & Fixed;
+    K/V precision & FP32, BF16 copy for AMX attention\phtodo[CONSISTENCY]{item 14} & No BF16-only
+      or INT8 K/V & Fixed;
       limitation (\secref{sec:concl-limitations}) \\[3pt]
 
     \tabrowsep
-    % E:docs/configuration.md@b227bf5 (Planned placement, LLAMA_PLACEMENT, LLAMA_HYBRID_SPLIT)
+    % E:docs/configuration.md@b227bf5 (Planned placement, LLAMA_PLACEMENT, LLAMA_HYBRID_SPLIT, LLAMA_SOCKETS); E:docs/architecture.md@d4c7071 section 2
     \tabstripeRow
-    Placement & \texttt{hbm-only}, \texttt{ddr}, \texttt{hybrid} (layer-serial, row split) &
-      Verified per arena & All on Quadrant; a subset per SNC4 block \\[3pt]
+    Placement and sockets & \texttt{hbm-only}, \texttt{ddr}, \texttt{hybrid} (layer-serial, row
+      split); one or two sockets & Verified per arena; two sockets: tensor parallel, one shard
+      each & All on Quadrant with both socket counts; a subset per SNC4 block \\[3pt]
 
     \tabrowsep
-    % E:docs/configuration.md@b227bf5 (LLAMA_SOCKETS); E:docs/architecture.md@d4c7071 section 2
+    % T:02b-memory-subsystem.tex (sec:hbm-clustering); S:docs/cluster.md@80dd65f (Flat/SNC4 nodes); S:docs/configuration.md@80dd65f (LLAMA_TP_UNIT); S:docs/research/snc4-design.md@80dd65f section 5
     \tabplainRow
-    Sockets & One, two & Two: tensor parallel, one shard each & Both \\[3pt]
-
-    \tabrowsep
-    % T:02b-memory-subsystem.tex (sec:hbm-clustering); S:docs/cluster.md@80dd65f (Flat/SNC4 nodes)
-    \tabstripeRow
-    Clustering & Quadrant, SNC4 & SNC4 support unmerged & SNC4 in S1--S4 only \\[3pt]
-
-    \tabrowsep
-    % S:docs/configuration.md@80dd65f (LLAMA_TP_UNIT); S:docs/research/snc4-design.md@80dd65f section 5
-    \tabplainRow
-    TP unit (SNC4) & Domain, socket & Unmerged & Domain; socket as control \\[3pt]
-
-    \tabrowsep
-    % T:03-cresco8-cluster.tex (tab:cresco8-manifest); S:docs/cluster.md@80dd65f (SMT unknown)
-    \tabstripeRow
-    SMT & \tbd[SMT] & Inactive on Quadrant (\tabref{tab:cresco8-manifest}); unknown on SNC4 &
-      \tbd[SMT] \\[3pt]
+    Clustering & Quadrant; SNC4 with a domain or a socket as tensor-parallel unit & SNC4 support
+      unmerged & SNC4 in S1--S4 only, domain unit with socket as control \\[3pt]
 
     \tabrowsep
     % E:docs/architecture.md@d4c7071 section 1; E:docs/research/batched-decode-design.md@6be6533 section 1
-    \tabplainRow
+    \tabstripeRow
     Concurrency & One request; concurrent requests & Engine single-stream; batched decode not
       implemented & Baselines only \\[3pt]
 
     \tabrowsep
     % E:docs/configuration.md@b227bf5 (--warm-context, LLAMA_SYNTHETIC_KV); plan v2 section 6.2
-    \tabstripeRow
-    Context & d4096 to d131072 & \texttt{--warm-context}; synthetic K/V fill & Quadrant: 8B to
-      d32768, 70B to d131072; SNC4: d4096, d32768 \\[3pt]
-
-    \tabrowsep
-    % E:docs/configuration.md@b227bf5 (phase_epoch_ns, timing_seconds)
+    % Model limit: last 70B cell warm 130816 (allocated 131072), E:docs/results/hybrid-memory.md@5ddb243 section 2
     \tabplainRow
-    Phase & Prefill (TTFT), decode & Separate timers & Both \\[3pt]
+    Context & d4096 to the model limit & \texttt{-{}-warm-context}; synthetic K/V fill & Quadrant:
+      8B to d32768, 70B to the model limit; SNC4: d4096, d32768 \\[3pt]
 
     \tabrowsep
     % E:docs/results/xengine-8b.md@6be6533 (job 5892196); E:docs/results/hybrid-memory.md@5ddb243 section 8
@@ -136,3 +99,34 @@ is the TTFT of an N-token prompt.
     The SNC4 entries describe an unmerged engine branch.}
   \label{tab:factors}
 \end{table}
+
+The primary contrast is verified local HBM against verified local DDR with the same binary,
+model, socket count, cores and workload.
+Each hybrid-memory job ran exclusively on one Flat node with the cells it compares interleaved;
+% E:docs/results/hybrid-memory.md@5ddb243 (section 0.1; Validation record, exclusive Flat node)
+for the 70B the HBM side is the hybrid with all layers in HBM and the packed prefill copy in DDR,
+so its TTFT contrast is not HBM against DDR.
+% E:docs/results/hybrid-memory.md@5ddb243 section 2 (C1: hybrid 80/80, LLAMA_HYBRID_PACKED=ddr)
+The cross-engine HBM and DDR rows ran on two Flat nodes, whose anchor cell (8B, one socket, HBM,
+short prompt; three runs with different counter groups on each) differs by a decode ratio of
+1.004; it does not bound DDR-bound, two-socket or long-context cells.
+% src: E:docs/results/xengine-8b.md@6be6533 (section 8, anchor), jobs 5892201 and 5892202, derived, tree 4432ede
+\phtodo[CONSISTENCY]{items 11 and 31: one Flat node in Chapter 3, two here.}
+Flat against Cache compares two ways of managing HBM (\secref{sec:cache-mode}) on different
+nodes, with no anchor cell for the Cache node.
+
+Every result is Quadrant; Quadrant against SNC4 (\secref{sec:hbm-clustering}) is planned as
+blocks S1 to S4, a second configuration rather than a replication, on HBM nodes the site reports
+as SNC4 since 4 December 2026 but no job has used, with the engine's SNC4 support unmerged
+% src: T3:thesis/chapters/sections/02b-memory-subsystem.tex@68eb6d5 (author's information); S:docs/cluster.md@80dd65f (Flat/SNC4 nodes: no job has run yet), job -, derived, tree -
+(\secref{sec:method-snc4-ranks}).
+\phtodo[SNC4]{S1--S4 not run: write the clustering contrast after S1; SMT unknown on SNC4
+  (inactive on Quadrant); ref sec:clustering-modes.}
+
+This thesis uses four evidence levels: published, measured (a named job), derived (arithmetic on
+stated inputs) and, added here, modelled (a model's output, \secref{sec:hybrid-policy}).
+A measured value from an engine tree whose defaults have since changed is \emph{interim} and
+carries a dagger; the Quadrant cross-engine rows are interim, as they predate the default GEMV
+stagger (\tabref{tab:feature-status}).
+A decode cell written dN runs after N positions are filled untimed (\texttt{-{}-warm-context}); tN
+is the TTFT of an N-token prompt.
