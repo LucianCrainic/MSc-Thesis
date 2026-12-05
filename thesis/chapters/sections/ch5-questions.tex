@@ -1,79 +1,138 @@
 \section{Questions, contrasts and evidence levels}
 \label{sec:method-questions}
 
-% STATE: MIXED — prose by the chapter writer.
-% Evidence: salvage of T:thesis/chapters/sections/07-thesis-methodology.tex:80-115 (unused file).
-% Chapter 3: \secref{sec:hbm-clustering} for the Clustering and TP-unit rows of T5.1.
-% Written by the chapter writer: contrasts and evidence levels.
+% STATE: MIXED. Measured part written; the SNC4 contrast is planned only (blocks S1-S4).
+% Evidence: E:docs/results/hybrid-memory.md (section 0.1, Validation record);
+%   E:docs/results/xengine-8b.md (sections 7, 8, Deviations); salvage of
+%   T:thesis/chapters/sections/07-thesis-methodology.tex:80-115 (unused file).
+% Gate 1 (DECISIONS.md D19): engine single-stream, concurrency with baselines only (Q1); patched
+%   vLLM as a labelled diagnostic row (Q5); S-blocks with 3 repetitions (Q12).
 
-\phtodo[DECIDE]{%
-  Concurrency contrast (engine single-stream, baselines only, Q1) and the SNC4 contrast (Q3, Q4)
-  are written once the author confirms what runs.}
+The research questions (\secref{sec:intro-objective}) are answered by contrasts that change one
+factor of \tabref{tab:factors} and hold the others fixed.
+\enginename{} is the instrument: it binds every arena to a named NUMA node and verifies the
+binding page by page (\chapref{chap:engine-design}).
+\lcpp{} and vLLM are baselines that show whether an effect belongs to the platform or to one
+engine; a vLLM build patched to reach HBM appears only as a labelled diagnostic row.
 
-% ph: id=T5.1; block=none; blocker=writer-owned table; source=plan v2 section 5, future-chapters-plan.md section 3.1
-% filled by the chapter writer; the Clustering row refers to \secref{sec:hbm-clustering} in
-% Chapter 3
+The primary contrast is verified local HBM against verified local DDR with the same engine binary,
+model, socket count, cores and workload.
+In the hybrid-memory campaign it is a same-node contrast: each job interleaved its HBM and DDR
+cells on one Flat node.
+% E:docs/results/hybrid-memory.md@5ddb243 (Validation record; section 0.1), job 5950120, tree 5bdaa80
+The cross-engine HBM and DDR rows ran on two Flat nodes, whose anchor cell differs by a decode
+ratio of 1.004.
+% src: E:docs/results/xengine-8b.md@6be6533 (section 8, anchor), jobs 5892201 and 5892202, derived, tree 4432ede
+\phtodo[CONSISTENCY]{items 11 and 31: one Flat node in Chapter 3, two here.}
+Flat against Cache compares two ways of managing HBM (\secref{sec:cache-mode}) on different
+nodes, and no anchor cell bounds the node term of the Cache node.
+
+Quadrant against SNC4 compares two clustering configurations (\secref{sec:hbm-clustering}).
+Every existing result is Quadrant; the HBM nodes have run SNC4 since 4 December 2026, and the
+% src: T3:thesis/chapters/sections/02b-memory-subsystem.tex@68eb6d5 (author's information), job -, derived, tree -
+engine's SNC4 support is on an unmerged branch (\secref{sec:method-snc4-ranks}).
+The SNC4 cells are planned as blocks S1 to S4 and will form a second configuration, not a
+replication of the Quadrant results.
+\phtodo[SNC4]{S1--S4 not run: write the clustering contrast (cells, layouts, Quadrant
+  reference cells) after S1; ref sec:clustering-modes.}
+
+Each value carries one of the evidence levels of \chapref{chap:experimental-platform}:
+\emph{published} (product guides and site documentation), \emph{measured} (a named Slurm job on a
+node of named role, with its engine tree), \emph{derived} (arithmetic on stated inputs) or
+\emph{modelled} (the limits model of \secref{sec:method-protocol} or a result document's own
+model, never reported as a measurement).
+A measured value from an engine tree whose defaults have since changed is \emph{interim} and
+carries a dagger; the Quadrant cross-engine rows are interim, as they predate the default GEMV
+stagger (\secref{sec:eng-decode-kernels}).
+A decode cell written dN runs after N positions are filled untimed (\texttt{--warm-context}); tN
+is the TTFT of an N-token prompt.
+
+% T5.1. Rows from plan v2 section 5, each support cell checked against the source above its row.
 \begin{table}[htbp]
   \centering
-  \small
+  \footnotesize
   \tabsetup
-  \begin{tabularx}{\linewidth}{P{3.4cm}YYY}
+  \begin{tabularx}{\linewidth}{P{2.2cm}YYY}
     \headrow
     \headcell{Factor} & \headcell{Levels} & \headcell{Support today} & \headcell{Decision} \\[3pt]
     \tabheadrule
+    % E:README.md@6647545 (Supported models); E:docs/architecture.md@d4c7071 section 1
     \tabstripeRow
-    Model & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+    Model & Llama~3.1 8B, 70B Instruct & 1B, 8B, 70B checkpoints & 8B fits in HBM; 70B exceeds
+      one socket's HBM \\[3pt]
 
     \tabrowsep
+    % E:docs/architecture.md@d4c7071 section 1; E:docs/configuration.md@b227bf5 (LLAMA_PRECISION)
     \tabplainRow
-    Weight precision & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+    % src: E:docs/cluster.md@205524f (checkpoint manifest, int8-v3 gs64), job 5892714, derived, tree -
+    Weight precision & W8A8 (Q8\_0, groups of 64) & Q8\_0 with INT8 or FP32 activations; FP32 &
+      W8A8 only \\[3pt]
 
     \tabrowsep
+    % E:docs/configuration.md@b227bf5 (Kernels and precision, LLAMA_KERNELS)
     \tabstripeRow
-    Kernels & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+    Kernels & AMX, AVX-512 & AMX in batched prefill only & Prefill contrast; decode AVX-512
+      \\[3pt]
 
     \tabrowsep
+    % E:docs/configuration.md@b227bf5 (LLAMA_ATTN=amx); E:docs/results/hybrid-memory.md@5ddb243 section 8 (C5)
     \tabplainRow
-    K/V precision & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+    K/V precision & FP32, BF16 copy for AMX attention & No BF16-only or INT8 K/V & Fixed;
+      limitation (\secref{sec:concl-limitations}) \\[3pt]
 
     \tabrowsep
+    % E:docs/configuration.md@b227bf5 (Planned placement, LLAMA_PLACEMENT, LLAMA_HYBRID_SPLIT)
     \tabstripeRow
-    Placement & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+    Placement & \texttt{hbm-only}, \texttt{ddr}, \texttt{hybrid} (layer-serial, row split) &
+      Verified per arena & All on Quadrant; a subset per SNC4 block \\[3pt]
 
     \tabrowsep
+    % E:docs/configuration.md@b227bf5 (LLAMA_SOCKETS); E:docs/architecture.md@d4c7071 section 2
     \tabplainRow
-    Sockets & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+    Sockets & One, two & Two: tensor parallel, one shard each & Both \\[3pt]
 
     \tabrowsep
+    % T:02b-memory-subsystem.tex (sec:hbm-clustering); S:docs/cluster.md@80dd65f (Flat/SNC4 nodes)
     \tabstripeRow
-    Clustering & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+    Clustering & Quadrant, SNC4 & SNC4 support unmerged & SNC4 in S1--S4 only \\[3pt]
 
     \tabrowsep
+    % S:docs/configuration.md@80dd65f (LLAMA_TP_UNIT); S:docs/research/snc4-design.md@80dd65f section 5
     \tabplainRow
-    TP unit (SNC4 only) & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+    TP unit (SNC4) & Domain, socket & Unmerged & Domain; socket as control \\[3pt]
 
     \tabrowsep
+    % T:03-cresco8-cluster.tex (tab:cresco8-manifest); S:docs/cluster.md@80dd65f (SMT unknown)
     \tabstripeRow
-    SMT & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+    SMT & \tbd[SMT] & Inactive on Quadrant (\tabref{tab:cresco8-manifest}); unknown on SNC4 &
+      \tbd[SMT] \\[3pt]
 
     \tabrowsep
+    % E:docs/architecture.md@d4c7071 section 1; E:docs/research/batched-decode-design.md@6be6533 section 1
     \tabplainRow
-    Batch and concurrency & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+    Concurrency & One request; concurrent requests & Engine single-stream; batched decode not
+      implemented & Baselines only \\[3pt]
 
     \tabrowsep
+    % E:docs/configuration.md@b227bf5 (--warm-context, LLAMA_SYNTHETIC_KV); plan v2 section 6.2
     \tabstripeRow
-    Context & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+    Context & d4096 to d131072 & \texttt{--warm-context}; synthetic K/V fill & Quadrant: 8B to
+      d32768, 70B to d131072; SNC4: d4096, d32768 \\[3pt]
 
     \tabrowsep
+    % E:docs/configuration.md@b227bf5 (phase_epoch_ns, timing_seconds)
     \tabplainRow
-    Phase & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+    Phase & Prefill (TTFT), decode & Separate timers & Both \\[3pt]
 
     \tabrowsep
+    % E:docs/results/xengine-8b.md@6be6533 (job 5892196); E:docs/results/hybrid-memory.md@5ddb243 section 8
     \tabstripeRow
-    Memory mode & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+    Memory mode & Flat, Cache & Cache: cross-engine rows only & Flat; Cache as existing
+      comparison \\[3pt]
     \tabbottomrule
   \end{tabularx}
-  \caption{Experimental factors, their levels, what the repositories support, and the decision for
-    the matrix.}
+  \caption{Experimental factors, their levels, what the repositories support today and the
+    decision for the matrix.
+    The SNC4 entries describe an unmerged engine branch.}
   \label{tab:factors}
 \end{table}

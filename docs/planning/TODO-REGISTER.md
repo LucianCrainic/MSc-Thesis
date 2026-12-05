@@ -3,22 +3,22 @@
 
 Generated with `python3 scripts/todo_register.py`; verified with `python3 scripts/todo_register.py --check`.
 
-75 rows. Items counts individual cells or values for DATA and RUN rows.
+79 rows. Items counts individual cells or values for DATA and RUN rows.
 
 | Tag | Rows | Items |
 | --- | --- | --- |
-| CONSISTENCY | 3 | 3 |
-| DATA | 16 | 357 |
+| CONSISTENCY | 7 | 7 |
+| DATA | 14 | 279 |
 | DECIDE | 14 | 14 |
 | FIG | 18 | 18 |
 | LIT | 2 | 2 |
-| RUN | 6 | 7 |
-| SNC4 | 16 | 16 |
+| RUN | 7 | 8 |
+| SNC4 | 17 | 17 |
 
 | Chapter | Rows |
 | --- | --- |
 | 4 | 16 |
-| 5 | 13 |
+| 5 | 17 |
 | 6 | 18 |
 | 7 | 13 |
 | 8 | 8 |
@@ -42,18 +42,22 @@ Generated with `python3 scripts/todo_register.py`; verified with `python3 script
 | TODO-4-3 | thesis/chapters/sections/ch4-requirements.tex:53 | LIT | no bibliography key for the engine repository (LucianCrainic/TinyLlama.c); add one | — | — | — |
 | tab:feature-status:Q4 | thesis/chapters/sections/ch4-requirements.tex:128 | DATA | 2 cells marked TBD in table tab:feature-status (line 128) | Q4 | — | — |
 | TODO-4-1 | thesis/chapters/sections/ch4-tensor-parallel.tex:9 | SNC4 | Row and column shards, vocabulary-split classifier, socket-local K/V and the per-layer reductions. Waits for the rewrite of tp.c (N-rank exchange, two-level... | — | — | — |
-| TODO-5-1 | thesis/chapters/sections/ch5-instrumentation.tex:9 | SNC4 | Per-domain counters and placement checks on SNC4; the hw test tier binds node 0 today and the SNC4 branch changes this. | — | — | — |
-| tab:counters:writer | thesis/chapters/sections/ch5-instrumentation.tex:24 | DATA | 21 cells marked TBD in table tab:counters (lines 24-48) | writer | — | — |
-| tab:counters:S1 | thesis/chapters/sections/ch5-instrumentation.tex:52 | DATA | 3 cells marked TBD in table tab:counters (line 52) | S1 | — | — |
+| TODO-5-1 | thesis/chapters/sections/ch5-instrumentation.tex:28 | RUN | Merge gate 5968583 and prewarm gate 5962597 have no recorded result; record or rerun. | — | — | — |
+| TODO-5-2 | thesis/chapters/sections/ch5-instrumentation.tex:52 | CONSISTENCY | New item: sec:cresco8-properties has privileged counts on a Cache node (31 October 2026), the cross-engine Cache job none (hw-bench docs/06_COUNTERS.md: sudo... | — | — | — |
+| TODO-5-3 | thesis/chapters/sections/ch5-instrumentation.tex:56 | SNC4 | Per-domain counters and placement checks on SNC4; the hw test tier binds node 0 today and the SNC4 branch changes this. | — | — | — |
+| T5.2:S1 | thesis/chapters/sections/ch5-instrumentation.tex:114 | DATA | 3 cells marked TBD in table tab:counters (line 114) | S1 | SNC4 per-domain row needs block S1 | E:docs/results/hybrid-memory.md Validation record section 2, E:docs/results/xengine-8b.md Validation record, H:docs/06_COUNTERS.md |
 | TODO-5-1 | thesis/chapters/sections/ch5-platform.tex:8 | DECIDE | Models, kernel and THP settings, per-campaign pins. Waits for the pins (Q8), the number of Flat nodes (consistency item 11) and Q3. | — | — | — |
 | TODO-5-2 | thesis/chapters/sections/ch5-platform.tex:22 | SNC4 | SNC4 rank model of the engine as implemented on the unmerged branch: domain, rank, 1S and 2S layouts, per-rank budgets, refusals. Chapter 3 gives the node la... | — | — | — |
 | TODO-5-3 | thesis/chapters/sections/ch5-platform.tex:27 | SNC4 | ref fig:quadrant-vs-snc4 | — | — | — |
 | T5.4:Q4 | thesis/chapters/sections/ch5-platform.tex:40 | DATA | 30 cells marked TBD in table tab:snc4-rank-layouts (lines 40-57) | Q4 | SNC4 engine branch unmerged | S:docs/research/snc4-design.md sections 4.3 and 5, deviation 2 |
-| TODO-5-1 | thesis/chapters/sections/ch5-protocol.tex:11 | DECIDE | Block set and order of F5.1 depend on Q1, Q3 and Q4. The S-block acceptance rule follows the Gate 1 answer (three repetitions, a win is reported as a lead). | — | — | — |
-| F5.1 | thesis/chapters/sections/ch5-protocol.tex:16 | FIG | Missing: final block set (depends on Gate 1 answers Q1, Q3, Q4). Redraw of the old methodology figure. | Q1,Q3,Q4 | block set depends on Gate 1 answers | T:thesis/chapters/sections/07-thesis-methodology.tex:117-187 (unused file) |
-| tab:threats:writer | thesis/chapters/sections/ch5-protocol.tex:33 | DATA | 20 cells marked TBD in table tab:threats (lines 33-69) | writer | — | — |
-| TODO-5-1 | thesis/chapters/sections/ch5-questions.tex:9 | DECIDE | Concurrency contrast (engine single-stream, baselines only, Q1) and the SNC4 contrast (Q3, Q4) are written once the author confirms what runs. | — | — | — |
-| tab:factors:writer | thesis/chapters/sections/ch5-questions.tex:25 | DATA | 39 cells marked TBD in table tab:factors (lines 25-73) | writer | — | — |
+| TODO-5-1 | thesis/chapters/sections/ch5-protocol.tex:48 | DECIDE | Weight-spill gain of Chapter 7 reported as a lead (one node; Gate 1 Q12)? Second-node replication planned? | — | — | — |
+| TODO-5-2 | thesis/chapters/sections/ch5-protocol.tex:55 | CONSISTENCY | item 1: model uses the engine's 569.1 GB/s stream rate, Chapter 3 553 GB/s counted. | — | — | — |
+| TODO-5-3 | thesis/chapters/sections/ch5-protocol.tex:63 | DECIDE | Block set of F5.1: Gate 1 fixes Q1 and Q4; Q3 (a Flat + Quadrant node after maintenance) open. | — | — | — |
+| F5.1 | thesis/chapters/sections/ch5-protocol.tex:67 | FIG | Missing: final block set (depends on Gate 1 answers Q1, Q3, Q4). Redraw of the old methodology figure. | Q1,Q3,Q4 | block set depends on Gate 1 answers | T:thesis/chapters/sections/07-thesis-methodology.tex:117-187 (unused file) |
+| TODO-5-4 | thesis/chapters/sections/ch5-protocol.tex:106 | CONSISTENCY | item 11 | — | — | — |
+| TODO-5-1 | thesis/chapters/sections/ch5-questions.tex:26 | CONSISTENCY | items 11 and 31: one Flat node in Chapter 3, two here. | — | — | — |
+| TODO-5-2 | thesis/chapters/sections/ch5-questions.tex:36 | SNC4 | S1--S4 not run: write the clustering contrast (cells, layouts, Quadrant reference cells) after S1; ref sec:clustering-modes. | — | — | — |
+| tab:factors:SMT | thesis/chapters/sections/ch5-questions.tex:107 | DATA | 2 cells marked TBD in table tab:factors (lines 107-108) | SMT | — | — |
 | TODO-5-1 | thesis/chapters/sections/ch5-workloads.tex:8 | DECIDE | Prompts and contexts, TTFT and decode definitions, bytes per token, achieved bandwidth, energy. Waits for the baseline metric set (Q8). | — | — | — |
 | TODO-6-1 | thesis/chapters/sections/ch6-70b.tex:10 | DECIDE | T6.2 (engine against llama.cpp Q8_0 on 70B): two competing data sets, the committed xengine set and the exploratory benchmark-repository set (Q8). | — | — | — |
 | F6.3 | thesis/chapters/sections/ch6-70b.tex:15 | FIG | Data exist; plotted in the drafting phase. Target file figures/tiers/decode-70b-context.tex, label fig:decode-70b-context. | none | none, data exist, plot and CSV transcription (Q9) in the drafting phase | E:docs/results/hybrid-memory.md sections 2 and 4.2 (jobs 5950121, 5962577) |

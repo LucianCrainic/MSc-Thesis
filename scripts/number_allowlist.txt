@@ -38,3 +38,5 @@ S[1-4]
 c4g
 # names of the feed-forward weight matrices
 W[1-3]
+# names of the SNC4 rank layouts (1S-r1, 1S-d4, 2S-d8, 2S-s2)
+[12]S-[rds][0-9]

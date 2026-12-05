@@ -1,58 +1,121 @@
 \section{Instrumentation and acceptance}
 \label{sec:method-instrumentation}
 
-% STATE: MIXED — prose by the chapter writer.
-% Evidence: E:docs/results/hybrid-memory.md sections 0.1 and 7, Validation record sections 2 and
-%   3; T:thesis/chapters/sections/03c-hardware-measurements.tex (counted bytes).
-% Written by the chapter writer: Quadrant counters, placement proof, stall guards.
+% STATE: MIXED. Quadrant counters, acceptance checks and stall guards written; SNC4 per-domain
+%   counters and checks are a placeholder.
+% Evidence: E:docs/results/hybrid-memory.md sections 0, 0.1 and 7, Validation record sections 2
+%   and 3; E:docs/results/xengine-8b.md sections 3, 6, 8 and Validation record;
+%   E:docs/configuration.md; E:docs/cluster.md; H:docs/06_COUNTERS.md.
+
+In the hybrid-memory campaign every engine run is counted by one system-wide session
+(\texttt{perf stat -a --per-socket}) read every 100\,ms, with the events of \tabref{tab:counters}.
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 0.1; Validation record section 2), job 5950120, measured, tree 5bdaa80
+Its intervals are cut to the prefill and decode windows by the phase boundaries that the engine
+writes into its report (\texttt{phase\_epoch\_ns}).
+The cross-engine campaign, which also counted the baselines, cut its windows with wall-clock
+markers and read every 200\,ms.
+% src: E:docs/results/xengine-8b.md@6be6533 (section 6; Validation record, Counter windows), job 5892201, measured, tree 4432ede
+Counting does not move the rate: on the Flat nodes the median ratio of counted to uncounted
+repetitions of a cell lies between 0.994 and 1.001.
+% src: E:docs/results/xengine-8b.md@6be6533 (section 8, perf overhead), jobs 5892201 and 5892202, derived, tree 4432ede
+
+A run is accepted only if it passes four checks.
+\texttt{tools/check\_\allowbreak placement.py --planned} finds every arena, the active K/V pages
+and the affinity of every worker team where the admitted placement plan puts them.
+All runs of one model, socket count, context and kernel set emit the same token sequence.
+The tree has passed the engine's logit gates, one socket against two and the output against the
+Hugging Face reference, before it is benchmarked.
+\phtodo[RUN]{Merge gate 5968583 and prewarm gate 5962597 have no recorded result; record or
+  rerun.}
+The pause scan described below finds no idle span in the timed window.
+
+Each engine process on a Flat node meets one node-wide kernel-mode stall of 6 to 14\,s,
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 0), job 5950121, measured, tree 5bdaa80
+which starts about 9\,s after the first forward pass;
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 0), job 5950121, measured, tree 5bdaa80
+a window that overlaps it loses up to 46\,\% of its rate.
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 0), job 5950121, measured, tree 5bdaa80
+Two guards keep it out of timed windows by spending 30\,s of untimed compute first: a prewarmed
+% src: E:docs/configuration.md@b227bf5 (LLAMA_BENCH_PREWARM_SECONDS, LLAMA_SYNTHETIC_KV_MIN_SECONDS); E:docs/results/hybrid-memory.md@5ddb243 section 3, job 5963862, derived, tree afc6c5f
+TTFT cell repeats its prompt (\texttt{LLAMA\_BENCH\_PREWARM\_SECONDS}) and a synthetic K/V fill
+repeats its real primer (\texttt{LLAMA\_SYNTHETIC\_KV\_MIN\_SECONDS}).
+A synthetic run whose slowest decode step exceeds 1\,s is rejected.
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 0.1, synthetic-run rejection rule), job -, derived, tree -
+The pause scan flags dropped samples and spans of 0.5\,s or more in which the joint HBM and DDR
+% src: E:docs/results/hybrid-memory.md@5ddb243 (Validation record section 3, pause scan), job -, derived, tree -
+read rate of the 100\,ms samples stays below 10\,\% of the window's 90th percentile.
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 7; Validation record section 3), job -, derived, tree -
+Only cells reported as cold may contain flagged runs.
+
+The Cache node of the cross-engine campaign gave no access to privileged counters, so its rows
+carry no controller bytes, UPI traffic or energy, and energy per token is a Flat-node quantity.
+\phtodo[CONSISTENCY]{New item: \secref{sec:cresco8-properties} has privileged counts on a
+  Cache node (31 October 2026), the cross-engine Cache job none (hw-bench docs/06\_COUNTERS.md:
+  sudoers rule on one Cache host only).}
 
 \phtodo[SNC4]{%
   Per-domain counters and placement checks on SNC4; the hw test tier binds node 0 today and the
   SNC4 branch changes this.}
 
-% ph: id=T5.2; block=none; blocker=writer-owned table, SNC4 per-domain row is empty; source=E:docs/results/hybrid-memory.md Validation record section 2, H:docs/06_COUNTERS.md
-% filled by the chapter writer
+% ph: id=T5.2; block=S1; blocker=SNC4 per-domain row needs block S1; source=E:docs/results/hybrid-memory.md Validation record section 2, E:docs/results/xengine-8b.md Validation record, H:docs/06_COUNTERS.md
 \begin{table}[htbp]
   \centering
-  \small
+  \footnotesize
   \tabsetup
-  \begin{tabularx}{\linewidth}{P{4.2cm}YYY}
+  \begin{tabularx}{\linewidth}{P{2.6cm}P{2.0cm}YY}
     \headrow
     \headcell{Counter} & \headcell{Unit} & \headcell{Calibration} & \headcell{Used for} \\[3pt]
     \tabheadrule
     \tabstripeRow
-    HBM controller reads & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+    % src: E:docs/results/xengine-8b.md@6be6533 (section 3, HBM CAS calibration), job 5892172, measured, tree 4432ede
+    HBM reads, \texttt{hbm\_cas\_rd} & CAS \(\times\) 32\,B & Read stream of known size; at
+      % src: H:docs/06_COUNTERS.md@3865c21 (privileged uncore session); xengine section 3, job 5892172, measured, tree 4432ede
+      64\,B the 8B decode counts twice its weights & HBM bytes per token; tier share \\[3pt]
 
     \tabrowsep
     \tabplainRow
-    DDR controller reads & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+    % src: H:docs/06_COUNTERS.md@3865c21 (64 B per DDR CAS); E:docs/results/hybrid-memory.md@5ddb243 Validation record section 2, job 5950120, derived, tree 5bdaa80
+    DDR reads, \texttt{ddr\_cas\_rd} & CAS \(\times\) 64\,B & Within 1.5\,\% of weights plus
+      % src: E:docs/results/hybrid-memory.md@5ddb243 (section 0.1, section 2), job 5950121, measured, tree 5bdaa80
+      K/V (70B, DDR) & DDR bytes per token \\[3pt]
 
     \tabrowsep
     \tabstripeRow
-    UPI traffic & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+    % src: E:docs/results/xengine-8b.md@6be6533 (section 4, UPI convention), job 5892201, derived, tree 4432ede
+    UPI data flits, received and sent & Flits \(\times\) 64/9\,B & Assumed; \lcpp{} runs agree to
+      % src: E:docs/results/xengine-8b.md@6be6533 (section 4, UPI convention), job 5892201, derived, tree 4432ede
+      about 1\,\% & Cross-socket bytes per token \\[3pt]
 
     \tabrowsep
     \tabplainRow
-    Package energy & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+    % E:docs/results/xengine-8b.md@6be6533 (section 6, finding 2)
+    Package energy, \texttt{energy-pkg} & J per socket & May include or miss HBM power & Power per
+      phase; energy per token \\[3pt]
 
     \tabrowsep
     \tabstripeRow
-    DRAM energy & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+    % H:docs/06_COUNTERS.md@3865c21 (ipmitool, claim rapl_dram_is_ddr); xengine-8b.md section 6
+    DRAM energy, \texttt{energy-ram} & J per socket & DDR DIMMs only & Energy per token \\[3pt]
 
     \tabrowsep
     \tabplainRow
-    Core and reference cycles & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+    % src: E:docs/results/xengine-8b.md@6be6533 (Validation record, Provenance of the numbers), job 5892201, derived, tree 4432ede
+    Core and reference cycles & Clock \(=\) 1.9\,GHz \(\times\) ratio & Reference rate is the
+      maximum clock in \texttt{lscpu} & Core clock under the power limit \\[3pt]
 
     \tabrowsep
     \tabstripeRow
-    AMX busy cycles & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+    % E:docs/results/xengine-8b.md@6be6533 (section 5; Validation record, AMX proof)
+    AMX busy, \texttt{EXE.AMX\_BUSY} & Cycles & The INT8 AMX-operations event reads zero; not used
+      & AMX share of prefill cycles \\[3pt]
 
     \tabrowsep
     \tabplainRow
-    Per-domain controller reads (SNC4) & \tbd[S1] & \tbd[S1] & \tbd[S1] \\[3pt]
+    Per-domain reads (SNC4) & \tbd[S1] & \tbd[S1] & \tbd[S1] \\[3pt]
     \tabbottomrule
   \end{tabularx}
-  \caption{Counter set: event, unit and calibration, with the phase windows in which each is
-    read.}
+  \caption{Counter set on the Flat nodes: event, unit and conversion, calibration or caveat, and
+    use.
+    Counts are read per socket and cut to the phase windows.}
   \label{tab:counters}
 \end{table}
