@@ -31,7 +31,7 @@
     ylabel={Row split against reference (\%)},
     nodes near coords, nodes near coords align={vertical},
     every node near coord/.append style={font=\tiny, /pgf/number format/.cd, fixed, zerofill, precision=1, showpos},
-    legend pos=south east, legend cell align=left,
+    legend pos=south east, area legend, legend cell align=left,
   ]
     \addplot[fill=hbmcol, draw=none, bar shift=0pt, point meta=y]
       table[row sep=\\, x=x, y=pct] {
