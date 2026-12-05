@@ -204,6 +204,108 @@ launch to 149--153\,GB/s in four later ones, consistent with
 direct-mapped conflicts (\secref{sec:cache-mode}); the earlier launch
 lacks hit counters, so the cause is unresolved.
 
+\subsection{Quadrant and SNC4}
+\label{sec:snc4-measurements}
+
+All measurements above were taken under Quadrant.  This subsection
+compares them with SNC4 on the same nodes, to establish whether SNC4
+changes the per-socket ceilings used in the rest of the thesis and what
+a domain-local placement gains or loses against the Quadrant socket
+(\secref{sec:clustering-modes}).  The literature suggests the
+hypothesis: with threads and pages bound per domain, SNC4 raises the
+socket's HBM read rate above Quadrant's and lowers local latency, while
+reads that cross domains pay for remote traffic within the socket.  The
+comparison also tests whether the tiers remain non-additive
+(\secref{sec:measured-placement}) within one tile.
+\tabref{tab:quadrant-snc4-references} lists the reference measurements
+and \figref{fig:snc4-read-scaling} the scaling with cores; SNC4 values
+come from the campaign of \tbd.
+\phtodo[SNC4]{Cache with SNC4: working-set sweep as in
+\figref{fig:cache-working-set}, if a Cache node runs SNC4 and time
+allows.}
+\phtodo[SNC4]{Projection Rooflines of \secref{sec:measured-projections}
+under SNC4, if time allows.}
+
+% Quadrant column, socket 0, hw-bench revision 3865c21:
+%  56-core counted read 553 / 261:
+%   src: hw-bench:data/processed/thesis/principal_memory.csv@3865c21
+%   (counted_gbs 552.99 / 261.38, flat-usweep-20261020T210357Z)
+%  14-core counted read 226 / 213, uncore 1.54 GHz and package 350 W at
+%  56 HBM readers:
+%   src: hw-bench:data/processed/measurements.csv@3865c21
+%   (flat-ustreams-20261019T205225Z, notes u1_read, steady medians:
+%   ctrl_bandwidth_gbs 226.16 / 212.73 at 14 threads; uncore_ghz_s0 1.535,
+%   pkg_power_w_s0 350.00 at 56 HBM threads)
+%  Local idle / loaded latency 139 / 209 and 116 / 373:
+%   src: hw-bench:data/processed/thesis/principal_memory.csv@3865c21
+%  Remote-socket idle latency 250 / 222:
+%   src: hw-bench:data/processed/thesis/locality.csv@3865c21
+%   (flat-thesis-20261011T182357Z, socket 0, remote, 250.32 / 222.48)
+%  Mixed readers 587 against 571:
+%   src: hw-bench:data/processed/bandwidth_search/ranking.csv@3865c21
+%   (s0_striped_h42 586.99, s0_split_h56 571.19)
+\begin{table}[htbp]
+  \centering
+  \small
+  \tabsetup
+  \begin{tabularx}{\linewidth}{P{4.9cm}Y>{\leavevmode}Y}
+    \headrow
+    \headcell{Socket 0, HBM / DDR} & \headcell{Quadrant} &
+    \headcell{SNC4} \\[3pt]
+    \tabheadrule
+    \tabstripeRow
+    Counted read, 56 cores (GB/s) & 553 / 261 &
+      \tbd[S0] / \tbd[S0] \\[3pt]
+    \tabrowsep
+    \tabplainRow
+    Counted read, 14 cores (GB/s) & 226 / 213 &
+      \tbd[S0] / \tbd[S0] \\[3pt]
+    \tabrowsep
+    \tabstripeRow
+    Four domains of 14 cores, each local (GB/s) & -- &
+      \tbd[S0] / \tbd[S0] \\[3pt]
+    \tabrowsep
+    \tabplainRow
+    Idle / loaded latency, local (ns) & 139 / 209; 116 / 373 &
+      \tbd[S0] / \tbd[S0]; \tbd[S0] / \tbd[S0] \\[3pt]
+    \tabrowsep
+    \tabstripeRow
+    Idle / loaded latency, other domain, same socket (ns) & -- &
+      \tbd[S0] / \tbd[S0]; \tbd[S0] / \tbd[S0] \\[3pt]
+    \tabrowsep
+    \tabplainRow
+    Idle / loaded latency, other socket (ns) & 250 / \tbd; 222 / \tbd &
+      \tbd[S0] / \tbd[S0]; \tbd[S0] / \tbd[S0] \\[3pt]
+    \tabrowsep
+    \tabstripeRow
+    Uncore clock (GHz) and package power (W), 56 HBM readers &
+      1.54 and 350 & \tbd[S0] and \tbd[S0] \\[3pt]
+    \tabrowsep
+    \tabplainRow
+    42 HBM + 14 DDR readers against 56 HBM readers (GB/s) &
+      587 against 571 & \tbd[S0] against \tbd[S0] \\[3pt]
+    \tabbottomrule
+  \end{tabularx}
+  \caption[Quadrant and SNC4 reference measurements]{Reference
+    measurements on socket~0 under Quadrant and SNC4.  The
+    14-core reads use cores 0--13, which under SNC4 are expected to form
+    one domain~\cite{lp1738}; under Quadrant they read the whole socket's
+    interleaved memory.  Loaded
+    latency runs with the other cores of the socket streaming from the
+    same tier.  The last row uses the November search, the others the
+    October campaigns.  A dash marks a measurement with no Quadrant
+    counterpart; the remote-socket loaded latency was not measured under
+    Quadrant.}
+  \label{tab:quadrant-snc4-references}
+\end{table}
+
+\phfigure{fig:snc4-read-scaling}{5.6cm}{Useful read bandwidth against
+  active cores under SNC4 on socket~0, for one domain (1--14 cores) and
+  for the socket (four domains, up to 56 cores), on HBM and DDR, with
+  the Quadrant curves of \figref{fig:flat-read-scaling}
+  overlaid.}{SNC4 read scaling, one domain and four domains, HBM and
+  DDR; Quadrant overlay from flat-bandwidth2-20261011T230637Z}
+
 \section{Measured projection Rooflines}
 \label{sec:measured-projections}
 
