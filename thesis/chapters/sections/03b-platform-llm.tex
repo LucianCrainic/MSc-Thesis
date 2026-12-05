@@ -54,7 +54,8 @@ node (128\,GiB).
 \caption{Weight footprints (GB, \(10^9\) bytes) against HBM capacity (GiB).
 Usable capacity is lower than nominal: in HBM-only mode the operating
 system shares it, and KV cache and runtime buffers compete for it in
-every mode.}
+every mode.  ``One tile'' is the HBM of one SNC4 domain, which only a
+domain-local placement can use in full (\secref{sec:clustering-modes}).}
 \label{tab:model-capacity}
 \end{table}
 
@@ -164,39 +165,44 @@ paths in operations).  Bounds use \eqnref{eq:token-bound} with
 \centering
 \small
 \tabsetup
-\begin{tabularx}{\textwidth}{P{5.2cm}YY}
+\begin{tabularx}{\textwidth}{P{4.6cm}YY>{\leavevmode}P{2.3cm}}
 \headrow
-\headcell{Measured limit} & \headcell{HBM} & \headcell{DDR5} \\[3pt]
+\headcell{Measured limit} & \headcell{HBM} & \headcell{DDR5} &
+\headcell{SNC4 HBM / DDR5} \\[3pt]
 \tabheadrule
 \tabstripeRow
-Idle / loaded latency (ns) & 139 / 209 & 116 / 373 \\[3pt]
+Idle / loaded latency (ns) & 139 / 209 & 116 / 373 &
+  \tbd{} / \tbd{}; \tbd{} / \tbd \\[3pt]
 
 \tabrowsep
 \tabplainRow
-Local / remote read (GB/s) & 539 / 46.5 & \\[3pt]
+Local / remote read (GB/s) & 539 / 46.5 & & \tbd{} / \tbd \\[3pt]
 
 \tabrowsep
 \tabstripeRow
-Two sockets, local / interleaved (GB/s) & 1{,}159 / 254 & \\[3pt]
+Two sockets, local / interleaved (GB/s) & 1{,}159 / 254 & &
+  \tbd{} / \tbd \\[3pt]
 
 \tabrowsep
 \tabplainRow
 Node aggregate, 42 HBM + 14 DDR vs 56 HBM cores per socket (GB/s) &
-  \multicolumn{2}{c}{1{,}187 against 1{,}164} \\[3pt]
+  \multicolumn{2}{c}{1{,}187 against 1{,}164} & \tbd \\[3pt]
 
 \tabrowsep
 \tabstripeRow
 Cache-mode hit at 8 / 16 / 64 / 128\,GiB &
-  \multicolumn{2}{c}{92\% / 85\% / 45\% / 12\%} \\[3pt]
+  \multicolumn{2}{c}{92\% / 85\% / 45\% / 12\%} & \tbd \\[3pt]
 \tabbottomrule
 \end{tabularx}
 \caption{Measured platform limits beyond the read ceilings and ridges of
-\tabref{tab:token-bounds} (\secref{sec:measured-memory}).  The
-local/remote and two-socket rows are useful read rates.}
+\tabref{tab:token-bounds} (\secref{sec:measured-memory}).  HBM and DDR5
+columns are Quadrant; the SNC4 column waits for
+\secref{sec:snc4-measurements}.  The local/remote and two-socket rows
+are useful read rates.}
 \label{tab:measured-limits}
 \end{table}
 
-Per socket, HBM streams about 553\,GB/s and DDR 261\,GB/s in counted
+Per socket under Quadrant, HBM streams about 553\,GB/s and DDR 261\,GB/s in counted
 bytes, a ratio of 2.1 rather than the nominal 3.3.  In these streaming
 measurements, replacing HBM readers by DDR readers within 56 cores per
 socket raised the node aggregate by only about 2\%, and Cache-mode hits

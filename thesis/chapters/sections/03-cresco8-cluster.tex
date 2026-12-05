@@ -58,67 +58,79 @@ an exclusive allocation on a Cache node on 11 October 2026.
 The Flat column is the platform record of the Flat node, taken from a
 login shell on the same date~\cite{hwbench2026}.  One node ran Flat mode
 at that date; NUMA node identifiers are assigned at boot and differ
-between modes.  Site facts and the \texttt{lstopo} topology are in
-\appref{app:cresco8-site}.
+between modes.  Both nodes then used Quadrant clustering; the SNC4
+column is filled when the reconfigured node is probed
+(\secref{sec:clustering-modes}).  Site facts and the \texttt{lstopo}
+topology are in \appref{app:cresco8-site}.
 
 \begin{table}[htbp]
 \centering
 \small
 \tabsetup
-\begin{tabularx}{\textwidth}{P{2.4cm}YY}
+\begin{tabularx}{\textwidth}{P{2.3cm}YY>{\leavevmode}P{2.6cm}}
 \headrow
-\headcell{Item} & \headcell{Cache node} & \headcell{Flat node} \\[3pt]
+\headcell{Item} & \headcell{Cache node} & \headcell{Flat node} &
+\headcell{SNC4 node} \\[3pt]
 \tabheadrule
 \tabstripeRow
 Memory mode
   & Two NUMA nodes of 503\,GiB behind a 64\,GiB direct-mapped,
     write-back cache with 64\,B lines
   & Four NUMA nodes, two of them CPU-less HBM
-    (\secref{sec:hbm-clustering}) \\[3pt]
+    (\secref{sec:hbm-clustering})
+  & \tbd; 16 (Flat) or 8 (Cache) nodes expected \\[3pt]
 
 \tabrowsep
 \tabplainRow
 Clustering
   & Quadrant
-  & Quadrant \\[3pt]
+  & Quadrant
+  & SNC4 \\[3pt]
 
 \tabrowsep
 \tabstripeRow
 Threads and clock
   & SMT inactive, 112 CPUs; \texttt{acpi-cpufreq}, \texttt{schedutil}
-  & The same \\[3pt]
+  & The same
+  & \tbd \\[3pt]
 
 \tabrowsep
 \tabplainRow
 Kernel page policy
   & NUMA balancing and demotion off; \texttt{zone\_reclaim\_mode} = 1
-  & The same \\[3pt]
+  & The same
+  & \tbd \\[3pt]
 
 \tabrowsep
 \tabstripeRow
 Huge pages
   & Transparent \texttt{always}; defragmentation \texttt{madvise}
-  & The same \\[3pt]
+  & The same
+  & \tbd \\[3pt]
 
 \tabrowsep
 \tabplainRow
 Counters
   & \texttt{perf\_event\_paranoid} = 2; MSR and RAPL root only
   & The same; \texttt{sudo perf stat} allowed since 2026-10-19
-    (this node only) \\[3pt]
+    (this node only)
+  & \tbd \\[3pt]
 
 \tabrowsep
 \tabstripeRow
 Probe
   & Exclusive allocation, 11 October 2026
-  & Login shell, 11 October 2026 \\[3pt]
+  & Login shell, 11 October 2026
+  & \tbd \\[3pt]
 \tabbottomrule
 \end{tabularx}
 \caption{Configuration of the CRESCO8 HBM nodes.  Cache: read inside an
 exclusive allocation, 11 October 2026.  Flat: platform record from a
 login shell, 11 October 2026; the
 \texttt{sudo perf stat} entry is from the hw-bench methods
-document~\cite{hwbench2026}.  DDR5 is eight 64\,GiB DIMMs per socket.}
+document~\cite{hwbench2026}.  SNC4: node reconfigured on 4 December
+2026, not yet probed; expected node counts from \tabref{tab:snc4-topology}.
+DDR5 is eight 64\,GiB DIMMs per socket.}
 \label{tab:cresco8-manifest}
 \end{table}
 
