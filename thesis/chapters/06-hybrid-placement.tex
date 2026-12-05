@@ -1,7 +1,17 @@
 \chapter{Hybrid HBM+DDR Placement and Concurrent Tier Reads under Capacity Pressure}
 \label{chap:hybrid-placement}
 
-% chapter introduction: one paragraph, written by the chapter writer
+This chapter asks whether reading the HBM and the DDR of a socket at once raises decode
+throughput, and when a concurrent row split of the weights is better than the planner's
+layer-serial placement (\secref{sec:eng-placement-planner}).
+On Quadrant, with one Flat node per comparison, the measurements give one case in which the
+split leads the planner's layout, the 70B weights spilling on one socket, and none in which it
+wins; when the model fits in HBM or only its K/V state spills, the best split ties with or loses
+to the all-HBM or the serial layout.%
+\phtodo[RUN]{draft status: the one-socket grid of DDR cores and DDR fraction (Block E, Q3), the
+  Cache-mode comparator (block G) and the SNC4 blocks (S3, S4) are placeholders in this draft.}
+
+% Sources read for the chapter introduction: the sections of this chapter.
 
 % Source keys in the evidence comments: E = TinyLlama.c develop; S = TinyLlama.c branch
 % feat/snc4-domains (unmerged); K = benchmark repository develop; B = llm-backend-analysis;

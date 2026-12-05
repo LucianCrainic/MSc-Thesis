@@ -5,10 +5,56 @@
 % Evidence: E:docs/results/hybrid-memory.md sections 1 and 4.1 (jobs 5950120, 5962577);
 %   concurrent-tiers.md (jobs 5935827, 5936152, 5936167; tree 6b45f5c, labelled).
 % Written by the chapter writer: full prose.
+% Sources read: E:docs/results/hybrid-memory.md@5ddb243 (sections 1.1, 1.2, 1.4, 4.1);
+%   data/thesis/ch7/rows-vs-serial.csv. The older P3 cells of concurrent-tiers.md are not used:
+%   the P4 cells cover the fits case on develop code.
+% Tie/loss below: derived from the printed ranges. 8B best cells: disjoint from hbm-only
+%   (e.g. 21.760 [21.744-21.770] against 21.924 [21.881-21.954]); 70B f0.2 c14 7.140 [7.10-7.15]
+%   overlaps serial 7.199 [7.14-7.21]; f0.1 c8 7.115 [7.09-7.12] does not.
 
-% ph: id=F7.3; block=none; blocker=none, data exist, P4 set only; source=E:docs/results/hybrid-memory.md sections 1, 4.1, 4.2, 4.4, 5 (jobs 5950120, 5962577, 5963869, 5962626)
-\phfigure{fig:rows-vs-serial}{5.4cm}%
-  {Decode throughput of the row split relative to serial placement and HBM-only for each case:
-   model fits, weight spill and K/V spill, including the c4g cells.}%
-  {Data exist; plotted in the drafting phase. Target file figures/hybrid/rows-vs-serial.tex,
-   label fig:rows-vs-serial.}
+When the model fits in HBM, the row split can only move weight bytes from a tier that holds them
+already to a slower one.
+Step C0 ran it on the 8B model at DDR fractions of 0.1, 0.2 and 0.3 with 14 DDR cores and every
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 1, cells), job 5950120, derived, tree 5bdaa80
+K/V layer in HBM, on one and two sockets at d4096 and d32768; step C3 ran the 70B model on two
+sockets at d32768 with a real K/V fill, at fractions 0.1 and 0.2 with 8 and 14 DDR cores, against
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.1), job 5962577, derived, tree 9496baf
+the layout with all weights and K/V in HBM.
+Every row-split cell decodes more slowly than the all-HBM layout of its job.
+The best cell of each case is 0.7 to 3.5\,\% below it for 8B and 0.8\,\% below for 70B
+% src: E:docs/results/hybrid-memory.md@5ddb243 (sections 1.1, 1.2, 1.4, 4.1), jobs 5950120 and 5962577, measured, tree 5bdaa80 and 9496baf
+(\figref{fig:rows-vs-serial}), and the worst 8B cell is 9.7\,\% below.
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 0; section 1.1), job 5950120, measured, tree 5bdaa80
+In the terms of \secref{sec:method-protocol} the best split is a loss in all four 8B cases,
+with ranges disjoint from the reference over 3 repetitions, and a tie for 70B, over 5
+% src: E:docs/results/hybrid-memory.md@5ddb243 (sections 1.1, 1.2, 4.1, n column), jobs 5950120 and 5962577, derived, tree 5bdaa80 and 9496baf
+repetitions, whose ranges overlap.
+The campaign used two Flat nodes, each job on one of them, and repeated no comparison on the
+other; every lead and every loss of this and the following sections is therefore provisional to
+the same degree.
+
+The sign is the one \secref{sec:hybrid-bandwidth} leads to.
+Without a split, all 56 cores of a socket stream the weights from HBM; the split hands 8 to 14 of
+% src: E:docs/results/hybrid-memory.md@5ddb243 (Validation record section 2, LLAMA_THREADS=56; sections 1, 4.1), jobs 5950120 and 5962577, derived, tree 5bdaa80 and 9496baf
+them to DDR, where each reads less than it did on HBM, while the HBM tier, not saturated at 56
+% src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (section 6, items 4 and 5), job 5916195 (inferred), measured, tree 5968de4
+cores, loses their requests.
+The combined read rate therefore falls, and the cores given to DDR add less than they remove;
+no split of the cores in the raw study read more than the HBM-only socket either.
+
+% F7.3
+\begin{figure}[htbp]
+  \centering
+  \input{figures/hybrid/rows-vs-serial}
+  \caption[Concurrent row split against its reference, by case]{Best concurrent row split per
+    case against its reference, in per cent: the all-HBM layout when the model fits, the
+    planner's layer-serial layout when the weights (70B 1S) or the K/V state (70B 2S from
+    d65536) spill.
+    Each bar is the best split cell of its table, chosen after the run, except \emph{auto} (every
+    K/V layer in HBM, 20 DDR cores, the fraction the planner then needs); \emph{kvm} keeps the % src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, cells), job 5962626, derived, tree c26a7b9
+    serial layout's K/V layers with 14 DDR cores, \emph{split} is the best cell of the K/V-spill % src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, cells), job 5962626, derived, tree c26a7b9
+    step and \emph{grid} the best cell of the grid step.
+    8B cells have 3 repetitions and 70B cells 5, one Flat node per job; the 70B 1S cells at % src: data/thesis/ch7/rows-vs-serial.csv (n column; E:docs/results/hybrid-memory.md@5ddb243 sections 0.1, 1, 4, 5), jobs 5950120, 5962577, 5962626, 5963869, derived, tree 5bdaa80, 9496baf, c26a7b9, 71cef31
+    d32768 and every K/V-spill cell use a synthetic K/V fill.}
+  \label{fig:rows-vs-serial}
+\end{figure}

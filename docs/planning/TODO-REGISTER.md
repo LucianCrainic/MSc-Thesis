@@ -3,16 +3,16 @@
 
 Generated with `python3 scripts/todo_register.py`; verified with `python3 scripts/todo_register.py --check`.
 
-79 rows. Items counts individual cells or values for DATA and RUN rows.
+83 rows. Items counts individual cells or values for DATA and RUN rows.
 
 | Tag | Rows | Items |
 | --- | --- | --- |
-| CONSISTENCY | 7 | 7 |
-| DATA | 14 | 279 |
+| CONSISTENCY | 10 | 10 |
+| DATA | 13 | 223 |
 | DECIDE | 14 | 14 |
-| FIG | 18 | 18 |
-| LIT | 2 | 2 |
-| RUN | 7 | 8 |
+| FIG | 15 | 15 |
+| LIT | 3 | 3 |
+| RUN | 11 | 12 |
 | SNC4 | 17 | 17 |
 
 | Chapter | Rows |
@@ -20,7 +20,7 @@ Generated with `python3 scripts/todo_register.py`; verified with `python3 script
 | 4 | 16 |
 | 5 | 17 |
 | 6 | 18 |
-| 7 | 13 |
+| 7 | 17 |
 | 8 | 8 |
 | 9 | 7 |
 
@@ -77,19 +77,23 @@ Generated with `python3 scripts/todo_register.py`; verified with `python3 script
 | F6.5 | thesis/chapters/sections/ch6-snc4.tex:20 | FIG | No data: blocks S1 and S2 are not run. Needs the SNC4 engine branch and an SNC4 node. | S1,S2 | no SNC4 data | none |
 | T6.3:S1 | thesis/chapters/sections/ch6-snc4.tex:36 | DATA | 32 cells marked TBD in table tab:quadrant-snc4-decode (lines 36-64) | S1,S2 | no SNC4 data, Quadrant cells to be copied from C0 and the 70B jobs | Quadrant: E:docs/results/hybrid-memory.md sections 1 and 2 (jobs 5950120, 5950121). SNC4: none |
 | TODO-6-1 | thesis/chapters/sections/ch6-sockets.tex:9 | DECIDE | Socket scaling of the engine against the NUMA-oblivious baselines, with the remote-HBM and interleave results of Chapter 3. Two data sets disagree in scale,... | — | — | — |
-| F7.1 | thesis/chapters/sections/ch7-bandwidth.tex:14 | FIG | Data exist; plotted in the drafting phase. Target file figures/hybrid/concurrent-raw-bandwidth.tex, label fig:concurrent-raw-bandwidth. | none | none, data exist, reference value flagged (consistency item 1) | E:docs/results/concurrent-tier-bandwidth.md:15-27,128-135 (jobs 5916195, 5916213, 5923181, 5924010, 5924011, 5925935) |
-| F7.3 | thesis/chapters/sections/ch7-fits.tex:10 | FIG | Data exist; plotted in the drafting phase. Target file figures/hybrid/rows-vs-serial.tex, label fig:rows-vs-serial. | none | none, data exist, P4 set only | E:docs/results/hybrid-memory.md sections 1, 4.1, 4.2, 4.4, 5 (jobs 5950120, 5962577, 5963869, 5962626) |
-| TODO-7-1 | thesis/chapters/sections/ch7-policy.tex:10 | SNC4 | Policy under SNC4 and the Cache comparator: waits for the outcome of S3 and S4 and for G. | — | — | — |
-| F7.5 | thesis/chapters/sections/ch7-policy.tex:14 | FIG | Modelled output of the planner's layer-plan function; the author may promote it. Needs transcription of the planner output (Q9). | author | modelled figure, promotion by the author | E:tools/hybrid_limits.py plan_layers, E:docs/results/hybrid-memory.md section 4.3 |
-| tab:measured-vs-modelled:writer | thesis/chapters/sections/ch7-policy.tex:32 | DATA | 56 cells marked TBD in table tab:measured-vs-modelled (lines 32-97) | writer | — | — |
-| TODO-7-1 | thesis/chapters/sections/ch7-serial.tex:9 | DECIDE | Older-tree 70B points: keep them labelled or drop them (author decision). | — | — | — |
-| F7.2 | thesis/chapters/sections/ch7-serial.tex:12 | FIG | Data exist; plotted in the drafting phase. Target file figures/hybrid/serial-ladder.tex, label fig:serial-ladder. | none | none, data exist, ceilings are modelled and labelled | E:docs/results/hybrid-memory.md section 1 (job 5950120) |
+| TODO-7-1 | thesis/chapters/06-hybrid-placement.tex:11 | RUN | draft status: the one-socket grid of DDR cores and DDR fraction (Block E, Q3), the Cache-mode comparator (block G) and the SNC4 blocks (S3, S4) are placehold... | — | — | — |
+| TODO-7-1 | thesis/chapters/sections/ch7-bandwidth.tex:28 | CONSISTENCY | item 1: 569.1 GB/s is the stream bench's own HBM-only reference; Chapter 3 counts 553 GB/s (tab:flat-memory-references). | — | — | — |
+| TODO-7-2 | thesis/chapters/sections/ch7-bandwidth.tex:75 | CONSISTENCY | item 9: Chapter 3 reports about 350 W, the November hw-bench search 362--363 W; the power limit of the two campaigns may differ. | — | — | — |
+| TODO-7-3 | thesis/chapters/sections/ch7-bandwidth.tex:97 | LIT | vaverka2025hmpt: Vaverka, Vysocky, Riha, Heterogeneous Memory Pool Tuning, IPDPSW 2025 (LITERATURE-GAPS row 1, FT of arXiv v1); also for Chapter 2, sec:relat... | — | — | — |
+| TODO-7-1 | thesis/chapters/sections/ch7-policy.tex:36 | RUN | Cache comparator (block G): whether hardware-managed HBM changes the rule for the spill cases. | — | — | — |
+| TODO-7-2 | thesis/chapters/sections/ch7-policy.tex:39 | SNC4 | Outcome of S3 and S4: whether per-tile reading under SNC4 changes the rule (sec:hybrid-snc4). | — | — | — |
+| F7.5 | thesis/chapters/sections/ch7-policy.tex:44 | FIG | Modelled output of the planner's layer-plan function; the author may promote it. Needs transcription of the planner output (Q9). | author | modelled figure, promotion by the author | E:tools/hybrid_limits.py plan_layers, E:docs/results/hybrid-memory.md section 4.3 |
+| TODO-7-1 | thesis/chapters/sections/ch7-serial.tex:41 | DECIDE | Older-tree 70B points: keep them labelled ( interim) or drop them (author decision). They are the 40/40 serial hybrid against its HBM and DDR controls and a... | — | — | — |
 | TODO-7-1 | thesis/chapters/sections/ch7-snc4.tex:9 | SNC4 | Blocks S3 and S4 placed on the placement map: whether per-tile reading changes the tie of sec:hybrid-bandwidth or the weight-spill gain. Needs the hw-bench f... | — | — | — |
 | TODO-7-2 | thesis/chapters/sections/ch7-snc4.tex:14 | SNC4 | ref tab:quadrant-snc4-references | — | — | — |
 | F7.6 | thesis/chapters/sections/ch7-snc4.tex:17 | FIG | No data: block S3 is not run. Needs the hw-bench fixes and, for the engine panel, the SNC4 branch. | S3 | no SNC4 data | none |
 | tab:snc4-weight-spill:S4 | thesis/chapters/sections/ch7-snc4.tex:36 | DATA | 24 cells marked TBD in table tab:snc4-weight-spill (lines 36-56) | S4 | — | — |
-| TODO-7-1 | thesis/chapters/sections/ch7-weight-spill.tex:11 | RUN | Grid of DDR cores and fraction at one socket, the Cache comparator (G) and a second-node replication are not run; the section states the single-node, three-r... | — | — | — |
-| F7.4 | thesis/chapters/sections/ch7-weight-spill.tex:16 | FIG | Missing: the grid at one socket; only two core counts at the automatic fraction exist. Block E grid (Q3). | E,Q3 | grid not run, node availability unknown | none |
+| TODO-7-1 | thesis/chapters/sections/ch7-weight-spill.tex:66 | CONSISTENCY | items 25 and 26: plan v1 gives 2.769 and 2.975 tok/s for two d32768 cells from job 5962578, the result document 2.767 and 2.973 from job 5962626 (used here);... | — | — | — |
+| TBD-ch7-weight-spill:run | thesis/chapters/sections/ch7-weight-spill.tex:69 | RUN | 1 interim values in outside tables (line 69): measured on an older tree; rerun pending | — | — | — |
+| TODO-7-2 | thesis/chapters/sections/ch7-weight-spill.tex:79 | RUN | Grid of DDR cores and DDR fraction at one socket (F7.4; only 14 and 20 cores at the planner's fraction exist) and a second-node replication of step C6b: not... | — | — | — |
+| TODO-7-3 | thesis/chapters/sections/ch7-weight-spill.tex:83 | RUN | Cache-mode comparator for 70B on one socket (block G): not run. | — | — | — |
+| F7.4 | thesis/chapters/sections/ch7-weight-spill.tex:87 | FIG | Missing: the grid at one socket; only two core counts at the automatic fraction exist. Block E grid (Q3). | E,Q3 | grid not run, node availability unknown | none |
 | TODO-8-1 | thesis/chapters/07-prefill-context-concurrency.tex:5 | DECIDE | Chapter introduction (one paragraph) is written with the chapter. | — | — | — |
 | TODO-8-1 | thesis/chapters/sections/ch8-concurrency.tex:9 | DECIDE | Concurrency by baselines only (Gate 1, Q1); the engine decodes one stream and the E6 model is modelled. Flat-mode baseline points are missing. | — | — | — |
 | F8.3 | thesis/chapters/sections/ch8-concurrency.tex:14 | FIG | Missing: Flat-mode points; only Cache mode exists, on vLLM 0.30.0. Depends on Q1. | Q1,V3 | Flat data missing | B:results/tables/backend_selection/curve_summary.csv |
