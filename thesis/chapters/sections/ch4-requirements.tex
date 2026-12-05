@@ -10,64 +10,61 @@
 %   port, author's work.
 % Open: model range differs between README and architecture.md (consistency item 18); state the
 % range once the author picks the source.
-% Sources read: E:docs/architecture.md@d4c7071 (sections 1, 2, 5, 9), E:docs/configuration.md@b227bf5,
+% Sources read: E:docs/architecture.md@d4c7071 (sections 1, 2, 5, 9, 10, 11), E:docs/configuration.md@b227bf5,
 %   E:docs/history/timeline.md@ca56c4d (lines 10-16, 56-62), E:docs/history/decisions.md@ca56c4d
-%   (record 2), E:README.md@6647545 (lines 65-71), E:docs/plans/README.md@5ddb243 section 1,
-%   E:docs/results/simd-kernels.md@5ddb243 ("Other configurations").
+%   (record 2), E:README.md@6647545 (lines 65-71), E:docs/plans/README.md@5ddb243 section 1
+%   (the file's last revision; deleted at 6be6533), E:docs/results/simd-kernels.md@5ddb243
+%   (lines 13-35, "Other configurations"); T:02b-memory-subsystem.tex (tab:placement-policies).
 
 \enginename{} is a dependency-free C11 engine for Llama~3.x text models that serves one request
 at a time on the CPUs of one node; despite its name, it is unrelated to the TinyLlama language
-model.  Single-sequence decode reads every weight once per evaluated position, so its rate is
-bounded by memory bandwidth divided by the bytes read per position (\eqnref{eq:token-bound}).
-\chapref{chap:experimental-platform} turns this bound into three requirements.  Every core of a
-socket must stream, because HBM reaches its read ceiling only with all of them
-(\figref{fig:flat-read-scaling}); each socket must read only its own memory nodes, because
-remote HBM reads run an order of magnitude below local ones (\secref{sec:measured-placement});
-and the engine must decide, allocation by allocation, what lives in the smaller HBM tier
-(\secref{sec:platform-capacity}).
+model\phtodo[LIT]{no bibliography key for the TinyLlama language model}.
+Because single-sequence decode is bounded by memory bandwidth (\eqnref{eq:token-bound}), the
+engine is built so that every core of a socket streams (\figref{fig:flat-read-scaling}), each
+socket reads only its own memory nodes (\secref{sec:measured-placement}) and the engine itself
+decides, allocation by allocation, what the smaller HBM tier holds (\secref{sec:platform-capacity}).
 
-That decision cannot be left to a wrapper.  In the engine's first AVX-512 build the weights were
-staged in HBM by \texttt{numactl}, outside the engine; adding the second socket's threads to
-the same 8B FP32 model lowered decode from \interim{14.90} to \interim{6.42}~tokens/s, because
-% src: E:docs/results/simd-kernels.md@5ddb243, job 5621182, measured, tree 117a59e (simd-kernels branch, OpenMP; per E:docs/plans/README.md@5ddb243 section 1)
-half of every matrix was then read remotely.
-The dagger marks values from an earlier engine tree.  The Linux policies of
-\tabref{tab:placement-policies} also fail silently.  Where it owns placement, \enginename{}
-therefore binds each large region to one node before its first write and queries its pages
-afterwards; in strict mode, the default for every explicit placement, a misplaced page fails
-the run (\secref{sec:eng-memory-ownership}).  Every faster path is gated against a slower
-reference by change class: bitwise identical logits for placement-only and scheduling changes, a
-numerical tolerance for SIMD kernels and the FP32 GEMM, and a statistical gate on logit error and
-argmax agreement for W8A8 paths, whose quantised activations change with any change in FP32
-summation order.
+Placement belongs to the engine: one whose weights a wrapper stages cannot check where their
+pages lie, and the preferred, interleave and first-touch policies of
+\tabref{tab:placement-policies} misplace pages without an error.
+Each socket must also own its weights: in the engine's first AVX-512 build, with the weights
+staged in one socket's HBM by \texttt{numactl}, the second socket's threads lowered 8B FP32
+decode from 14.90 to 6.42~tokens/s, as half of every matrix was then read remotely.
+% src: E:docs/results/simd-kernels.md@5ddb243 ("Other configurations"; E:docs/plans/README.md@5ddb243 section 1), job 5621182, measured, tree 117a59e (inferred from E:docs/plans/README.md section 1; not stated in the result document)
+Where it owns placement, \enginename{} therefore binds each large region before its first write
+and queries its pages; in strict mode, the default for every explicit placement, a misplaced page
+fails the run (\secref{sec:eng-memory-ownership}).
+Faster paths are gated against a slower reference by change class: bitwise, within a numerical
+tolerance or statistically (\secref{sec:method-instrumentation}).
 
-\texttt{run} executes FP32 checkpoints and \texttt{runq} Q8\_0 checkpoints, by default with
-quantised activations (W8A8); the models run so far are Llama~3.2 1B and Llama~3.1 8B and
-70B\phtodo[CONSISTENCY]{item 18: the engine README lists 1B, 8B and
+\texttt{run} executes FP32 checkpoints and \texttt{runq} Q8\_0 checkpoints (INT8 weights followed
+% src: E:docs/architecture.md@d4c7071 section 11.3 (int8 bytes, then FP32 per-group scales) and section 11.1 (not GGUF), job -, derived, tree -
+by one FP32 scale per group, not the \lcpp{} block format of \secref{sec:model-weights}), by
+default with quantised activations (W8A8); the models run so far are Llama~3.2 1B and Llama~3.1
+8B and 70B\phtodo[CONSISTENCY]{item 18: the engine README lists 1B, 8B and
 70B; architecture.md section 1 also names 3B, whose acceptance is pending real 3B weights
 (timeline.md, Phase 2); only the common range is stated}.  The engine links no BLAS, oneDNN,
 libnuma or MPI, so every kernel, thread and allocation measured is its own, and its JSON report
 records every execution choice (\tabref{tab:feature-status} lists the features).
 \enginename{} descends from llama2.c\phtodo[LIT]{no bibliography key for llama2.c
-(karpathy/llama2.c); add one} through a single-file Llama~3 fork with FP32 and Q8\_0 formats and
-OpenMP threading, whose history is not in the engine's repository\phtodo[LIT]{no bibliography
-key for the engine repository (LucianCrainic/TinyLlama.c); add one}.  That repository starts
-with the author's first commits on 31~October 2026, from which the AVX-512 kernels, worker
+(karpathy/llama2.c); add one} through a single-file Llama~3 fork (FP32 and Q8\_0, OpenMP
+threading); its repository\phtodo[LIT]{no bibliography key for the engine repository
+(LucianCrainic/TinyLlama.c); add one} starts with the author's first commits on 31~October 2026,
 % src: E:docs/history/timeline.md@ca56c4d, job -, derived, tree -
-teams, placement and tensor parallelism date.
+from which the AVX-512 kernels, worker teams, placement and tensor parallelism date.
 
 % T4.1
-% src (table): E:docs/architecture.md@d4c7071 section 2 and E:docs/configuration.md@b227bf5, job -, derived, tree ffab59f (origin/develop); source files checked with git grep on origin/develop
+% src (table): E:docs/architecture.md@d4c7071 sections 2 and 10 and E:docs/configuration.md@b227bf5, job -, derived, tree ffab59f (origin/develop); source files checked with git grep on origin/develop; stagger: E:src/kernels/gemv.c@5d234f5 (q8_blocks only); budget: E:src/model/loader.c@0465d52
 \begin{table}[htbp]
   \centering
   \small
   \tabsetup
-  \begin{tabularx}{\linewidth}{YP{4.2cm}P{2.6cm}}
+  \begin{tabularx}{\linewidth}{YP{4.2cm}P{2.9cm}}
     \headrow
     \headcell{Feature} & \headcell{Status} & \headcell{Where} \\[3pt]
     \tabheadrule
     \tabstripeRow
-    AVX-512 GEMV, attention and norms & Default on AVX-512 CPUs & \texttt{kernels/} \\[3pt]
+    AVX-512 kernels (VNNI, FMA) & Default where supported & \texttt{kernels/} \\[3pt]
 
     \tabrowsep
     \tabplainRow
@@ -88,7 +85,7 @@ teams, placement and tensor parallelism date.
 
     \tabrowsep
     \tabplainRow
-    Batched prefill (AVX-512 and AMX) & Default; AMX-BF16 opt-in & \texttt{gemm.c} \\[3pt]
+    Batched prefill (AVX-512, AMX) & Default; AMX-BF16 opt-in & \texttt{gemm.c} \\[3pt]
 
     \tabrowsep
     \tabstripeRow
@@ -100,7 +97,7 @@ teams, placement and tensor parallelism date.
 
     \tabrowsep
     \tabstripeRow
-    Placement planner & Opt-in & \texttt{tp.c} \\[3pt]
+    Placement planner & Opt-in & \texttt{tp.c}, \texttt{loader.c} \\[3pt]
 
     \tabrowsep
     \tabplainRow
@@ -108,24 +105,19 @@ teams, placement and tensor parallelism date.
 
     \tabrowsep
     \tabstripeRow
-    GEMV stagger & Default, the only setting & \texttt{gemv.c} \\[3pt]
+    Q8\_0 decode GEMV stagger & Default, the only setting & \texttt{gemv.c} \\[3pt]
 
     \tabrowsep
     \tabplainRow
-    Synthetic K/V and minimum-seconds guard & Diagnostic build
-      & \texttt{app.c}, \texttt{tp.c} \\[3pt]
+    Synthetic K/V and prewarm & Diagnostic build or opt-in & \texttt{app.c}, \texttt{tp.c} \\[3pt]
 
     \tabrowsep
     \tabstripeRow
-    Benchmark prewarm & Diagnostic, opt-in & \texttt{app.c} \\[3pt]
-
-    \tabrowsep
-    \tabplainRow
     Group decode attention & Opt-in; value gates missed & \texttt{attention.c} \\[3pt]
 
     \tabrowsep
-    \tabstripeRow
-    SNC4 domain ranks & \tbd[Q4] & \tbd[Q4] \\[3pt]
+    \tabplainRow
+    SNC4 domain ranks & \leavevmode\tbd[Q4] & \leavevmode\tbd[Q4] \\[3pt]
     \tabbottomrule
   \end{tabularx}
   \caption{Status of the engine's features on its development branch, with the main source files
