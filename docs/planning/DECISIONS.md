@@ -1,0 +1,19 @@
+# Decision log: Chapters 4-9 skeleton
+
+Judgement calls made while preparing Chapters 4-9, newest last. Each entry says what was decided, why, and how to undo it.
+Items that need the author's answer are marked **OPEN** and repeated in the Gate questions.
+
+| # | Date | Decision | Why | Undo |
+| --- | --- | --- | --- | --- |
+| D1 | 5 Dec 2026 | Work branch `docs/chapters-4-9-skeleton` starts from `develop` (`46a05d3`), not from `main`. | `main` holds only the template (`thesis/chapter/1.tex`); Chapters 1-3 exist only on `develop`. | Rebase onto another base. |
+| D2 | 5 Dec 2026 | The plan used is `docs/planning/future-chapters-plan.md` as committed on `develop` (accepted in `df5c941`). | No other copy was supplied; the file matches the description (draft of 28 Nov 2026). | — |
+| D3 | 5 Dec 2026 | Phase 0 recon read the repositories in place and wrote to a scratch folder; no separate worktree per recon task. | Recon changes no tracked file, so there is nothing to merge. Worktrees and branches start with Phase 2. | — |
+| D4 | 5 Dec 2026 | Engine citations use the current repository `LucianCrainic/TinyLlama.c` only. `HASH-MAP.md` is built on the engine's own `docs/history/hash-map.md` and extended for hashes that table lacks. | The history was rewritten on 28 Nov 2026; no old hash is an object in the current clone. | — |
+| D5 | 5 Dec 2026 | Placeholder macros: reuse `thesis/placeholders.tex` exactly as branch `docs/ch3-quadrant-snc4` defines it (same bytes, same `\input` line in `thesis.tex`). | The Chapter 3 task landed the file first. Identical content on both branches merges without conflict. | Delete the file here once the Chapter 3 branch is merged first. |
+| D6 | 5 Dec 2026 | New files name CRESCO8 nodes by role (Flat node A/B, Cache node), never by host name. Plan v1 keeps its host names (not edited); plan v2 uses roles. | Repository practice since `8ba9eeb` and `3348c7a`. | — |
+| D7 | 5 Dec 2026 | No `numactl -H` check on an SNC4 node in this pass. SNC4 topology cells stay `\tbd` and belong to the Chapter 3 task. | The nodes are in maintenance, and this task runs no cluster jobs. | Fill from the Chapter 3 topology table when it is measured. |
+| D8 | 5 Dec 2026 | **OPEN (verify before use).** The task brief describes `na2024llmcpu` as "SNC worse for llama.cpp inference on a 9468". The Chapter 3 branch (`docs/planning/SNC4-RUN-LIST.md`, section 3) records that Na et al. used Intel Extension for PyTorch, not llama.cpp. | The two statements disagree. No sentence about the framework of Na et al. is written until the paper body is checked in the literature phase. | — |
+| D9 | 5 Dec 2026 | The recon evidence is committed under `docs/planning/recon/` (four files) with local paths removed; `RECON.md` is the synthesis to read. | Later phases and the reviewers need the `file:line` evidence, and a scratch folder does not persist. | Delete `docs/planning/recon/` after Gate 2. |
+| D10 | 5 Dec 2026 | Page budget for Chapters 4-9 is 48 pages: the 78-page cap minus 29.5 reserved for Chapters 1-3 (measured: 27 on `develop`, 29 on the Chapter 3 SNC4 branch), rounded down. | Builds of both trees (`recon/A-build.md`). | Re-split if the cap changes at Gate 1. |
+| D11 | 5 Dec 2026 | Hashes that `HASH-MAP.md` marks inferred or candidate (9 rows) are not cited in any `.tex` file; the result document and job id are cited instead. | They were matched by subject and date only; the old objects no longer exist to compare. | Author confirms the rows. |
+| D12 | 5 Dec 2026 | **OPEN.** Plan v1 and the sources disagree in the places listed in `RECON.md` §3-§4 (for example +11.1% against +10.4%, 2.769/2.975 against 2.767/2.973, the README attribution of 51.9/99.1 tok/s, 8.31 against 14.3 node-h). The source wins in plan v2; nothing in v1 is edited. | Evidence rule: the plan is a map, the repositories are the evidence. | — |
