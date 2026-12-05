@@ -1,0 +1,71 @@
+% Best concurrent row split relative to its serial or HBM-only reference, per placement case.
+% src: hybrid-memory.md@5ddb243 sections 1.1, 1.2, 4.1, 4.2, 4.4, 5; jobs 5950120 (tree 5bdaa80), 5962577 (9496baf),
+% 5962626 (c26a7b9), 5963869 (71cef31); one Flat node (Quadrant) per job. Measured; percentages as the document prints.
+% Reference: hbm-only (8B), serial 80/80 (70B 2S 32768), planner serial layout (weight and K/V spill).
+% data: data/thesis/ch7/rows-vs-serial.csv
+\begin{tikzpicture}
+  \begin{axis}[
+    hw bench axis, width=.88\linewidth, height=5.4cm,
+    ybar, bar width=.5, clip=false, ymajorgrids=true, xmajorgrids=false,
+    axis x line*=bottom, xtick style={draw=none},
+    xmin=0.4, xmax=15.6, enlarge x limits=false, ymin=-25, ymax=16,
+    ytick={-20,-10,0,10}, extra y ticks={0}, extra y tick labels={},
+    extra y tick style={grid=major, grid style={black!65, thin}},
+    xtick={1,2,3,4,5,6.5,7.5,8.5,9.5,11,12,13,14,15},
+    xticklabels={
+      {8B\\1S\\4096},
+      {8B\\1S\\32768},
+      {8B\\2S\\4096},
+      {8B\\2S\\32768},
+      {70B\\2S\\32768},
+      {kvm},
+      {auto},
+      {kvm},
+      {auto},
+      {split},
+      {split},
+      {grid},
+      {split},
+      {grid}},
+    xticklabel style={align=center, font=\fontsize{6}{6.5}\selectfont, text width=.8cm, inner sep=0pt},
+    ylabel={Row split against reference (\%)},
+    nodes near coords, nodes near coords align={vertical},
+    every node near coord/.append style={font=\tiny, /pgf/number format/.cd, fixed, zerofill, precision=1, showpos},
+    legend pos=south east, legend cell align=left,
+  ]
+    \addplot[fill=hbmcol, draw=none, bar shift=0pt, point meta=y]
+      table[row sep=\\, x=x, y=pct] {
+        x pct context sockets ref split n job\\
+        1 -3.2 4096 1 44.128 42.727 3 5950120\\
+        2 -0.7 32768 1 21.924 21.760 3 5950120\\
+        3 -3.5 4096 2 74.754 72.163 3 5950120\\
+        4 -1.7 32768 2 39.846 39.182 3 5950120\\
+        5 -0.8 32768 2 7.199 7.140 5 5962577\\
+      };
+    \addlegendentry{Fits in HBM}
+    \addplot[fill=ddrcol, draw=none, bar shift=0pt, point meta=y]
+      table[row sep=\\, x=x, y=pct] {
+        x pct context sockets ref split n job\\
+        6.5 10.4 4096 1 4.969 5.483 5 5962626\\
+        7.5 8.6 4096 1 4.969 5.395 5 5962626\\
+        8.5 2.4 32768 1 3.460 3.544 5 5962626\\
+        9.5 -20.0 32768 1 3.460 2.767 5 5962626\\
+      };
+    \addlegendentry{Weight spill}
+    \addplot[fill=figcol, draw=none, bar shift=0pt, point meta=y]
+      table[row sep=\\, x=x, y=pct] {
+        x pct context sockets ref split n job\\
+        11 -0.2 65536 2 5.295 5.284 5 5962577\\
+        12 -3.6 98304 2 4.186 4.035 5 5962577\\
+        13 -0.6 98304 2 4.177 4.152 5 5963869\\
+        14 -3.3 131072 2 3.420 3.307 5 5962577\\
+        15 -0.7 131072 2 3.430 3.406 5 5963869\\
+      };
+    \addlegendentry{K/V spill}
+    \node[anchor=north, align=center, font=\fontsize{6}{6.5}\selectfont, inner sep=0pt, yshift=-5mm] at (axis cs:7,-25) {70B 1S\\4096};
+    \node[anchor=north, align=center, font=\fontsize{6}{6.5}\selectfont, inner sep=0pt, yshift=-5mm] at (axis cs:9,-25) {70B 1S\\32768};
+    \node[anchor=north, align=center, font=\fontsize{6}{6.5}\selectfont, inner sep=0pt, yshift=-5mm] at (axis cs:11,-25) {70B 2S\\65536};
+    \node[anchor=north, align=center, font=\fontsize{6}{6.5}\selectfont, inner sep=0pt, yshift=-5mm] at (axis cs:12.5,-25) {70B 2S\\98304};
+    \node[anchor=north, align=center, font=\fontsize{6}{6.5}\selectfont, inner sep=0pt, yshift=-5mm] at (axis cs:14.5,-25) {70B 2S\\131072};
+  \end{axis}
+\end{tikzpicture}

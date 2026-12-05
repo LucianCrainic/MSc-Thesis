@@ -1,0 +1,18 @@
+# source: LucianCrainic/TinyLlama.c:docs/results/concurrent-tier-bandwidth.md (origin/develop)
+# commit: 5ddb243
+# kind: measured
+# job: the document maps no table to a job; its jobs for node A are 5916195, 5916429, 5923181, 5924010, 5925935 (document, validation record section 1); the document's section 5 states that the fill of the E3, E4 and E5c runs of job 5923181 is not recorded in the results
+# node: one Flat node (the document's node A), one socket, 56 cores; the table headings state pseudo-random data
+# table: section 4 "E2 shared cores (all 56 cores read both tiers in a fixed byte ratio)" and "E3 page-interleaved region" (2 MiB and 4 KiB columns), best rows with the same table's 1:0 row; section 1 item 1 for the E2 best
+# transcribed: 5 December 2026; GB/s, median [min-max] of 7 repetitions (worker clock)
+# caveat: companion rows for the writer's table, NOT plotted: the x quantity here is the DDR share of the bytes (E2, E3), not the number of DDR cores of E1 (concurrent-raw-bandwidth.csv)
+# caveat: the document's headline E2 best is 561.2 (line interleave 4:1); the chunked column of the same table has 561.8 at 8:1; both are given
+# caveat: E3 gains over the same region's own 1:0 point are small; the document calls the interleaved-page effect small, partly replicated, not robust
+# caveat: ddr_byte_share is the DDR share of the bytes (E2: byte ratio; E3: share of the counter bytes)
+series,pages,placement,ddr_byte_share,median,min,max,n
+e2_shared_cores,line_interleave,4:1,0.20,561.2,555.0,568.5,7
+e2_shared_cores,chunks_8KiB,8:1,0.11,561.8,555.5,563.9,7
+e3_interleaved_pages,2MiB,8:1,0.113,573.4,567.0,577.4,7
+e3_interleaved_pages,2MiB,1:0,0.002,562.1,555.3,568.5,7
+e3_interleaved_pages,4KiB,4:1,0.202,570.1,565.9,581.2,7
+e3_interleaved_pages,4KiB,1:0,0.002,561.0,551.2,566.2,7

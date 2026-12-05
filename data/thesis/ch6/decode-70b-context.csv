@@ -1,0 +1,23 @@
+# source: LucianCrainic/TinyLlama.c:docs/results/hybrid-memory.md (origin/develop)
+# commit: 5ddb243
+# kind: measured
+# job: 5950121 (real fill, 4096 and 32768 positions: c1, c2); 5962577 (synthetic K/V: planner layout at 65536, 98304, 131072; c2 ddr at 130816)
+# tree: 5bdaa80 (job 5950121), 9496baf (job 5962577); engine code is develop's in both
+# node: one Flat node per job (Quadrant), 70B on two sockets, 56 threads per socket
+# table: section 2 "C1, C2: the 70B baselines on two sockets" (rows c1 hybrid 80/80 warm 4096 and 32768 (real); c2 ddr warm 4096 and 32768 (real); c2 ddr warm 130816 (synthetic))
+# table: section 4.2 "K/V spills (65536, 98304, 131072 positions, synthetic K/V, 5 repetitions)" (rows serial-w80 at 65536, 98304, 131072)
+# transcribed: 5 December 2026, medians and [min-max] exactly as printed; decode tok/s; x of the ddr synthetic cell is 130816 (the document's warm context), not 131072
+# caveat: hbm_resident is the hybrid with all 80 weight layers and 80 K/V layers in HBM and the AMX packed copy in DDR (hbm-only cannot hold the packed copy); it is not admitted at 65536 positions or beyond (K/V arenas plus 36.9 GB weights exceed 56 GiB by 9.6 GB), so no such cell exists there
+# caveat: planner_serial is the planner's layer-serial layout (80 weight layers in HBM; 56, 37, 28 K/V layers in HBM at 65536, 98304, 131072; rest of K/V in DDR); a different placement from hbm_resident
+# caveat: synthetic fill (LLAMA_SYNTHETIC_KV=1) from 65536 positions up; checked against real fill at 32768 positions: +0.8% (hybrid, 7.259 against 7.202 tok/s) and +0.4% (ddr, 4.674 against 4.655 tok/s); slowest synthetic decode step at most 0.47 s
+# caveat: warm contexts (K/V filled before the timed decode of 96 tokens); 3 repetitions (job 5950121 and ddr 130816), 5 repetitions (planner_serial, job 5962577); error bars are min-max of the repetitions; one node per job, no second-node replication
+# caveat: pause scan finds no idle span of 0.5 s or more in these cells; the cold-process start-up stall of the node is outside the windows
+series,context,fill,layers_weights_kv,n,median,min,max,job
+hbm_resident,4096,real,80/80,3,10.515,10.415,10.516,5950121
+hbm_resident,32768,real,80/80,3,7.202,7.150,7.217,5950121
+planner_serial,65536,synthetic,80/56,5,5.295,5.29,5.30,5962577
+planner_serial,98304,synthetic,80/37,5,4.186,4.18,4.19,5962577
+planner_serial,131072,synthetic,80/28,5,3.420,3.41,3.43,5962577
+ddr,4096,real,ddr,3,5.894,5.881,5.921,5950121
+ddr,32768,real,ddr,3,4.655,4.651,4.674,5950121
+ddr,130816,synthetic,ddr,3,2.739,2.737,2.741,5962577
