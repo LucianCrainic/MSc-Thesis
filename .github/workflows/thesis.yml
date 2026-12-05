@@ -22,9 +22,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -39,7 +39,7 @@ jobs:
           tectonic-version: 0.15.0
 
       # Tectonic downloads TeX packages on first use; keep them between runs.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/.cache/Tectonic
           key: tectonic-${{ runner.os }}-${{ hashFiles('thesis/**/*.tex', 'thesis/*.cls', 'thesis/*.bst') }}
@@ -48,7 +48,7 @@ jobs:
       - name: Build the thesis
         run: inv thesis
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: thesis-pdf
           path: build/thesis.pdf
@@ -57,7 +57,7 @@ jobs:
 
       - name: Upload the LaTeX log on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: thesis-log
           path: build/*.log
