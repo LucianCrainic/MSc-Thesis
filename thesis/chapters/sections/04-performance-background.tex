@@ -110,7 +110,9 @@ compute limit \(P_{\max}\).  The two limits meet at the \textbf{ridge
 point} \(I_{\mathrm{ridge}}=P_{\max}/B_{\max}\).  Left of it a kernel is
 \textbf{memory-bound}: more bandwidth raises the bound, as does reusing
 each byte more often.  Right of it the kernel is \textbf{compute-bound}
-and bandwidth alone does not raise the bound.
+and bandwidth alone does not raise the bound.  For example, with the
+figure's ceilings, intensity \(1\) limits throughput to 100\,GFLOP/s,
+whereas intensity \(20\) permits at most 1{,}000\,GFLOP/s.
 
 \begin{figure}[htbp]
 \centering

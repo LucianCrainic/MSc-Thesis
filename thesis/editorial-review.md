@@ -6,7 +6,7 @@ At the author's request, the conceptual Roofline figure (`fig:roofline`)
 dropped from §2.6.1 under cut-map item EX-24 on 28 November is back,
 unchanged, with one sentence that introduces it.  Its illustrative
 ceilings (100 GB/s, 1,000 GFLOP/s) are labelled as such in the caption;
-the worked example that went with it stays out.
+the worked example that went with it is restored as well.
 
 ## 28 November 2026 - Chapters 1-3 condensed, review boxes resolved, related work added
 
