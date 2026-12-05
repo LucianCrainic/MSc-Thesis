@@ -1,14 +1,17 @@
 % 70B decode against context, two sockets, Flat node (Quadrant): HBM-resident, planner layout, DDR.
 % src: hybrid-memory.md@5ddb243 sections 2 and 4.2, jobs 5950121 (tree 5bdaa80), 5962577 (tree 9496baf).
-% Measured; medians, bars show min-max of 3 (5 for the planner layout) repetitions. Hollow markers:
-% synthetic K/V (65536 positions and above). The 80/80 hybrid is not admitted from 65536 on.
+% Measured; medians, bars show min-max of 3 (5 for the planner layout) repetitions (smaller than the
+% markers). Hollow markers: synthetic K/V (65536 positions and above), not joined to real points.
+% The 80/80 hybrid is not admitted from 65536 on. The longest cells of the planner layout and of ddr
+% fill 130816 positions (context 131072, the model's limit; the source table labels the planner
+% cell 131072): both are plotted at x = 130816.
 % data: data/thesis/ch6/decode-70b-context.csv
 \begin{tikzpicture}
   \begin{semilogxaxis}[
     hw bench axis, width=.88\linewidth, height=5.0cm,
     log basis x=2, xmin=3000, xmax=160000, ymin=0, ymax=14,
-    xtick={4096,32768,65536,98304,131072},
-    xticklabels={4096,32768,65536,98304,131072},
+    xtick={4096,32768,65536,98304,130816},
+    xticklabels={4096,32768,65536,98304,130816},
     ytick distance=2,
     xlabel={Context length (positions)}, ylabel={Decode rate (tok/s)},
     xticklabel style={rotate=40, anchor=north east, inner sep=1pt},
@@ -31,17 +34,9 @@
         context median min max n job\\
         65536 5.295 5.29 5.30 5 5962577\\
         98304 4.186 4.18 4.19 5 5962577\\
-        131072 3.420 3.41 3.43 5 5962577\\
+        130816 3.420 3.41 3.43 5 5962577\\
       };
     \addlegendentry{Planner layout}
-    \addplot[hw bench ddr, mark=none, forget plot, error bars/.cd, y dir=both, y explicit]
-      table[row sep=\\, x=context, y=median,
-        y error plus expr=\thisrow{max}-\thisrow{median}, y error minus expr=\thisrow{median}-\thisrow{min}] {
-        context median min max n job\\
-        4096 5.894 5.881 5.921 3 5950121\\
-        32768 4.655 4.651 4.674 3 5950121\\
-        130816 2.739 2.737 2.741 3 5962577\\
-      };
     \addplot[hw bench ddr, error bars/.cd, y dir=both, y explicit]
       table[row sep=\\, x=context, y=median,
         y error plus expr=\thisrow{max}-\thisrow{median}, y error minus expr=\thisrow{median}-\thisrow{min}] {
@@ -50,8 +45,13 @@
         32768 4.655 4.651 4.674 3 5950121\\
       };
     \addlegendentry{DDR}
-    \addplot[ddrcol, only marks, mark=square, mark size=1.5pt, mark options={solid, fill=white},
-      forget plot] coordinates {(130816,2.739)};
+    \addplot[hw bench ddr, only marks, mark=square, mark options={solid, fill=white}, forget plot,
+      error bars/.cd, y dir=both, y explicit]
+      table[row sep=\\, x=context, y=median,
+        y error plus expr=\thisrow{max}-\thisrow{median}, y error minus expr=\thisrow{median}-\thisrow{min}] {
+        context median min max n job\\
+        130816 2.739 2.737 2.741 3 5962577\\
+      };
     \addlegendimage{only marks, mark=o, mark options={fill=white, draw=black!70}}
     \addlegendentry{Synthetic K/V}
   \end{semilogxaxis}
