@@ -29,3 +29,10 @@ d(4096|8192|32768|65536|98304|131072)
 t(2048|4096|8192)
 # Abbreviated commit hashes written as \texttt{3865c21}.
 (?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{7,40}
+# clustering modes and names of experiments, blocks and campaigns
+SNC[24]
+E[1-9]
+P[0-9]
+C[0-9]b?
+S[1-4]
+c4g

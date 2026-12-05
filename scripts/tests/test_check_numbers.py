@@ -37,7 +37,7 @@ class ExtractionTests(unittest.TestCase):
         self.assertEqual(values(r"\input{figures/f1} \includegraphics[width=3cm]{img2}"), [])
 
     def test_placeholder_options_but_not_todo_text(self):
-        self.assertEqual(values(r"\tbd[V12] \phtodo[Q8]{measure 40 cells}"), ["40"])
+        self.assertEqual(values(r"\tbd[V12] \phtodo[Q8]{measure 40 cells} and 7 more"), ["7"])
 
     def test_phfigure_arguments(self):
         raw = r"\phfigure{fig:r1}{5cm}{Caption with 33 bars}{missing run 44}"

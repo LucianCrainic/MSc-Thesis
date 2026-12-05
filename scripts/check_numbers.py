@@ -70,7 +70,10 @@ def ex_files(text: str, allow: Sequence["re.Pattern[str]"]) -> list[Span]:
 def ex_placeholder_options(text: str, allow: Sequence["re.Pattern[str]"]) -> list[Span]:
     spans = []
     for name, spec in (("tbd", "o"), ("phtodo", "om")):
-        spans += [c.args[0].span for c in texscan.find_calls(text, name, spec) if c.args[0]]
+        for call in texscan.find_calls(text, name, spec):
+            # A \phtodo is a planning note that the final build rejects, so its
+            # whole text is exempt, not only its tag.
+            spans += [arg.span for arg in call.args if arg]
     return spans
 
 
@@ -142,7 +145,7 @@ EXEMPTIONS: tuple[Exemption, ...] = (
               "\\chapref \\appref \\pageref \\autoref \\cref \\Cref \\nameref \\cite \\citep \\citet "
               "\\citeauthor \\citeyear \\citealp", ex_references),
     Exemption("files", "arguments of \\input and \\includegraphics", ex_files),
-    Exemption("placeholder-options", "optional argument of \\tbd and \\phtodo", ex_placeholder_options),
+    Exemption("placeholder-options", "optional argument of \\tbd; tag and text of \\phtodo (a planning note, rejected by the final build)", ex_placeholder_options),
     Exemption("phfigure", "1st, 2nd and 4th arguments of \\phfigure (label, height, missing text)",
               ex_phfigure),
     Exemption("lengths", "numbers followed by cm, mm, pt, em, ex, \\linewidth or \\textwidth, and "
