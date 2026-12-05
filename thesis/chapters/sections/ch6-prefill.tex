@@ -7,8 +7,9 @@
 % Sources read: E:docs/results/hybrid-memory.md@5ddb243 (sections 0, 1.3, 2, 3, 7; Validation
 %   record sections 1-3).
 
-On the Quadrant configuration the memory tier leaves the time to first token of \enginename{}
-inside the spread of its repetitions.
+On the Quadrant configuration, every comparison of this section between an HBM-side and a
+DDR-side placement leaves the time to first token of \enginename{} inside the spread of its
+repetitions.
 For 8B, the hybrid-memory campaign measured t2048 in cold processes, 3 repetitions per cell, on
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 1.3), job 5950120, measured, tree 5bdaa80
 one Flat node; \texttt{hbm-only} keeps the packed prefill copy in HBM and \texttt{ddr} in DDR, so
@@ -17,24 +18,26 @@ On one socket \texttt{hbm-only} took 1.183\,s [1.137--1.306] and \texttt{ddr} 1.
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 1.3, one socket), job 5950120, measured, tree 5bdaa80
 [1.230--1.243]; on two sockets 0.822\,s [0.700--0.879] and 0.797\,s [0.771--0.866].
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 1.3, two sockets), job 5950120, measured, tree 5bdaa80
-DDR over HBM is 1.05 on one socket and 0.97 on two (derived from the medians); the ranges overlap
+DDR over HBM is 1.05 on one socket and 0.97 on two (derived from the medians), and in both the
 % src: derived from E:docs/results/hybrid-memory.md@5ddb243 section 1.3 (1.242/1.183 and 0.797/0.822), job 5950120, derived, tree 5bdaa80
-in both, so each comparison is a tie in the terms of \secref{sec:method-protocol}.
+ranges overlap, so these repetitions do not separate the two tiers.
 Moving only the packed copy to DDR, as the hybrid with all 32 layers in HBM does, gave 1.165\,s
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 1.3, hyb-32), job 5950120, measured, tree 5bdaa80
-and 0.729\,s, with ranges that overlap those of \texttt{hbm-only}.
+and 0.729\,s, with ranges that overlap those of \texttt{hbm-only}: a tie in the terms of
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 1.3, hyb-32: [1.152-1.307], [0.724-0.777]), job 5950120, measured, tree 5bdaa80
+\secref{sec:method-protocol}.
 
-For 70B on two sockets the contrast is narrower: \texttt{hbm-only} cannot hold the packed copy
-(\secref{sec:tiers-70b}), so the HBM-resident layout reads it from DDR, and the two layouts
+For 70B on two sockets no comparison of local HBM against local DDR exists: \texttt{hbm-only}
+cannot hold the packed copy (\secref{sec:tiers-70b}), so what was compared is the HBM-resident
+hybrid, whose prefill reads the packed copy from DDR, against \texttt{ddr}; the two placements
 differ in every arena except the packed copy.
 Prewarmed (\secref{sec:method-instrumentation}), with 5 repetitions per cell, t2048 took
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 3), job 5963862, measured, tree afc6c5f
 5.149\,s [5.139--5.686] for the HBM-resident layout, which read 144\,GB from HBM and 189\,GB from
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 3, c1 hybrid 80/80 prewarmed 2048), job 5963862, measured, tree afc6c5f
-DDR in the prefill, and 5.412\,s [5.383--6.012] for \texttt{ddr}: DDR over HBM is 1.05 (derived),
+DDR in the prefill, and 5.412\,s [5.383--6.012] for \texttt{ddr}, 1.05 times as long (derived);
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 3, c2 ddr prewarmed 2048); ratio derived from 5.412/5.149, job 5963862, measured, tree afc6c5f
-again a tie.
+the ranges overlap, a tie between the two placements.
 An earlier job measured these cells in cold processes at 6.4 to 7.1\,s, and the cold cells of the
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 3, harness check h1), job 5950121, measured, tree 5bdaa80
 prewarmed job show that the difference is the cold-process start: 6.438\,s [5.438--14.366], with

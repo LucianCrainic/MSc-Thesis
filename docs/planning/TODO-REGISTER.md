@@ -3,7 +3,7 @@
 
 Generated with `python3 scripts/todo_register.py`; verified with `python3 scripts/todo_register.py --check`.
 
-82 rows. Items counts individual cells or values for DATA and RUN rows.
+83 rows. Items counts individual cells or values for DATA and RUN rows.
 
 | Tag | Rows | Items |
 | --- | --- | --- |
@@ -12,14 +12,14 @@ Generated with `python3 scripts/todo_register.py`; verified with `python3 script
 | DECIDE | 14 | 14 |
 | FIG | 17 | 17 |
 | LIT | 2 | 2 |
-| RUN | 7 | 36 |
+| RUN | 8 | 37 |
 | SNC4 | 17 | 17 |
 
 | Chapter | Rows |
 | --- | --- |
 | 4 | 16 |
 | 5 | 17 |
-| 6 | 21 |
+| 6 | 22 |
 | 7 | 13 |
 | 8 | 8 |
 | 9 | 7 |
@@ -59,20 +59,21 @@ Generated with `python3 scripts/todo_register.py`; verified with `python3 script
 | TODO-5-2 | thesis/chapters/sections/ch5-questions.tex:36 | SNC4 | S1--S4 not run: write the clustering contrast (cells, layouts, Quadrant reference cells) after S1; ref sec:clustering-modes. | — | — | — |
 | tab:factors:SMT | thesis/chapters/sections/ch5-questions.tex:107 | DATA | 2 cells marked TBD in table tab:factors (lines 107-108) | SMT | — | — |
 | TODO-5-1 | thesis/chapters/sections/ch5-workloads.tex:8 | DECIDE | Prompts and contexts, TTFT and decode definitions, bytes per token, achieved bandwidth, energy. Waits for the baseline metric set (Q8). | — | — | — |
-| TODO-6-1 | thesis/chapters/sections/ch6-70b.tex:28 | CONSISTENCY | items 13 and 14 (this paragraph): the engine's weights arena (36.9 GB per socket) and its FP32 K/V with a BF16 copy against the Q8_0 footprint and the BF16 K... | — | — | — |
-| TODO-6-2 | thesis/chapters/sections/ch6-70b.tex:67 | CONSISTENCY | item 1: HBM ceiling 553 GB/s counted in Chapter 3 against the engine harness's 569.1 GB/s. | — | — | — |
-| TODO-6-3 | thesis/chapters/sections/ch6-70b.tex:88 | DECIDE | T6.2 (engine against llama.cpp Q8_0 on 70B): two competing data sets, the committed xengine set and the exploratory benchmark-repository set (Q8). | — | — | — |
-| T6.2:Q8 | thesis/chapters/sections/ch6-70b.tex:103 | DATA | 12 cells marked TBD in table tab:70b-engines (lines 103-111) | Q8,L2 | two competing data sets | E:docs/results/xengine-70b.md:44-59, K: 70B set (uncommitted) |
+| TODO-6-1 | thesis/chapters/05-tiers-and-modes.tex:10 | RUN | draft status: the cross-engine rows of tab:cross-engine-8b are interim and await the baseline campaign; the socket-scaling and efficiency sections (sec:tiers... | — | — | — |
+| TODO-6-1 | thesis/chapters/sections/ch6-70b.tex:29 | CONSISTENCY | items 13 and 14 (this paragraph): the engine's weights arena (36.9 GB per socket) and its FP32 K/V with a BF16 copy against the Q8_0 footprint and the BF16 K... | — | — | — |
+| TODO-6-2 | thesis/chapters/sections/ch6-70b.tex:69 | CONSISTENCY | item 1: HBM ceiling 553 GB/s counted in Chapter 3 against the engine harness's 569.1 GB/s. | — | — | — |
+| TODO-6-3 | thesis/chapters/sections/ch6-70b.tex:92 | DECIDE | T6.2 (engine against llama.cpp Q8_0 on 70B): two competing data sets, the committed xengine set and the exploratory benchmark-repository set (Q8). | — | — | — |
+| T6.2:Q8 | thesis/chapters/sections/ch6-70b.tex:107 | DATA | 12 cells marked TBD in table tab:70b-engines (lines 107-115) | Q8,L2 | two competing data sets | E:docs/results/xengine-70b.md:44-59, K: 70B set (uncommitted) |
 | TODO-6-1 | thesis/chapters/sections/ch6-decode.tex:11 | DATA | Prose on the decode of 8B W8A8 by tier, engine and socket count. Q8 is answered: the Quadrant rows are the cross-engine tables, kept as interim values (dagge... | — | — | — |
 | F6.1 | thesis/chapters/sections/ch6-decode.tex:21 | FIG | Missing: final data set (Q8) and latest stock vLLM (V1). xengine rows predate the stagger default. | Q8,V1 | data set choice (Q8), pre-stagger tree, latest stock vLLM rerun | E:docs/results/xengine-8b.md:133-134 (jobs 5892201, 5892202, 5892196), K:explore-q8 (uncommitted) |
 | T6.1:run | thesis/chapters/sections/ch6-decode.tex:44 | RUN | 29 interim values in table tab:cross-engine-8b (lines 44-80): measured on an older tree; rerun pending | V1 | pre-stagger tree, latest stock vLLM rerun, stock vLLM never ran on HBM with two sockets | E:docs/results/xengine-8b.md:131-138,184 (jobs 5892201, 5892202, 5892196) |
 | T6.1:V1 | thesis/chapters/sections/ch6-decode.tex:58 | DATA | 3 cells marked TBD in table tab:cross-engine-8b (lines 58-78) | V1 | pre-stagger tree, latest stock vLLM rerun, stock vLLM never ran on HBM with two sockets | E:docs/results/xengine-8b.md:131-138,184 (jobs 5892201, 5892202, 5892196) |
 | T6.1:Q5 | thesis/chapters/sections/ch6-decode.tex:65 | DATA | 4 cells marked TBD in table tab:cross-engine-8b (lines 65-66) | V1 | pre-stagger tree, latest stock vLLM rerun, stock vLLM never ran on HBM with two sockets | E:docs/results/xengine-8b.md:131-138,184 (jobs 5892201, 5892202, 5892196) |
-| TODO-6-2 | thesis/chapters/sections/ch6-decode.tex:89 | CONSISTENCY | items 11 and 31: one Flat node in Chapter 3, two here | — | — | — |
+| TODO-6-2 | thesis/chapters/sections/ch6-decode.tex:91 | CONSISTENCY | items 11 and 31: one Flat node in Chapter 3, two here | — | — | — |
 | TODO-6-1 | thesis/chapters/sections/ch6-efficiency.tex:9 | CONSISTENCY | Reference read rate of the efficiency ratios: the Chapter 3 counted rate and the engine-harness rate differ (item 1). F6.2 follows the data set of F6.1 (Q8). | — | — | — |
 | F6.2 | thesis/chapters/sections/ch6-efficiency.tex:14 | FIG | Missing: follows the data set of F6.1 (Q8). Reference rate to be settled (consistency item 1). | Q8 | follows F6.1 and consistency item 1 | E:docs/results/xengine-8b.md:214-215,228 |
 | F6.4 | thesis/chapters/sections/ch6-efficiency.tex:21 | FIG | Missing: final data set (Q8). Cache mode has no energy counters. | Q8 | pre-stagger tree and Cache missing | E:docs/results/xengine-8b.md:400-401 |
-| TODO-6-1 | thesis/chapters/sections/ch6-prefill.tex:55 | DATA | Baseline TTFT rows (llama.cpp, vLLM) by tier on current versions: the cross-engine rows of tab:cross-engine-8b are interim; SNC4 baseline rows come from the... | — | — | — |
+| TODO-6-1 | thesis/chapters/sections/ch6-prefill.tex:58 | DATA | Baseline TTFT rows (llama.cpp, vLLM) by tier on current versions: the cross-engine rows of tab:cross-engine-8b are interim; SNC4 baseline rows come from the... | — | — | — |
 | TODO-6-1 | thesis/chapters/sections/ch6-snc4.tex:8 | SNC4 | Quadrant against SNC4 for HBM-only and DDR-only decode and TTFT, 8B and 70B, one and two sockets, domain against socket unit. Needs blocks S1 and S2, the SNC... | — | — | — |
 | TODO-6-2 | thesis/chapters/sections/ch6-snc4.tex:13 | SNC4 | ref sec:snc4-measurements | — | — | — |
 | TODO-6-3 | thesis/chapters/sections/ch6-snc4.tex:15 | SNC4 | ref tab:quadrant-snc4-references | — | — | — |

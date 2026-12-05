@@ -97,7 +97,8 @@ value,unit,file,source,job,kind,tree,note
 86,"% of the counted DDR ceiling sustained, c2 d32768",thesis/chapters/sections/ch6-70b.tex,E:docs/results/hybrid-memory.md@5ddb243; T:03b tab:token-bounds,5950121,derived,5bdaa80,4.655 x 96.1 / 2 / 261 = 85.7%
 0.8,"% synthetic over real fill at d32768, HBM-resident",thesis/chapters/sections/ch6-70b.tex,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,section 2 Reading: 7.259 against 7.202
 0.4,"% synthetic over real fill at d32768, ddr",thesis/chapters/sections/ch6-70b.tex,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,section 2 Reading: 4.674 against 4.655
-131072,positions of the longest planner-layout cell,thesis/chapters/sections/ch6-70b.tex,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,section 4.2
+131072,"positions, label of the longest planner-layout cell in the source table",thesis/chapters/sections/ch6-70b.tex,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,section 4.2
 34.5,"% of counted decode bytes read from DDR, planner layout at 131072",thesis/chapters/sections/ch6-70b.tex,E:docs/results/hybrid-memory.md@5ddb243,5962577,measured,9496baf,section 4.2 serial-w80 at 131072: 34.5% (modelled 34.9%)
-130816,positions of the long ddr cell (warm context),thesis/chapters/sections/ch6-70b.tex,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,section 2 table: c2 ddr warm 130816 (synthetic)
+130816,retained positions of the long ddr cell (warm context),thesis/chapters/sections/ch6-70b.tex,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,section 2 table: c2 ddr warm 130816 (synthetic); allocated = warm + 256 = 131072
+131072,positions allocated for the long ddr cell (model limit),thesis/chapters/sections/ch6-70b.tex,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,Validation record section 2: --context-length warm + 256 (131072 at the limit)
 1.25,ratio planner layout (131072) over ddr (130816) decode,thesis/chapters/sections/ch6-70b.tex,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,3.420/2.739 = 1.249
