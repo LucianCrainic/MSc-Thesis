@@ -1,0 +1,119 @@
+% Quadrant versus SNC4 on one Max 9480 socket (conceptual, not a floorplan).
+% Colours, card styles and fonts follow the tile map that this figure
+% replaces and the memory-mode figure (fig:hbm-modes).
+% Expected SNC4 node layout: LP1738 (Flat + SNC4, 16 NUMA nodes per node);
+% node identifiers are left out until numactl -H on the SNC4 node confirms them.
+\begingroup
+\definecolor{socketink}{HTML}{263445}
+\definecolor{socketblue}{HTML}{365D85}
+\colorlet{socketaccent}{sapred}
+\definecolor{socketborder}{HTML}{CBD5DF}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\small\sffamily, text=socketink,
+  card/.style={line width=0.65pt, rounded corners=4pt, align=center,
+               inner sep=2pt},
+  tile/.style={card, draw=socketborder, fill=socketink!4,
+               minimum width=2.4cm, minimum height=1.3cm},
+  hbm/.style={card, draw=socketaccent, fill=socketaccent!9,
+              minimum width=1.1cm, minimum height=0.7cm,
+              font=\footnotesize\sffamily},
+  ddr/.style={card, draw=socketblue, fill=socketblue!9,
+              minimum width=1.1cm, minimum height=0.7cm,
+              font=\footnotesize\sffamily},
+  numa/.style={card, font=\footnotesize\sffamily, minimum height=0.8cm},
+  bridge/.style={line width=2.2pt, draw=socketink!35},
+  wire/.style={line width=0.8pt},
+  mc/.style={circle, draw=socketink, fill=white, line width=0.7pt,
+             inner sep=0pt, minimum size=5pt},
+  note/.style={font=\footnotesize\sffamily, text=socketink!80,
+               align=center},
+  req/.style={-{Stealth[length=5pt,width=4pt]}, line width=1.0pt,
+              draw=socketink},
+  pathlocal/.style={req},
+  pathremote/.style={req, dash pattern=on 4pt off 2.2pt},
+  pathupi/.style={req, dash pattern=on 1pt off 1.6pt, line width=1.1pt},
+  sncdomain/.style={draw=socketaccent!80, densely dashed, line width=0.6pt,
+                 rounded corners=5pt, inner sep=2.5pt},
+]
+  % One socket: four tiles, each with one memory controller (circle) that
+  % serves one 16 GiB HBM2e stack and two DDR5 channels.
+  \newcommand{\sncsocket}[1]{%
+    \foreach \t/\dx/\dy/\anc/\dir/\num/\side/\off in
+        {a/-1.45/0.85/north/1/0/west/-1.12, b/1.45/0.85/north/1/1/east/1.12,
+         c/-1.45/-0.85/south/-1/2/west/-1.12, d/1.45/-0.85/south/-1/3/east/1.12} {
+      \node[tile] (#1t\t) at (\dx,\dy) {};
+      \node[anchor=\side, align=center, font=\footnotesize\sffamily]
+        at ({\dx+\off},{\dy+0.15}) {\textbf{Tile \num}\\14 cores};
+      \node[mc] (#1m\t) at (#1t\t.\anc) {};
+      \node[hbm] (#1h\t) at ({\dx-0.62},{\dy+\dir*1.45})
+        {\textbf{HBM}\\16\,GiB};
+      \node[ddr] (#1d\t) at ({\dx+0.62},{\dy+\dir*1.45})
+        {\textbf{DDR5}\\2 ch};
+      \draw[wire, draw=socketaccent] (#1m\t) -- (#1h\t);
+      \draw[wire, draw=socketblue] (#1m\t) -- (#1d\t);
+    }
+    \draw[bridge] (#1ta.east) -- (#1tb.west);
+    \draw[bridge] (#1tc.east) -- (#1td.west);
+    \draw[bridge] (#1ta.south) -- (#1tc.north);
+    \draw[bridge] (#1tb.south) -- (#1td.north);
+    \node[draw=socketborder, line width=0.65pt, rounded corners=6pt,
+          inner sep=5pt, fit=(#1ta)(#1td)] (#1pkg) {};
+    \coordinate (#1core) at (-0.45,0.36);
+  }
+
+  % ---------------- (a) Quadrant ----------------
+  \begin{scope}
+    \sncsocket{q}
+    \node[font=\small\sffamily\bfseries] at (0,3.45) {(a) Quadrant};
+    \node[note] at (0,3.0) {one domain spanning all four tiles};
+    \foreach \t in {a,b,c,d} {
+      \draw[pathlocal, shorten >=2.5pt] (qcore) -- (qm\t);
+    }
+    \fill[socketink] (qcore) circle (2.4pt);
+    \node[note, anchor=east] at ($(qcore)+(-0.1,0)$) {core};
+    % What the OS sees per socket.
+    \node[note] at (0,-3.25) {\textbf{NUMA nodes per socket (Flat)}};
+    \node[numa, draw=socketblue, fill=socketblue!9, minimum width=2.75cm]
+      at (-1.45,-3.95) {\textbf{DDR5 + 56 cores}\\8 channels};
+    \node[numa, draw=socketaccent, fill=socketaccent!9, minimum width=2.75cm]
+      at (1.45,-3.95) {\textbf{HBM, no CPUs}\\64\,GiB};
+    \node[note] at (0,-5.55) {Cache mode: the DDR5 node only};
+  \end{scope}
+
+  % ---------------- (b) SNC4 ----------------
+  \begin{scope}[xshift=7.3cm]
+    \sncsocket{s}
+    \foreach \t in {a,b,c,d} {
+      \node[sncdomain, fit=(st\t)(sh\t)(sd\t)] {};
+    }
+    \node[font=\small\sffamily\bfseries] at (0,3.45) {(b) SNC4};
+    \node[note] at (0,3.0) {four domains, one per tile};
+    \draw[pathlocal, shorten >=2.5pt] (score) -- (sma);
+    \draw[pathremote, shorten >=2.5pt] (score) -- (smb);
+    \draw[pathupi] (score) -- (0,0) -- ($(spkg.east)+(0.85,0)$)
+      node[note, right] {socket 1};
+    \fill[socketink] (score) circle (2.4pt);
+    \node[note, anchor=east] at ($(score)+(-0.1,0)$) {core};
+    \node[note] at (0,-3.25) {\textbf{NUMA nodes per socket (Flat)}};
+    \foreach \i/\x in {0/-2.19,1/-0.73,2/0.73,3/2.19} {
+      \node[numa, draw=socketblue, fill=socketblue!9, minimum width=1.32cm]
+        at (\x,-3.95) {\textbf{DDR5}\\14 cores};
+      \node[numa, draw=socketaccent, fill=socketaccent!9, minimum width=1.32cm]
+        at (\x,-4.85) {\textbf{HBM}\\16\,GiB};
+    }
+    \node[note] at (0,-5.55) {Cache mode: the four DDR5 nodes only};
+  \end{scope}
+
+  % ---------------- legend ----------------
+  \begin{scope}[yshift=-6.3cm, xshift=-2.2cm]
+    \draw[pathlocal] (0,0) -- (0.9,0);
+    \node[note, anchor=west] at (1.0,0) {socket-local path};
+    \draw[pathremote] (3.7,0) -- (4.6,0);
+    \node[note, anchor=west] at (4.7,0) {remote domain, same socket};
+    \draw[pathupi] (8.9,0) -- (9.8,0);
+    \node[note, anchor=west] at (9.9,0) {other socket, via UPI};
+  \end{scope}
+\end{tikzpicture}%
+}
+\endgroup

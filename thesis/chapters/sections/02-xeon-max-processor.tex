@@ -25,80 +25,23 @@ stack~\cite{nassif2022sapphire}, as the EDAC driver confirms on CRESCO8 (HBM sta
 % FLAG(E4): per-tile "14 cores", "two channels per controller" and "one 16 GiB
 % stack per tile" are now supported by nassif2022sapphire plus the observed
 % EDAC/lscpu topology only (cut-map §6); intelmaxoverview/lp1738 removed.
-UPI joins the sockets (\figref{fig:node-locality},
-\secref{sec:hbm-clustering}).
+UPI joins the sockets.  How addresses map onto the tiles depends on the
+clustering mode (\figref{fig:quadrant-vs-snc4},
+\secref{sec:clustering-modes}).
 
 \begin{figure}[htbp]
 \centering
-\begingroup
-\definecolor{socketink}{HTML}{263445}
-\definecolor{socketblue}{HTML}{365D85}
-\colorlet{socketaccent}{sapred}
-\definecolor{socketborder}{HTML}{CBD5DF}
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[
-  font=\small\sffamily, text=socketink,
-  card/.style={line width=0.65pt, rounded corners=4pt, align=center,
-               inner sep=3pt},
-  tile/.style={card, draw=socketborder, fill=socketink!4,
-               minimum width=2.6cm, minimum height=1.55cm},
-  hbm/.style={card, draw=socketaccent, fill=socketaccent!9,
-              minimum width=1.22cm, minimum height=0.82cm,
-              font=\footnotesize\sffamily},
-  ddr/.style={card, draw=socketblue, fill=socketblue!9,
-              minimum width=1.22cm, minimum height=0.82cm,
-              font=\footnotesize\sffamily},
-  bridge/.style={line width=2.2pt, draw=socketink!35},
-  wire/.style={line width=0.8pt},
-  note/.style={font=\footnotesize\sffamily, text=socketink!80,
-               align=center},
-  link/.style={{Stealth[length=5pt,width=4pt]}-{Stealth[length=5pt,width=4pt]},
-               line width=0.8pt, draw=socketink!75}
-]
-  \foreach \s/\x in {0/-4.0, 1/4.0} {
-    % Four tiles in a 2x2 arrangement; the grid conveys the tile
-    % structure, not the exact floorplan.
-    \foreach \t/\dx/\dy in {a/-1.55/0.95, b/1.55/0.95, c/-1.55/-0.95, d/1.55/-0.95} {
-      \node[tile] (t\s\t) at ({\x+\dx},\dy)
-        {\textbf{Tile}\\14 cores\\{\footnotesize L2 + LLC slices}};
-    }
-    \draw[bridge] (t\s a.east) -- (t\s b.west);
-    \draw[bridge] (t\s c.east) -- (t\s d.west);
-    \draw[bridge] (t\s a.south) -- (t\s c.north);
-    \draw[bridge] (t\s b.south) -- (t\s d.north);
-    \node[draw=socketborder, line width=0.65pt, rounded corners=6pt,
-          inner sep=6pt, fit=(t\s a)(t\s d)] (pkg\s) {};
-    % Each tile owns one HBM2e stack and two DDR5 channels.
-    \foreach \t/\dir/\anc in {a/above/north, b/above/north, c/below/south, d/below/south} {
-      \node[hbm, \dir=0.55cm of t\s\t.\anc, xshift=-0.66cm] (h\s\t)
-        {\textbf{HBM2e}\\16\,GiB};
-      \node[ddr, \dir=0.55cm of t\s\t.\anc, xshift=0.66cm] (d\s\t)
-        {\textbf{DDR5}\\2 ch};
-      \draw[wire, draw=socketaccent] (h\s\t) -- (h\s\t |- t\s\t.\anc);
-      \draw[wire, draw=socketblue] (d\s\t) -- (d\s\t |- t\s\t.\anc);
-    }
-    \node[align=center, below=0.15cm of h\s c.south -| pkg\s.south]
-      {\textbf{Socket \s}\\
-       {\footnotesize 56 cores $\cdot$ 4 $\times$ 16\,GiB HBM $\cdot$
-        8 DDR5 channels}};
-  }
-  \draw[link] (pkg0.east) -- node[above, note]{UPI}
-    node[below, note]{4 links\\16\,GT/s} (pkg1.west);
-
-  % One SNC4 domain: a tile with its own channels and HBM stack.
-  \node[draw=socketaccent!80, densely dashed, line width=0.7pt,
-        rounded corners=5pt, inner sep=3pt,
-        fit=(t1b)(h1b)(d1b)] (snc) {};
-  \node[note, right=0.15cm of snc.east, anchor=west, text=socketaccent]
-    {one SNC4\\domain};
-\end{tikzpicture}%
-}
-\endgroup
-\caption{Tile-level locality map of a CRESCO8 Xeon Max node.  Each
-package contains four compute tiles bridged by EMIB (inter-tile bars); every
-tile owns two DDR5 channels and one HBM2e stack.  The dashed outline
-marks what becomes one NUMA domain under SNC4.  The drawing shows
-ownership and locality, not the physical floorplan~\cite{nassif2022sapphire}.}
+\input{figures/quadrant-vs-snc4}
+\caption{Quadrant and SNC4 clustering on one Max 9480 socket.  Each tile
+has 14 cores, two DDR5 channels and one HBM2e stack, reached through the
+tile's memory controllers (circle); the bars between tiles are EMIB
+bridges.  (a)~Under Quadrant a core's requests are spread over the
+memory of all four tiles, and Flat mode shows one DDR5 node with the
+cores and one CPU-less HBM node.  (b)~Under SNC4 each dashed outline is
+one domain; the node layout is the expected one~\cite{lp1738}, not yet
+read on CRESCO8.  The drawing shows ownership and paths, not the
+physical floorplan~\cite{nassif2022sapphire}.}
+\label{fig:quadrant-vs-snc4}
 \label{fig:node-locality}
 \end{figure}
 
