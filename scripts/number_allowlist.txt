@@ -1,0 +1,31 @@
+# Model, product and cell names whose digits are not thesis numbers.
+# One Python regular expression per line; '#' starts a comment.
+# Each pattern is matched against the visible text (comments removed, '~' and
+# '\,' read as a space, '\_' read as '_'), guarded so that it cannot start or
+# end inside a longer word or number.
+Llama 3(\.\d)?
+\d+B\b
+Xeon (CPU )?Max \d+
+W8A8
+Q8_0
+gs(32|64)
+BF16
+FP32
+INT8
+INT4
+AVX-512
+AMX-INT8
+AMX-BF16
+C11
+llama2\.c
+1S
+2S
+2\s?MiB
+4\s?KiB
+x86-64
+# Experiment cell names (context length d, prompt length t, weights w, KV kv, cores c).
+(c|w|kv)\d+
+d(4096|8192|32768|65536|98304|131072)
+t(2048|4096|8192)
+# Abbreviated commit hashes written as \texttt{3865c21}.
+(?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{7,40}

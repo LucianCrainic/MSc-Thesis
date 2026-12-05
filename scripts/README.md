@@ -1,0 +1,11 @@
+# Scripts
+
+All scripts use only the Python 3 standard library (3.10 or later), take `--root` (the repository root, by default the parent of `scripts/`), print a short report and exit non-zero on failure. `texscan.py` holds the TeX scanning shared by the three scripts: comment masking, brace and bracket matching, macro-argument extraction, environment lookup and chapter-file discovery. The scripts examine only the files of Chapters 4-9: `thesis/chapters/0[3-8]-*.tex` and `thesis/chapters/sections/ch[4-9]-*.tex`.
+
+`todo_register.py` lists every `\phtodo`, `\phfigure`, `\tbd` (grouped per table and block) and `\interim` (per table) in those files and writes `docs/planning/TODO-REGISTER.md`. Optional metadata on the line above a placeholder (above `\begin{table}` for tables) has the form `% ph: id=F6.1; block=V1,Q8; blocker=<text>; source=<text>`. Generate with `python3 scripts/todo_register.py`; verify that the file on disk is current with `python3 scripts/todo_register.py --check`. The register is never edited by hand.
+
+`check_numbers.py` extracts every numeral from the visible text of the chapter files and fails for any numeral that is missing from the ledger fragment `data/thesis/ledger/chN.csv` for that file, or whose line lacks a `% src:` comment. It writes `docs/planning/NUMBERS-LEDGER.csv`. Run `python3 scripts/check_numbers.py` to check and write, `python3 scripts/check_numbers.py --check` to verify only (no file is written; the generated ledger must also match the one on disk), `--strict` to turn ledger rows that no longer appear in their file into errors, and `--explain` to list the exemptions. Model and product names are exempted through the regular expressions in `scripts/number_allowlist.txt`.
+
+`check_figure_data.py` compares each figure CSV under `data/thesis/` with the inline data of the pgfplots file that names it in a `% data: data/thesis/<chapter>/<name>.csv` comment (inline forms: `table {...}`, `\pgfplotstableread{...}` and `coordinates {...}`). Run `python3 scripts/check_figure_data.py`. It also requires the `source:`, `commit:` and `kind:` provenance fields in the CSV header.
+
+Tests: `python3 -m unittest discover -s scripts/tests`.
