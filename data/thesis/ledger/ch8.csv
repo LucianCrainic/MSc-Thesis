@@ -1,0 +1,7 @@
+value,unit,file,source,job,kind,tree,note
+256,tokens per prefill micro-batch,thesis/chapters/sections/ch8-ttft.tex,E:docs/results/ttft-70b-diagnosis.md@5ddb243,5935864,derived,-,experiment design: micro-batch size of the cross-engine rows (placeholder caption of F8.1)
+1024,tokens per prefill micro-batch,thesis/chapters/sections/ch8-ttft.tex,E:docs/results/ttft-70b-diagnosis.md@5ddb243,5935864,derived,-,experiment design: engine default micro-batch size (placeholder caption of F8.1)
+1,concurrent requests,thesis/chapters/sections/ch8-concurrency.tex,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: row label of T8.1 (batch size N of the model)
+2,concurrent requests,thesis/chapters/sections/ch8-concurrency.tex,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: row label of T8.1
+4,concurrent requests,thesis/chapters/sections/ch8-concurrency.tex,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: row label of T8.1
+8,concurrent requests,thesis/chapters/sections/ch8-concurrency.tex,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: row label of T8.1
