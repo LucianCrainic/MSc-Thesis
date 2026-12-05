@@ -1,0 +1,79 @@
+\section{Questions, contrasts and evidence levels}
+\label{sec:method-questions}
+
+% STATE: MIXED — prose by the chapter writer.
+% Evidence: salvage of T:thesis/chapters/sections/07-thesis-methodology.tex:80-115 (unused file).
+% Chapter 3: \secref{sec:hbm-clustering} for the Clustering and TP-unit rows of T5.1.
+% Written by the chapter writer: contrasts and evidence levels.
+
+\phtodo[DECIDE]{%
+  Concurrency contrast (engine single-stream, baselines only, Q1) and the SNC4 contrast (Q3, Q4)
+  are written once the author confirms what runs.}
+
+% ph: id=T5.1; block=none; blocker=writer-owned table; source=plan v2 section 5, future-chapters-plan.md section 3.1
+% filled by the chapter writer; the Clustering row refers to \secref{sec:hbm-clustering} in
+% Chapter 3
+\begin{table}[htbp]
+  \centering
+  \small
+  \tabsetup
+  \begin{tabularx}{\linewidth}{P{3.4cm}YYY}
+    \headrow
+    \headcell{Factor} & \headcell{Levels} & \headcell{Support today} & \headcell{Decision} \\[3pt]
+    \tabheadrule
+    \tabstripeRow
+    Model & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Weight precision & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    Kernels & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    K/V precision & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    Placement & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Sockets & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    Clustering & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    TP unit (SNC4 only) & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    SMT & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Batch and concurrency & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    Context & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Phase & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    Memory mode & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+    \tabbottomrule
+  \end{tabularx}
+  \caption{Experimental factors, their levels, what the repositories support, and the decision for
+    the matrix.}
+  \label{tab:factors}
+\end{table}

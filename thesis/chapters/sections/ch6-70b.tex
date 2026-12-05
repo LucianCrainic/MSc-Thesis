@@ -1,0 +1,47 @@
+\section{70B on two sockets}
+\label{sec:tiers-70b}
+
+% STATE: MIXED — prose by the chapter writer.
+% Evidence: E:docs/results/hybrid-memory.md section 2 (jobs 5950121, 5962577).
+% Written by the chapter writer: decode at context 4096 and 32768 for c1 and c2; the finding that
+%   HBM-only does not fit.
+% Open: 70B weight size differs between Chapter 3 and the engine results (consistency item 13).
+
+\phtodo[DECIDE]{%
+  T6.2 (engine against llama.cpp Q8\_0 on 70B): two competing data sets, the committed xengine set
+  and the exploratory benchmark-repository set (Q8).}
+
+% ph: id=F6.3; block=none; blocker=none, data exist, plot and CSV transcription (Q9) in the drafting phase; source=E:docs/results/hybrid-memory.md sections 2 and 4.2 (jobs 5950121, 5962577)
+\phfigure{fig:decode-70b-context}{5.0cm}%
+  {Decode throughput of 70B on two sockets against context length from 4096 to 131072 positions
+   for the HBM-resident hybrid placement and for DDR, with model ceilings as lines.  Synthetic
+   fills are marked.}%
+  {Data exist; plotted in the drafting phase. Target file figures/tiers/decode-70b-context.tex,
+   label fig:decode-70b-context.}
+
+% ph: id=T6.2; block=Q8,L2; blocker=two competing data sets; source=E:docs/results/xengine-70b.md:44-59, K: 70B set (uncommitted)
+\begin{table}[htbp]
+  \centering
+  \small
+  \tabsetup
+  \begin{tabularx}{\linewidth}{P{4.6cm}YYYY}
+    \headrow
+    \headcell{Configuration} & \headcell{Weights} & \headcell{Decode (tok/s)} &
+      \headcell{TTFT (s)} & \headcell{Tree and node} \\[3pt]
+    \tabheadrule
+    \tabstripeRow
+    \enginename{}, HBM-resident hybrid & \tbd[Q8] & \tbd[Q8] & \tbd[Q8] & \tbd[Q8] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    \enginename{}, DDR & \tbd[Q8] & \tbd[Q8] & \tbd[Q8] & \tbd[Q8] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    llama.cpp, HBM & \tbd[Q8] & \tbd[Q8] & \tbd[Q8] & \tbd[Q8] \\[3pt]
+    \tabbottomrule
+  \end{tabularx}
+  \caption{70B on two sockets: engine against llama.cpp Q8\_0 by configuration, with decode, time
+    to first token and the tree.}
+  \label{tab:70b-engines}
+\end{table}

@@ -1,0 +1,58 @@
+\section{Instrumentation and acceptance}
+\label{sec:method-instrumentation}
+
+% STATE: MIXED — prose by the chapter writer.
+% Evidence: E:docs/results/hybrid-memory.md sections 0.1 and 7, Validation record sections 2 and
+%   3; T:thesis/chapters/sections/03c-hardware-measurements.tex (counted bytes).
+% Written by the chapter writer: Quadrant counters, placement proof, stall guards.
+
+\phtodo[SNC4]{%
+  Per-domain counters and placement checks on SNC4; the hw test tier binds node 0 today and the
+  SNC4 branch changes this.}
+
+% ph: id=T5.2; block=none; blocker=writer-owned table, SNC4 per-domain row is empty; source=E:docs/results/hybrid-memory.md Validation record section 2, H:docs/06_COUNTERS.md
+% filled by the chapter writer
+\begin{table}[htbp]
+  \centering
+  \small
+  \tabsetup
+  \begin{tabularx}{\linewidth}{P{4.2cm}YYY}
+    \headrow
+    \headcell{Counter} & \headcell{Unit} & \headcell{Calibration} & \headcell{Used for} \\[3pt]
+    \tabheadrule
+    \tabstripeRow
+    HBM controller reads & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    DDR controller reads & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    UPI traffic & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Package energy & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    DRAM energy & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Core and reference cycles & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    AMX busy cycles & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Per-domain controller reads (SNC4) & \tbd[S1] & \tbd[S1] & \tbd[S1] \\[3pt]
+    \tabbottomrule
+  \end{tabularx}
+  \caption{Counter set: event, unit and calibration, with the phase windows in which each is
+    read.}
+  \label{tab:counters}
+\end{table}

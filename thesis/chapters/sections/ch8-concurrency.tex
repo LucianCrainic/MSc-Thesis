@@ -1,0 +1,52 @@
+\section{Concurrency}
+\label{sec:ctx-concurrency}
+
+% STATE: SKELETON
+% Evidence: E:docs/research/batched-decode-design.md (job 5875687); B: V3 (vLLM 0.30.0, Cache
+%   mode).
+% Blockers: Q1; Flat data missing.
+
+\phtodo[DECIDE]{%
+  Concurrency by baselines only (Gate 1, Q1); the engine decodes one stream and the E6 model is
+  modelled. Flat-mode baseline points are missing.}
+
+% ph: id=F8.3; block=Q1,V3; blocker=Flat data missing; source=B:results/tables/backend_selection/curve_summary.csv
+\phfigure{fig:throughput-concurrency}{5.0cm}%
+  {Aggregate throughput against the number of concurrent requests for the baseline engines, by
+   memory tier.}%
+  {Missing: Flat-mode points; only Cache mode exists, on vLLM 0.30.0. Depends on Q1.}
+
+% ph: id=T8.1; block=Q1; blocker=modelled values, engine decodes one stream; source=E:docs/research/batched-decode-design.md sections 3-5 (job 5875687)
+\begin{table}[htbp]
+  \centering
+  \small
+  \tabsetup
+  \begin{tabularx}{\linewidth}{P{4.4cm}YYY}
+    \headrow
+    \headcell{Case} & \headcell{Aggregate throughput} & \headcell{Per-request latency} &
+      \headcell{Basis} \\[3pt]
+    \tabheadrule
+    \tabstripeRow
+    N = 1 & \tbd[Q1] & \tbd[Q1] & \tbd[Q1] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    N = 2 & \tbd[Q1] & \tbd[Q1] & \tbd[Q1] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    N = 4 & \tbd[Q1] & \tbd[Q1] & \tbd[Q1] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    N = 8 & \tbd[Q1] & \tbd[Q1] & \tbd[Q1] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    Two one-socket processes & \tbd[Q1] & \tbd[Q1] & \tbd[Q1] \\[3pt]
+    \tabbottomrule
+  \end{tabularx}
+  \caption{Model of batched decode: aggregate throughput and per-request latency by number of
+    concurrent requests N.}
+  \label{tab:batched-decode-model}
+\end{table}

@@ -1,0 +1,13 @@
+% Plot styles shared by the measurement chapters.  The definitions repeat the
+% keys of the group-local styles in chapters/sections/03c-hardware-measurements.tex,
+% which stays untouched; the two sets are identical, so neither overrides the other.
+\pgfplotsset{
+  hw bench axis/.style={
+    font=\small, tick label style={font=\scriptsize},
+    axis line style={black!55}, tick style={black!55},
+    axis lines=left, grid=major, grid style={black!13},
+    legend style={draw=none, fill=white, font=\scriptsize},
+  },
+  hw bench hbm/.style={hbmcol!85!black, thick, mark=*, mark size=1.7pt},
+  hw bench ddr/.style={ddrcol, thick, dashed, mark=square*, mark size=1.5pt},
+}

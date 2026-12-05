@@ -1,0 +1,18 @@
+\section{TTFT and the AMX gap}
+\label{sec:ctx-ttft}
+
+% STATE: SKELETON
+% Evidence: E:docs/results/hybrid-memory.md section 3 (job 5963862); ttft-70b-diagnosis.md:15 (job
+%   5935864, cold).
+% Written when unblocked: prewarmed TTFT, AMX against AVX-512.
+% Blockers: F8.1 phases cold and unscreened; perf/prefill-amx; baselines (Q8).
+
+\phtodo[RUN]{%
+  Time to first token of 70B by phase, AMX against AVX-512, prewarmed. F8.1 phase data exist only
+  cold and unscreened; perf/prefill-amx is unmerged and the baseline rows await Q8.}
+
+% ph: id=F8.1; block=H,rerun; blocker=cold unscreened data, profile tool removed; source=E:docs/results/ttft-70b-diagnosis.md:15,96-98 (job 5935864)
+\phfigure{fig:ttft-phases}{5.0cm}%
+  {Time to first token of 70B split into phases, for micro-batches of 256 and 1024 tokens.}%
+  {Missing: prewarmed phase data. Existing job is cold and unscreened and the profile tool was
+   removed.}

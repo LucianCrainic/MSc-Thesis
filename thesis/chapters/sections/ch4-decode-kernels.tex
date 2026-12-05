@@ -1,0 +1,102 @@
+\section{Decode kernels and K/V layout}
+\label{sec:eng-decode-kernels}
+
+% STATE: SKELETON
+% Evidence: E:src/kernels/gemv.c and attention.c; E:docs/results/gemv-stagger.md:80-84 (jobs
+%   5934862, 5934863, 5934864, tree a7ce5a3).
+% Consistency: item 14 (stagger and aliasing effect) applies here.
+% Blockers: F4.1 on mixed trees; stagger re-check on SNC4 (S: snc4-design section 8). T4.2 is not
+%   assigned to a section in plan v2 section 3 and is placed here with the ladder.
+
+\phtodo[RUN]{%
+  GEMV and attention kernels, VNNI W8A8, head-major K/V layout and the stagger. Needs block K, the
+  one-tree ablation, so that F4.1 sits on one tree; the stagger is re-checked on SNC4.}
+
+% ph: id=F4.1; block=K; blocker=mixed trees and unrun one-tree ablation; source=E:docs/results/simd-kernels.md, numa-placement.md:34, tensor-parallel.md, gemv-stagger.md:80-84 (jobs 5713411, 5839003, 5839004, 5934862, 5934863, 5934864)
+\phfigure{fig:decode-ladder}{5.0cm}%
+  {Decode throughput of 8B W8A8 on one and two sockets at each design step of \enginename{},
+   with the achieved bandwidth as a share of the HBM read rate of
+   \tabref{tab:flat-memory-references}.}%
+  {Missing: one-tree ablation (block K). Today the steps sit on four trees of one node:
+   simd-kernels, numa-placement, tensor-parallel and gemv-stagger result tables.}
+
+% ph: id=T4.2; block=K,author; blocker=effect column on mixed trees, several commits inferred or candidate in the hash map; source=future-chapters-plan.md section 2 with docs/planning/HASH-MAP.md (cite result document and job id for non-certain hashes)
+% rows of the old plan section 2, steps 1 to 16; step 0 (inherited baseline) belongs to the
+% lineage in the requirements section
+\begin{table}[htbp]
+  \centering
+  \small
+  \tabsetup
+  \begin{tabularx}{\linewidth}{P{4.0cm}YYYY}
+    \headrow
+    \headcell{Step} & \headcell{Commit} & \headcell{Effect} & \headcell{Bound} &
+      \headcell{Tree and node} \\[3pt]
+    \tabheadrule
+    \tabstripeRow
+    Phase one and two baseline & \tbd[K] & \tbd[K] & \tbd[K] & \tbd[K] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    AVX-512 kernels and prefetch & \tbd[K] & \tbd[K] & \tbd[K] & \tbd[K] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    Worker teams replace OpenMP & \tbd[K] & \tbd[K] & \tbd[K] & \tbd[K] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Engine-owned NUMA placement & \tbd[K] & \tbd[K] & \tbd[K] & \tbd[K] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    Two-socket tensor parallelism & \tbd[K] & \tbd[K] & \tbd[K] & \tbd[K] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Batched prefill with AMX & \tbd[K] & \tbd[K] & \tbd[K] & \tbd[K] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    Tiled prefill attention and head-major K/V & \tbd[K] & \tbd[K] & \tbd[K] & \tbd[K] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Audit and default settings & \tbd[K] & \tbd[K] & \tbd[K] & \tbd[K] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    Prefill-gap fixes & \tbd[K] & \tbd[K] & \tbd[K] & \tbd[K] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Interleaved Wo and W2 reduction & \tbd[K] & \tbd[K] & \tbd[K] & \tbd[K] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    gs64 tile order and gs32 kernels & \tbd[K] & \tbd[K] & \tbd[K] & \tbd[K] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Planned HBM and DDR placement & \tbd[K] & \tbd[K] & \tbd[K] & \tbd[K] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    GEMV stagger & \tbd[K] & \tbd[K] & \tbd[K] & \tbd[K] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    70B port with synthetic K/V & \tbd[K] & \tbd[K] & \tbd[K] & \tbd[K] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    Concurrent row split & \tbd[K] & \tbd[K] & \tbd[K] & \tbd[K] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Benchmark prewarm & \tbd[K] & \tbd[K] & \tbd[K] & \tbd[K] \\[3pt]
+    \tabbottomrule
+  \end{tabularx}
+  \caption{Design steps of \enginename{}: commit, effect on decode or time to first token, bound
+    reached, and the tree and node of the measurement.}
+  \label{tab:design-steps}
+\end{table}

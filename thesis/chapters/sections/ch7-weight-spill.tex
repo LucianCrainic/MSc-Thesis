@@ -1,0 +1,20 @@
+\section{Weight spill: 70B on one socket}
+\label{sec:hybrid-weight-spill}
+
+% STATE: MIXED — prose by the chapter writer.
+% Evidence: E:docs/results/hybrid-memory.md section 5 (jobs 5962578, 5962626); concurrent-tiers.md
+%   (job 5935860).
+% Written by the chapter writer: C6 and C6b result (kvmatch, serial, rows-auto).
+% Open: values differ between plan v1 and the result document (consistency items 25 and 26);
+% weight size (item 13). State the baseline of each percentage.
+
+\phtodo[RUN]{%
+  Grid of DDR cores and fraction at one socket, the Cache comparator (G) and a second-node
+  replication are not run; the section states the single-node, three-repetition basis.}
+
+% ph: id=F7.4; block=E,Q3; blocker=grid not run, node availability unknown; source=none
+\phfigure{fig:ddr-cores-fraction}{4.8cm}%
+  {Decode throughput of 70B on one socket relative to serial placement, over the number of DDR
+   cores and the DDR byte fraction.}%
+  {Missing: the grid at one socket; only two core counts at the automatic fraction exist. Block
+   E grid (Q3).}

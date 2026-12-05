@@ -1,0 +1,63 @@
+\section{Platform, nodes and software pins}
+\label{sec:method-platform}
+
+% STATE: SKELETON
+% Evidence: E:docs/cluster.md node facts; E:docs/results/xengine-8b.md:13-15 pins.
+% Blockers: pins (Q8); node count (item 11); Q3.
+
+\phtodo[DECIDE]{%
+  Models, kernel and THP settings, per-campaign pins. Waits for the pins (Q8), the number of Flat
+  nodes (consistency item 11) and Q3.}
+
+\subsection{SNC4 rank model}
+\label{sec:method-snc4-ranks}
+
+% STATE: SKELETON
+% Evidence: S:docs/research/snc4-design.md sections 4 and 5 (unmerged branch feat/snc4-domains).
+% Blockers: Q4; branch unmerged; nothing run on SNC4. Only what the branch implements is
+%   described, marked unmerged.
+% Open: SNC4 defaults differ between design section 5 and its status paragraph (consistency item
+%   30); verify in code.
+
+\phtodo[SNC4]{%
+  SNC4 rank model of the engine as implemented on the unmerged branch: domain, rank, 1S and 2S
+  layouts, per-rank budgets, refusals. Chapter 3 gives the node layout in
+  \tabref{tab:flat-numa-nodes}.}
+
+\phtodo[SNC4]{ref fig:quadrant-vs-snc4}
+
+% ph: id=T5.4; block=Q4; blocker=SNC4 engine branch unmerged; source=S:docs/research/snc4-design.md sections 4.3 and 5, deviation 2
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \tabsetup
+  \begin{tabularx}{\linewidth}{P{2.3cm}YYYYYY}
+    \headrow
+    \headcell{Layout} & \headcell{TP unit} & \headcell{Sockets} & \headcell{Domains} &
+      \headcell{Ranks} & \headcell{Cores per rank} & \headcell{HBM per rank} \\[3pt]
+    \tabheadrule
+    \tabstripeRow
+    Quadrant, two sockets (reference) & \tbd[Q4] & \tbd[Q4] & \tbd[Q4] & \tbd[Q4] & \tbd[Q4] &
+      \tbd[Q4] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    1S-r1 & \tbd[Q4] & \tbd[Q4] & \tbd[Q4] & \tbd[Q4] & \tbd[Q4] & \tbd[Q4] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    1S-d4 & \tbd[Q4] & \tbd[Q4] & \tbd[Q4] & \tbd[Q4] & \tbd[Q4] & \tbd[Q4] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    2S-d8 & \tbd[Q4] & \tbd[Q4] & \tbd[Q4] & \tbd[Q4] & \tbd[Q4] & \tbd[Q4] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    2S-s2 & \tbd[Q4] & \tbd[Q4] & \tbd[Q4] & \tbd[Q4] & \tbd[Q4] & \tbd[Q4] \\[3pt]
+    \tabbottomrule
+  \end{tabularx}
+  \caption[SNC4 rank layouts]{SNC4 rank layouts of the engine: tensor-parallel unit, sockets,
+    domains, ranks, cores per rank and HBM per rank.}
+  \label{tab:snc4-rank-layouts}
+\end{table}

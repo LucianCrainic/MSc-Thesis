@@ -1,0 +1,87 @@
+\section{Requirements and design principles}
+\label{sec:eng-requirements}
+
+% STATE: DRAFT — prose by the chapter writer.
+% Evidence: E:docs/architecture.md sections 1 and 9; E:docs/plans/README.md@5ddb243 section 1;
+%   E:docs/history/timeline.md:10-16.
+% Written by the chapter writer: full prose; the engine name goes through \enginename, with one
+%   sentence that the engine is unrelated to the TinyLlama 1.1B model
+%   (Q2). Lineage: llama2.c (bib entry still missing), 2024 Llama 3
+%   port, author's work.
+% Open: model range differs between README and architecture.md (consistency item 18); state the
+% range once the author picks the source.
+
+% ph: id=T4.1; block=none; blocker=writer-owned table; source=E:docs/architecture.md section 2, planning recon D Table 2a
+% filled by the chapter writer
+\begin{table}[htbp]
+  \centering
+  \small
+  \tabsetup
+  \begin{tabularx}{\linewidth}{P{5.6cm}YY}
+    \headrow
+    \headcell{Feature} & \headcell{Status} & \headcell{Where} \\[3pt]
+    \tabheadrule
+    \tabstripeRow
+    AVX-512 GEMV, attention and norms & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    VNNI W8A8 GEMV & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    Worker teams & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Bound regions and page verification & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    Two-socket tensor parallelism & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Batched prefill (AVX-512 and AMX) & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    Tiled and AMX prefill attention & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Head-major K/V layout & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    Placement planner & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Concurrent row split & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    GEMV stagger & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Synthetic K/V and minimum-seconds guard & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    Benchmark prewarm & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Group decode attention & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    SNC4 domain ranks & \tbd[Q4] & \tbd[Q4] \\[3pt]
+    \tabbottomrule
+  \end{tabularx}
+  \caption{Engine features and their status (default, opt-in or removed) with the place in the
+    source tree.}
+  \label{tab:feature-status}
+\end{table}

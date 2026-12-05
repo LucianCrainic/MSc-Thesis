@@ -1,0 +1,18 @@
+\section{Placement planner and hybrid mechanism}
+\label{sec:eng-placement-planner}
+
+% STATE: MIXED — prose by the chapter writer.
+% Evidence: E:docs/results/hbm-ddr-placement.md sections 1 and 4; hybrid-memory.md section 4.3
+%   (derived from four plan jobs).
+% Written by the chapter writer: arenas, serial and rows mechanisms, capacity arithmetic.
+
+\phtodo[SNC4]{%
+  Budget semantics per rank under SNC4 (per-rank HBM and DDR budgets, plan-only behaviour). Filled
+  when the SNC4 branch merges.}
+
+% ph: id=F4.3; block=none; blocker=diagram to draw in the drafting phase; source=E:docs/results/hbm-ddr-placement.md section 1
+\phfigure{fig:arena-map}{4.5cm}%
+  {Arenas of one Quadrant socket under the hybrid placement: weights, K, V, BF16 copy and
+   packed copy, each assigned to HBM or DDR by the planner.}%
+  {Data exist; plotted in the drafting phase. Target file figures/engine/arena-map.tex, label
+   fig:arena-map. Diagram of hbm-ddr-placement section 1; also valid per rank.}

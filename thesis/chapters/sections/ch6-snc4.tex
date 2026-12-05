@@ -1,0 +1,70 @@
+\section{Quadrant and SNC4}
+\label{sec:tiers-snc4}
+
+% STATE: SKELETON
+% Evidence: none: blocks S1 and S2 are unmeasured and Chapter 3 SNC4 is unmeasured.
+% Blockers: S1, S2; Q3, Q4; Chapter 3 branch merge.
+
+\phtodo[SNC4]{%
+  Quadrant against SNC4 for HBM-only and DDR-only decode and TTFT, 8B and 70B, one and two
+  sockets, domain against socket unit. Needs blocks S1 and S2, the SNC4 engine branch, Q3 and Q4,
+  and the merge of the Chapter 3 branch.}
+
+\phtodo[SNC4]{ref sec:snc4-measurements}
+
+\phtodo[SNC4]{ref tab:quadrant-snc4-references}
+
+\phtodo[SNC4]{ref fig:snc4-read-scaling}
+
+% ph: id=F6.5; block=S1,S2; blocker=no SNC4 data; source=none
+\phfigure{fig:quadrant-snc4-decode}{4.8cm}%
+  {Decode throughput under Quadrant and SNC4 from HBM and from DDR: 8B on one and two sockets
+   in one panel, 70B on two sockets in the other.}%
+  {No data: blocks S1 and S2 are not run. Needs the SNC4 engine branch and an SNC4 node.}
+
+% ph: id=T6.3; block=S1,S2; blocker=no SNC4 data, Quadrant cells to be copied from C0 and the 70B jobs; source=Quadrant: E:docs/results/hybrid-memory.md sections 1 and 2 (jobs 5950120, 5950121). SNC4: none
+\begin{table}[htbp]
+  \centering
+  \small
+  \tabsetup
+  \begin{tabularx}{\linewidth}{P{4.4cm}YYYY}
+    \headrow
+    \headcell{Configuration} & \headcell{Quadrant decode} & \headcell{SNC4 decode} &
+      \headcell{Quadrant TTFT} & \headcell{SNC4 TTFT} \\[3pt]
+    \tabheadrule
+    \tabstripeRow
+    8B HBM, 1S & \tbd[S1] & \tbd[S1] & \tbd[S1] & \tbd[S1] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    8B DDR, 1S & \tbd[S1] & \tbd[S1] & \tbd[S1] & \tbd[S1] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    8B HBM, 2S & \tbd[S1] & \tbd[S1] & \tbd[S1] & \tbd[S1] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    8B DDR, 2S & \tbd[S1] & \tbd[S1] & \tbd[S1] & \tbd[S1] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    8B HBM/DDR ratio, 1S & \tbd[S1] & \tbd[S1] & \tbd[S1] & \tbd[S1] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    8B HBM/DDR ratio, 2S & \tbd[S1] & \tbd[S1] & \tbd[S1] & \tbd[S1] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    70B hybrid (HBM-resident), 2S & \tbd[S1] & \tbd[S1] & \tbd[S1] & \tbd[S1] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    70B DDR, 2S & \tbd[S1] & \tbd[S1] & \tbd[S1] & \tbd[S1] \\[3pt]
+    \tabbottomrule
+  \end{tabularx}
+  \caption[Quadrant against SNC4, decode and TTFT]{Quadrant against SNC4 by tier and socket count:
+    decode throughput and time to first token for 8B and 70B.}
+  \label{tab:quadrant-snc4-decode}
+\end{table}

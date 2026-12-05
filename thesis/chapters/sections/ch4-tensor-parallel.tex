@@ -1,0 +1,11 @@
+\section{Tensor parallelism across sockets}
+\label{sec:eng-tensor-parallel}
+
+% STATE: SKELETON
+% Evidence: E:src/model/tp.c; E:docs/results/tensor-parallel.md (jobs 5839003, 5839004, tree
+%   b09ecc9, pre-stagger).
+% Blockers: tp.c rewritten (N-rank exchange, two-level reduction).
+
+\phtodo[SNC4]{%
+  Row and column shards, vocabulary-split classifier, socket-local K/V and the per-layer
+  reductions. Waits for the rewrite of tp.c (N-rank exchange, two-level reduction).}

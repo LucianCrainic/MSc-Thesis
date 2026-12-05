@@ -1,0 +1,74 @@
+\section{Run protocol and statistics}
+\label{sec:method-protocol}
+
+% STATE: MIXED — prose by the chapter writer.
+% Evidence: salvage of T:thesis/chapters/sections/07-thesis-methodology.tex:313-421 (unused file);
+%   E:docs/results/hybrid-memory.md section 0.1.
+% Written by the chapter writer: protocol and statistics.
+% Open: node-hours of the P4 campaign differ between plan v1 and the result document (consistency
+% item 27); C0 run count likewise (item 28).
+
+\phtodo[DECIDE]{%
+  Block set and order of F5.1 depend on Q1, Q3 and Q4. The S-block acceptance rule follows the
+  Gate 1 answer (three repetitions, a win is reported as a lead).}
+
+% ph: id=F5.1; block=Q1,Q3,Q4; blocker=block set depends on Gate 1 answers; source=T:thesis/chapters/sections/07-thesis-methodology.tex:117-187 (unused file)
+\phfigure{fig:experiment-order}{5.0cm}%
+  {Dependency order of the experiment blocks: engine ladder, tier effect, placement under
+   capacity pressure, context length, concurrency baselines and the SNC4 blocks.}%
+  {Missing: final block set (depends on Gate 1 answers Q1, Q3, Q4). Redraw of the old
+   methodology figure.}
+
+% ph: id=T5.3; block=none; blocker=writer-owned table; source=T:thesis/chapters/sections/07-thesis-methodology.tex:365-421 (unused file), plan v2 sections 5 and 9
+% filled by the chapter writer
+\begin{table}[htbp]
+  \centering
+  \small
+  \tabsetup
+  \begin{tabularx}{\linewidth}{P{4.4cm}YY}
+    \headrow
+    \headcell{Threat} & \headcell{Response} & \headcell{Reported in} \\[3pt]
+    \tabheadrule
+    \tabstripeRow
+    Node-wide kernel stalls & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Package power cap & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    Mixed engine trees & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Node-to-node differences & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    Cold start and prewarm & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Baseline version drift & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    Run-to-run noise & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Synthetic K/V fill & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    Clustering mode & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Cache node without counters & \tbd[writer] & \tbd[writer] \\[3pt]
+    \tabbottomrule
+  \end{tabularx}
+  \caption{Threats to validity and the response to each.}
+  \label{tab:threats}
+\end{table}

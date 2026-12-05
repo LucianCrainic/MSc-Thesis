@@ -1,0 +1,62 @@
+\section{Concurrent reads and weight spill under SNC4}
+\label{sec:hybrid-snc4}
+
+% STATE: SKELETON
+% Evidence: none: blocks S3 and S4 are unmeasured.
+% Chapter 3: \secref{sec:measured-placement}.
+% Blockers: S3, S4; Q4; hw-bench fixes.
+
+\phtodo[SNC4]{%
+  Blocks S3 and S4 placed on the placement map: whether per-tile reading changes the tie of
+  \secref{sec:hybrid-bandwidth} or the weight-spill gain. Needs the hw-bench fixes, the SNC4
+  engine branch and Q4.}
+
+\phtodo[SNC4]{ref tab:quadrant-snc4-references}
+
+% ph: id=F7.6; block=S3; blocker=no SNC4 data; source=none
+\phfigure{fig:snc4-concurrent-tiers}{4.8cm}%
+  {Concurrent HBM and DDR reads under SNC4: raw bandwidth per tile and per socket in one panel,
+   engine decode rows for 8B on eight domain ranks in the other.}%
+  {No data: block S3 is not run. Needs the hw-bench fixes and, for the engine panel, the SNC4
+   branch.}
+
+% ph: id=T7.2; block=S4; blocker=no SNC4 data; source=Quadrant: E:docs/results/hybrid-memory.md section 5 (jobs 5962578, 5962626). SNC4: none
+% SNC4 cells report each layout, 1S-d4 and 1S-r1; DDR-core counts per rank are fixed after the
+% plan-only check
+\begin{table}[htbp]
+  \centering
+  \small
+  \tabsetup
+  \begin{tabularx}{\linewidth}{P{4.2cm}YYYY}
+    \headrow
+    \headcell{Placement} & \headcell{Quadrant d4096} & \headcell{SNC4 d4096} &
+      \headcell{Quadrant d32768} & \headcell{SNC4 d32768} \\[3pt]
+    \tabheadrule
+    \tabstripeRow
+    Serial & \tbd[S4] & \tbd[S4] & \tbd[S4] & \tbd[S4] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Serial-b & \tbd[S4] & \tbd[S4] & \tbd[S4] & \tbd[S4] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    Rows-kvmatch, c14 & \tbd[S4] & \tbd[S4] & \tbd[S4] & \tbd[S4] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Rows-kvmatch, c20 & \tbd[S4] & \tbd[S4] & \tbd[S4] & \tbd[S4] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    DDR & \tbd[S4] & \tbd[S4] & \tbd[S4] & \tbd[S4] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Gain of best split over serial & \tbd[S4] & \tbd[S4] & \tbd[S4] & \tbd[S4] \\[3pt]
+    \tabbottomrule
+  \end{tabularx}
+  \caption[Weight spill, Quadrant against SNC4]{70B on one socket with weight spill: Quadrant
+    against SNC4 by placement and context length.}
+  \label{tab:snc4-weight-spill}
+\end{table}
