@@ -3,20 +3,21 @@
 
 Generated with `python3 scripts/todo_register.py`; verified with `python3 scripts/todo_register.py --check`.
 
-72 rows. Items counts individual cells or values for DATA and RUN rows.
+75 rows. Items counts individual cells or values for DATA and RUN rows.
 
 | Tag | Rows | Items |
 | --- | --- | --- |
-| CONSISTENCY | 1 | 1 |
-| DATA | 17 | 385 |
+| CONSISTENCY | 3 | 3 |
+| DATA | 16 | 357 |
 | DECIDE | 14 | 14 |
-| FIG | 19 | 19 |
-| RUN | 5 | 5 |
+| FIG | 18 | 18 |
+| LIT | 2 | 2 |
+| RUN | 6 | 7 |
 | SNC4 | 16 | 16 |
 
 | Chapter | Rows |
 | --- | --- |
-| 4 | 13 |
+| 4 | 16 |
 | 5 | 13 |
 | 6 | 18 |
 | 7 | 13 |
@@ -31,12 +32,15 @@ Generated with `python3 scripts/todo_register.py`; verified with `python3 script
 | TODO-4-1 | thesis/chapters/sections/ch4-execution.tex:10 | SNC4 | Worker teams, fan-out dispatch, join flags and the two-socket exchange. Waits for the SNC4 branch, which rewrites workers.c, and for the ladder numbers measu... | — | — | — |
 | F4.4 | thesis/chapters/sections/ch4-execution.tex:15 | FIG | Diagram from architecture sections 4.3 and 8. Redrawn if the N-rank exchange of the SNC4 branch merges (Q4). | Q4 | exchange is redrawn if the N-rank form merges | E:docs/architecture.md sections 4.3 and 8 |
 | TODO-4-1 | thesis/chapters/sections/ch4-memory-ownership.tex:8 | SNC4 | Bound regions, first touch, page-move verification and strict mode. Waits for the SNC4 rewrite of numa.c (domains, explicit map per domain), an A6 rerun on o... | — | — | — |
-| TODO-4-1 | thesis/chapters/sections/ch4-placement-planner.tex:9 | SNC4 | Budget semantics per rank under SNC4 (per-rank HBM and DDR budgets, plan-only behaviour). Filled when the SNC4 branch merges. | — | — | — |
-| F4.3 | thesis/chapters/sections/ch4-placement-planner.tex:14 | FIG | Data exist; plotted in the drafting phase. Target file figures/engine/arena-map.tex, label fig:arena-map. Diagram of hbm-ddr-placement section 1; also valid... | none | diagram to draw in the drafting phase | E:docs/results/hbm-ddr-placement.md section 1 |
+| TODO-4-1 | thesis/chapters/sections/ch4-placement-planner.tex:26 | SNC4 | On the unmerged SNC4 branch the budget semantics become per rank: each rank's HBM node gets its own budget (56 GiB when unset on a node of at least 60 GB, el... | — | — | — |
+| TODO-4-2 | thesis/chapters/sections/ch4-placement-planner.tex:65 | CONSISTENCY | item 14: Chapter 3 sizes the KV state in BF16; the engine stores FP32 K and V plus a BF16 copy. Capacity statements in Chapters 6-7 must use the engine's thr... | — | — | — |
 | TODO-4-1 | thesis/chapters/sections/ch4-prefill.tex:9 | RUN | Precision ladder from per-token to AMX-INT8, tiled attention and the prefill-gap fixes. Needs block K for F4.2 on one tree; the perf/prefill-amx branch is un... | — | — | — |
 | F4.2 | thesis/chapters/sections/ch4-prefill.tex:14 | FIG | Missing: one-tree ablation (block K). Today three trees on two nodes: numa-tp-prefill, prefill-gap and gs64-gemm tables. | K | mixed trees (3 trees, 2 nodes) and unrun one-tree ablation | E:docs/results/numa-tp-prefill.md, prefill-gap.md, gs64-gemm.md (jobs 5845031, 5845032, 5892439, 5910223) |
-| tab:feature-status:writer | thesis/chapters/sections/ch4-requirements.tex:25 | DATA | 28 cells marked TBD in table tab:feature-status (lines 25-77) | writer | — | — |
-| tab:feature-status:Q4 | thesis/chapters/sections/ch4-requirements.tex:81 | DATA | 2 cells marked TBD in table tab:feature-status (line 81) | Q4 | — | — |
+| TBD-ch4-requirements:run | thesis/chapters/sections/ch4-requirements.tex:31 | RUN | 2 interim values in outside tables (line 31): measured on an older tree; rerun pending | — | — | — |
+| TODO-4-1 | thesis/chapters/sections/ch4-requirements.tex:46 | CONSISTENCY | item 18: the engine README lists 1B, 8B and 70B; architecture.md section 1 also names 3B, whose acceptance is pending real 3B weights (timeline.md, Phase 2);... | — | — | — |
+| TODO-4-2 | thesis/chapters/sections/ch4-requirements.tex:51 | LIT | no bibliography key for llama2.c (karpathy/llama2.c); add one | — | — | — |
+| TODO-4-3 | thesis/chapters/sections/ch4-requirements.tex:53 | LIT | no bibliography key for the engine repository (LucianCrainic/TinyLlama.c); add one | — | — | — |
+| tab:feature-status:Q4 | thesis/chapters/sections/ch4-requirements.tex:128 | DATA | 2 cells marked TBD in table tab:feature-status (line 128) | Q4 | — | — |
 | TODO-4-1 | thesis/chapters/sections/ch4-tensor-parallel.tex:9 | SNC4 | Row and column shards, vocabulary-split classifier, socket-local K/V and the per-layer reductions. Waits for the rewrite of tp.c (N-rank exchange, two-level... | — | — | — |
 | TODO-5-1 | thesis/chapters/sections/ch5-instrumentation.tex:9 | SNC4 | Per-domain counters and placement checks on SNC4; the hw test tier binds node 0 today and the SNC4 branch changes this. | — | — | — |
 | tab:counters:writer | thesis/chapters/sections/ch5-instrumentation.tex:24 | DATA | 21 cells marked TBD in table tab:counters (lines 24-48) | writer | — | — |
