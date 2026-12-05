@@ -71,11 +71,11 @@ Capacity statements in Chapters 6-7 must use the engine's three-slice cost}.
 % src: E:docs/results/hybrid-memory.md@5ddb243 section 4.3 and E:src/model/tp.c@bc9794a, job -, derived, tree ffab59f
 For the 70B Q8\_0 model on two sockets with all 80 weight layers in HBM, the planner therefore
 % src: E:docs/results/hybrid-memory.md@5ddb243 section 4.2, job 5962577, derived, tree 9496baf
-admits 56, 37 and 28 of the 80 K/V layers to HBM in the campaign's cells at the contexts
+admits 56, 37 and 28 of the 80 K/V layers to HBM in the campaign's cells d65536, d98304 and
 % src: E:docs/results/hybrid-memory.md@5ddb243 sections 4.2-4.3, job 5962577, derived, tree 9496baf
-65{,}536, 98{,}304 and 131{,}072 (derived from the plan reports of the 70B campaign); the other
-% src: E:docs/results/hybrid-memory.md@5ddb243 section 4.2 and Validation record section 2 (--context-length warm + 256, 131072 at the model limit), job 5962577, derived, tree 9496baf
-layers' K/V state goes to DDR.
+d130816, named by the positions filled (\secref{sec:method-questions}; derived from the plan
+% Cell names (DECISIONS D34): the allocated context is filled + 256, capped at the model's limit of 131072 (E:docs/results/hybrid-memory.md@5ddb243 Validation record section 2; E:scripts/hybrid-campaign.sbatch@e6359cb:73).
+reports of the 70B campaign); the other layers' K/V state goes to DDR.
 
 % F4.3
 \begin{figure}[tbp]
