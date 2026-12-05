@@ -1,7 +1,15 @@
 \chapter{Design of a Memory-Placement-Aware CPU Inference Engine}
 \label{chap:engine-design}
 
-% chapter introduction: one paragraph, written by the chapter writer
+This chapter presents \enginename{}, the inference engine built for this thesis and the
+instrument of its measurements.  Its defining property is that the engine, not a wrapper around
+it, decides which memory tier holds each large allocation, binds the allocation there before
+first use and verifies where its pages landed.  Only then can a throughput figure in
+\chapref{chap:tiers-and-modes} to \chapref{chap:prefill-context-concurrency} be attributed to a
+known placement rather than to wherever the operating system put the pages.  The sections on
+execution, memory ownership, decode kernels, tensor parallelism and prefill are placeholders in
+this draft: the design ladder they report awaits a one-tree ablation, and the engine's SNC4
+support is not yet merged.
 
 % Source keys in the evidence comments: E = TinyLlama.c develop; S = TinyLlama.c branch
 % feat/snc4-domains (unmerged); K = benchmark repository develop; B = llm-backend-analysis;

@@ -5,14 +5,83 @@
 % Evidence: E:docs/results/hbm-ddr-placement.md sections 1 and 4; hybrid-memory.md section 4.3
 %   (derived from four plan jobs).
 % Written by the chapter writer: arenas, serial and rows mechanisms, capacity arithmetic.
+% Sources read: E:docs/results/hbm-ddr-placement.md@ca56c4d (sections 1, 4, Validation record 5),
+%   E:docs/results/concurrent-tiers.md@5ddb243 (sections 1-3), E:docs/configuration.md@b227bf5
+%   ("Planned placement"), E:docs/architecture.md@d4c7071 (sections 5, 7),
+%   E:docs/results/hybrid-memory.md@5ddb243 (sections 4.2, 4.3), E:tools/hybrid_limits.py@6be6533
+%   (plan_layers), E:src/model/tp.c@bc9794a (placement_layout, placement_plan),
+%   E:src/model/shards.c@5d234f5 (shards_place), E:src/kernels/gemv.c@5d234f5
+%   (k_gemv_ddr_workers, q8_team_split), E:src/model/loader.c@0465d52 (placement_hbm_budget).
 
-\phtodo[SNC4]{%
-  Budget semantics per rank under SNC4 (per-rank HBM and DDR budgets, plan-only behaviour). Filled
-  when the SNC4 branch merges.}
+With \texttt{LLAMA\_PLACEMENT} set to \texttt{hbm-only}, \texttt{ddr} or \texttt{hybrid}, the
+engine plans every large allocation of a run before any of it exists; without it, the engine
+keeps its default placement.  A plan is a set of \emph{arenas}, one per socket, role and tier,
+where the tier is the socket's own HBM or DDR node; \figref{fig:arena-map} shows the roles, from
+the weights and the K and V caches to the loader's scratch.  The charge of a node is the sum of
+its arenas, each rounded to its page size, and a plan is admitted only if every charge fits its
+budget: \texttt{LLAMA\_HBM\_BUDGET\_GIB} per socket,
+56\,GiB by default, and for DDR the node's size or a lower
+% src: E:docs/configuration.md@b227bf5 and E:src/model/loader.c@0465d52 (placement_hbm_budget), job -, derived, tree ffab59f
+\texttt{LLAMA\_DDR\_BUDGET\_GIB}.  Otherwise the run fails, naming the node, before anything is
+reserved.\phtodo[SNC4]{On the unmerged SNC4 branch the budget semantics become per rank: each
+rank's HBM node gets its own budget (56\,GiB when unset on a node of at least 60\,GB, else 7/8 of
+its MemTotal). Rewrite this paragraph when the branch merges.}
+\texttt{hbm-only} puts every arena in HBM, the untied embedding included, and \texttt{ddr} puts
+them all in DDR.  \texttt{-{}-plan-only} prints the plan as JSON without reading the weights, so
+the capacity of a configuration is known before node time is spent.  A real run records the plan
+and the page query of every region in its report, the active range of the K/V caches included,
+and \texttt{check\_placement.py -{}-planned} requires the regions to match the arenas, each
+verified on its node.
 
-% ph: id=F4.3; block=none; blocker=diagram to draw in the drafting phase; source=E:docs/results/hbm-ddr-placement.md section 1
-\phfigure{fig:arena-map}{4.5cm}%
-  {Arenas of one Quadrant socket under the hybrid placement: weights, K, V, BF16 copy and
-   packed copy, each assigned to HBM or DDR by the planner.}%
-  {Data exist; plotted in the drafting phase. Target file figures/engine/arena-map.tex, label
-   fig:arena-map. Diagram of hbm-ddr-placement section 1; also valid per rank.}
+Under \texttt{hybrid} the activations, the exchange buffers, the logits and the norm weights stay
+in HBM, while the untied embedding, the loader scratch and the packed prefill copies default to
+DDR: decode streams the original weights and never reads the packed copies.  Weights and K/V
+state are split by layer.  \texttt{LLAMA\_HYBRID\_WEIGHTS\_HBM\_LAYERS} and
+\texttt{LLAMA\_HYBRID\_KV\_HBM\_LAYERS} put the weights and the caches of the first layers in HBM
+and the rest in DDR, and a layer's BF16 copy follows its caches.  Each count is given or left to
+\texttt{auto}, which places the classifier in HBM if it fits, then the longest prefix of weight
+layers that fits, then the longest prefix of K/V layers in the HBM that remains, identically on
+both sockets.  This is the \emph{serial layer hybrid}: each layer reads its weights from one tier,
+so the HBM idles while the DDR layers are read.
+
+The \emph{concurrent row split} (\texttt{LLAMA\_HYBRID\_SPLIT=rows}, Q8\_0 only) keeps both
+tiers busy during every projection instead.  In each layer, the last rows of each of the seven
+large matrices move to the socket's DDR weights arena: a fraction
+\texttt{LLAMA\_HYBRID\_DDR\_FRACTION} of the socket's output rows, rounded down to a multiple of
+32 rows.
+% src: E:docs/results/concurrent-tiers.md@5ddb243 section 3 and E:src/model/shards.c@5d234f5, job -, derived, tree ffab59f
+Within the same team job of the decode GEMV, the last members of the team, a quarter of it by
+default (\texttt{LLAMA\_HYBRID\_DDR\_CORES}), read the DDR rows and the others read the HBM rows.
+Under \texttt{auto} the fraction is the smallest at which HBM fits its budget with every K/V
+layer in HBM, or a fixed share when everything fits anyway.  The split is bitwise-invariant by
+construction: each output row is one dot product of a weight row with the activations, whose
+accumulation order depends only on that row's bytes and scales, not on the arena that holds it
+or the team member that computes it, so moving rows between tiers changes no bit of the logits.
+
+The planner charges the K/V state as the engine stores it, not as \secref{sec:platform-capacity}
+counts it.  With the AMX prefill attention, the default for W8A8 on AMX hosts, a K/V layer in HBM
+costs three equal slices sized for the whole allocated context: the FP32 K cache, the FP32 V
+cache and the BF16 copy of both, which is as large as one FP32 cache.  Per position this is three
+times the BF16 payload assumed in \chapref{chap:experimental-platform}\phtodo[CONSISTENCY]{item
+14: Chapter 3 sizes the KV state in BF16; the engine stores FP32 K and V plus a BF16 copy.
+Capacity statements in Chapters 6-7 must use the engine's three-slice cost}.
+% src: E:docs/results/hybrid-memory.md@5ddb243 section 4.3 and E:src/model/tp.c@bc9794a, job -, derived, tree ffab59f
+For the 70B Q8\_0 model on two sockets with all 80 weight layers in HBM, the planner therefore
+% src: E:docs/results/hybrid-memory.md@5ddb243 section 4.2, job 5962577, derived, tree 9496baf
+admits only 56, 37 and 28 of the 80 K/V layers to HBM at 65{,}536, 98{,}304 and 131{,}072
+% src: E:docs/results/hybrid-memory.md@5ddb243 sections 4.2-4.3, job 5962577, derived, tree 9496baf
+retained positions (derived from the plan reports of the 70B campaign); the other layers' K/V
+state goes to DDR.  \chapref{chap:hybrid-placement} measures what each mechanism costs and gains.
+
+% F4.3
+\begin{figure}[tbp]
+  \centering
+  \input{figures/engine/arena-map}
+  \caption[Arenas of one socket under the hybrid placement]{Arenas of the first socket of a
+    two-socket \texttt{runq} run under \texttt{hybrid} with the default AMX prefill, by role and by the node
+    that holds them by default; sizes are not to scale.  The first \(n_w\) weight layers and the
+    first \(n_{kv}\) K/V layers sit in HBM; under the row split every layer is in HBM except the
+    last rows of each large matrix.  The dashed line is the HBM budget that the charge of the
+    HBM node must not exceed.}
+  \label{fig:arena-map}
+\end{figure}

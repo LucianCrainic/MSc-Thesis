@@ -1,0 +1,74 @@
+% Arena map of socket 0 under LLAMA_PLACEMENT=hybrid (runq, W8A8, default AMX prefill, two sockets).
+% Design diagram, no measured value. Roles and default tiers: E:docs/results/hbm-ddr-placement.md@ca56c4d
+% section 1; E:docs/configuration.md@b227bf5 "Planned placement"; E:src/model/tp.c@bc9794a placement_layout
+% (hot = HBM, cold = DDR under hybrid; logits and embedding arenas on socket 0 only; packed default DDR);
+% E:src/model/shards.c@5d234f5 shards_place (norms in the hot tier, classifier tier, DDR rows of the split).
+% Read paths: E:docs/architecture.md@d4c7071 section 7 (decode reads the original weights; the packed copy and
+% the BF16 K/V copy serve batched prefill only, configuration.md LLAMA_ATTN); scratch released after the load.
+\begin{tikzpicture}[
+  xscale=0.97,
+  font=\small\sffamily, text=black!80,
+  hbm/.style={draw=hbmcol!85!black, fill=hbmcol!22, line width=0.6pt},
+  ddr/.style={draw=ddrcol, fill=ddrcol!20, line width=0.6pt},
+  prefill/.style={dashed},
+  gone/.style={densely dotted, fill=neutralcol},
+  lab/.style={align=center, font=\footnotesize\sffamily, inner sep=0pt},
+  sub/.style={font=\scriptsize\sffamily, text=black!70},
+  note/.style={font=\scriptsize\sffamily, inner sep=1pt},
+  node label/.style={anchor=east, align=right, font=\small\sffamily\bfseries},
+]
+  % A labelled arena: \amArena{style}{x0}{x1}{y}{first line}{second line}
+  \newcommand{\amArena}[6]{%
+    \draw[#1] (#2,#4) rectangle (#3,#4+0.8);
+    \node[lab] at ({(#2+#3)/2},#4+0.4) {#5\\[-1pt]{\scriptsize\color{black!70}#6}};}
+  % A bracket above [x0,x1] at height y with a label
+  \newcommand{\amBracket}[4]{%
+    \draw[black!55, line width=0.5pt] (#1+0.04,#3) -- (#1+0.04,#3+0.1) -- (#2-0.04,#3+0.1)
+      -- (#2-0.04,#3);
+    \node[note, anchor=south] at ({(#1+#2)/2},#3+0.1) {#4};}
+
+  % HBM node of socket 0 (top bar).
+  \def\yh{1.95}
+  \node[node label, text=hbmcol!85!black] at (1.6,\yh+0.4) {HBM node};
+  \amArena{hbm}{1.75}{4.35}{\yh}{weights}{classifier, norms}
+  \amArena{hbm}{4.35}{5.25}{\yh}{K}{FP32}
+  \amArena{hbm}{5.25}{6.15}{\yh}{V}{FP32}
+  \amArena{hbm, prefill}{6.15}{7.6}{\yh}{BF16}{K/V copy}
+  \amArena{hbm}{7.6}{9.2}{\yh}{work}{activations}
+  \amArena{hbm}{9.2}{10.8}{\yh}{exchange}{two sockets}
+  \amArena{hbm}{10.8}{11.7}{\yh}{logits}{}
+  \draw[draw=hbmcol!70, line width=0.5pt] (11.7,\yh) rectangle (13.3,\yh+0.8);
+  \fill[neutralcol] (12.62,\yh+0.03) rectangle (13.27,\yh+0.77);
+  \node[sub] at (12.15,\yh+0.4) {free};
+  \amBracket{1.75}{4.35}{\yh+0.85}{first \(n_w\) layers}
+  \amBracket{4.35}{7.6}{\yh+0.85}{first \(n_{kv}\) layers}
+  % The HBM budget (LLAMA_HBM_BUDGET_GIB).
+  \draw[black!80, dashed, line width=0.9pt] (12.6,\yh-0.15) -- (12.6,\yh+1.2);
+  \node[note, anchor=south east] at (12.55,\yh+0.9) {budget \texttt{LLAMA\_HBM\_BUDGET\_GIB}};
+
+  % DDR node of socket 0 (bottom bar, open-ended: the DDR node is far larger).
+  \def\yd{0.2}
+  \node[node label, text=ddrcol] at (1.6,\yd+0.4) {DDR node};
+  \amArena{ddr}{1.75}{4.35}{\yd}{weights}{(\texttt{rows}: last rows)}
+  \amArena{ddr}{4.35}{5.25}{\yd}{K}{FP32}
+  \amArena{ddr}{5.25}{6.15}{\yd}{V}{FP32}
+  \amArena{ddr, prefill}{6.15}{7.6}{\yd}{BF16}{K/V copy}
+  \amArena{ddr, prefill}{7.6}{9.2}{\yd}{packed}{prefill copy}
+  \amArena{ddr}{9.2}{10.9}{\yd}{embedding}{untied}
+  \amArena{ddr, gone}{10.9}{12.0}{\yd}{scratch}{loader}
+  \draw[draw=ddrcol!70, line width=0.5pt] (12.0,\yd) -- (13.3,\yd) (12.0,\yd+0.8) -- (13.3,\yd+0.8);
+  \draw[draw=ddrcol!70, line width=0.5pt, densely dotted] (13.3,\yd) -- (13.6,\yd)
+    (13.3,\yd+0.8) -- (13.6,\yd+0.8);
+  \node[sub] at (12.65,\yd+0.4) {free};
+  \amBracket{1.75}{4.35}{\yd+0.85}{other layers}
+  \amBracket{4.35}{7.6}{\yd+0.85}{other layers}
+
+  % Legend.
+  \draw[black!65, line width=0.6pt] (1.75,-0.42) rectangle (2.15,-0.18);
+  \node[note, anchor=west] at (2.2,-0.3) {read in every decode step};
+  \draw[black!65, dashed, line width=0.6pt] (5.95,-0.42) rectangle (6.35,-0.18);
+  \node[note, anchor=west] at (6.4,-0.3) {read only in prefill};
+  \draw[black!65, densely dotted, fill=neutralcol, line width=0.6pt]
+    (9.2,-0.42) rectangle (9.6,-0.18);
+  \node[note, anchor=west] at (9.65,-0.3) {released after the load};
+\end{tikzpicture}
