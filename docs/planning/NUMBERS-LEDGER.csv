@@ -44,6 +44,109 @@ value,unit,file:line,source,job,kind,tree,note
 5,repetitions required for a win (non-overlapping ranges),thesis/chapters/sections/ch5-protocol.tex:21,plan v1 section 5.3; E:docs/cluster.md@205524f (Repeats),-,derived,-,experiment design: P1 standard; Gate 1 Q12 (DECISIONS.md D19)
 5,repetitions of the one-socket weight-spill comparison with disjoint ranges (5 of 5),thesis/chapters/sections/ch5-protocol.tex:21,E:docs/results/hybrid-memory.md@5ddb243,5962626,measured,c26a7b9,section 5 C6b: kvmatch c14 5.483 [5.462-5.487] vs serial 4.969 [4.935-4.975]
 3,repetitions per cell planned for the SNC4 blocks,thesis/chapters/sections/ch5-protocol.tex:21,DECISIONS.md D19 Q12,-,derived,-,experiment design: Gate 1 Q12
+51.9,"tok/s engine decode, workload D, HBM 1S (interim)",thesis/chapters/sections/ch6-decode.tex:44,E:docs/results/xengine-8b.md@6be6533,5892201,measured,4432ede,"Headline table, median of 3"
+29.8,"tok/s engine decode, workload D, DDR 1S (interim)",thesis/chapters/sections/ch6-decode.tex:44,E:docs/results/xengine-8b.md@6be6533,5892202,measured,4432ede,"Headline table, median of 3"
+46.3,"tok/s engine decode, workload D, Cache 1S (interim)",thesis/chapters/sections/ch6-decode.tex:44,E:docs/results/xengine-8b.md@6be6533,5892196,measured,4432ede,"Headline table, median of 3"
+99.1,"tok/s engine decode, workload D, HBM 2S (interim)",thesis/chapters/sections/ch6-decode.tex:46,E:docs/results/xengine-8b.md@6be6533,5892201,measured,4432ede,"Headline table, median of 3"
+55.9,"tok/s engine decode, workload D, DDR 2S (interim)",thesis/chapters/sections/ch6-decode.tex:46,E:docs/results/xengine-8b.md@6be6533,5892202,measured,4432ede,"Headline table, median of 3"
+79.2,"tok/s engine decode, workload D, Cache 2S (interim)",thesis/chapters/sections/ch6-decode.tex:46,E:docs/results/xengine-8b.md@6be6533,5892196,measured,4432ede,"Headline table, median of 3"
+40.6,"tok/s llama.cpp decode, workload D, HBM 1S (interim)",thesis/chapters/sections/ch6-decode.tex:51,E:docs/results/xengine-8b.md@6be6533,5892201,measured,4432ede,"Headline table, median of 3"
+24.9,"tok/s llama.cpp decode, workload D, DDR 1S (interim)",thesis/chapters/sections/ch6-decode.tex:51,E:docs/results/xengine-8b.md@6be6533,5892202,measured,4432ede,"Headline table, median of 3"
+32.8,"tok/s llama.cpp decode, workload D, Cache 1S (interim)",thesis/chapters/sections/ch6-decode.tex:51,E:docs/results/xengine-8b.md@6be6533,5892196,measured,4432ede,"Headline table, median of 3"
+23.9,"tok/s llama.cpp decode, workload D, HBM 2S (interim)",thesis/chapters/sections/ch6-decode.tex:53,E:docs/results/xengine-8b.md@6be6533,5892201,measured,4432ede,"Headline table, median of 3"
+29.7,"tok/s llama.cpp decode, workload D, DDR 2S (interim)",thesis/chapters/sections/ch6-decode.tex:53,E:docs/results/xengine-8b.md@6be6533,5892202,measured,4432ede,"Headline table, median of 3"
+19.3,"tok/s llama.cpp decode, workload D, Cache 2S (interim)",thesis/chapters/sections/ch6-decode.tex:53,E:docs/results/xengine-8b.md@6be6533,5892196,measured,4432ede,"Headline table, median of 3; note (a): untuned out-of-the-box layout"
+24.7,"tok/s stock vLLM decode, numactl --membind to HBM, 1S (interim)",thesis/chapters/sections/ch6-decode.tex:58,E:docs/results/xengine-8b.md@6be6533,5892201,measured,4432ede,"section 1 decode table, vLLM stock + membind 1S (D only); 99.9% of reads from DDR"
+24.9,"tok/s stock vLLM decode, DDR 1S (interim)",thesis/chapters/sections/ch6-decode.tex:51,E:docs/results/xengine-8b.md@6be6533,5892202,measured,4432ede,Headline table (DDR rows are stock)
+34.1,"tok/s stock vLLM decode, Cache 1S (interim)",thesis/chapters/sections/ch6-decode.tex:58,E:docs/results/xengine-8b.md@6be6533,5892196,measured,4432ede,"Headline table; patch used only by patched configurations (Validation record, vLLM pin)"
+41.2,"tok/s stock vLLM decode, DDR 2S (interim)",thesis/chapters/sections/ch6-decode.tex:60,E:docs/results/xengine-8b.md@6be6533,5892202,measured,4432ede,Headline table
+50.2,"tok/s stock vLLM decode, Cache 2S (interim)",thesis/chapters/sections/ch6-decode.tex:60,E:docs/results/xengine-8b.md@6be6533,5892196,measured,4432ede,Headline table
+40.5,"tok/s patched vLLM decode, HBM 1S (interim; diagnostic)",thesis/chapters/sections/ch6-decode.tex:65,E:docs/results/xengine-8b.md@6be6533,5892201,measured,4432ede,"Headline table, vLLM (HBM: patched)"
+61.2,"tok/s patched vLLM decode, HBM 2S (interim; diagnostic)",thesis/chapters/sections/ch6-decode.tex:65,E:docs/results/xengine-8b.md@6be6533,5892201,measured,4432ede,"Headline table, vLLM (HBM: patched)"
+2.258,"s engine TTFT, 2048-token prompt, HBM 1S (interim)",thesis/chapters/sections/ch6-decode.tex:71,E:docs/results/xengine-8b.md@6be6533,5892201,measured,4432ede,"Headline table, median of 3"
+2.526,"s engine TTFT, 2048-token prompt, DDR 1S (interim)",thesis/chapters/sections/ch6-decode.tex:71,E:docs/results/xengine-8b.md@6be6533,5892202,measured,4432ede,"Headline table, median of 3"
+2.523,"s engine TTFT, 2048-token prompt, Cache 1S (interim)",thesis/chapters/sections/ch6-decode.tex:71,E:docs/results/xengine-8b.md@6be6533,5892196,measured,4432ede,"Headline table, median of 3"
+1.366,"s engine TTFT, 2048-token prompt, HBM 2S (interim)",thesis/chapters/sections/ch6-decode.tex:73,E:docs/results/xengine-8b.md@6be6533,5892201,measured,4432ede,"Headline table, median of 3"
+1.494,"s engine TTFT, 2048-token prompt, DDR 2S (interim)",thesis/chapters/sections/ch6-decode.tex:73,E:docs/results/xengine-8b.md@6be6533,5892202,measured,4432ede,"Headline table, median of 3"
+1.590,"s engine TTFT, 2048-token prompt, Cache 2S (interim)",thesis/chapters/sections/ch6-decode.tex:73,E:docs/results/xengine-8b.md@6be6533,5892196,measured,4432ede,"Headline table, median of 3"
+0.740,"s stock vLLM TTFT, 2048-token prompt, DDR 1S (interim)",thesis/chapters/sections/ch6-decode.tex:78,E:docs/results/xengine-8b.md@6be6533,5892202,measured,4432ede,Headline table; client-side TTFT over HTTP
+0.668,"s stock vLLM TTFT, 2048-token prompt, Cache 1S (interim)",thesis/chapters/sections/ch6-decode.tex:78,E:docs/results/xengine-8b.md@6be6533,5892196,measured,4432ede,Headline table; client-side TTFT over HTTP
+0.456,"s stock vLLM TTFT, 2048-token prompt, DDR 2S (interim)",thesis/chapters/sections/ch6-decode.tex:80,E:docs/results/xengine-8b.md@6be6533,5892202,measured,4432ede,Headline table; client-side TTFT over HTTP
+0.399,"s stock vLLM TTFT, 2048-token prompt, Cache 2S (interim)",thesis/chapters/sections/ch6-decode.tex:80,E:docs/results/xengine-8b.md@6be6533,5892196,measured,4432ede,Headline table; client-side TTFT over HTTP
+2048,prompt tokens of the TTFT rows,thesis/chapters/sections/ch6-decode.tex:71,experiment design; E:docs/results/xengine-8b.md@6be6533,5892201;5892202;5892196,derived,4432ede,Headline: TTFT in seconds (2048-token prompt); row labels and caption
+86,prompt tokens of decode workload D,thesis/chapters/sections/ch6-decode.tex:83,experiment design; E:docs/results/xengine-8b.md@6be6533,5892201;5892202;5892196,derived,4432ede,"Headline: workload D, 86-token prompt"
+128,generated tokens of decode workload D,thesis/chapters/sections/ch6-decode.tex:84,experiment design; E:docs/results/xengine-8b.md@6be6533,5892201;5892202;5892196,derived,4432ede,Headline: 128 generated tokens
+0.34,vLLM version 0.34.0 (major.minor part),thesis/chapters/sections/ch6-decode.tex:85,E:docs/results/xengine-8b.md@6be6533,5892201;5892202;5892196,derived,4432ede,status line pins: vLLM 0.34.0+cpu
+0,vLLM version 0.34.0 (patch part),thesis/chapters/sections/ch6-decode.tex:85,E:docs/results/xengine-8b.md@6be6533,5892201;5892202;5892196,derived,4432ede,status line pins: vLLM 0.34.0+cpu
+3,repetitions per cell,thesis/chapters/sections/ch6-decode.tex:85,experiment design; E:docs/results/xengine-8b.md@6be6533,5892201;5892202;5892196,derived,4432ede,status line: three repeats of every cell
+99.9,% of stock vLLM decode reads served by DDR when asked for HBM (1S),thesis/chapters/sections/ch6-decode.tex:93,E:docs/results/xengine-8b.md@6be6533,5892201,measured,4432ede,"section 3: stock + membind control, 196.8 GB/s DDR against 0.2 HBM"
+3,repetitions per 8B TTFT cell (cold),thesis/chapters/sections/ch6-prefill.tex:13,experiment design; E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,"section 1.3 heading: cold process, 3 runs"
+1.183,s TTFT t2048 hbm-only 8B 1S (median),thesis/chapters/sections/ch6-prefill.tex:17,E:docs/results/hybrid-memory.md@5ddb243,5950120,measured,5bdaa80,"section 1.3, cold process"
+1.137,s TTFT t2048 hbm-only 8B 1S (min),thesis/chapters/sections/ch6-prefill.tex:17,E:docs/results/hybrid-memory.md@5ddb243,5950120,measured,5bdaa80,"section 1.3, cold process"
+1.306,s TTFT t2048 hbm-only 8B 1S (max),thesis/chapters/sections/ch6-prefill.tex:17,E:docs/results/hybrid-memory.md@5ddb243,5950120,measured,5bdaa80,"section 1.3, cold process"
+1.242,s TTFT t2048 ddr 8B 1S (median),thesis/chapters/sections/ch6-prefill.tex:17,E:docs/results/hybrid-memory.md@5ddb243,5950120,measured,5bdaa80,"section 1.3, cold process"
+1.230,s TTFT t2048 ddr 8B 1S (min),thesis/chapters/sections/ch6-prefill.tex:19,E:docs/results/hybrid-memory.md@5ddb243,5950120,measured,5bdaa80,"section 1.3, cold process"
+1.243,s TTFT t2048 ddr 8B 1S (max),thesis/chapters/sections/ch6-prefill.tex:19,E:docs/results/hybrid-memory.md@5ddb243,5950120,measured,5bdaa80,"section 1.3, cold process"
+0.822,s TTFT t2048 hbm-only 8B 2S (median),thesis/chapters/sections/ch6-prefill.tex:19,E:docs/results/hybrid-memory.md@5ddb243,5950120,measured,5bdaa80,"section 1.3, cold process"
+0.700,s TTFT t2048 hbm-only 8B 2S (min),thesis/chapters/sections/ch6-prefill.tex:19,E:docs/results/hybrid-memory.md@5ddb243,5950120,measured,5bdaa80,"section 1.3, cold process"
+0.879,s TTFT t2048 hbm-only 8B 2S (max),thesis/chapters/sections/ch6-prefill.tex:19,E:docs/results/hybrid-memory.md@5ddb243,5950120,measured,5bdaa80,"section 1.3, cold process"
+0.797,s TTFT t2048 ddr 8B 2S (median),thesis/chapters/sections/ch6-prefill.tex:19,E:docs/results/hybrid-memory.md@5ddb243,5950120,measured,5bdaa80,"section 1.3, cold process"
+0.771,s TTFT t2048 ddr 8B 2S (min),thesis/chapters/sections/ch6-prefill.tex:19,E:docs/results/hybrid-memory.md@5ddb243,5950120,measured,5bdaa80,"section 1.3, cold process"
+0.866,s TTFT t2048 ddr 8B 2S (max),thesis/chapters/sections/ch6-prefill.tex:19,E:docs/results/hybrid-memory.md@5ddb243,5950120,measured,5bdaa80,"section 1.3, cold process"
+1.165,s TTFT t2048 hyb-32 8B 1S (median; packed copy in DDR),thesis/chapters/sections/ch6-prefill.tex:24,E:docs/results/hybrid-memory.md@5ddb243,5950120,measured,5bdaa80,"section 1.3, cold process"
+0.729,s TTFT t2048 hyb-32 8B 2S (median; packed copy in DDR),thesis/chapters/sections/ch6-prefill.tex:26,E:docs/results/hybrid-memory.md@5ddb243,5950120,measured,5bdaa80,"section 1.3, cold process"
+1.05,ratio DDR over HBM TTFT t2048 8B 1S,thesis/chapters/sections/ch6-prefill.tex:21,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,1.242/1.183 = 1.050
+0.97,ratio DDR over HBM TTFT t2048 8B 2S,thesis/chapters/sections/ch6-prefill.tex:21,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,0.797/0.822 = 0.970
+32,layers of 8B in HBM in the hyb-32 cell,thesis/chapters/sections/ch6-prefill.tex:24,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,"section 1 cell list: n = 32 weight and K/V layers in HBM, packed copy in DDR"
+5,repetitions per prewarmed 70B TTFT cell,thesis/chapters/sections/ch6-prefill.tex:34,experiment design; E:docs/results/hybrid-memory.md@5ddb243,5963862,derived,afc6c5f,section 3: n clean/all 5/5
+5.149,"s TTFT t2048 70B 2S HBM-resident hybrid 80/80, prewarmed (median)",thesis/chapters/sections/ch6-prefill.tex:36,E:docs/results/hybrid-memory.md@5ddb243,5963862,measured,afc6c5f,section 3
+5.139,s same (min),thesis/chapters/sections/ch6-prefill.tex:36,E:docs/results/hybrid-memory.md@5ddb243,5963862,measured,afc6c5f,section 3
+5.686,s same (max),thesis/chapters/sections/ch6-prefill.tex:36,E:docs/results/hybrid-memory.md@5ddb243,5963862,measured,afc6c5f,section 3
+5.412,"s TTFT t2048 70B 2S ddr, prewarmed (median)",thesis/chapters/sections/ch6-prefill.tex:38,E:docs/results/hybrid-memory.md@5ddb243,5963862,measured,afc6c5f,section 3
+5.383,s same (min),thesis/chapters/sections/ch6-prefill.tex:38,E:docs/results/hybrid-memory.md@5ddb243,5963862,measured,afc6c5f,section 3
+6.012,s same (max),thesis/chapters/sections/ch6-prefill.tex:38,E:docs/results/hybrid-memory.md@5ddb243,5963862,measured,afc6c5f,section 3
+144,"GB read from HBM in the prefill, c1 hybrid 80/80 t2048 prewarmed",thesis/chapters/sections/ch6-prefill.tex:36,E:docs/results/hybrid-memory.md@5ddb243,5963862,measured,afc6c5f,section 3
+189,"GB read from DDR in the prefill, c1 hybrid 80/80 t2048 prewarmed",thesis/chapters/sections/ch6-prefill.tex:36,E:docs/results/hybrid-memory.md@5ddb243,5963862,measured,afc6c5f,section 3
+6.438,s TTFT t2048 70B 2S c1 cold process (median of 5),thesis/chapters/sections/ch6-prefill.tex:43,E:docs/results/hybrid-memory.md@5ddb243,5963862,measured,afc6c5f,section 3
+5.438,s same (min),thesis/chapters/sections/ch6-prefill.tex:43,E:docs/results/hybrid-memory.md@5ddb243,5963862,measured,afc6c5f,section 3
+14.366,s same (max),thesis/chapters/sections/ch6-prefill.tex:43,E:docs/results/hybrid-memory.md@5ddb243,5963862,measured,afc6c5f,section 3
+6.160,"s TTFT t2048 70B 2S c1 cold, median of the 3 clean runs",thesis/chapters/sections/ch6-prefill.tex:45,E:docs/results/hybrid-memory.md@5ddb243,5963862,measured,afc6c5f,section 3
+361,"GB read from DDR in the prefill, c2 ddr t2048 prewarmed",thesis/chapters/sections/ch6-prefill.tex:54,E:docs/results/hybrid-memory.md@5ddb243,5963862,measured,afc6c5f,section 3
+1.05,ratio DDR over HBM-resident TTFT t2048 70B 2S prewarmed,thesis/chapters/sections/ch6-prefill.tex:21,E:docs/results/hybrid-memory.md@5ddb243,5963862,derived,afc6c5f,5.412/5.149 = 1.051
+20,% cold clean median above prewarmed (70B t2048),thesis/chapters/sections/ch6-prefill.tex:45,E:docs/results/hybrid-memory.md@5ddb243,5963862,derived,afc6c5f,"section 3 Reading: 6.16 s, +20%"
+6.4,s earlier cold TTFT t2048 70B 2S (lower end),thesis/chapters/sections/ch6-prefill.tex:41,E:docs/results/hybrid-memory.md@5ddb243,5950121,measured,5bdaa80,"section 3, harness check h1: gap between 6.4 to 7.1 s (job 5950121, cold, 3 runs) and 5.2 s; cells voided in the Validation record"
+7.1,s earlier cold TTFT t2048 70B 2S (upper end),thesis/chapters/sections/ch6-prefill.tex:41,E:docs/results/hybrid-memory.md@5ddb243,5950121,measured,5bdaa80,"section 3, harness check h1"
+67,"GB/s average DDR read rate of the 70B ddr prefill, both sockets",thesis/chapters/sections/ch6-prefill.tex:54,E:docs/results/hybrid-memory.md@5ddb243,5963862,derived,afc6c5f,"361 GB / 5.412 s = 66.7 GB/s; against 2 x 261 GB/s (T:03b tab:token-bounds) = 12.8%, 'roughly an eighth'"
+8192,positions of the hbm-only capacity example,thesis/chapters/sections/ch6-70b.tex:14,E:docs/results/hybrid-memory.md@5ddb243,-,derived,-,section 2: per socket at 8192 positions
+73.2,GiB per socket that hbm-only would charge to HBM at 8192 positions,thesis/chapters/sections/ch6-70b.tex:14,E:docs/results/hybrid-memory.md@5ddb243,-,derived,-,section 2: weights 34.4 + packed 33.9 + rest 5.0 = 73.2 GiB
+33.9,GiB per socket of the packed prefill copy,thesis/chapters/sections/ch6-70b.tex:16,E:docs/results/hybrid-memory.md@5ddb243,-,derived,-,section 2
+56,GiB HBM budget per socket,thesis/chapters/sections/ch6-70b.tex:16,E:docs/results/hybrid-memory.md@5ddb243,-,derived,-,section 2: against the 56 GiB budget
+80,layers of 70B (weights and K/V) in HBM in the HBM-resident layout,thesis/chapters/sections/ch6-70b.tex:19,E:docs/results/hybrid-memory.md@5ddb243,5950121,derived,5bdaa80,section 2: c1 hybrid 80/80
+0.1,"% of counted decode bytes read from DDR, c1 hybrid 80/80 (4096 and 32768)",thesis/chapters/sections/ch6-70b.tex:23,E:docs/results/hybrid-memory.md@5ddb243,5950121,measured,5bdaa80,section 2 table
+32768,positions: largest context admitted for the HBM-resident layout,thesis/chapters/sections/ch6-70b.tex:25,E:docs/results/hybrid-memory.md@5ddb243,5962575,derived,9496baf,section 2 Reading; plan gate 5962575 (c1 hyb80 at 65536 not admitted)
+65536,positions: first context at which the HBM-resident layout is not admitted; first synthetic context,thesis/chapters/sections/ch6-70b.tex:25,E:docs/results/hybrid-memory.md@5ddb243,5962575,derived,9496baf,section 2 Reading; Validation record section 1
+36.9,"GB weights arena per socket (70B, all 80 layers)",thesis/chapters/sections/ch6-70b.tex:27,E:docs/results/hybrid-memory.md@5ddb243,5962575,derived,9496baf,section 2 Reading; consistency item 13
+9.6,GB by which the 80/80 layout exceeds 56 GiB at 65536 positions,thesis/chapters/sections/ch6-70b.tex:27,E:docs/results/hybrid-memory.md@5ddb243,5962575,derived,9496baf,section 2 Reading
+3,"repetitions per decode cell (c1, c2; c2 at 130816)",thesis/chapters/sections/ch6-70b.tex:40,experiment design; E:docs/results/hybrid-memory.md@5ddb243,5950121;5962577,derived,5bdaa80;9496baf,section 2 table n = 3
+5,repetitions per planner-layout cell,thesis/chapters/sections/ch6-70b.tex:40,experiment design; E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,section 4.2 heading: 5 repetitions
+1.78,"ratio HBM-resident over ddr decode, 70B 2S d4096",thesis/chapters/sections/ch6-70b.tex:54,E:docs/results/hybrid-memory.md@5ddb243,5950121,derived,5bdaa80,10.515/5.894 = 1.784
+1.55,"ratio HBM-resident over ddr decode, 70B 2S d32768",thesis/chapters/sections/ch6-70b.tex:54,E:docs/results/hybrid-memory.md@5ddb243,5950121,derived,5bdaa80,7.202/4.655 = 1.547
+76.6,"GB counted bytes per token, c1 d4096 (HBM)",thesis/chapters/sections/ch6-70b.tex:57,E:docs/results/hybrid-memory.md@5ddb243,5950121,measured,5bdaa80,"section 2 table, HBM / DDR GB per token 76.6 / 0.0"
+76.9,"GB counted bytes per token, c2 d4096 (DDR)",thesis/chapters/sections/ch6-70b.tex:57,E:docs/results/hybrid-memory.md@5ddb243,5950121,measured,5bdaa80,section 2 table 0.0 / 76.9
+96.0,"GB counted bytes per token, c1 d32768 (HBM)",thesis/chapters/sections/ch6-70b.tex:57,E:docs/results/hybrid-memory.md@5ddb243,5950121,measured,5bdaa80,section 2 table 96.0 / 0.1
+96.1,"GB counted bytes per token, c2 d32768 (DDR)",thesis/chapters/sections/ch6-70b.tex:59,E:docs/results/hybrid-memory.md@5ddb243,5950121,measured,5bdaa80,section 2 table 0.0 / 96.1
+2.1,ratio of HBM to DDR read ceilings (Chapter 3),thesis/chapters/sections/ch6-70b.tex:62,T:thesis/chapters/sections/03b-platform-llm.tex (sec:platform-token-bounds),-,derived,-,553/261 counted; Chapter 3 text 'about 2.1'
+73,"% of the counted HBM ceiling sustained, c1 d4096",thesis/chapters/sections/ch6-70b.tex:64,E:docs/results/hybrid-memory.md@5ddb243; T:03b tab:token-bounds,5950121,derived,5bdaa80,10.515 x 76.6 / 2 / 553 = 72.8%; consistency item 1
+63,"% of the counted HBM ceiling sustained, c1 d32768",thesis/chapters/sections/ch6-70b.tex:66,E:docs/results/hybrid-memory.md@5ddb243; T:03b tab:token-bounds,5950121,derived,5bdaa80,7.202 x 96.0 / 2 / 553 = 62.5%; consistency item 1
+87,"% of the counted DDR ceiling sustained, c2 d4096",thesis/chapters/sections/ch6-70b.tex:66,E:docs/results/hybrid-memory.md@5ddb243; T:03b tab:token-bounds,5950121,derived,5bdaa80,5.894 x 76.9 / 2 / 261 = 86.8%
+86,"% of the counted DDR ceiling sustained, c2 d32768",thesis/chapters/sections/ch6-70b.tex:66,E:docs/results/hybrid-memory.md@5ddb243; T:03b tab:token-bounds,5950121,derived,5bdaa80,4.655 x 96.1 / 2 / 261 = 85.7%
+0.8,"% synthetic over real fill at d32768, HBM-resident",thesis/chapters/sections/ch6-70b.tex:74,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,section 2 Reading: 7.259 against 7.202
+0.4,"% synthetic over real fill at d32768, ddr",thesis/chapters/sections/ch6-70b.tex:76,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,section 2 Reading: 4.674 against 4.655
+131072,"positions, label of the longest planner-layout cell in the source table",thesis/chapters/sections/ch6-70b.tex:79,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,section 4.2
+34.5,"% of counted decode bytes read from DDR, planner layout at 131072",thesis/chapters/sections/ch6-70b.tex:79,E:docs/results/hybrid-memory.md@5ddb243,5962577,measured,9496baf,section 4.2 serial-w80 at 131072: 34.5% (modelled 34.9%)
+130816,retained positions of the long ddr cell (warm context),thesis/chapters/sections/ch6-70b.tex:81,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,section 2 table: c2 ddr warm 130816 (synthetic); allocated = warm + 256 = 131072
+131072,positions allocated for the long ddr cell (model limit),thesis/chapters/sections/ch6-70b.tex:79,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,Validation record section 2: --context-length warm + 256 (131072 at the limit)
+1.25,ratio planner layout (131072) over ddr (130816) decode,thesis/chapters/sections/ch6-70b.tex:83,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,3.420/2.739 = 1.249
 256,tokens per prefill micro-batch,thesis/chapters/sections/ch8-ttft.tex:16,E:docs/results/ttft-70b-diagnosis.md@5ddb243,5935864,derived,-,experiment design: micro-batch size of the cross-engine rows (placeholder caption of F8.1)
 1024,tokens per prefill micro-batch,thesis/chapters/sections/ch8-ttft.tex:16,E:docs/results/ttft-70b-diagnosis.md@5ddb243,5935864,derived,-,experiment design: engine default micro-batch size (placeholder caption of F8.1)
 1,concurrent requests,thesis/chapters/sections/ch8-concurrency.tex:31,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: row label of T8.1 (batch size N of the model)
