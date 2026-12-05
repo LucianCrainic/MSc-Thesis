@@ -1,7 +1,9 @@
 % Best concurrent row split relative to its serial or HBM-only reference, per placement case.
 % src: hybrid-memory.md@5ddb243 sections 1.1, 1.2, 4.1, 4.2, 4.4, 5; jobs 5950120 (tree 5bdaa80), 5962577 (9496baf),
 % 5962626 (c26a7b9), 5963869 (71cef31); one Flat node (Quadrant) per job. Measured; percentages as the document prints.
-% Reference: hbm-only (8B), serial 80/80 (70B 2S 32768), planner serial layout (weight and K/V spill).
+% Reference: hbm-only (8B), serial 80/80 (70B 2S 32768), planner serial layout (weight and KV spill).
+% Context labels are the positions filled (decision D34): the source tables print 131072 for the
+% 130816 cells (allocated context 131072 = filled + 256, capped at the model's limit).
 % data: data/thesis/ch7/rows-vs-serial.csv
 \begin{tikzpicture}
   \begin{axis}[
@@ -58,14 +60,14 @@
         11 -0.2 65536 2 5.295 5.284 5 5962577\\
         12 -3.6 98304 2 4.186 4.035 5 5962577\\
         13 -0.6 98304 2 4.177 4.152 5 5963869\\
-        14 -3.3 131072 2 3.420 3.307 5 5962577\\
-        15 -0.7 131072 2 3.430 3.406 5 5963869\\
+        14 -3.3 130816 2 3.420 3.307 5 5962577\\
+        15 -0.7 130816 2 3.430 3.406 5 5963869\\
       };
-    \addlegendentry{K/V spill}
+    \addlegendentry{KV spill}
     \node[anchor=north, align=center, font=\fontsize{6}{6.5}\selectfont, inner sep=0pt, yshift=-5mm] at (axis cs:7,-25) {70B 1S\\4096};
     \node[anchor=north, align=center, font=\fontsize{6}{6.5}\selectfont, inner sep=0pt, yshift=-5mm] at (axis cs:9,-25) {70B 1S\\32768};
     \node[anchor=north, align=center, font=\fontsize{6}{6.5}\selectfont, inner sep=0pt, yshift=-5mm] at (axis cs:11,-25) {70B 2S\\65536};
     \node[anchor=north, align=center, font=\fontsize{6}{6.5}\selectfont, inner sep=0pt, yshift=-5mm] at (axis cs:12.5,-25) {70B 2S\\98304};
-    \node[anchor=north, align=center, font=\fontsize{6}{6.5}\selectfont, inner sep=0pt, yshift=-5mm] at (axis cs:14.5,-25) {70B 2S\\131072};
+    \node[anchor=north, align=center, font=\fontsize{6}{6.5}\selectfont, inner sep=0pt, yshift=-5mm] at (axis cs:14.5,-25) {70B 2S\\130816};
   \end{axis}
 \end{tikzpicture}

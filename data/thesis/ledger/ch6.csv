@@ -52,7 +52,7 @@ value,unit,file,source,job,kind,tree,note
 0.729,s TTFT t2048 hyb-32 8B 2S (median; packed copy in DDR),thesis/chapters/sections/ch6-prefill.tex,E:docs/results/hybrid-memory.md@5ddb243,5950120,measured,5bdaa80,"section 1.3, cold process"
 1.05,ratio DDR over HBM TTFT t2048 8B 1S,thesis/chapters/sections/ch6-prefill.tex,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,1.242/1.183 = 1.050
 0.97,ratio DDR over HBM TTFT t2048 8B 2S,thesis/chapters/sections/ch6-prefill.tex,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,0.797/0.822 = 0.970
-32,layers of 8B in HBM in the hyb-32 cell,thesis/chapters/sections/ch6-prefill.tex,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,"section 1 cell list: n = 32 weight and K/V layers in HBM, packed copy in DDR"
+32,layers of 8B in HBM in the hyb-32 cell,thesis/chapters/sections/ch6-prefill.tex,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,"section 1 cell list: n = 32 weight and KV layers in HBM, packed copy in DDR"
 189,"GB read from DDR in the prefill, c1 hybrid 80/80 t2048 prewarmed",thesis/chapters/sections/ch6-prefill.tex,E:docs/results/hybrid-memory.md@5ddb243,5963862,measured,afc6c5f,section 3: HBM / DDR GB read in the prefill 144 / 189; the packed copy is read from DDR
 361,"GB read from DDR in the prefill, c2 ddr t2048 prewarmed",thesis/chapters/sections/ch6-prefill.tex,E:docs/results/hybrid-memory.md@5ddb243,5963862,measured,afc6c5f,section 3: HBM / DDR GB read in the prefill 1 / 361
 3,repetitions: lower end of the one-socket median that can land in either prefill mode,thesis/chapters/sections/ch6-prefill.tex,E:docs/results/bimodality.md@6568c4f,-,derived,f1c05b3,section 5 line 75: a 1S median of 3-5 repeats can land on either side
@@ -64,7 +64,7 @@ value,unit,file,source,job,kind,tree,note
 73.2,GiB per socket that hbm-only would charge to HBM at 8192 positions,thesis/chapters/sections/ch6-70b.tex,E:docs/results/hybrid-memory.md@5ddb243,-,derived,-,section 2: weights 34.4 + packed 33.9 + rest 5.0 = 73.2 GiB
 33.9,GiB per socket of the packed prefill copy,thesis/chapters/sections/ch6-70b.tex,E:docs/results/hybrid-memory.md@5ddb243,-,derived,-,section 2
 56,GiB HBM budget per socket,thesis/chapters/sections/ch6-70b.tex,E:docs/results/hybrid-memory.md@5ddb243,-,derived,-,section 2: against the 56 GiB budget
-80,layers of 70B (weights and K/V) in HBM in the HBM-resident layout,thesis/chapters/sections/ch6-70b.tex,E:docs/results/hybrid-memory.md@5ddb243,5950121,derived,5bdaa80,section 2: c1 hybrid 80/80
+80,layers of 70B (weights and KV) in HBM in the HBM-resident layout,thesis/chapters/sections/ch6-70b.tex,E:docs/results/hybrid-memory.md@5ddb243,5950121,derived,5bdaa80,section 2: c1 hybrid 80/80
 0.1,"% of counted decode bytes read from DDR, c1 hybrid 80/80 (4096 and 32768)",thesis/chapters/sections/ch6-70b.tex,E:docs/results/hybrid-memory.md@5ddb243,5950121,measured,5bdaa80,section 2 table
 65536,positions: first context at which the HBM-resident layout is not admitted (figure caption),thesis/chapters/sections/ch6-70b.tex,E:docs/results/hybrid-memory.md@5ddb243,5962575,derived,9496baf,section 2 Reading; Validation record section 1
 3,"repetitions per decode cell (c1, c2; c2 at 130816)",thesis/chapters/sections/ch6-70b.tex,experiment design; E:docs/results/hybrid-memory.md@5ddb243,5950121;5962577,derived,5bdaa80;9496baf,section 2 table n = 3

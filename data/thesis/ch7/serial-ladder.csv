@@ -4,7 +4,7 @@
 # job: 5950120 (C0, 8B, one and two sockets; 240 runs, 0 failed)
 # tree: 5bdaa80 (engine code is develop's)
 # node: one Flat node (Quadrant), 56 threads per socket, one job; the document calls it "one Flat node of the HBM partition"
-# table: section 1.1 "One socket" and section 1.2 "Two sockets", subsection "Decode, 4096 positions" (rows hyb-32, hyb-24, hyb-16, hyb-8, hyb-0); columns "layers in HBM (weights/K/V)", "DDR share of CAS bytes (modelled)" (first value, measured), "decode tok/s median [min-max]", "ceiling (cal.)"
+# table: section 1.1 "One socket" and section 1.2 "Two sockets", subsection "Decode, 4096 positions" (rows hyb-32, hyb-24, hyb-16, hyb-8, hyb-0); columns "layers in HBM (weights/KV)", "DDR share of CAS bytes (modelled)" (first value, measured), "decode tok/s median [min-max]", "ceiling (cal.)"
 # transcribed: 5 December 2026; decode tok/s, 256 decode steps, real fill at 4096 positions; the 32768-position cells are in serial-ladder-32768.csv
 # caveat: x is the measured DDR share of the CAS bytes (the first value of the table's share column; the modelled byte fraction in brackets differs by at most 0.5 percentage points); section 1.4 calibrates against this share
 # caveat: the ceiling column is the calibrated limits model (tools/hybrid_limits.py), not a measurement; the model is calibrated on this job's anchor cells

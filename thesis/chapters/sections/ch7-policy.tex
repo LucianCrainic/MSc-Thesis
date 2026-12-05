@@ -7,31 +7,56 @@
 % Open: ceiling-ratio ranges and the lower bound of the fits case differ between plan v1 and the
 % result document (consistency item 29). The result document is used (plan v2 change log 18, 19).
 % Sources read: E:docs/results/hybrid-memory.md@5ddb243 (sections 1.1, 1.2, 1.4, 4.1, 4.2, 4.4, 5,
-%   6, 7); docs/planning/LITERATURE-GAPS.md row C5 (intelmaxtuning).
+%   6, 7); E:docs/research/hybrid-limits.md@ca56c4d (section 3.2, calibration anchors);
+%   E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (section 5.2); docs/planning/LITERATURE-GAPS.md
+%   row C5 (intelmaxtuning).
+% Review round 1: the limits-model value is called the model's calibrated prediction (the result
+%   documents call it a ceiling); kvmatch c20 at d32768 3.452 [3.428-3.474] against serial 3.460
+%   [3.417-3.465]: overlapping (tie).
 
 The Quadrant results support a rule with three cases.
-When the weights and the K/V state fit in HBM, everything goes to HBM: no row split reached the
+When the weights and the KV state fit in HBM, everything goes to HBM: no row split reached the
 all-HBM rate (\secref{sec:hybrid-fits}), and the vendor guide recommends the same binding for an
 application that fits~\cite{intelmaxtuning}.
-When only the K/V state spills, the planner's layer-serial layout stays: every weight layer in
-HBM and the K/V layers that do not fit in DDR (\secref{sec:hybrid-kv-spill}).
-When the weights spill, the planner's serial layout, weights first, is the reference, and a row
-split that keeps its K/V layers is a lead over it that shrinks with context
-(\secref{sec:hybrid-weight-spill}); a split that moves weight rows to DDR in order to keep the
-K/V state in HBM is not part of the rule.
+When only the KV state spills, the planner's layer-serial layout stays: every weight layer in
+HBM and the KV layers that do not fit in DDR (\secref{sec:hybrid-kv-spill}).
+When the weights spill, the rule recommends the row split that keeps the serial layout's KV
+layers with 14 DDR cores, which leads the planner's serial layout, weights first, by a margin
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, rows-kvmatch-c14), job 5962626, derived, tree c26a7b9
+that shrinks with context (\secref{sec:hybrid-weight-spill}).
+The number of DDR cores matters: with 20 of them the same split ties with the serial layout at d32768
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, rows-kvmatch-c20), job 5962626, derived, tree c26a7b9
+(3.452 [3.428--3.474] against 3.460 [3.417--3.465]\,tok/s), and 12 or 16 DDR workers lose in
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, d32768, rows-kvmatch-c20 and serial); E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (section 5.2, run 2, node A: 12 and 16 DDR workers), jobs 5962626 and 5924010, measured, tree c26a7b9 and 6c24146
+the GEMV study of \secref{sec:hybrid-bandwidth}; a split that moves weight rows to DDR in order
+to keep the KV state in HBM is not part of the rule.
+The rule rests on Quadrant, one node per job and one model per spill case, the 70B, at two
+contexts when the weights spill and three when the KV state spills.
+% src: E:docs/results/hybrid-memory.md@5ddb243 (sections 4.2 and 5: d4096 and d32768 on one socket; d65536, d98304 and d130816 on two), jobs 5962577 and 5962626, derived, tree 9496baf and c26a7b9
 
-The limits model places a cell before it runs, within the stop rule of
+The limits model predicts the rate of a cell before it runs, within the stop rule of
 \secref{sec:method-protocol}.
-Its calibrated ceilings are modelled; the measured rates lie at 0.91 to 1.15 times them for 8B,
+The measured rates lie at 0.91 to 1.15 times the model's calibrated prediction for 8B, 0.86 to
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 7, stop rule), jobs 5950120, 5962577, 5962626, 5963869, derived, tree 5bdaa80, 9496baf, c26a7b9, 71cef31
-0.86 to 1.02 for 70B on two sockets and 0.97 to 1.15 for 70B on one socket, whose ceilings reuse
+1.02 for 70B on two sockets and 0.97 to 1.15 for 70B on one socket
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 7; section 5, Against the ceilings), jobs 5962577, 5962626, 5963869, derived, tree 9496baf, c26a7b9, 71cef31
-the two-socket efficiencies (\tabref{tab:measured-vs-modelled}).
+(\tabref{tab:measured-vs-modelled}).
+A cell can exceed its prediction: the model is calibrated at an anchor run of 611 positions,
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2, stop-rule bullet; section 6, last bullet), job -, derived, tree -
+which the result document names as the source of an offset in every ratio, so a split is read
+against its serial cell; on one socket the serial cell at d4096 lies above its prediction by
+nearly as much as the best split.
 The model reproduces every layer count the planner chose in the campaign, so it can tell which
 case a configuration falls in.
-It cannot choose between a split and the serial layout when they differ by a few per cent: it
-predicted gains for the grid cells of \secref{sec:hybrid-kv-spill} that measured as losses, and
-it does not charge the cost of the split.
+It does not rank a split against the serial layout: for kvmatch with 20 DDR cores at d4096 it
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, rows-kvmatch-c20), job 5962626, derived, tree c26a7b9
+predicts 4.42 against 4.72\,tok/s for the serial layout, 6.4\,\% lower, where the measurement
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, ceiling (cal.) column: 4.42/4.72 = 0.936), job 5962626, modelled, tree c26a7b9
+is 2.5\,\% higher, and for auto at d32768 it predicts 30\,\% lower where the measurement is
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 5: measured +2.5 %; ceiling 2.41/3.45 = 0.699, modelled), job 5962626, derived and modelled, tree c26a7b9
+20\,\% lower; by the result document's profile, its error on the split changes sign with the
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, rows-auto-c20 -20.0 %; section 6, second bullet), job 5962626, derived, tree c26a7b9
+number of DDR cores.
 
 \phtodo[RUN]{%
   Cache comparator (block G): whether hardware-managed HBM changes the rule for the spill cases.}
@@ -52,90 +77,95 @@ it does not charge the cost of the split.
 % "measured / modelled"), copied as printed. Row 3 of the skeleton (70B 2S d4096, best row split)
 % exists only in the older P3 job 5936167, which has no modelled ceiling (concurrent-tiers.md
 % section 4.3); it is replaced by the reference of row 4 (serial 80/80 at d32768).
-\begin{table}[htbp]
+% Review round 1: the two d65536 rows (serial-w80 5.295 / 6.05 / 0.876, rows-auto c20 5.284 /
+% 5.73 / 0.922) are replaced by the two one-socket serial rows; the Job column is replaced by the
+% step (hybrid-memory.md section headings: C0, C3, C4, C6b); "d130816" names the cell the result
+% document labels 131072 (decision D34).
+\begin{table}[tbp]
   \centering
   \small
   \tabsetup
   \begin{tabularx}{\linewidth}{P{4.6cm}YYYY}
     \headrow
-    \headcell{Cell} & \headcell{Measured (tok/s)} & \headcell{Modelled ceiling (tok/s)} &
-      \headcell{Ratio} & \headcell{Job} \\[3pt]
+    \headcell{Cell} & \headcell{Measured (tok/s)} & \headcell{Modelled (tok/s)} &
+      \headcell{Ratio} & \headcell{Step} \\[3pt]
     \tabheadrule
     \tabstripeRow
-    % src: E:docs/results/hybrid-memory.md@5ddb243 (section 1.1, d4096, rows-r0.2-c14), job 5950120, measured, tree 5bdaa80
-    8B 1S, d4096, best row split & 42.727 & 39.82 & 1.073 & 5950120 \\[3pt]
+    % src: E:docs/results/hybrid-memory.md@5ddb243 (section 1.1, d4096, rows-r0.2-c14), job 5950120, measured (median), modelled (prediction), derived (ratio), tree 5bdaa80
+    8B 1S d4096 best split & 42.727 & 39.82 & 1.073 & C0 \\[3pt]
 
     \tabrowsep
     \tabplainRow
-    % src: E:docs/results/hybrid-memory.md@5ddb243 (section 1.2, d4096, rows-r0.2-c14), job 5950120, measured, tree 5bdaa80
-    8B 2S, d4096, best row split & 72.163 & 76.37 & 0.945 & 5950120 \\[3pt]
+    % src: E:docs/results/hybrid-memory.md@5ddb243 (section 1.2, d4096, rows-r0.2-c14), job 5950120, measured (median), modelled (prediction), derived (ratio), tree 5bdaa80
+    8B 2S d4096 best split & 72.163 & 76.37 & 0.945 & C0 \\[3pt]
 
     \tabrowsep
     \tabstripeRow
-    % src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.1, serial 80/80), job 5962577, measured, tree 9496baf
-    70B 2S, d32768, serial 80/80 & 7.199 & 8.10 & 0.889 & 5962577 \\[3pt]
+    % src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.1, serial 80/80), job 5962577, measured (median), modelled (prediction), derived (ratio), tree 9496baf
+    70B 2S d32768 serial 80/80 & 7.199 & 8.10 & 0.889 & C3 \\[3pt]
 
     \tabrowsep
     \tabplainRow
-    % src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.1, rows f 0.2, 14 DDR cores), job 5962577, measured, tree 9496baf
-    70B 2S, d32768, best row split & 7.140 & 7.70 & 0.927 & 5962577 \\[3pt]
+    % src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.1, rows f 0.2, 14 DDR cores), job 5962577, measured (median), modelled (prediction), derived (ratio), tree 9496baf
+    70B 2S d32768 best split & 7.140 & 7.70 & 0.927 & C3 \\[3pt]
 
     \tabrowsep
     \tabstripeRow
-    % src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, d4096), job 5962626, measured, tree c26a7b9
-    70B 1S, d4096, rows-kvmatch c14 & 5.483 & 5.12 & 1.070 & 5962626 \\[3pt]
+    % src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, d4096, serial), job 5962626, measured (median), modelled (prediction), derived (ratio), tree c26a7b9
+    70B 1S d4096 serial & 4.969 & 4.72 & 1.052 & C6b \\[3pt]
 
     \tabrowsep
     \tabplainRow
-    % src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, d4096), job 5962626, measured, tree c26a7b9
-    70B 1S, d4096, rows-auto c20 & 5.395 & 4.75 & 1.137 & 5962626 \\[3pt]
+    % src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, d4096, rows-kvmatch-c14), job 5962626, measured (median), modelled (prediction), derived (ratio), tree c26a7b9
+    70B 1S d4096 kvmatch-c14 & 5.483 & 5.12 & 1.070 & C6b \\[3pt]
 
     \tabrowsep
     \tabstripeRow
-    % src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, d32768 synthetic), job 5962626, measured, tree c26a7b9
-    70B 1S, d32768, rows-kvmatch c14 & 3.544 & 3.64 & 0.974 & 5962626 \\[3pt]
+    % src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, d4096, rows-auto-c20), job 5962626, measured (median), modelled (prediction), derived (ratio), tree c26a7b9
+    70B 1S d4096 auto-c20 & 5.395 & 4.75 & 1.137 & C6b \\[3pt]
 
     \tabrowsep
     \tabplainRow
-    % src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, d32768 synthetic; consistency item 25), job 5962626, measured, tree c26a7b9
-    70B 1S, d32768, rows-auto c20 & 2.767 & 2.41 & 1.148 & 5962626 \\[3pt]
+    % src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, d32768 synthetic, serial), job 5962626, measured (median), modelled (prediction), derived (ratio), tree c26a7b9
+    70B 1S d32768 serial & 3.460 & 3.45 & 1.004 & C6b \\[3pt]
 
     \tabrowsep
     \tabstripeRow
-    % src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2), job 5962577, measured, tree 9496baf
-    70B 2S, d65536, serial-w80 & 5.295 & 6.05 & 0.876 & 5962577 \\[3pt]
+    % src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, d32768 synthetic, rows-kvmatch-c14), job 5962626, measured (median), modelled (prediction), derived (ratio), tree c26a7b9
+    70B 1S d32768 kvmatch-c14 & 3.544 & 3.64 & 0.974 & C6b \\[3pt]
 
     \tabrowsep
     \tabplainRow
-    % src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2), job 5962577, measured, tree 9496baf
-    70B 2S, d65536, rows-auto c20 & 5.284 & 5.73 & 0.922 & 5962577 \\[3pt]
+    % src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, d32768 synthetic, rows-auto-c20), job 5962626, measured (median), modelled (prediction), derived (ratio), tree c26a7b9
+    70B 1S d32768 auto-c20 & 2.767 & 2.41 & 1.148 & C6b \\[3pt]
 
     \tabrowsep
     \tabstripeRow
-    % src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2), job 5962577, measured, tree 9496baf
-    70B 2S, d98304, rows-auto c20 & 3.395 & 3.33 & 1.021 & 5962577 \\[3pt]
+    % src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2, 98304, rows-auto-c20), job 5962577, measured (median), modelled (prediction), derived (ratio), tree 9496baf
+    70B 2S d98304 auto-c20 & 3.395 & 3.33 & 1.021 & C4 \\[3pt]
 
     \tabrowsep
     \tabplainRow
-    % src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2), job 5962577, measured, tree 9496baf
-    70B 2S, d98304, rows-kvmatch c20 & 4.035 & 4.31 & 0.937 & 5962577 \\[3pt]
+    % src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2, 98304, rows-kvmatch-c20), job 5962577, measured (median), modelled (prediction), derived (ratio), tree 9496baf
+    70B 2S d98304 kvmatch-c20 & 4.035 & 4.31 & 0.937 & C4 \\[3pt]
 
     \tabrowsep
     \tabstripeRow
-    % src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2), job 5962577, measured, tree 9496baf
-    70B 2S, d131072, serial-w80 & 3.420 & 3.93 & 0.870 & 5962577 \\[3pt]
+    % src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2, 131072 = 130816 filled, serial-w80), job 5962577, measured (median), modelled (prediction), derived (ratio), tree 9496baf
+    70B 2S d130816 serial-w80 & 3.420 & 3.93 & 0.870 & C4 \\[3pt]
 
     \tabrowsep
     \tabplainRow
-    % src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2), job 5962577, measured, tree 9496baf
-    70B 2S, d131072, rows-kvmatch c20 & 3.307 & 3.62 & 0.915 & 5962577 \\[3pt]
+    % src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2, 131072 = 130816 filled, rows-kvmatch-c20), job 5962577, measured (median), modelled (prediction), derived (ratio), tree 9496baf
+    70B 2S d130816 kvmatch-c20 & 3.307 & 3.62 & 0.915 & C4 \\[3pt]
     \tabbottomrule
   \end{tabularx}
   \caption[Measured and modelled decode throughput per cell]{Measured median decode rate,
-    calibrated ceiling of the limits model (modelled) and their ratio for selected cells, with the
-    source job; one Flat node per job.
-    The one-socket ceilings reuse the efficiencies calibrated on two sockets, an estimate; the
-    70B cells at d65536 and above, and those on one socket at d32768, use a synthetic K/V fill.
-    The label d131072 names the allocated context, capped at the model's limit.}
+    calibrated prediction of the limits model (modelled) and their ratio for selected cells, by
+    campaign step; one Flat node per job.
+    The 70B one-socket predictions reuse the efficiencies calibrated on two sockets, an
+    estimate, while the 8B predictions have 8B anchors.
+    The 70B cells at d98304 and above, and those on one socket at d32768, use a synthetic KV
+    fill.}
   \label{tab:measured-vs-modelled}
 \end{table}

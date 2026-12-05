@@ -6,7 +6,7 @@ throughput, and when a concurrent row split of the weights is better than the pl
 layer-serial placement (\secref{sec:eng-placement-planner}).
 On Quadrant, with one Flat node per comparison, the measurements give one case in which the
 split leads the planner's layout, the 70B weights spilling on one socket, and none in which it
-wins; when the model fits in HBM or only its K/V state spills, the best split ties with or loses
+wins; when the model fits in HBM or only its KV state spills, the best split ties with or loses
 to the all-HBM or the serial layout.%
 \phtodo[RUN]{draft status: the one-socket grid of DDR cores and DDR fraction (Block E, Q3), the
   Cache-mode comparator (block G) and the SNC4 blocks (S3, S4) are placeholders in this draft.}

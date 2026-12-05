@@ -1,17 +1,18 @@
 # source: LucianCrainic/TinyLlama.c:docs/results/hybrid-memory.md (origin/develop)
 # commit: 5ddb243
 # kind: measured (medians); percentages are the document's printed "vs reference" / "vs serial" / "vs serial-w80" values, none recomputed
-# job: 5950120 (8B, C0); 5962577 (70B 2S 32768 fits; K/V spill 65536, 98304, 131072); 5962626 (70B 1S weight spill, C6b); 5963869 (grid job c4g, 98304 and 131072)
+# job: 5950120 (8B, C0); 5962577 (70B 2S 32768 fits; KV spill 65536, 98304, 131072); 5962626 (70B 1S weight spill, C6b); 5963869 (grid job c4g, 98304 and 131072)
 # tree: 5bdaa80 (5950120), 9496baf (5962577), c26a7b9 (5962626), 71cef31 (5963869); engine code is develop's in all of them
 # node: one Flat node per job (Quadrant); 8B and 70B 2S: two sockets as stated per case; P4 campaign only (the older P3 jobs of concurrent-tiers.md are not used)
-# table: section 1.1 and 1.2 "Decode, 4096 positions" and "Decode, 32768 positions" (best row-split cell against hbm-only); section 4.1 "Fits in HBM" (70B 2S 32768); section 5 "Decode at 4096 positions (real fill)" and "Decode at 32768 positions (synthetic fill)" (70B 1S); section 4.2 "K/V spills" (best split cell against serial-w80); section 4.4 "At 98304 positions" and "At 131072 positions" (best c4g cell against its own serial-w80 anchor)
+# table: section 1.1 and 1.2 "Decode, 4096 positions" and "Decode, 32768 positions" (best row-split cell against hbm-only); section 4.1 "Fits in HBM" (70B 2S 32768); section 5 "Decode at 4096 positions (real fill)" and "Decode at 32768 positions (synthetic fill)" (70B 1S); section 4.2 "KV spills" (best split cell against serial-w80); section 4.4 "At 98304 positions" and "At 131072 positions" (best c4g cell against its own serial-w80 anchor)
 # transcribed: 5 December 2026; decode tok/s medians as printed, repetitions interleaved
-# caveat: reference differs by regime: fits = hbm-only (8B) or the serial 80/80 hybrid (70B 2S 32768); weight spill and K/V spill = the planner's layer-serial layout (serial, serial-w80); the K/V spill c4g rows use the anchor serial-w80 of their own job (4.177 and 3.430 tok/s), the section 4.2 rows the serial-w80 of job 5962577 (4.186 and 3.420)
-# caveat: synthetic K/V fill for 70B 1S at 32768 (synthetic checked against a real fill: +0.8% for the serial cell) and for the 70B 2S K/V spill cells (65536 and above); real fill for all other cells
+# caveat: reference differs by regime: fits = hbm-only (8B) or the serial 80/80 hybrid (70B 2S 32768); weight spill and KV spill = the planner's layer-serial layout (serial, serial-w80); the KV spill c4g rows use the anchor serial-w80 of their own job (4.177 and 3.430 tok/s), the section 4.2 rows the serial-w80 of job 5962577 (4.186 and 3.420)
+# caveat: synthetic KV fill for 70B 1S at 32768 (synthetic checked against a real fill: +0.8% for the serial cell) and for the 70B 2S KV spill cells (65536 and above); real fill for all other cells
 # caveat: 5 repetitions for 70B cells, 3 for 8B cells; one node per job; no replication on a second node; bar = best split cell by median, chosen after the fact among the cells of its table (best-of-n selection, see the document's section 6 for the unmodelled split cost)
 # caveat: the document also prints -3.0% for 8B 1S 4096 (best split 42.73 against the all-HBM hybrid 32/32 44.04, section 1.4); this figure uses the table's reference hbm-only (-3.2%)
-# caveat: weight spill rows: rows-kvmatch-c14 keeps the serial cell's K/V layers in HBM (9 at 4096, 0 at 32768) with 14 DDR cores; rows-auto-c20 keeps all K/V in HBM, 20 DDR cores, the fraction the planner needs (0.254 at 4096, 0.643 at 32768); rows-kvmatch-c20 (+2.5% and -0.2%) is not plotted
+# caveat: weight spill rows: rows-kvmatch-c14 keeps the serial cell's KV layers in HBM (9 at 4096, 0 at 32768) with 14 DDR cores; rows-auto-c20 keeps all KV in HBM, 20 DDR cores, the fraction the planner needs (0.254 at 4096, 0.643 at 32768); rows-kvmatch-c20 (+2.5% and -0.2%) is not plotted
 # caveat: at 65536 positions only section 4.2 has a split cell (no c4g cell); best split there is rows-auto-c20; at 131072 the section 4.2 rows-auto-c20 cell was not admitted (node needs 9.1 GB more HBM than the budget)
+# context: positions filled before the timed decode (decision D34); the source tables (sections 4.2 and 4.4) print 131072 for the 130816 cells: allocated context 131072 = filled + 256, capped at the model's limit (E:scripts/hybrid-campaign.sbatch@e6359cb line 73, "nominal 131072 warms 130816")
 bar_position,regime,case,model,sockets,context,reference_setting,reference_median,split_setting,split_median,pct_document,pct_kind,n,fill,job
 1,fits,8B 1S 4096,8B,1,4096,hbm-only,44.128,rows-r0.2-c14,42.727,-3.2,printed,3,real,5950120
 2,fits,8B 1S 32768,8B,1,32768,hbm-only,21.924,rows-r0.2-c14,21.760,-0.7,printed,3,real,5950120
@@ -25,5 +26,5 @@ bar_position,regime,case,model,sockets,context,reference_setting,reference_media
 11,kv_spill,70B 2S 65536,70B,2,65536,serial-w80,5.295,rows-auto-c20,5.284,-0.2,printed,5,synthetic,5962577
 12,kv_spill,70B 2S 98304 best split,70B,2,98304,serial-w80,4.186,rows-kvmatch-c20,4.035,-3.6,printed,5,synthetic,5962577
 13,kv_spill,70B 2S 98304 best c4g,70B,2,98304,serial-w80,4.177,rows-kvfit-c8-f0.15,4.152,-0.6,printed,5,synthetic,5963869
-14,kv_spill,70B 2S 131072 best split,70B,2,131072,serial-w80,3.420,rows-kvmatch-c20,3.307,-3.3,printed,5,synthetic,5962577
-15,kv_spill,70B 2S 131072 best c4g,70B,2,131072,serial-w80,3.430,rows-kvfit-c16-f0.28,3.406,-0.7,printed,5,synthetic,5963869
+14,kv_spill,70B 2S 130816 best split,70B,2,130816,serial-w80,3.420,rows-kvmatch-c20,3.307,-3.3,printed,5,synthetic,5962577
+15,kv_spill,70B 2S 130816 best c4g,70B,2,130816,serial-w80,3.430,rows-kvfit-c16-f0.28,3.406,-0.7,printed,5,synthetic,5963869

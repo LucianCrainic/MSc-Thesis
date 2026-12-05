@@ -1,4 +1,4 @@
-\section{K/V spill: 70B on two sockets}
+\section{KV spill: 70B on two sockets}
 \label{sec:hybrid-kv-spill}
 
 % STATE: DRAFT — prose by the chapter writer.
@@ -6,61 +6,68 @@
 %   5963869).
 % Written by the chapter writer: full prose; the c4g cells go into F7.3.
 % Sources read: E:docs/results/hybrid-memory.md@5ddb243 (sections 2, 4.2, 4.2.1, 4.3, 4.4, 6, 7;
-%   Validation record section 1). The older P3 long-context job (5949331, concurrent-tiers.md
+%   Validation record sections 1-3). The older P3 long-context job (5949331, concurrent-tiers.md
 %   section 4.5) is not used: P4 covers the same case on develop code.
 % Tie/loss below: derived from the printed ranges. d65536 rows-auto-c20 5.284 [5.25-5.29] against
-%   serial-w80 5.295 [5.29-5.30]: overlapping (tie). Every grid cell is disjoint below its anchor,
-%   e.g. 4.152 [4.120-4.154] against 4.177 [4.163-4.195] and 3.406 [3.389-3.407] against 3.430
-%   [3.414-3.437] (loss).
+%   serial-w80 5.295 [5.29-5.30]: the ranges touch at the printed precision; the Validation
+%   record (section 3) gives no more digits, so the cell is not called a tie or a loss. Every
+%   grid cell is disjoint below its anchor, e.g. 4.152 [4.120-4.154] against 4.177 [4.163-4.195]
+%   and 3.406 [3.389-3.407] against 3.430 [3.414-3.437] (loss).
+% Cell names: the nominal 131072 cell fills 130816 positions (decision D34), named d130816.
 
-From d65536, the 70B model on two sockets no longer fits HBM with its whole K/V state.
-The planner then keeps every weight layer in HBM and admits 56, 37 and 28 of the 80 K/V layers
-% src: E:docs/results/hybrid-memory.md@5ddb243 (sections 4.2, 4.3), job 5962577, derived, tree 9496baf
-at d65536, d98304 and d131072, the last label naming the allocated context, which the model's
-limit caps (\secref{sec:eng-placement-planner}); the decode rate of this
-layout falls with context while the DDR share of its bytes grows
-(\figref{fig:decode-70b-context}).
-Steps C3 and C4 set it against row splits, with a synthetic K/V fill and 5 repetitions on one
+From d65536, the 70B model on two sockets no longer fits HBM with its whole KV state.
+The planner then keeps every weight layer in HBM and admits fewer KV layers the longer the
+context (\secref{sec:eng-placement-planner}); the decode rate of this layout falls with context
+while the DDR share of its bytes grows (\figref{fig:decode-70b-context}).
+The longest cell, d130816, fills 130{,}816 positions of an allocated context of 131{,}072, the
+% src: E:scripts/hybrid-campaign.sbatch@e6359cb (line 73: nominal 131072 warms 130816; line 53: ctx_limit=131072); E:docs/results/hybrid-memory.md@5ddb243 (Validation record section 2: warm + 256, 131072 at the limit), job 5962577, derived, tree 9496baf
+model's limit.
+Steps C3 and C4 set it against row splits, with a synthetic KV fill and 5 repetitions on one
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2), job 5962577, derived, tree 9496baf
 Flat node, and no split beats it (\figref{fig:rows-vs-serial}).
-The best, which keeps every K/V layer in HBM with 20 DDR cores, ties with it at d65536, 0.2\,\%
-% src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2), job 5962577, measured, tree 9496baf
-below with overlapping ranges; the same shape loses by 18.9\,\% at d98304, where keeping the
-% src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2), job 5962577, measured, tree 9496baf
-K/V state in HBM moves 71\,\%
-% src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2, rows-auto-c20, fraction 0.711), job 5962577, measured, tree 9496baf
-of the weight rows to DDR.
+The best, which keeps every KV layer in HBM with 20 DDR cores, is 0.2\,\% below it at d65536,
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2), job 5962577, derived, tree 9496baf
+with ranges that touch at the printed precision (5.284 [5.25--5.29] against
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2, rows-auto-c20 at 65536), job 5962577, measured, tree 9496baf
+5.295 [5.29--5.30]\,tok/s); the same shape loses by 18.9\,\% at d98304, where keeping the KV
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2, serial-w80 at 65536; rows-auto-c20 at 98304), job 5962577, measured (medians), derived (18.9 %), tree 9496baf
+state in HBM moves 71\,\% of the weight rows to DDR.
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2, rows-auto-c20, fraction 0.711 from the plan report; section 4.3), job 5962577, derived, tree 9496baf
 
-The two spills differ in what the split can overlap.
-In the planner's layout every weight byte is already read from HBM; the bytes in DDR are K/V
+The result document reads the two spills as differing in what the split can overlap.
+In the planner's layout every weight byte is already read from HBM; the bytes in DDR are KV
 layers, which attention reads at the DDR rate of the whole socket, outside the part of the step
 that the split runs concurrently.
 A split can only add DDR bytes of weights, 35.1\,\% of all bytes instead of 24.7\,\% at d98304
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2, rows-kvmatch-c20 and serial-w80), job 5962577, measured, tree 9496baf
-when the K/V layers are kept as the planner placed them, while it takes 20 of the 56 cores away
+when the KV layers are kept as the planner placed them, while it takes 20 of the 56 cores away
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2), job 5962577, derived, tree 9496baf
 from the HBM stream.
 When the weights spill (\secref{sec:hybrid-weight-spill}), the DDR bytes are weights, and the
 split reads them during the same projections as the HBM rows.
+The profile agrees for the kvmatch cells with 20 DDR cores, whose extra time lies in the weight
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 6, profile table and first bullet; section 8), job 5962577, measured, tree 9496baf
+phases and not in attention; it rests on one profiled run per cell, and the grid cells below
+were not profiled.
 
-One way remains in which a split could help: moving weight rows to DDR frees HBM for more K/V
+One way remains in which a split could help: moving weight rows to DDR frees HBM for more KV
 layers.
-The grid step tested it at d98304 and d131072 with two splits, 16 DDR cores at a fraction of
+The grid step tested it at d98304 and d130816 with two splits, 16 DDR cores at a fraction of
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.4; the cell labelled 131072 fills 130816 positions, E:scripts/hybrid-campaign.sbatch@e6359cb line 73), jobs 5963868 and 5963869, derived, tree 71cef31
+0.28 and 8 at 0.15, each once with the most KV layers the planner then admits and once with the
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.4), jobs 5963868 and 5963869, derived, tree 71cef31
-0.28 and 8 at 0.15, each once with the most K/V layers the planner then admits and once with the
-% src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.4), jobs 5963868 and 5963869, derived, tree 71cef31
-serial layout's K/V layers as a control.
-The limits model predicted gains of 0.4 to 1.7\,\% for the cells with more K/V layers in HBM
+serial layout's KV layers as a control.
+The limits model predicted gains of 0.4 to 1.7\,\% for the cells with more KV layers in HBM
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2.1), job 5963868, modelled, tree 71cef31
 (modelled); they measured 0.6 to 1.0\,\% below the serial layout.
-% src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.4), job 5963869, measured, tree 71cef31
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.4), job 5963869, derived, tree 71cef31
 None of the eight split cells beat the serial cell in any of the 5 repetitions, and with
-% src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.4), job 5963869, measured, tree 71cef31
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.4), job 5963869, derived, tree 71cef31
 disjoint ranges each is a loss.
 Measured against modelled, the split cells read 0.856 to 0.872 and the serial cells 0.873 and
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.4, measured / ceiling columns), job 5963869, derived, tree 71cef31
 0.878: the model is about 1.5\,\% too optimistic for a split, a cost it does not charge.
 % src: E:docs/results/hybrid-memory.md@5ddb243 (sections 4.4, 6), job 5963869, derived, tree 71cef31
 A barrier between the two core groups would cost about that much, but the data cannot separate
-it from an offset in the model's K/V rate, and the phases of these split cells were not
+it from an offset in the model's KV rate, and the phases of these split cells were not
 profiled.
