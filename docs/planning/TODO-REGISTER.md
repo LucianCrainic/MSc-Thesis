@@ -3,13 +3,13 @@
 
 Generated with `python3 scripts/todo_register.py`; verified with `python3 scripts/todo_register.py --check`.
 
-92 rows. Items counts individual cells or values for DATA and RUN rows.
+91 rows. Items counts individual cells or values for DATA and RUN rows.
 
 | Tag | Rows | Items |
 | --- | --- | --- |
 | CONSISTENCY | 16 | 16 |
 | DATA | 13 | 192 |
-| DECIDE | 15 | 15 |
+| DECIDE | 14 | 14 |
 | FIG | 14 | 14 |
 | LIT | 4 | 4 |
 | RUN | 13 | 41 |
@@ -18,7 +18,7 @@ Generated with `python3 scripts/todo_register.py`; verified with `python3 script
 | Chapter | Rows |
 | --- | --- |
 | 4 | 17 |
-| 5 | 21 |
+| 5 | 20 |
 | 6 | 22 |
 | 7 | 17 |
 | 8 | 8 |
@@ -56,13 +56,12 @@ Generated with `python3 scripts/todo_register.py`; verified with `python3 script
 | T5.4:Q4 | thesis/chapters/sections/ch5-platform.tex:40 | DATA | 30 cells marked TBD in table tab:snc4-rank-layouts (lines 40-57) | Q4 | SNC4 engine branch unmerged | S:docs/research/snc4-design.md sections 4.3 and 5, deviation 2 |
 | TODO-5-1 | thesis/chapters/sections/ch5-protocol.tex:27 | DECIDE | Block set of F5.1: Gate 1 fixes Q1 and Q4; Q3 (a Flat + Quadrant node after maintenance) open. | — | — | — |
 | F5.1 | thesis/chapters/sections/ch5-protocol.tex:31 | FIG | Missing: final block set (depends on Gate 1 answers Q1, Q3, Q4). Redraw of the old methodology figure. | Q1,Q3,Q4 | block set depends on Gate 1 answers | T:thesis/chapters/sections/07-thesis-methodology.tex:117-187 (unused file) |
-| TODO-5-2 | thesis/chapters/sections/ch5-protocol.tex:116 | DECIDE | author: confirm the win, lead, tie and loss rule; under it the grid cells of the K/V-spill step and the cases where the model fits are small losses (disjoint... | — | — | — |
-| TODO-5-3 | thesis/chapters/sections/ch5-protocol.tex:125 | DECIDE | Weight-spill gain of Chapter 7 reported as a lead (one node; Gate 1 Q12)? Second-node replication planned? | — | — | — |
-| TODO-5-4 | thesis/chapters/sections/ch5-protocol.tex:132 | CONSISTENCY | item 1: model uses the engine's 569.1 GB/s stream rate, Chapter 3 553 GB/s counted. | — | — | — |
+| TODO-5-2 | thesis/chapters/sections/ch5-protocol.tex:111 | DECIDE | author: confirm the win, lead, tie and loss rule; under it the K/V-spill grid cells and the fit cases are small losses (disjoint ranges), and the weight-spil... | — | — | — |
+| TODO-5-3 | thesis/chapters/sections/ch5-protocol.tex:119 | CONSISTENCY | item 1: model uses the engine's 569.1 GB/s stream rate, Chapter 3 553 GB/s counted. | — | — | — |
 | TODO-5-1 | thesis/chapters/sections/ch5-questions.tex:40 | CONSISTENCY | item 18 | — | — | — |
 | TODO-5-2 | thesis/chapters/sections/ch5-questions.tex:60 | CONSISTENCY | item 14 | — | — | — |
-| TODO-5-3 | thesis/chapters/sections/ch5-questions.tex:114 | CONSISTENCY | items 11 and 31: one Flat node in Chapter 3, two here. | — | — | — |
-| TODO-5-4 | thesis/chapters/sections/ch5-questions.tex:123 | SNC4 | S1--S4 not run: write the clustering contrast after S1; SMT unknown on SNC4 (inactive on Quadrant); ref sec:clustering-modes. | — | — | — |
+| TODO-5-3 | thesis/chapters/sections/ch5-questions.tex:108 | CONSISTENCY | items 11 and 31: one Flat node in Chapter 3, two here. | — | — | — |
+| TODO-5-4 | thesis/chapters/sections/ch5-questions.tex:117 | SNC4 | S1--S4 not run: write the clustering contrast after S1; SMT unknown on SNC4 (inactive on Quadrant); ref sec:clustering-modes. | — | — | — |
 | TODO-5-1 | thesis/chapters/sections/ch5-workloads.tex:8 | DECIDE | Prompts and contexts, TTFT and decode definitions, bytes per token, achieved bandwidth, energy. Waits for the baseline metric set (Q8). | — | — | — |
 | TODO-6-1 | thesis/chapters/05-tiers-and-modes.tex:10 | RUN | draft status: the cross-engine rows of tab:cross-engine-8b are interim and await the baseline campaign; the socket-scaling and efficiency sections (sec:tiers... | — | — | — |
 | TODO-6-1 | thesis/chapters/sections/ch6-70b.tex:29 | CONSISTENCY | items 13 and 14 (this paragraph): the engine's weights arena (36.9 GB per socket) and its FP32 K/V with a BF16 copy against the Q8_0 footprint and the BF16 K... | — | — | — |

@@ -75,21 +75,15 @@ the engine serves one request at a time, concurrency is examined with the baseli
       unmerged & SNC4 in S1--S4 only, domain unit with socket as control \\[3pt]
 
     \tabrowsep
-    % E:docs/architecture.md@d4c7071 section 1; E:docs/research/batched-decode-design.md@6be6533 section 1
-    \tabstripeRow
-    Concurrency & One request; concurrent requests & Engine single-stream; batched decode not
-      implemented & Baselines only \\[3pt]
-
-    \tabrowsep
     % E:docs/configuration.md@b227bf5 (--warm-context, LLAMA_SYNTHETIC_KV); plan v2 section 6.2
-    % Model limit: last 70B cell warm 130816 (allocated 131072), E:docs/results/hybrid-memory.md@5ddb243 section 2
-    \tabplainRow
-    Context & d4096 to the model limit & \texttt{-{}-warm-context}; synthetic K/V fill & Quadrant:
-      8B to d32768, 70B to the model limit; SNC4: d4096, d32768 \\[3pt]
+    % Last 70B cell fills 130816 positions (allocated 131072): E:scripts/hybrid-campaign.sbatch@e6359cb:73; E:docs/results/hybrid-memory.md@5ddb243 section 2 (DECISIONS D34)
+    \tabstripeRow
+    Context & d4096 to d130816 & \texttt{-{}-warm-context}; synthetic K/V fill & Quadrant: 8B to
+      d32768, 70B to d130816; SNC4: d4096, d32768 \\[3pt]
 
     \tabrowsep
     % E:docs/results/xengine-8b.md@6be6533 (job 5892196); E:docs/results/hybrid-memory.md@5ddb243 section 8
-    \tabstripeRow
+    \tabplainRow
     Memory mode & Flat, Cache & Cache: cross-engine rows only & Flat; Cache as existing
       comparison \\[3pt]
     \tabbottomrule
@@ -125,8 +119,8 @@ as SNC4 since 4 December 2026 but no job has used, with the engine's SNC4 suppor
 
 This thesis uses four evidence levels: published, measured (a named job), derived (arithmetic on
 stated inputs) and, added here, modelled (a model's output, \secref{sec:hybrid-policy}).
-A measured value from an engine tree whose defaults have since changed is \emph{interim} and
-carries a dagger; the Quadrant cross-engine rows are interim, as they predate the default GEMV
-stagger (\tabref{tab:feature-status}).
-A decode cell written dN runs after N positions are filled untimed (\texttt{-{}-warm-context}); tN
-is the TTFT of an N-token prompt.
+\emph{Interim} values (dagger; the cross-engine rows) predate a current default
+(\tabref{tab:feature-status}).
+A cell dN decodes after N untimed positions (\texttt{-{}-warm-context}), tN times an N-token prompt;
+the longest cell, d130816, allocates the model's limit of 131072 positions.
+% src: E:scripts/hybrid-campaign.sbatch@e6359cb (line 73: nominal 131072 warms 130816; ctx_for = warm + 256 capped at the limit), job -, derived, tree -

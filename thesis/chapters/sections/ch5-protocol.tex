@@ -36,8 +36,8 @@ The cross-engine campaign ran each cell as 3 sequential runs with different coun
 
 % T5.3. Salvage of 07-thesis-methodology.tex:365-421, updated with plan v2 sections 5 and 9.
 % Columns kept from the skeleton; the effect of each threat is the second clause of its first
-% cell. Rows on run-to-run noise, node differences and clustering mode dropped: the prose of
-% sections 5.1 and 5.5 states them.
+% cell. Rows on run-to-run noise, node differences, clustering mode, mixed engine trees and cold
+% start dropped: the prose of sections 5.1, 5.4 and 5.5 states them.
 \begin{table}[htbp]
   \centering
   \footnotesize
@@ -58,18 +58,6 @@ The cross-engine campaign ran each cell as 3 sequential runs with different coun
     Package power cap: the clock, not the tier, may set the rate & RAPL power and cycles per
       decode window; the cause stays an interpretation & \secref{sec:hybrid-bandwidth},
       \secref{sec:tiers-efficiency} \\[3pt]
-
-    \tabrowsep
-    % plan v2 section 4 (F4.1, T6.1); DECISIONS.md D19 Q8
-    \tabstripeRow
-    Mixed engine trees: an engine change mixes with the factor & Comparisons within one tree;
-      older trees interim & \chapref{chap:engine-design}, \secref{sec:tiers-decode} \\[3pt]
-
-    \tabrowsep
-    % E:docs/results/hybrid-memory.md@5ddb243 section 3
-    \tabplainRow
-    Cold start: first use and the stall raise TTFT & Prewarmed and cold TTFT reported apart &
-      \secref{sec:ctx-ttft} \\[3pt]
 
     \tabrowsep
     % E:docs/results/xengine-8b.md@6be6533 (pins); B:docs/methodology.md@8564696 (vLLM version)
@@ -113,8 +101,6 @@ second node; a better median with disjoint ranges on one node or with fewer repe
 \emph{loss}.
 A lead and a loss measured on one node are equally provisional, and a loss is always reported
 with its size.
-\phtodo[DECIDE]{author: confirm the win, lead, tie and loss rule; under it the grid cells of the
-  K/V-spill step and the cases where the model fits are small losses (disjoint ranges), not ties}
 The hybrid-memory campaign used two Flat nodes, one per job, and repeated no comparison on the
 % E:docs/campaign/hybrid-memory/LEDGER.md@5ddb243 (P4 C1/C2/C7, C3/C4 and c4g, C6b, TTFT entries: node of every job)
 other node, so the one-socket weight-spill gain (\secref{sec:hybrid-weight-spill}), with disjoint
@@ -122,12 +108,13 @@ ranges over 5 repetitions in one job, is a lead, as is any gain of the SNC4 bloc
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 5), job 5962626, measured, tree c26a7b9
 repetitions.
 % src: DECISIONS.md D19 Q12 (S-blocks with 3 repetitions), job -, derived, tree -
-\phtodo[DECIDE]{Weight-spill gain of Chapter 7 reported as a lead (one node; Gate 1 Q12)?
-  Second-node replication planned?}
+\phtodo[DECIDE]{author: confirm the win, lead, tie and loss rule; under it the K/V-spill grid
+  cells and the fit cases are small losses (disjoint ranges), and the weight-spill gain is a lead
+  until a second-node replication exists}
 
-Every engine decode cell is also set against its modelled ceiling (\secref{sec:hybrid-policy});
-when one lies further than 30\,\% from it, the runs halt until the model or the placement is
+Every engine decode cell is also set against the model's calibrated prediction
+(\secref{sec:hybrid-policy}); under the \emph{stop rule}, a decode cell more than 30\,\% from its
 % src: E:docs/plans/hbm-capacity-study.md@2c91b0c (section 6, stop rule); E:docs/results/hybrid-memory.md@5ddb243 section 7, job -, derived, tree -
-corrected (the \emph{stop rule}).
+prediction halts the runs until the model or the placement is corrected.
 \phtodo[CONSISTENCY]{item 1: model uses the engine's 569.1 GB/s stream rate, Chapter 3
   553 GB/s counted.}
