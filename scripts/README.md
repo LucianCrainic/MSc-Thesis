@@ -8,4 +8,6 @@ All scripts use only the Python 3 standard library (3.10 or later), take `--root
 
 `check_figure_data.py` compares each figure CSV under `data/thesis/` with the inline data of the pgfplots file that names it in a `% data: data/thesis/<chapter>/<name>.csv` comment (inline forms: `table {...}`, `\pgfplotstableread{...}` and `coordinates {...}`). Run `python3 scripts/check_figure_data.py`. It also requires the `source:`, `commit:` and `kind:` provenance fields in the CSV header.
 
+`page_budget.py` prints the pages of each chapter beside the budget of plan v2 and fails when the body (Chapters 1-9) exceeds 78 pages, Chapters 4-9 exceed 48 or the appendices exceed 8. It reads the table-of-contents file of a finished build, which Tectonic keeps only with `--keep-intermediates`: `cd thesis && tectonic --keep-logs --keep-intermediates --reruns 2 --outdir <dir> thesis.tex`, then `python3 scripts/page_budget.py --toc <dir>/thesis.toc`. It takes no `--root`.
+
 Tests: `python3 -m unittest discover -s scripts/tests`.
