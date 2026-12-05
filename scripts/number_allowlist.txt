@@ -25,7 +25,7 @@ llama2\.c
 x86-64
 # Experiment cell names (context length d, prompt length t, weights w, KV kv, cores c).
 (c|w|kv)\d+
-d(4096|8192|32768|65536|98304|131072)
+d(4096|8192|32768|65536|98304|130816|131072)
 t(2048|4096|8192)
 # Abbreviated commit hashes written as \texttt{3865c21}.
 (?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{7,40}
