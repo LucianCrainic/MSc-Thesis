@@ -11,3 +11,4 @@ value,unit,file,source,job,kind,tree,note
 65536,positions,thesis/chapters/sections/ch4-placement-planner.tex,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,"experiment design: warm context of the C3/C4 cells (section 4.2); allocated context is warm + 256 (Validation record 2)"
 98304,positions,thesis/chapters/sections/ch4-placement-planner.tex,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,"experiment design: warm context of the C4 cells (section 4.2)"
 131072,positions,thesis/chapters/sections/ch4-placement-planner.tex,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,"experiment design: warm context of the C4 cells (section 4.2); allocated 131072 at the model limit"
+2048,tokens,thesis/chapters/sections/ch4-prefill.tex,E:docs/results/numa-tp-prefill.md@6be6533,5845031,derived,-,experiment design: prompt length of the prefill ladder (placeholder caption of F4.2)

@@ -36,3 +36,5 @@ P[0-9]
 C[0-9]b?
 S[1-4]
 c4g
+# names of the feed-forward weight matrices
+W[1-3]

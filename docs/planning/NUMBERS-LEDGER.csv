@@ -11,3 +11,10 @@ value,unit,file:line,source,job,kind,tree,note
 65536,positions,thesis/chapters/sections/ch4-placement-planner.tex:71,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,experiment design: warm context of the C3/C4 cells (section 4.2); allocated context is warm + 256 (Validation record 2)
 98304,positions,thesis/chapters/sections/ch4-placement-planner.tex:71,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,experiment design: warm context of the C4 cells (section 4.2)
 131072,positions,thesis/chapters/sections/ch4-placement-planner.tex:71,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,experiment design: warm context of the C4 cells (section 4.2); allocated 131072 at the model limit
+2048,tokens,thesis/chapters/sections/ch4-prefill.tex:15,E:docs/results/numa-tp-prefill.md@6be6533,5845031,derived,-,experiment design: prompt length of the prefill ladder (placeholder caption of F4.2)
+256,tokens per prefill micro-batch,thesis/chapters/sections/ch8-ttft.tex:16,E:docs/results/ttft-70b-diagnosis.md@5ddb243,5935864,derived,-,experiment design: micro-batch size of the cross-engine rows (placeholder caption of F8.1)
+1024,tokens per prefill micro-batch,thesis/chapters/sections/ch8-ttft.tex:16,E:docs/results/ttft-70b-diagnosis.md@5ddb243,5935864,derived,-,experiment design: engine default micro-batch size (placeholder caption of F8.1)
+1,concurrent requests,thesis/chapters/sections/ch8-concurrency.tex:31,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: row label of T8.1 (batch size N of the model)
+2,concurrent requests,thesis/chapters/sections/ch8-concurrency.tex:35,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: row label of T8.1
+4,concurrent requests,thesis/chapters/sections/ch8-concurrency.tex:39,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: row label of T8.1
+8,concurrent requests,thesis/chapters/sections/ch8-concurrency.tex:43,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: row label of T8.1
