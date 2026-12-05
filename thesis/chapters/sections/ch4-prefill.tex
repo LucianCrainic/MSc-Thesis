@@ -1,0 +1,19 @@
+\section{Prefill: batched GEMM and AMX}
+\label{sec:eng-prefill}
+
+% STATE: SKELETON
+% Evidence: E:src/kernels/gemm.c; E:docs/results/numa-tp-prefill.md (jobs 5845031, 5845032),
+%   prefill-gap.md (job 5892439), gs64-gemm.md (job 5910223).
+% Blockers: F4.2 on mixed trees (3 trees, 2 nodes); perf/prefill-amx unmerged.
+
+\phtodo[RUN]{%
+  Precision ladder from per-token to AMX-INT8, tiled attention and the prefill-gap fixes. Needs
+  block K for F4.2 on one tree; the perf/prefill-amx branch is unmerged.}
+
+% ph: id=F4.2; block=K; blocker=mixed trees (3 trees, 2 nodes) and unrun one-tree ablation; source=E:docs/results/numa-tp-prefill.md, prefill-gap.md, gs64-gemm.md (jobs 5845031, 5845032, 5892439, 5910223)
+\phfigure{fig:prefill-ladder}{5.0cm}%
+  {Time to first token for a 2048-token prompt on one and two sockets at each prefill rung: per
+   token, AVX-512 GEMM, AMX-BF16 and AMX-INT8, with the prefill-gap fixes and the gs64 tile
+   order.}%
+  {Missing: one-tree ablation (block K). Today three trees on two nodes: numa-tp-prefill,
+   prefill-gap and gs64-gemm tables.}

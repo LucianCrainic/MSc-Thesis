@@ -1,0 +1,17 @@
+\section{Decode against context length}
+\label{sec:ctx-decode-context}
+
+% STATE: SKELETON
+% Evidence: E:docs/results/hybrid-memory.md sections 2 and 4.2 (jobs 5950121, 5962577);
+%   E:docs/results/tensor-parallel.md (tree b09ecc9).
+% Written when unblocked: 70B context trend, referring to \figref{fig:decode-70b-context}.
+% Blockers: 8B panel on an older tree.
+
+\phtodo[DATA]{%
+  Decode against context length: the 70B trend is F6.3 and is referenced; the 8B panel exists only
+  on an older tree.}
+
+% ph: id=F8.2; block=I,author; blocker=older tree; source=E:docs/results/tensor-parallel.md (job b09ecc9 tree), E:docs/results/hybrid-memory.md section 1 (job 5950120)
+\phfigure{fig:decode-8b-context}{4.8cm}%
+  {Decode throughput of 8B W8A8 against context length on one and two sockets.}%
+  {Missing: current-tree data. Existing 8B data are on an older tree; the 70B panel is F6.3.}

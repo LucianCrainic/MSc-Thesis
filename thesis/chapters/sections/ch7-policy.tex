@@ -1,0 +1,102 @@
+\section{A placement policy}
+\label{sec:hybrid-policy}
+
+% STATE: MIXED — prose by the chapter writer.
+% Evidence: E:docs/results/hybrid-memory.md sections 4.3, 6 and 7; E:tools/hybrid_limits.py.
+% Written by the chapter writer: Quadrant policy and model agreement.
+% Open: ceiling-ratio ranges and the lower bound of the fits case differ between plan v1 and the
+% result document (consistency item 29).
+
+\phtodo[SNC4]{%
+  Policy under SNC4 and the Cache comparator: waits for the outcome of S3 and S4 and for G.}
+
+% ph: id=F7.5; block=author; blocker=modelled figure, promotion by the author; source=E:tools/hybrid_limits.py plan_layers, E:docs/results/hybrid-memory.md section 4.3
+\phfigure{fig:capacity-map}{5.0cm}%
+  {Memory per socket against context length for 70B: weights, K, V, BF16 copy and packed copy,
+   with the HBM budget as a line.}%
+  {Modelled output of the planner's layer-plan function; the author may promote it. Needs
+   transcription of the planner output (Q9).}
+
+% ph: id=T7.1; block=none; blocker=writer-owned table; source=E:docs/results/hybrid-memory.md ratio columns and section 7
+% filled by the chapter writer; measured and modelled values keep their labels
+\begin{table}[htbp]
+  \centering
+  \small
+  \tabsetup
+  \begin{tabularx}{\linewidth}{P{4.6cm}YYYY}
+    \headrow
+    \headcell{Cell} & \headcell{Measured (tok/s)} & \headcell{Modelled ceiling (tok/s)} &
+      \headcell{Ratio} & \headcell{Job} \\[3pt]
+    \tabheadrule
+    \tabstripeRow
+    8B 1S, d4096, best row split & \tbd[writer] & \tbd[writer] & \tbd[writer] &
+      \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    8B 2S, d4096, best row split & \tbd[writer] & \tbd[writer] & \tbd[writer] &
+      \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    70B 2S, d4096, best row split & \tbd[writer] & \tbd[writer] & \tbd[writer] &
+      \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    70B 2S, d32768, best row split & \tbd[writer] & \tbd[writer] & \tbd[writer] &
+      \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    70B 1S, d4096, rows-kvmatch c14 & \tbd[writer] & \tbd[writer] & \tbd[writer] &
+      \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    70B 1S, d4096, rows-auto c20 & \tbd[writer] & \tbd[writer] & \tbd[writer] &
+      \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    70B 1S, d32768, rows-kvmatch c14 & \tbd[writer] & \tbd[writer] & \tbd[writer] &
+      \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    70B 1S, d32768, rows-auto c20 & \tbd[writer] & \tbd[writer] & \tbd[writer] &
+      \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    70B 2S, d65536, serial-w80 & \tbd[writer] & \tbd[writer] & \tbd[writer] & \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    70B 2S, d65536, rows-auto c20 & \tbd[writer] & \tbd[writer] & \tbd[writer] &
+      \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    70B 2S, d98304, rows-auto c20 & \tbd[writer] & \tbd[writer] & \tbd[writer] &
+      \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    70B 2S, d98304, rows-kvmatch c20 & \tbd[writer] & \tbd[writer] & \tbd[writer] &
+      \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    70B 2S, d131072, serial-w80 & \tbd[writer] & \tbd[writer] & \tbd[writer] &
+      \tbd[writer] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    70B 2S, d131072, rows-kvmatch c20 & \tbd[writer] & \tbd[writer] & \tbd[writer] &
+      \tbd[writer] \\[3pt]
+    \tabbottomrule
+  \end{tabularx}
+  \caption{Measured and modelled decode throughput per cell, with their ratio and the source job.}
+  \label{tab:measured-vs-modelled}
+\end{table}

@@ -1,0 +1,68 @@
+\section{Decode: HBM, DDR and Cache for 8B}
+\label{sec:tiers-decode}
+
+% STATE: SKELETON
+% Evidence: E:docs/results/xengine-8b.md:133-134 (jobs 5892201, 5892202, 5892196, tree 4432ede);
+%   C0 (job 5950120).
+% Chapter 3: \tabref{tab:flat-memory-references}, \figref{fig:flat-read-scaling}.
+% Blockers: Q8; pre-stagger tree; latest vLLM (V1). Table filled with interim values, no prose
+%   written on them.
+
+\phtodo[DATA]{%
+  Decode of 8B W8A8 by tier, engine and socket count. Quadrant rows come from the old xengine
+  tables as \interim values on a pre-stagger tree; the latest stock vLLM rerun (V1) and the data
+  set choice (Q8) are open.}
+
+% ph: id=F6.1; block=Q8,V1; blocker=data set choice (Q8), pre-stagger tree, latest stock vLLM rerun; source=E:docs/results/xengine-8b.md:133-134 (jobs 5892201, 5892202, 5892196), K:explore-q8 (uncommitted)
+\phfigure{fig:decode-by-tier}{5.4cm}%
+  {Decode throughput of 8B W8A8 by memory tier, engine and socket count. Tiers are Flat HBM,
+   Flat DDR and Cache; engines are \enginename{}, llama.cpp and vLLM.}%
+  {Missing: final data set (Q8) and latest stock vLLM (V1). xengine rows predate the stagger
+   default.}
+
+% ph: id=T6.1; block=Q8,V1; blocker=data set choice, pre-stagger tree, latest stock vLLM rerun; source=E:docs/results/xengine-8b.md:133-134 (jobs 5892201, 5892202, 5892196)
+% filled by the chapter writer with \interim values from the xengine tables (tree and versions in
+% the caption)
+\begin{table}[htbp]
+  \centering
+  \small
+  \tabsetup
+  \begin{tabularx}{\linewidth}{P{4.2cm}YYYYYY}
+    \headrow
+    \headcell{Engine and metric} & \headcell{HBM 1S} & \headcell{DDR 1S} & \headcell{Cache 1S} &
+      \headcell{HBM 2S} & \headcell{DDR 2S} & \headcell{Cache 2S} \\[3pt]
+    \tabheadrule
+    \tabstripeRow
+    \enginename{}, decode (tok/s) & \tbd[Q8] & \tbd[Q8] & \tbd[Q8] & \tbd[Q8] & \tbd[Q8] &
+      \tbd[Q8] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    llama.cpp, decode (tok/s) & \tbd[Q8] & \tbd[Q8] & \tbd[Q8] & \tbd[Q8] & \tbd[Q8] &
+      \tbd[Q8] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    vLLM stock, decode (tok/s) & \tbd[Q8] & \tbd[Q8] & \tbd[Q8] & \tbd[Q8] & \tbd[Q8] &
+      \tbd[Q8] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    vLLM patched, decode (diagnostic) & \tbd[Q8] & \tbd[Q8] & \tbd[Q8] & \tbd[Q8] & \tbd[Q8] &
+      \tbd[Q8] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    \enginename{}, TTFT at 2048 (s) & \tbd[Q8] & \tbd[Q8] & \tbd[Q8] & \tbd[Q8] & \tbd[Q8] &
+      \tbd[Q8] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    vLLM stock, TTFT at 2048 (s) & \tbd[Q8] & \tbd[Q8] & \tbd[Q8] & \tbd[Q8] & \tbd[Q8] &
+      \tbd[Q8] \\[3pt]
+    \tabbottomrule
+  \end{tabularx}
+  \caption[Cross-engine decode and TTFT, 8B]{Decode of 8B W8A8 and time to first token for the
+    three engines by memory tier and socket count.}
+  \label{tab:cross-engine-8b}
+\end{table}

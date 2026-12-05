@@ -1,0 +1,19 @@
+\section{Execution model and worker teams}
+\label{sec:eng-execution}
+
+% STATE: SKELETON
+% Evidence: E:src/system/workers.c; E:docs/architecture.md section 8; effects on older trees (F2,
+%   audit section 6).
+% Blockers: SNC4 branch rewrites workers.c (N teams, N-1 coordinators); ladder numbers on mixed
+%   trees.
+
+\phtodo[SNC4]{%
+  Worker teams, fan-out dispatch, join flags and the two-socket exchange. Waits for the SNC4
+  branch, which rewrites workers.c, and for the ladder numbers measured on mixed trees.}
+
+% ph: id=F4.4; block=Q4; blocker=exchange is redrawn if the N-rank form merges; source=E:docs/architecture.md sections 4.3 and 8
+\phfigure{fig:decode-step}{4.5cm}%
+  {Timeline of one decode step: team jobs per layer, the two reductions per layer and the
+   two-socket exchange with per-row flags.}%
+  {Diagram from architecture sections 4.3 and 8. Redrawn if the N-rank exchange of the SNC4
+   branch merges (Q4).}

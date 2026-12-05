@@ -50,6 +50,9 @@
 \usepackage{xurl}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[colorinlistoftodos,prependcaption,textsize=tiny]{todonotes}
+% Placeholder macros for measurements still to be run (\phtodo, \tbd,
+% \interim, \phfigure); set \phdraftfalse to make any leftover an error.
+\input{placeholders}
 
 % Commands and Settings
 \newcommandx{\unsure}[2][1=]{\todo[linecolor=red,backgroundcolor=red!25,bordercolor=red,#1]{#2}}
@@ -60,6 +63,9 @@
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+% Plot styles shared by the measurement chapters, and the engine name.
+\input{figure-styles}
+\newcommand{\enginename}{TinyLlama.c}
 \graphicspath{{figures/}}
 
 \definecolor{accent}{RGB}{128,0,32}
@@ -211,6 +217,12 @@
 \input{chapters/00-introduction}
 \input{chapters/01-theoretical-background}
 \input{chapters/02-experimental-platform}
+\input{chapters/03-engine-design}
+\input{chapters/04-experimental-method}
+\input{chapters/05-tiers-and-modes}
+\input{chapters/06-hybrid-placement}
+\input{chapters/07-prefill-context-concurrency}
+\input{chapters/08-conclusion}
 
 % ================== APPENDICES ==================
 \appendix

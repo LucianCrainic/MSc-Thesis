@@ -1,0 +1,24 @@
+\section{Efficiency against the hardware bound}
+\label{sec:tiers-efficiency}
+
+% STATE: MIXED — prose by the chapter writer.
+% Evidence: E:docs/research/hybrid-limits.md:149-150; E:docs/results/concurrent-tier-bandwidth.md
+%   sections 5.2 and 6.
+% Written by the chapter writer: power cap and GEMV ceiling.
+
+\phtodo[CONSISTENCY]{%
+  Reference read rate of the efficiency ratios: the Chapter 3 counted rate and the engine-harness
+  rate differ (item 1). F6.2 follows the data set of F6.1 (Q8).}
+
+% ph: id=F6.2; block=Q8; blocker=follows F6.1 and consistency item 1; source=E:docs/results/xengine-8b.md:214-215,228
+\phfigure{fig:achieved-bandwidth}{5.0cm}%
+  {Achieved read bandwidth per socket by configuration, with the ceilings of
+   \tabref{tab:flat-memory-references} as horizontal lines.}%
+  {Missing: follows the data set of F6.1 (Q8). Reference rate to be settled (consistency item
+   1).}
+
+% ph: id=F6.4; block=Q8; blocker=pre-stagger tree and Cache missing; source=E:docs/results/xengine-8b.md:400-401
+\phfigure{fig:energy-per-token}{4.8cm}%
+  {Energy per generated token by memory tier for 8B W8A8 on one and two sockets, from package
+   and DRAM energy counters.}%
+  {Missing: final data set (Q8). Cache mode has no energy counters.}

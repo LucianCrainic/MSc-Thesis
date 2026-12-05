@@ -1,0 +1,20 @@
+\section{Answers}
+\label{sec:concl-answers}
+
+% STATE: SKELETON
+% Outline (comments only), updated by plan v2:
+% - Tier: size of the decode gain of HBM over DDR, prefill nearly unaffected, share of the HBM
+%   gain that Cache mode keeps for 8B (values from the ledger of Chapter 6).
+% - Sockets: tensor parallelism is needed; NUMA-oblivious engines lose on HBM.
+% - Capacity and placement (plan v2 section 8): a win only for weight spill, largest at short
+%   context and shrinking with context; a tie or small loss when everything fits and when only
+%   K/V spills (no split won in the c4g grid); a loss for mismatched layouts. The old 'hybrid
+%   wins' narrative is restricted to weight spill at short context.
+% - Context: K/V traffic overtakes weight traffic for 70B at long context.
+% - Concurrency: baselines only (Q1); the engine decodes one stream.
+% - SNC4: open cell, whether per-tile reading changes the tie (S3) or the weight-spill gain (S4);
+%   stated as measured or as not run.
+
+\phtodo[DECIDE]{%
+  One paragraph per axis of the umbrella question, written from the final Chapter 6 to 8 results;
+  blocked by every open block of those chapters.}
