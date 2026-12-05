@@ -147,6 +147,166 @@ value,unit,file:line,source,job,kind,tree,note
 130816,retained positions of the long ddr cell (warm context),thesis/chapters/sections/ch6-70b.tex:81,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,section 2 table: c2 ddr warm 130816 (synthetic); allocated = warm + 256 = 131072
 131072,positions allocated for the long ddr cell (model limit),thesis/chapters/sections/ch6-70b.tex:79,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,Validation record section 2: --context-length warm + 256 (131072 at the limit)
 1.25,ratio planner layout (131072) over ddr (130816) decode,thesis/chapters/sections/ch6-70b.tex:83,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,3.420/2.739 = 1.249
+56,cores per socket (team size of the stream bench),thesis/chapters/sections/ch7-bandwidth.tex:24,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5916195 (inferred),derived,5968de4,"experiment design: E1 c_h + c_d = 56 (section 4); also 56 HBM cores, HBM not saturated at 56 (section 6 item 4)"
+569.1,"GB/s best timed HBM-only read, one socket (median)",thesis/chapters/sections/ch7-bandwidth.tex:26,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5916195 (inferred),measured,5968de4,section 1 item 1; section 3; consistency item 1 (Chapter 3: 553)
+554.2,GB/s min of the HBM-only reference,thesis/chapters/sections/ch7-bandwidth.tex:26,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5916195 (inferred),measured,5968de4,section 1 item 1
+571.2,GB/s max of the HBM-only reference,thesis/chapters/sections/ch7-bandwidth.tex:26,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5916195 (inferred),measured,5968de4,section 1 item 1
+1.2,% best split team (54+2) below the reference,thesis/chapters/sections/ch7-bandwidth.tex:35,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5916195 (inferred),measured,5968de4,section 1 item 1: 562.4 = 1.2% below 569.1
+4,HBM part of the shared-core byte ratio 4:1,thesis/chapters/sections/ch7-bandwidth.tex:37,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5916195 (inferred),derived,5968de4,section 4 E2 best ratio 4:1 (561.2)
+1,DDR part of the shared-core ratio 4:1; lower end of the 1-3% interleave excess,thesis/chapters/sections/ch7-bandwidth.tex:37,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5916195 (inferred); 5923181; 5924011,derived,5968de4,"section 4 E2; section 1 item 1 ""about +1 to +3%"""
+1.4,% best shared-core point below the reference; lower end of the E5 GEMV gain; lower end of 1.4-1.7 GHz core clock,thesis/chapters/sections/ch7-bandwidth.tex:39,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5916195 (inferred); 5923181; 5924010; 5924011,measured,5968de4; fb50e13; 6c24146,section 1 item 1 (E2 1.4% below; E5 +1.4%); section 6 item 2 (1.4-1.7 GHz)
+3,% upper end of the interleave excess; % run-to-run spread of the reference; lower end of 3-5% loss with 12 or 16 DDR workers,thesis/chapters/sections/ch7-bandwidth.tex:41,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5923181; 5924011; 5924010,measured,fb50e13; 6c24146,"section 1 item 1; section 9 (spread 3%); section 5.2 (-4.9%, -2.8%: ""lose 3-5%"")"
+0.006,one-sided permutation p-value (smallest of the interleave excesses),thesis/chapters/sections/ch7-bandwidth.tex:44,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5923181; 5924011,measured,fb50e13; 6c24146,section 1 item 1 (E3 4 KiB 4:1; E4 node B)
+0.029,one-sided permutation p-value (largest of the interleave excesses),thesis/chapters/sections/ch7-bandwidth.tex:44,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5923181,measured,fb50e13,section 1 item 1 (E3 8:1 node A; E4 node A)
+3.9,% upper end of the E5 row-split gain (node B),thesis/chapters/sections/ch7-bandwidth.tex:60,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5924011,measured,6c24146,section 1 item 2; section 5.2
+14,DDR workers of the best E5 split,thesis/chapters/sections/ch7-bandwidth.tex:62,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5924010; 5924011,measured,6c24146,"section 5.2: r = 0.20, 14 DDR workers best in all three runs"
+0.2,DDR row fraction of the best E5 split,thesis/chapters/sections/ch7-bandwidth.tex:62,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5924010; 5924011,measured,6c24146,section 5.2
+12,DDR workers of a losing E5 split (-4.9%),thesis/chapters/sections/ch7-bandwidth.tex:64,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5924010,measured,6c24146,section 5.2 run 2
+16,DDR workers of a losing E5 split (-2.8%); DDR cores alone at 12.7 GB/s per core,thesis/chapters/sections/ch7-bandwidth.tex:64,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5924010; 5916195 (inferred),measured,6c24146; 5968de4,section 5.2 run 2; section 6 item 5
+5,% upper end of the loss with 12 or 16 DDR workers,thesis/chapters/sections/ch7-bandwidth.tex:64,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5924010,measured,6c24146,"section 1 item 2: ""12 or 16 DDR workers lose 3-5%"""
+348,W package power of the active socket (lower end),thesis/chapters/sections/ch7-bandwidth.tex:71,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5916195 (inferred),measured,5968de4,section 6 item 1: 348-355 W
+355,W package power of the active socket (upper end),thesis/chapters/sections/ch7-bandwidth.tex:71,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5916195 (inferred),measured,5968de4,section 6 item 1
+350,W design power (TDP) of the part,thesis/chapters/sections/ch7-bandwidth.tex:73,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,-,derived,-,section 6 item 1: the part's TDP is 350 W; consistency item 9
+2.28,"GHz average core clock, DDR-only windows",thesis/chapters/sections/ch7-bandwidth.tex:77,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5916195 (inferred),measured,5968de4,section 1 item 3; section 6 item 2; section 4 E1 table
+1.7,GHz upper end of the core clock when cores read HBM,thesis/chapters/sections/ch7-bandwidth.tex:79,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5916195 (inferred),measured,5968de4,section 1 item 3: 1.4-1.7 GHz
+48,HBM cores of the 48+8 split,thesis/chapters/sections/ch7-bandwidth.tex:81,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5916195 (inferred),derived,5968de4,section 6 item 5
+8,DDR cores of the 48+8 split,thesis/chapters/sections/ch7-bandwidth.tex:81,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5916195 (inferred),derived,5968de4,section 6 item 5
+9.4,GB/s per DDR core at 48+8,thesis/chapters/sections/ch7-bandwidth.tex:83,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5916195 (inferred),derived,5968de4,section 6 item 5: 75.5 GB/s / 8
+10.0,GB/s per HBM core at 48+8,thesis/chapters/sections/ch7-bandwidth.tex:83,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5916195 (inferred),derived,5968de4,section 6 item 5: 479.3 GB/s / 48
+12.7,"GB/s per core, 16 DDR cores alone",thesis/chapters/sections/ch7-bandwidth.tex:83,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5916195 (inferred),derived,5968de4,section 3; section 6 item 5
+10.2,"GB/s per core, 56 HBM cores alone",thesis/chapters/sections/ch7-bandwidth.tex:85,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5916195 (inferred),derived,5968de4,section 3; section 6 item 5
+28,cores at which DDR saturates (about),thesis/chapters/sections/ch7-bandwidth.tex:85,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5916195 (inferred),measured,5968de4,section 3; section 1 item 3 (266 GB/s at 28 cores)
+7,repetitions per cell of the raw study,thesis/chapters/sections/ch7-bandwidth.tex:117,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5916195 (inferred),derived,5968de4,experiment design: header and section 1
+200,GB/s minimum of the y axis of F7.1,thesis/chapters/sections/ch7-bandwidth.tex:122,data/thesis/ch7/concurrent-raw-bandwidth.csv,-,derived,-,thesis/figures/hybrid/concurrent-raw-bandwidth.tex ymin=200
+32,layers of the 8B model; layers in HBM on the ladder,thesis/chapters/sections/ch7-serial.tex:13,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,experiment design: section 1 cells hyb-32 (32/32 = all layers)
+24,layers in HBM (hyb-24),thesis/chapters/sections/ch7-serial.tex:15,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,experiment design: section 1 cells
+16,layers in HBM (hyb-16),thesis/chapters/sections/ch7-serial.tex:15,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,experiment design: section 1 cells
+8,layers in HBM (hyb-8),thesis/chapters/sections/ch7-serial.tex:15,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,experiment design: section 1 cells
+0,layers in HBM (hyb-0),thesis/chapters/sections/ch7-serial.tex:15,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,experiment design: section 1 cells
+3,repetitions per cell (C0); lower end of 3-9% below ceiling,thesis/chapters/sections/ch7-serial.tex:15,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,section 1 (n = 3); section 1.4 Reading (2S 4096 cells 3 to 9% below their ceiling)
+0.5,"percentage points, measured DDR share against modelled byte fraction",thesis/chapters/sections/ch7-serial.tex:20,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,section 1.4 Reading
+44.04,"tok/s hyb-32, 8B 1S d4096 (median, rounded)",thesis/chapters/sections/ch7-serial.tex:22,E:docs/results/hybrid-memory.md@5ddb243,5950120,measured,5bdaa80,section 1.4 Reading (44.036 in section 1.1); range 43.928-44.178 overlaps hbm-only
+44.13,"tok/s hbm-only, 8B 1S d4096 (median, rounded)",thesis/chapters/sections/ch7-serial.tex:22,E:docs/results/hybrid-memory.md@5ddb243,5950120,measured,5bdaa80,section 1.4 Reading (44.128 in section 1.1); range 43.973-44.144
+0.8,% serial cell faster than the byte-additive interpolation (lower end),thesis/chapters/sections/ch7-serial.tex:29,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,section 1.4 Reading; table min 1.008
+7.2,% serial cell faster than the byte-additive interpolation (upper end),thesis/chapters/sections/ch7-serial.tex:29,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,section 1.4 Reading; table max 1.072
+23,"% DDR share, lower end of the ladder",thesis/chapters/sections/ch7-serial.tex:29,E:docs/results/hybrid-memory.md@5ddb243,5950120,measured,5bdaa80,section 1.4 Reading: from 23% to 96%
+96,"% DDR share, upper end of the ladder",thesis/chapters/sections/ch7-serial.tex:29,E:docs/results/hybrid-memory.md@5ddb243,5950120,measured,5bdaa80,section 1.4 Reading
+0.91,"ratio measured / calibrated ceiling, serial cells (lower end)",thesis/chapters/sections/ch7-serial.tex:33,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,"section 1.4 Reading; ratio columns of 1.1, 1.2 (0.910, 2S d4096 hyb-32)"
+1.09,"ratio measured / calibrated ceiling, serial cells (upper end)",thesis/chapters/sections/ch7-serial.tex:33,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,section 1.4 Reading; 1.091 (1S d32768 hyb-32)
+9,"% upper end, 2S d4096 cells below their ceiling",thesis/chapters/sections/ch7-serial.tex:35,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,section 1.4 Reading: 3 to 9% below
+0.1,DDR fraction of a row-split cell,thesis/chapters/sections/ch7-fits.tex:17,E:docs/results/hybrid-memory.md@5ddb243,5950120; 5962577,derived,5bdaa80; 9496baf,experiment design: sections 1 and 4.1 cells
+0.2,DDR fraction of a row-split cell,thesis/chapters/sections/ch7-fits.tex:17,E:docs/results/hybrid-memory.md@5ddb243,5950120; 5962577,derived,5bdaa80; 9496baf,experiment design: sections 1 and 4.1 cells
+0.3,DDR fraction of a row-split cell (8B),thesis/chapters/sections/ch7-fits.tex:17,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,experiment design: section 1 cells
+14,DDR cores of a row-split cell; upper end of 8-14 DDR cores; DDR cores of kvm (caption),thesis/chapters/sections/ch7-fits.tex:17,E:docs/results/hybrid-memory.md@5ddb243,5950120; 5962577; 5962626,derived,5bdaa80; 9496baf; c26a7b9,"experiment design: sections 1, 4.1, 5 cells"
+8,DDR cores of the 70B f0.1 cell; lower end of 8-14,thesis/chapters/sections/ch7-fits.tex:20,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,experiment design: section 4.1 cells
+0.7,% best 8B split below hbm-only (lower end),thesis/chapters/sections/ch7-fits.tex:24,E:docs/results/hybrid-memory.md@5ddb243,5950120,measured,5bdaa80,section 0; section 1.1 d32768 rows-r0.2-c14 -0.7%
+3.5,% best 8B split below hbm-only (upper end),thesis/chapters/sections/ch7-fits.tex:24,E:docs/results/hybrid-memory.md@5ddb243,5950120,measured,5bdaa80,section 0; section 1.2 d4096 rows-r0.2-c14 -3.5%
+0.8,% best 70B 2S d32768 split below the all-HBM layout,thesis/chapters/sections/ch7-fits.tex:24,E:docs/results/hybrid-memory.md@5ddb243,5962577,measured,9496baf,"section 4.1 rows f 0.2, 14 DDR cores, -0.8%"
+9.7,% worst 8B split below hbm-only,thesis/chapters/sections/ch7-fits.tex:26,E:docs/results/hybrid-memory.md@5ddb243,5950120,measured,5bdaa80,section 0; section 1.1 d4096 rows-r0.1-c14 -9.7%
+3,repetitions per 8B cell,thesis/chapters/sections/ch7-fits.tex:29,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,experiment design: section 1 n = 3
+5,repetitions per 70B cell,thesis/chapters/sections/ch7-fits.tex:29,E:docs/results/hybrid-memory.md@5ddb243,5962577; 5962626; 5963869,derived,9496baf; c26a7b9; 71cef31,"experiment design: sections 4.1, 4.2, 4.4, 5 n = 5"
+56,cores per socket (threads),thesis/chapters/sections/ch7-fits.tex:37,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,Validation record section 2: LLAMA_THREADS=56; concurrent-tier-bandwidth.md section 6 item 4
+20,DDR cores of the auto cell (caption),thesis/chapters/sections/ch7-fits.tex:54,E:docs/results/hybrid-memory.md@5ddb243,5962626,derived,c26a7b9,experiment design: section 5 rows-auto-c20
+64,"weight layers in HBM, serial layout, 70B 1S; % of weight rows in DDR for auto at d32768",thesis/chapters/sections/ch7-weight-spill.tex:22,E:docs/results/hybrid-memory.md@5ddb243,5962626,derived,c26a7b9,"section 5 (64/9, 64/0); fraction 0.643"
+80,weight layers of the 70B model,thesis/chapters/sections/ch7-weight-spill.tex:22,E:docs/results/hybrid-memory.md@5ddb243,5962626,derived,c26a7b9,"section 5 (layers in HBM column, 80/80)"
+9,"K/V layers in HBM, serial layout, d4096",thesis/chapters/sections/ch7-weight-spill.tex:22,E:docs/results/hybrid-memory.md@5ddb243,5962626,derived,c26a7b9,section 5 (64/9)
+5,repetitions per cell (C6b); paired count 5 of 5,thesis/chapters/sections/ch7-weight-spill.tex:27,E:docs/results/hybrid-memory.md@5ddb243,5962626,derived,c26a7b9,section 5: 5 repetitions interleaved; 5 of 5 above serial
+14,DDR cores of kvmatch c14,thesis/chapters/sections/ch7-weight-spill.tex:30,E:docs/results/hybrid-memory.md@5ddb243,5962626,derived,c26a7b9,experiment design: section 5 cells
+20,DDR cores of kvmatch c20 and rows-auto-c20,thesis/chapters/sections/ch7-weight-spill.tex:30,E:docs/results/hybrid-memory.md@5ddb243,5962626,derived,c26a7b9,experiment design: section 5 cells
+0.8,"% synthetic against real fill, serial cell d32768",thesis/chapters/sections/ch7-weight-spill.tex:35,E:docs/results/hybrid-memory.md@5ddb243,5962578,measured,9496baf,section 5: 3.460 against 3.433
+10.4,"% kvmatch c14 over serial, d4096",thesis/chapters/sections/ch7-weight-spill.tex:39,E:docs/results/hybrid-memory.md@5ddb243,5962626,measured,c26a7b9,section 5; Validation record section 3 (+10.35% unrounded)
+5.483,"tok/s kvmatch c14, d4096 (median)",thesis/chapters/sections/ch7-weight-spill.tex:39,E:docs/results/hybrid-memory.md@5ddb243,5962626,measured,c26a7b9,section 5 [5.462-5.487]
+4.969,"tok/s serial, d4096 (median)",thesis/chapters/sections/ch7-weight-spill.tex:41,E:docs/results/hybrid-memory.md@5ddb243,5962626,measured,c26a7b9,section 5 [4.935-4.975]
+2.4,"% kvmatch c14 over serial, d32768",thesis/chapters/sections/ch7-weight-spill.tex:41,E:docs/results/hybrid-memory.md@5ddb243,5962626,measured,c26a7b9,section 5: 3.544 against 3.460 (synthetic)
+0.3,% drift anchor serial-b against serial (largest),thesis/chapters/sections/ch7-weight-spill.tex:43,E:docs/results/hybrid-memory.md@5ddb243,5962626,measured,c26a7b9,section 5: -0.3% and +0.1%
+2.5,"% kvmatch c20 over serial, d4096",thesis/chapters/sections/ch7-weight-spill.tex:47,E:docs/results/hybrid-memory.md@5ddb243,5962626,measured,c26a7b9,"section 5; d32768 -0.2% (2 of 5), ranges overlap"
+3.5,"% K/V share of the bytes per token, d4096",thesis/chapters/sections/ch7-weight-spill.tex:52,E:docs/results/hybrid-memory.md@5ddb243,5962626,derived,c26a7b9,section 5 Reading: 2.7 of 76.6 GB
+22,"% K/V share of the bytes per token, d32768",thesis/chapters/sections/ch7-weight-spill.tex:52,E:docs/results/hybrid-memory.md@5ddb243,5962626,derived,c26a7b9,section 5 Reading: 21.5 of 95.4 GB
+21,"ms per token GEMV phases shortened by the 14-core split, d4096",thesis/chapters/sections/ch7-weight-spill.tex:54,E:docs/results/hybrid-memory.md@5ddb243,5962626,derived,c26a7b9,"section 5 Reading: 173.1 to 152.2 ms (profile, one run per cell)"
+23,"ms per token GEMV phases shortened by the 14-core split, d32768",thesis/chapters/sections/ch7-weight-spill.tex:54,E:docs/results/hybrid-memory.md@5ddb243,5962626,derived,c26a7b9,section 5 Reading: 169.1 to 146.1 ms
+8.6,"% rows-auto-c20 over serial, d4096",thesis/chapters/sections/ch7-weight-spill.tex:58,E:docs/results/hybrid-memory.md@5ddb243,5962626,measured,c26a7b9,section 5
+20.0,"% rows-auto-c20 below serial, d32768",thesis/chapters/sections/ch7-weight-spill.tex:58,E:docs/results/hybrid-memory.md@5ddb243,5962626,measured,c26a7b9,section 5: 2.767 against 3.460; consistency item 25
+49,"% DDR share of the bytes, rows-auto-c20 d32768",thesis/chapters/sections/ch7-weight-spill.tex:62,E:docs/results/hybrid-memory.md@5ddb243,5962626,measured,c26a7b9,section 5 Reading (48.7% in table)
+38,"% DDR share of the bytes, serial d32768",thesis/chapters/sections/ch7-weight-spill.tex:62,E:docs/results/hybrid-memory.md@5ddb243,5962626,measured,c26a7b9,section 5 Reading (37.6% in table)
+11.1,% rows-auto-c20 over the P3 serial layout (older tree),thesis/chapters/sections/ch7-weight-spill.tex:69,E:docs/results/concurrent-tiers.md@5ddb243,5935860,measured,6b45f5c,Validation record section 4.4; interim; consistency item 26
+59,"weight layers in HBM, P3 serial layout (all K/V in HBM)",thesis/chapters/sections/ch7-weight-spill.tex:71,E:docs/results/concurrent-tiers.md@5ddb243,5935860,derived,6b45f5c,Validation record section 4.4
+2.6,"% serial-kv80 below serial, d4096",thesis/chapters/sections/ch7-weight-spill.tex:75,E:docs/results/hybrid-memory.md@5ddb243,5962626,measured,c26a7b9,section 5
+14.1,"% serial-kv80 below serial, d32768",thesis/chapters/sections/ch7-weight-spill.tex:75,E:docs/results/hybrid-memory.md@5ddb243,5962626,measured,c26a7b9,section 5
+56,K/V layers in HBM at d65536 (planner); cores per socket,thesis/chapters/sections/ch7-kv-spill.tex:17,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,"sections 4.2, 4.3; Validation record section 2 (LLAMA_THREADS=56)"
+37,K/V layers in HBM at d98304 (planner),thesis/chapters/sections/ch7-kv-spill.tex:17,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,"sections 4.2, 4.3"
+28,K/V layers in HBM at d131072 (planner),thesis/chapters/sections/ch7-kv-spill.tex:17,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,"sections 4.2, 4.3"
+80,K/V layers of the 70B model,thesis/chapters/sections/ch7-kv-spill.tex:17,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,section 4.2
+5,"repetitions per cell (C3/C4, grid)",thesis/chapters/sections/ch7-kv-spill.tex:23,E:docs/results/hybrid-memory.md@5ddb243,5962577; 5963869,derived,9496baf; 71cef31,"experiment design: sections 4.2, 4.4"
+20,DDR cores of rows-auto-c20 and rows-kvmatch-c20,thesis/chapters/sections/ch7-kv-spill.tex:26,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,experiment design: section 4.2 cells
+0.2,"% rows-auto-c20 below serial-w80, d65536",thesis/chapters/sections/ch7-kv-spill.tex:26,E:docs/results/hybrid-memory.md@5ddb243,5962577,measured,9496baf,"section 4.2: 5.284 [5.25-5.29] against 5.295 [5.29-5.30], overlapping"
+18.9,"% rows-auto-c20 below serial-w80, d98304",thesis/chapters/sections/ch7-kv-spill.tex:28,E:docs/results/hybrid-memory.md@5ddb243,5962577,measured,9496baf,section 4.2
+71,"% weight rows in DDR, rows-auto-c20 d98304",thesis/chapters/sections/ch7-kv-spill.tex:30,E:docs/results/hybrid-memory.md@5ddb243,5962577,measured,9496baf,section 4.2 Reading: fraction 0.711
+35.1,"% DDR share of the bytes, rows-kvmatch-c20 d98304",thesis/chapters/sections/ch7-kv-spill.tex:38,E:docs/results/hybrid-memory.md@5ddb243,5962577,measured,9496baf,section 4.2
+24.7,"% DDR share of the bytes, serial-w80 d98304",thesis/chapters/sections/ch7-kv-spill.tex:38,E:docs/results/hybrid-memory.md@5ddb243,5962577,measured,9496baf,section 4.2
+16,DDR cores of the grid split f0.28,thesis/chapters/sections/ch7-kv-spill.tex:48,E:docs/results/hybrid-memory.md@5ddb243,5963868; 5963869,derived,71cef31,experiment design: section 4.4
+0.28,DDR fraction of the grid split with 16 cores,thesis/chapters/sections/ch7-kv-spill.tex:50,E:docs/results/hybrid-memory.md@5ddb243,5963868; 5963869,derived,71cef31,experiment design: section 4.4
+8,DDR cores of the grid split f0.15,thesis/chapters/sections/ch7-kv-spill.tex:50,E:docs/results/hybrid-memory.md@5ddb243,5963868; 5963869,derived,71cef31,experiment design: section 4.4
+0.15,DDR fraction of the grid split with 8 cores,thesis/chapters/sections/ch7-kv-spill.tex:50,E:docs/results/hybrid-memory.md@5ddb243,5963868; 5963869,derived,71cef31,experiment design: section 4.4
+0.4,"% modelled gain, grid kvfit cells (lower end)",thesis/chapters/sections/ch7-kv-spill.tex:53,E:docs/results/hybrid-memory.md@5ddb243,5963868,modelled,71cef31,section 4.2.1 (tools/hybrid_limits.py at 2a683d1)
+1.7,"% modelled gain, grid kvfit cells (upper end)",thesis/chapters/sections/ch7-kv-spill.tex:53,E:docs/results/hybrid-memory.md@5ddb243,5963868,modelled,71cef31,section 4.2.1
+0.6,% grid kvfit cells below serial-w80 (best),thesis/chapters/sections/ch7-kv-spill.tex:55,E:docs/results/hybrid-memory.md@5ddb243,5963869,measured,71cef31,"section 4.4: -0.7, -0.6, -0.7, -1.0"
+1.0,% grid kvfit cells below serial-w80 (worst),thesis/chapters/sections/ch7-kv-spill.tex:55,E:docs/results/hybrid-memory.md@5ddb243,5963869,measured,71cef31,section 4.4
+0.856,"ratio measured / modelled, grid split cells (lowest)",thesis/chapters/sections/ch7-kv-spill.tex:60,E:docs/results/hybrid-memory.md@5ddb243,5963869,derived,71cef31,section 4.4
+0.872,"ratio measured / modelled, grid split cells (highest)",thesis/chapters/sections/ch7-kv-spill.tex:60,E:docs/results/hybrid-memory.md@5ddb243,5963869,derived,71cef31,section 4.4
+0.873,"ratio measured / modelled, serial-w80 d131072",thesis/chapters/sections/ch7-kv-spill.tex:60,E:docs/results/hybrid-memory.md@5ddb243,5963869,derived,71cef31,section 4.4
+0.878,"ratio measured / modelled, serial-w80 d98304",thesis/chapters/sections/ch7-kv-spill.tex:62,E:docs/results/hybrid-memory.md@5ddb243,5963869,derived,71cef31,section 4.4
+1.5,% model too optimistic for a split (about),thesis/chapters/sections/ch7-kv-spill.tex:62,E:docs/results/hybrid-memory.md@5ddb243,5963869,derived,71cef31,"sections 4.4, 6"
+0.91,"ratio measured / calibrated ceiling, 8B (lower end)",thesis/chapters/sections/ch7-policy.tex:25,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,section 7 stop rule
+1.15,"ratio measured / calibrated ceiling, 8B and 70B 1S (upper end)",thesis/chapters/sections/ch7-policy.tex:25,E:docs/results/hybrid-memory.md@5ddb243,5950120; 5962626,derived,5bdaa80; c26a7b9,section 7 stop rule
+0.86,"ratio measured / calibrated ceiling, 70B 2S (lower end)",thesis/chapters/sections/ch7-policy.tex:27,E:docs/results/hybrid-memory.md@5ddb243,5962577; 5963869,derived,9496baf; 71cef31,section 7 stop rule
+1.02,"ratio measured / calibrated ceiling, 70B 2S (upper end)",thesis/chapters/sections/ch7-policy.tex:27,E:docs/results/hybrid-memory.md@5ddb243,5962577; 5963869,derived,9496baf; 71cef31,section 7 stop rule
+0.97,"ratio measured / calibrated ceiling, 70B 1S (lower end)",thesis/chapters/sections/ch7-policy.tex:27,E:docs/results/hybrid-memory.md@5ddb243,5962626,derived,c26a7b9,section 7 stop rule
+42.727,tok/s 8B 1S d4096 rows-r0.2-c14 (T7.1),thesis/chapters/sections/ch7-policy.tex:66,E:docs/results/hybrid-memory.md@5ddb243,5950120,measured,5bdaa80,section 1.1
+39.82,"tok/s calibrated ceiling, same cell (T7.1)",thesis/chapters/sections/ch7-policy.tex:66,E:docs/results/hybrid-memory.md@5ddb243,5950120,modelled,5bdaa80,section 1.1
+1.073,"ratio measured / ceiling, same cell (T7.1)",thesis/chapters/sections/ch7-policy.tex:66,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,section 1.1
+5950120,Slurm job id (C0) (T7.1),thesis/chapters/sections/ch7-policy.tex:66,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,Validation record section 1
+72.163,tok/s 8B 2S d4096 rows-r0.2-c14 (T7.1),thesis/chapters/sections/ch7-policy.tex:71,E:docs/results/hybrid-memory.md@5ddb243,5950120,measured,5bdaa80,section 1.2
+76.37,"tok/s calibrated ceiling, same cell (T7.1)",thesis/chapters/sections/ch7-policy.tex:71,E:docs/results/hybrid-memory.md@5ddb243,5950120,modelled,5bdaa80,section 1.2
+0.945,"ratio measured / ceiling, same cell (T7.1)",thesis/chapters/sections/ch7-policy.tex:71,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,section 1.2
+80,weight and K/V layers in HBM (serial 80/80) (T7.1),thesis/chapters/sections/ch7-policy.tex:76,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,section 4.1
+7.199,tok/s 70B 2S d32768 serial 80/80 (T7.1),thesis/chapters/sections/ch7-policy.tex:76,E:docs/results/hybrid-memory.md@5ddb243,5962577,measured,9496baf,section 4.1
+8.10,"tok/s calibrated ceiling, same cell (T7.1)",thesis/chapters/sections/ch7-policy.tex:76,E:docs/results/hybrid-memory.md@5ddb243,5962577,modelled,9496baf,section 4.1
+0.889,"ratio measured / modelled, same cell (T7.1)",thesis/chapters/sections/ch7-policy.tex:76,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,section 4.1
+5962577,Slurm job id (C3/C4) (T7.1),thesis/chapters/sections/ch7-policy.tex:76,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,Validation record section 1
+7.140,"tok/s 70B 2S d32768 rows f 0.2, 14 DDR cores (T7.1)",thesis/chapters/sections/ch7-policy.tex:81,E:docs/results/hybrid-memory.md@5ddb243,5962577,measured,9496baf,section 4.1
+7.70,"tok/s calibrated ceiling, same cell (T7.1)",thesis/chapters/sections/ch7-policy.tex:81,E:docs/results/hybrid-memory.md@5ddb243,5962577,modelled,9496baf,section 4.1
+0.927,"ratio measured / modelled, same cell (T7.1)",thesis/chapters/sections/ch7-policy.tex:81,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,section 4.1
+5.483,tok/s 70B 1S d4096 rows-kvmatch-c14 (T7.1),thesis/chapters/sections/ch7-policy.tex:86,E:docs/results/hybrid-memory.md@5ddb243,5962626,measured,c26a7b9,section 5
+5.12,"tok/s calibrated ceiling, same cell (T7.1)",thesis/chapters/sections/ch7-policy.tex:86,E:docs/results/hybrid-memory.md@5ddb243,5962626,modelled,c26a7b9,section 5
+1.070,"ratio measured / ceiling, same cell (T7.1)",thesis/chapters/sections/ch7-policy.tex:86,E:docs/results/hybrid-memory.md@5ddb243,5962626,derived,c26a7b9,section 5
+5962626,Slurm job id (C6b) (T7.1),thesis/chapters/sections/ch7-policy.tex:86,E:docs/results/hybrid-memory.md@5ddb243,5962626,derived,c26a7b9,Validation record section 1
+5.395,tok/s 70B 1S d4096 rows-auto-c20 (T7.1),thesis/chapters/sections/ch7-policy.tex:91,E:docs/results/hybrid-memory.md@5ddb243,5962626,measured,c26a7b9,section 5
+4.75,"tok/s calibrated ceiling, same cell (T7.1)",thesis/chapters/sections/ch7-policy.tex:91,E:docs/results/hybrid-memory.md@5ddb243,5962626,modelled,c26a7b9,section 5
+1.137,"ratio measured / ceiling, same cell (T7.1)",thesis/chapters/sections/ch7-policy.tex:91,E:docs/results/hybrid-memory.md@5ddb243,5962626,derived,c26a7b9,section 5
+3.544,tok/s 70B 1S d32768 rows-kvmatch-c14 (synthetic) (T7.1),thesis/chapters/sections/ch7-policy.tex:96,E:docs/results/hybrid-memory.md@5ddb243,5962626,measured,c26a7b9,section 5
+3.64,"tok/s calibrated ceiling, same cell (T7.1)",thesis/chapters/sections/ch7-policy.tex:96,E:docs/results/hybrid-memory.md@5ddb243,5962626,modelled,c26a7b9,section 5
+0.974,"ratio measured / ceiling, same cell (T7.1)",thesis/chapters/sections/ch7-policy.tex:96,E:docs/results/hybrid-memory.md@5ddb243,5962626,derived,c26a7b9,section 5
+2.767,tok/s 70B 1S d32768 rows-auto-c20 (synthetic) (T7.1),thesis/chapters/sections/ch7-policy.tex:101,E:docs/results/hybrid-memory.md@5ddb243,5962626,measured,c26a7b9,section 5; consistency item 25 (plan v1: 2.769 from 5962578)
+2.41,"tok/s calibrated ceiling, same cell (T7.1)",thesis/chapters/sections/ch7-policy.tex:101,E:docs/results/hybrid-memory.md@5ddb243,5962626,modelled,c26a7b9,section 5
+1.148,"ratio measured / ceiling, same cell (T7.1)",thesis/chapters/sections/ch7-policy.tex:101,E:docs/results/hybrid-memory.md@5ddb243,5962626,derived,c26a7b9,section 5
+5.295,tok/s 70B 2S d65536 serial-w80 (synthetic) (T7.1),thesis/chapters/sections/ch7-policy.tex:106,E:docs/results/hybrid-memory.md@5ddb243,5962577,measured,9496baf,section 4.2
+6.05,"tok/s calibrated ceiling, same cell (T7.1)",thesis/chapters/sections/ch7-policy.tex:106,E:docs/results/hybrid-memory.md@5ddb243,5962577,modelled,9496baf,section 4.2
+0.876,"ratio measured / modelled, same cell (T7.1)",thesis/chapters/sections/ch7-policy.tex:106,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,section 4.2
+5.284,tok/s 70B 2S d65536 rows-auto-c20 (synthetic) (T7.1),thesis/chapters/sections/ch7-policy.tex:111,E:docs/results/hybrid-memory.md@5ddb243,5962577,measured,9496baf,section 4.2
+5.73,"tok/s calibrated ceiling, same cell (T7.1)",thesis/chapters/sections/ch7-policy.tex:111,E:docs/results/hybrid-memory.md@5ddb243,5962577,modelled,9496baf,section 4.2
+0.922,"ratio measured / modelled, same cell (T7.1)",thesis/chapters/sections/ch7-policy.tex:111,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,section 4.2
+3.395,tok/s 70B 2S d98304 rows-auto-c20 (synthetic) (T7.1),thesis/chapters/sections/ch7-policy.tex:116,E:docs/results/hybrid-memory.md@5ddb243,5962577,measured,9496baf,section 4.2
+3.33,"tok/s calibrated ceiling, same cell (T7.1)",thesis/chapters/sections/ch7-policy.tex:116,E:docs/results/hybrid-memory.md@5ddb243,5962577,modelled,9496baf,section 4.2
+1.021,"ratio measured / modelled, same cell (T7.1)",thesis/chapters/sections/ch7-policy.tex:116,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,section 4.2
+4.035,tok/s 70B 2S d98304 rows-kvmatch-c20 (synthetic) (T7.1),thesis/chapters/sections/ch7-policy.tex:121,E:docs/results/hybrid-memory.md@5ddb243,5962577,measured,9496baf,section 4.2
+4.31,"tok/s calibrated ceiling, same cell (T7.1)",thesis/chapters/sections/ch7-policy.tex:121,E:docs/results/hybrid-memory.md@5ddb243,5962577,modelled,9496baf,section 4.2
+0.937,"ratio measured / modelled, same cell (T7.1)",thesis/chapters/sections/ch7-policy.tex:121,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,section 4.2
+3.420,tok/s 70B 2S d131072 serial-w80 (synthetic) (T7.1),thesis/chapters/sections/ch7-policy.tex:126,E:docs/results/hybrid-memory.md@5ddb243,5962577,measured,9496baf,section 4.2
+3.93,"tok/s calibrated ceiling, same cell (T7.1)",thesis/chapters/sections/ch7-policy.tex:126,E:docs/results/hybrid-memory.md@5ddb243,5962577,modelled,9496baf,section 4.2
+0.870,"ratio measured / modelled, same cell (T7.1)",thesis/chapters/sections/ch7-policy.tex:126,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,section 4.2
+3.307,tok/s 70B 2S d131072 rows-kvmatch-c20 (synthetic) (T7.1),thesis/chapters/sections/ch7-policy.tex:131,E:docs/results/hybrid-memory.md@5ddb243,5962577,measured,9496baf,section 4.2
+3.62,"tok/s calibrated ceiling, same cell (T7.1)",thesis/chapters/sections/ch7-policy.tex:131,E:docs/results/hybrid-memory.md@5ddb243,5962577,modelled,9496baf,section 4.2
+0.915,"ratio measured / modelled, same cell (T7.1)",thesis/chapters/sections/ch7-policy.tex:131,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,section 4.2
 256,tokens per prefill micro-batch,thesis/chapters/sections/ch8-ttft.tex:16,E:docs/results/ttft-70b-diagnosis.md@5ddb243,5935864,derived,-,experiment design: micro-batch size of the cross-engine rows (placeholder caption of F8.1)
 1024,tokens per prefill micro-batch,thesis/chapters/sections/ch8-ttft.tex:16,E:docs/results/ttft-70b-diagnosis.md@5ddb243,5935864,derived,-,experiment design: engine default micro-batch size (placeholder caption of F8.1)
 1,concurrent requests,thesis/chapters/sections/ch8-concurrency.tex:31,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: row label of T8.1 (batch size N of the model)

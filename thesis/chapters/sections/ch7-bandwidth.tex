@@ -9,10 +9,117 @@
 %   item 1).
 % Open: item 6 residual, the Chapter 3 sentence contrasts two pools of different size (Chapter 3
 % owner).
+% Sources read: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (sections 1-9, Validation
+%   record section 1); docs/planning/LITERATURE-GAPS.md rows 1, C3, C5; DECISIONS.md D24.
+% The document maps no table to a job: E1/E2 ran in job 5916195 (the only node A job listing
+%   stages e1, e2), shuffled E3/E4 in 5923181, E5 in 5923181 and 5924010, the node B
+%   replications in 5916213 and 5924011; job attributions below are marked "inferred".
+% Stream-bench trees are the commits of the Validation record, section 1.
 
-% ph: id=F7.1; block=none; blocker=none, data exist, reference value flagged (consistency item 1); source=E:docs/results/concurrent-tier-bandwidth.md:15-27,128-135 (jobs 5916195, 5916213, 5923181, 5924010, 5924011, 5925935)
-\phfigure{fig:concurrent-raw-bandwidth}{5.0cm}%
-  {Aggregate read bandwidth with HBM and DDR read concurrently in the arrangements E1 to E5,
-   against the HBM-only reference.}%
-  {Data exist; plotted in the drafting phase. Target file
-   figures/hybrid/concurrent-raw-bandwidth.tex, label fig:concurrent-raw-bandwidth.}
+Two sockets read HBM and DDR together in \chapref{chap:experimental-platform} without adding
+their bandwidths (\secref{sec:measured-placement}).
+The raw concurrent-read study asks the same question of one socket of a Flat node in Quadrant
+mode, with a stream benchmark of the engine's repository in which every worker is pinned to its
+own core and reads regions whose pages were verified on their node.
+Three forms of mixing are set against the best timed HBM-only read of the socket's 56 cores,
+% src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (section 4, E1), job 5916195 (inferred), derived, tree 5968de4
+569.1 [554.2--571.2]\,GB/s%
+% src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (sections 1, 3), job 5916195 (inferred), measured, tree 5968de4
+\phtodo[CONSISTENCY]{item 1: 569.1\,GB/s is the stream bench's own HBM-only reference;
+  Chapter 3 counts 553\,GB/s (\tabref{tab:flat-memory-references}).}:
+\emph{split teams}, in which \(c\) cores read DDR and the others HBM; \emph{shared cores}, in
+which every core reads both tiers in a fixed byte ratio; and a \emph{page-interleaved} region,
+whose pages lie in HBM and DDR in a fixed ratio and which all cores read alike.
+
+No split-team or shared-core form exceeds the reference.
+The best split, with two cores on DDR, is 1.2\,\% below it, and the combined rate falls as more
+% src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (section 1, item 1), job 5916195 (inferred), measured, tree 5968de4
+cores move to DDR (\figref{fig:concurrent-raw-bandwidth}); the best shared-core ratio, 4:1, is
+% src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (section 4, E2), job 5916195 (inferred), measured, tree 5968de4
+1.4\,\% below.
+% src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (section 1, item 1), job 5916195 (inferred), measured, tree 5968de4
+The page-interleaved forms read about 1 to 3\,\% more than an all-HBM reference of the same
+% src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (section 1, item 1), jobs 5923181 and 5924011 (inferred), measured, tree fb50e13 and 6c24146
+kind, on this Flat node and on a second one.
+The study gives one-sided permutation p-values of 0.006 to 0.029 for these excesses, but with
+% src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (section 1, item 1; section 8), jobs 5923181 and 5924011 (inferred), measured, tree fb50e13 and 6c24146
+a run-to-run spread of 3\,\% in the reference and a few dozen comparisons it calls the effect
+% src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (section 9), job 5916195 (inferred), measured, tree 5968de4
+small, partly replicated and not robust.
+In the terms of \secref{sec:method-protocol}, on the node of the main study every mixed form
+ties with its HBM-only reference, whose range it overlaps, or loses to it by the margin plotted
+in \figref{fig:concurrent-raw-bandwidth}, which grows with the number of DDR cores; where the
+second node's ranges are printed, its interleaved forms tie as well.
+None exceeds the barrier-synchronised HBM-only read with staggered stripes, a different kind of
+read and the highest HBM-only rate measured.
+The vendor's tuning guide bounds an equal-share interleave of the two tiers at twice the DDR
+bandwidth, below HBM alone on this platform (\tabref{tab:flat-memory-references}), and
+recommends binding an application that fits to HBM~\cite{intelmaxtuning}.
+
+The engine's own decode GEMV, run over the 70B per-socket shard without attention or K/V state,
+gains 1.4 to 3.9\,\% from a row split in three runs on the two nodes with 4\,KiB pages.
+% src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (sections 5, 5.2), jobs 5923181, 5924010 and 5924011 (inferred), measured, tree fb50e13 and 6c24146
+The gain needs a matched worker split, at best 14 of the 56 workers on a DDR fraction of 0.2:
+% src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (section 5.2), jobs 5924010 and 5924011, measured, tree 6c24146
+with 12 or 16 DDR workers the same fraction loses 3 to 5\,\%.
+% src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (section 5.2, run 2, node A), job 5924010, measured, tree 6c24146
+By the printed ranges the best split ties with the all-HBM read in both runs on the main node
+and leads it on the second node.
+It is an upper bound for a decode step, of which the weight stream is only one part.
+
+Two quantities measured in every window bear on the cause.
+The package power of the socket that runs the workers is 348 to 355\,W in HBM-only, split,
+% src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (section 6, item 1), job 5916195 (inferred), measured, tree 5968de4
+DDR-only and GEMV windows alike, at the part's design power of 350\,W%
+% src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (section 6, item 1, TDP), job -, derived, tree -
+\phtodo[CONSISTENCY]{item 9: Chapter 3 reports about 350\,W, the November hw-bench search
+  362--363\,W; the power limit of the two campaigns may differ.},
+and the core clock, averaged over the socket's 56 cores, falls from 2.28\,GHz in DDR-only
+% src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (sections 1 item 3, 6 item 2), job 5916195 (inferred), measured, tree 5968de4
+windows to 1.4 to 1.7\,GHz whenever cores read HBM.
+% src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (sections 1 item 3, 6 item 2), job 5916195 (inferred), measured, tree 5968de4
+The per-core rates show that mixed windows lose on both sides: at 48 + 8 cores, the eight DDR
+% src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (section 6, item 5), job 5916195 (inferred), measured, tree 5968de4
+cores read 9.4\,GB/s each and the HBM cores 10.0, against 12.7\,GB/s per core for 16 DDR cores
+% src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (section 6, item 5), job 5916195 (inferred), derived, tree 5968de4
+alone and 10.2 for 56 HBM cores, while DDR saturates at about 28 cores and HBM is not saturated
+% src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (sections 3, 6 items 4 and 5), job 5916195 (inferred), derived, tree 5968de4
+at 56.
+% src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (section 6, item 4), job 5916195 (inferred), measured, tree 5968de4
+A core moved from HBM to DDR therefore reads less than it did, and the cores left on HBM read
+less per core than in the HBM-only window.
+The study reads these observations as a socket whose binding limit is its package power budget
+rather than its memory controllers.
+This is an interpretation: no frequency or power limit could be changed with the account used,
+so a controller or mesh limit that moves with the traffic is not excluded.
+
+Mixed placement on the Xeon CPU Max has been measured before.
+Vaverka et al.\phtodo[LIT]{vaverka2025hmpt: Vaverka, Vysocky, Riha, Heterogeneous Memory Pool
+  Tuning, IPDPSW 2025 (LITERATURE-GAPS row 1, FT of arXiv v1); also for Chapter 2,
+  sec:related-hbm.} placed whole arrays of STREAM and whole allocations of application codes in
+HBM or DDR on a dual Xeon Max 9468 in Flat mode with SNC4 clustering, and report that STREAM Add
+can reach its HBM-only rate with one input array in DDR.
+What this section adds is limited to what they did not do: a Xeon Max 9480 in Flat mode with
+Quadrant clustering, a read-only aggregate rate with HBM and DDR read at once by split core
+teams or through one interleaved buffer, the weight rows of an LLM split across the tiers
+(\secref{sec:hybrid-fits} to \secref{sec:hybrid-kv-spill}), and the package power limit as an
+explanation.
+The literature search for this thesis (\secref{sec:related-position}) and a second reading in
+December 2026 found no published study that does these; unpublished or unindexed work may exist.
+The result is consistent with theirs: their STREAM rates reach the HBM-only rate and are not
+reported to exceed it, and no mixed form here exceeds it beyond the spread of the reference.
+
+% F7.1
+\begin{figure}[htbp]
+  \centering
+  \input{figures/hybrid/concurrent-raw-bandwidth}
+  \caption[Concurrent HBM and DDR reads on one socket]{Combined read rate of one socket when
+    some of its 56 cores read DDR and the others HBM (split teams; medians and min--max of 7 % src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (sections 1, 4), job 5916195 (inferred), derived, tree 5968de4
+    repetitions, one Flat node, 2\,MiB pages), against the timed HBM-only reference (solid line
+    and band).
+    The dashed line is a barrier-synchronised HBM-only read with staggered stripes, a different
+    kind of read; no split exceeds either reference.
+    The y axis starts at 200\,GB/s. % src: data/thesis/ch7/concurrent-raw-bandwidth.csv (axis minimum of the figure), job -, derived, tree -
+  }
+  \label{fig:concurrent-raw-bandwidth}
+\end{figure}

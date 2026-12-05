@@ -7,10 +7,81 @@
 % Written by the chapter writer: C6 and C6b result (kvmatch, serial, rows-auto).
 % Open: values differ between plan v1 and the result document (consistency items 25 and 26);
 % weight size (item 13). State the baseline of each percentage.
+% Sources read: E:docs/results/hybrid-memory.md@5ddb243 (section 5; sections 4.3, 7; Validation
+%   record sections 1, 3); E:docs/results/concurrent-tiers.md@5ddb243 (Validation record
+%   sections 2, 4.4) for the earlier +11.1 % and its baseline.
+% The weight size (73.9 GB in the result document, 70.6 GB in Chapter 3; item 13) is not used.
+% Lead/tie/loss below: derived from the printed ranges of section 5 (kvmatch c14 5.483
+%   [5.462-5.487] and 3.544 [3.525-3.554] against serial 4.969 [4.935-4.975] and 3.460
+%   [3.417-3.465]: disjoint; rows-auto-c20 2.767 [2.758-2.770]: disjoint below; kvmatch c20 at
+%   d32768 3.452 [3.428-3.474]: overlapping; at d4096 kvmatch c20 5.092 [5.069-5.103] and
+%   rows-auto-c20 5.395 [5.390-5.410]: disjoint above (leads); serial-kv80 4.838 [4.833-4.855]
+%   and 2.973 [2.965-2.976]: disjoint below (losses)).
+
+On one socket the weights of the 70B model exceed the HBM budget.
+The planner's serial layout keeps 64 of the 80 weight layers in HBM, and 9 K/V layers at d4096
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 5), job 5962626, derived, tree c26a7b9
+and none at d32768 (\secref{sec:eng-placement-planner}).
+This is the case the row split is for: it can keep every weight layer in HBM except the last
+rows of each matrix, and read those rows from DDR while the HBM rows are read.
+Step C6b set this serial layout against three split cells, with 5 interleaved repetitions on
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 5), job 5962626, derived, tree c26a7b9
+one Flat node and a second copy of the serial cell as drift anchor: \emph{kvmatch}, which keeps
+the serial layout's K/V layers and leaves the DDR fraction to the planner, with 14 or 20 DDR
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, cells), job 5962626, derived, tree c26a7b9
+cores, and \emph{auto}, which keeps every K/V layer in HBM with 20 DDR cores and the fraction
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, cells), job 5962626, derived, tree c26a7b9
+the planner then needs.
+The K/V state at d32768 is a synthetic fill, which decodes 0.8\,\% faster than a real fill in
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, real against synthetic), job 5962578, measured, tree 9496baf
+the serial cell.
+
+With 14 DDR cores, kvmatch decodes 10.4\,\% faster than the serial layout at d4096 (5.483
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 5; Validation record section 3, +10.35 % unrounded), job 5962626, measured, tree c26a7b9
+against 4.969\,tok/s) and 2.4\,\% faster at d32768, above the serial cell in 5 of 5
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 5), job 5962626, measured, tree c26a7b9
+repetitions at both contexts, while the drift anchor stays within 0.3\,\% of the serial cell.
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, serial-b), job 5962626, measured, tree c26a7b9
+The ranges are disjoint, but without a repetition on the second node both gains are leads, not
+wins (\secref{sec:method-protocol}).
+With 20 DDR cores the same split leads by 2.5\,\% at d4096 and ties at d32768, where the ranges
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 5), job 5962626, measured, tree c26a7b9
+overlap: more cores serve DDR than its share of the rows can use.
+The gain shrinks with context because only the weight stream is read concurrently.
+Attention reads the K/V state after the split GEMV, at the rate of the whole socket, and that
+state grows from 3.5\,\% of the bytes read per token at d4096 to 22\,\% at d32768 (derived),
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, Reading), job 5962626, derived, tree c26a7b9
+while the split shortens the GEMV phases by about the same 21 to 23\,ms per token at both
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, Reading; one profiled run per cell), job 5962626, derived, tree c26a7b9
+contexts (one profiled run per cell).
+
+The auto shape leads by 8.6\,\% at d4096 but loses by 20.0\,\% at d32768, both with disjoint
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 5), job 5962626, measured, tree c26a7b9
+ranges.
+Keeping every K/V layer in HBM forces the planner to move a quarter of the weight rows to DDR
+at d4096 and 64\,\% of them at d32768, where 49\,\% of the bytes come from DDR against 38\,\%
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, fractions 0.254 and 0.643; DDR share of CAS bytes), job 5962626, measured, tree c26a7b9
+for the serial layout, and the result document reads the 20-core DDR group as the limit of
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, Reading), job 5962626, derived, tree c26a7b9
+the step\phtodo[CONSISTENCY]{items 25 and 26: plan v1 gives 2.769 and 2.975\,tok/s for two
+  d32768 cells from job 5962578, the result document 2.767 and 2.973 from job 5962626 (used
+  here); +11.1\,\% against +10.4\,\% is explained in the next sentence. Confirm.}.
+An earlier job on an older engine tree measured a gain of \interim{11.1\,\%} for the auto shape
+% src: E:docs/results/concurrent-tiers.md@5ddb243 (Validation record section 4.4), job 5935860, measured, tree 6b45f5c
+against a serial layout with every K/V layer and 59 weight layers in HBM, a baseline that
+% src: E:docs/results/concurrent-tiers.md@5ddb243 (Validation record section 4.4), job 5935860, derived, tree 6b45f5c
+differs from the planner's, so it is not compared with the leads above.
+The same order of placement holds within the serial layouts: forcing every K/V layer into HBM
+loses 2.6\,\% at d4096 and 14.1\,\% at d32768, so when the weights do not fit, weights come
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, serial-kv80), job 5962626, measured, tree c26a7b9
+first.
 
 \phtodo[RUN]{%
-  Grid of DDR cores and fraction at one socket, the Cache comparator (G) and a second-node
-  replication are not run; the section states the single-node, three-repetition basis.}
+  Grid of DDR cores and DDR fraction at one socket (F7.4; only 14 and 20 cores at the planner's
+  fraction exist) and a second-node replication of step C6b: not run. Block E grid, Q3.}
+
+\phtodo[RUN]{%
+  Cache-mode comparator for 70B on one socket (block G): not run.}
 
 % ph: id=F7.4; block=E,Q3; blocker=grid not run, node availability unknown; source=none
 \phfigure{fig:ddr-cores-fraction}{4.8cm}%
