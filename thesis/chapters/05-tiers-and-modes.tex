@@ -3,14 +3,16 @@
 
 This chapter reports how much the memory tier and the way HBM is managed change the decode and
 prefill of \enginename{} on the Quadrant configuration, for a model that fits in the HBM of one
-socket (8B) and for one that does not (70B, which needs both sockets and fits in their HBM only
-when its packed prefill copy stays in DDR).
-The tier effect is the primary contrast of \secref{sec:method-questions}, HBM against DDR with
-everything else fixed, while Flat against Cache compares two ways of managing HBM on different
-nodes.\phtodo[RUN]{draft status: the cross-engine rows of \tabref{tab:cross-engine-8b} are
+socket (8B) and for one that does not (70B, which fits in the HBM of both sockets only when its
+packed prefill copy stays in DDR, and then only up to d32768; from d65536 part of its K/V layers
+% E:docs/results/hybrid-memory.md@5ddb243 (section 2, Reading; Validation record section 1, plan gate job 5962575)
+go to DDR).\phtodo[RUN]{draft status: the cross-engine rows of \tabref{tab:cross-engine-8b} are
 interim and await the baseline campaign; the socket-scaling and efficiency sections
 (\secref{sec:tiers-sockets}, \secref{sec:tiers-efficiency}) follow from the same rows and remain
 placeholders; the SNC4 comparison (\secref{sec:tiers-snc4}) is unmeasured.}
+\phtodo[DECIDE]{chapter title: \secref{sec:tiers-70b} covers the 70B, which does not fit under
+\texttt{hbm-only}; candidates ``Memory Tiers and Modes'' or ``\ldots{} When the Weights Fit in
+HBM''.}
 
 % Source keys in the evidence comments: E = TinyLlama.c develop; S = TinyLlama.c branch
 % feat/snc4-domains (unmerged); K = benchmark repository develop; B = llm-backend-analysis;

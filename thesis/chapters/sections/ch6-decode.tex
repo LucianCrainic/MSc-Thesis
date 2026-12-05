@@ -2,7 +2,7 @@
 \label{sec:tiers-decode}
 
 % STATE: SKELETON
-% Evidence: E:docs/results/xengine-8b.md:133-134 (jobs 5892201, 5892202, 5892196, tree 4432ede);
+% Evidence: E:docs/results/xengine-8b.md:131-138,184 (jobs 5892201, 5892202, 5892196, tree 4432ede);
 %   C0 (job 5950120).
 % Chapter 3: \tabref{tab:flat-memory-references}, \figref{fig:flat-read-scaling}.
 % Blockers: pre-stagger tree; latest stock vLLM (V1). Table filled with interim values, no prose
@@ -17,18 +17,20 @@
   a current stock vLLM (V1), which needs a Flat node in Quadrant (Q3 unknown); without it they
   stay interim.}
 
-% ph: id=F6.1; block=Q8,V1; blocker=data set choice (Q8), pre-stagger tree, latest stock vLLM rerun; source=E:docs/results/xengine-8b.md:133-134 (jobs 5892201, 5892202, 5892196), K:explore-q8 (uncommitted)
+% ph: id=F6.1; block=Q8,V1; blocker=data set choice (Q8), pre-stagger tree, latest stock vLLM rerun; source=E:docs/results/xengine-8b.md:131-138,184 (jobs 5892201, 5892202, 5892196), K:explore-q8 (uncommitted)
 \phfigure{fig:decode-by-tier}{5.4cm}%
   {Decode throughput of 8B W8A8 by memory tier, engine and socket count. Tiers are Flat HBM,
    Flat DDR and Cache; engines are \enginename{}, llama.cpp and vLLM.}%
-  {Missing: final data set (Q8) and latest stock vLLM (V1). xengine rows predate the stagger
-   default.}
+  {Missing: final data set (Q8) and latest stock vLLM (V1). Rows of the cross-engine campaign
+   predate the stagger default.}
 
 % T6.1: interim values of the cross-engine campaign, E:docs/results/xengine-8b.md@6be6533,
 % Headline table (lines 131-138) and section 1 decode table (line 184: stock + membind control).
 % Open cells: stock vLLM on HBM with two sockets (never run; the HBM rows of the source are
-% patched), its TTFT on HBM with one socket (the control ran decode only), and the patched row in
-% the DDR and Cache columns (the patch applies to HBM configurations only).
+% patched) and its TTFT on HBM with one socket (the control ran decode only). Not applicable (dash):
+% the patched row in the DDR and Cache columns (xengine-8b.md:429-430: the patch maps each rank's
+% memory to its socket's HBM node; DDR is unaffected, stock already binds DDR).
+% Markers: a = stock + membind control (xengine-8b.md:184,257); b = untuned layout (note a, line 127).
 % ph: id=T6.1; block=V1; blocker=pre-stagger tree, latest stock vLLM rerun, stock vLLM never ran on HBM with two sockets; source=E:docs/results/xengine-8b.md:131-138,184 (jobs 5892201, 5892202, 5892196)
 \begin{table}[htbp]
   \centering
@@ -50,20 +52,21 @@
     % src: E:docs/results/xengine-8b.md@6be6533 (Headline, decode), jobs 5892201, 5892202, 5892196, measured, tree 4432ede
     \lcpp{}, decode (tok/s) & \interim{40.6} & \interim{24.9} & \interim{32.8} &
       % src: E:docs/results/xengine-8b.md@6be6533 (Headline, decode; note a: Cache 2S untuned), jobs 5892201, 5892202, 5892196, measured, tree 4432ede
-      \interim{23.9} & \interim{29.7} & \interim{19.3} \\[3pt]
+      \interim{23.9} & \interim{29.7} & \interim{19.3}\(^{b}\) \\[3pt]
 
     \tabrowsep
     \tabstripeRow
     % src: E:docs/results/xengine-8b.md@6be6533 (section 1 decode table, stock + membind 1S; Headline DDR and Cache), jobs 5892201, 5892202, 5892196, measured, tree 4432ede
-    vLLM stock, decode (tok/s) & \interim{24.7} & \interim{24.9} & \interim{34.1} & \tbd[V1] &
+    vLLM stock, decode (tok/s) & \interim{24.7}\(^{a}\) & \interim{24.9} & \interim{34.1} &
+      \tbd[V1] &
       % src: E:docs/results/xengine-8b.md@6be6533 (Headline, decode), jobs 5892202, 5892196, measured, tree 4432ede
       \interim{41.2} & \interim{50.2} \\[3pt]
 
     \tabrowsep
     \tabplainRow
     % src: E:docs/results/xengine-8b.md@6be6533 (Headline, vLLM HBM: patched), job 5892201, measured, tree 4432ede
-    vLLM patched, decode (diagnostic) & \interim{40.5} & \tbd[Q5] & \tbd[Q5] & \interim{61.2} &
-      \tbd[Q5] & \tbd[Q5] \\[3pt]
+    vLLM patched, decode (diagnostic) & \interim{40.5} & -- & -- & \interim{61.2} & -- & --
+      \\[3pt]
 
     \tabrowsep
     \tabstripeRow
@@ -80,18 +83,25 @@
       \interim{0.456} & \interim{0.399} \\[3pt]
     \tabbottomrule
   \end{tabularx}
-  \caption[Cross-engine decode and TTFT, 8B]{Decode of 8B W8A8 (86-token prompt, % src: E:docs/results/xengine-8b.md@6be6533 (Headline, workload D), job 5892201, derived, tree 4432ede
+  \caption[Cross-engine decode and TTFT, 8B]{Decode of 8B (86-token prompt, % src: E:docs/results/xengine-8b.md@6be6533 (Headline, workload D), job 5892201, derived, tree 4432ede
     128 generated tokens) and time to first token of a 2048-token prompt for \enginename{}, % src: E:docs/results/xengine-8b.md@6be6533 (Headline), job 5892201, derived, tree 4432ede
-    \lcpp{} (build b1b770d90) and vLLM 0.34.0 by memory tier and socket count; medians of 3 % src: E:docs/results/xengine-8b.md@6be6533 (status line and pins), jobs 5892201, 5892202, 5892196, derived, tree 4432ede
-    repetitions, compared within a column.
-    Every value is interim (\(\dagger\)): it was measured before the GEMV stagger became the
-    default and before the node's start-up stall was known, without prewarm or pause scan, a rerun
-    with a current stock vLLM is pending, and the HBM, DDR and Cache columns ran on a Flat node, a
-    % xengine-8b.md@6be6533 has no prewarm or pause scan (campaign of job 5892201); the stall: hybrid-memory.md@5ddb243 section 0 and hbm-ddr-70b.md (job 5950121, a later job)
-    second Flat node and the Cache node\phtodo[CONSISTENCY]{items 11 and 31:
-    one Flat node in Chapter 3, two here}.
-    Stock vLLM asked by \texttt{numactl} for HBM read 99.9\,\% of its decode bytes from DDR, the % src: E:docs/results/xengine-8b.md@6be6533 (section 3, stock + membind control), job 5892201, measured, tree 4432ede
-    patched row maps each rank's memory to the HBM of its socket, and the two-socket \lcpp{}
-    Cache cell used an untuned thread layout.}
+    \lcpp{} (build b1b770d90) and vLLM 0.34.0, each in its own INT8 weight and K/V format, by % src: E:docs/results/xengine-8b.md@6be6533 (status line and pins; format differences: line 77), jobs 5892201, 5892202, 5892196, derived, tree 4432ede
+    memory tier and socket count; medians of 3 repetitions, engines compared within a column, % src: E:docs/results/xengine-8b.md@6be6533 (status line; Headline: engines compared within a column), jobs 5892201, 5892202, 5892196, derived, tree 4432ede
+    and TTFT, which each engine defines differently, only within its row.\phtodo[DATA]{T6.1:
+    per-engine weight and K/V formats belong in \secref{sec:method-workloads}.}
+    % TTFT definitions: xengine-8b.md@6be6533 line 127, note (b): engine includes tokenisation; vLLM client-side over HTTP
+    Every value is interim (\(\dagger\)): the engine's prefill and decode defaults changed after
+    this tree, and no cell had a prewarm or a pause scan.\phtodo[CONSISTENCY]{items 11 and 31:
+    one Flat node in Chapter 3, two here.}
+    \phtodo[CONSISTENCY]{items 17 and 24: the engine's HBM-over-DDR decode ratio in this table
+    against the counted read-ceiling ratio of Chapter 3; vLLM 0.34.0 here against 0.30.0 in the
+    backend analysis.}
+    % After tree 4432ede (E:docs/history/timeline.md@ca56c4d): prefill-gap flips (22 Nov),
+    % gs64 GEMM defaults (24 Nov), GEMV stagger default (25 Nov); TTFT 2.258 s here against
+    % 1.183 s in C0 (hybrid-memory.md@5ddb243 section 1.3, job 5950120). No prewarm or pause scan:
+    % xengine-8b.md@6be6533 (campaign of job 5892201).
+    Marks: \(^{a}\)~stock vLLM asked by \texttt{numactl} for HBM, which read 99.9\,\% of its % src: E:docs/results/xengine-8b.md@6be6533 (section 3, stock + membind control, lines 184 and 257), job 5892201, measured, tree 4432ede
+    decode bytes from DDR; \(^{b}\)~untuned thread layout; --~not applicable, as the patch acts
+    only on HBM nodes.}
   \label{tab:cross-engine-8b}
 \end{table}
