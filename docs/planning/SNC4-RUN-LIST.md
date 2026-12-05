@@ -44,23 +44,23 @@ The first block decides the comparison; run it first. "S0" means socket 0, the r
 
 | # | Placeholder (file:line) | Measurement | hw-bench producer (Quadrant equivalent) |
 |---|---|---|---|
-| 1.0 | `tab:snc4-topology` all `\tbd` (02b:213, 218, 223); `tab:cresco8-manifest` SNC4 column (03-cresco8:81-124); `\phtodo[SNC4]` "confirm which nodes" (02b:192); distance-matrix `\phtodo` (02b:239) | `numactl -H`, `lscpu`, `daxctl list`, sysfs probes, kernel/THP/perf settings | `scripts/run_campaign.py` system snapshot (`data/raw/<mode>/<run>/system/`), probes of Appendix A.1 |
-| 1.1 | `tab:quadrant-snc4-references` row "Counted read, 56 cores" (03c:258) | 8 GiB read, 56 cores, all four domains bound locally, counted controller bytes | `usweep` (Quadrant: `flat-usweep-20261020T210357Z`, `principal_memory.csv` `counted_gbs` 552.99 / 261.38) |
-| 1.2 | row "Counted read, 14 cores" (03c:262) | 8 GiB read, cores of domain 0 → memory of domain 0, counted | `ustreams` / `u1_read` (Quadrant 14 threads: `ctrl_bandwidth_gbs` 226.16 / 212.73) |
-| 1.3 | row "Four domains of 14 cores, each local" (03c:266) | Four concurrent 14-core local readers; sum and per-domain rates | New spec (no Quadrant counterpart) |
-| 1.4 | row "Idle / loaded latency, local" (03c:270) | 1 GiB pointer chase in domain 0; loaded with the other 13 domain cores, and with 55 cores (four domains) streaming the same tier | `loadedlat` / `uloaded` (Quadrant: `flat-loadedlat-20261016T124007Z`, 139/209 HBM, 116/373 DDR) |
-| 1.5 | row "Idle / loaded latency, other domain, same socket" (03c:274) | Chase from a domain 0 core into domain 1 and domain 3 memory (adjacent and diagonal tile), idle and loaded | New spec (no Quadrant counterpart) |
+| 1.0 | `tab:snc4-topology` all `\tbd` (02b:216, 221, 226); `tab:cresco8-manifest` SNC4 column (03-cresco8:81-124); `\phtodo[SNC4]` "confirm which nodes" (02b:195); distance-matrix `\phtodo` (02b:242) | `numactl -H`, `lscpu`, `daxctl list`, sysfs probes, kernel/THP/perf settings | `scripts/run_campaign.py` system snapshot (`data/raw/<mode>/<run>/system/`), probes of Appendix A.1 |
+| 1.1 | `tab:quadrant-snc4-references` row "Counted read, 56 cores" (03c:267) | 8 GiB read, 56 cores, all four domains bound locally, counted controller bytes | `usweep` (Quadrant: `flat-usweep-20261020T210357Z`, `principal_memory.csv` `counted_gbs` 552.99 / 261.38) |
+| 1.2 | row "Counted read, 14 cores" (03c:271) | 8 GiB read, cores of domain 0 → memory of domain 0, counted | `ustreams` / `u1_read` (Quadrant 14 threads: `ctrl_bandwidth_gbs` 226.16 / 212.73) |
+| 1.3 | row "Four domains of 14 cores, each local" (03c:275) | Four concurrent 14-core local readers; sum and per-domain rates | New spec (no Quadrant counterpart) |
+| 1.4 | row "Idle / loaded latency, local" (03c:279) | 1 GiB pointer chase in domain 0; loaded with the other 13 domain cores, and with 55 cores (four domains) streaming the same tier | `loadedlat` / `uloaded` (Quadrant: `flat-loadedlat-20261016T124007Z`, 139/209 HBM, 116/373 DDR) |
+| 1.5 | row "Idle / loaded latency, other domain, same socket" (03c:283) | Chase from a domain 0 core into domain 1 and domain 3 memory (adjacent and diagonal tile), idle and loaded | New spec (no Quadrant counterpart) |
 | 1.6 | `tab:measured-limits` SNC4 latency cell (03b:175) | Same data as 1.4 | — |
 
 ### Priority 2: remote socket, power, mixed readers, scaling figure
 
 | # | Placeholder | Measurement | hw-bench producer |
 |---|---|---|---|
-| 2.1 | row "Idle / loaded latency, other socket" (03c:278), the Quadrant loaded cells are dashes (03c:277) | Chase from domain 0 into socket 1, domain 0; loaded. The Quadrant loaded remote-socket value was never measured; the table shows a dash. Add it only if a Quadrant node is available again | `thesis` locality (`flat-thesis-20261011T182357Z`, idle 250.32 / 222.48), `uloaded` for loaded |
+| 2.1 | row "Idle / loaded latency, other socket" (03c:287), the Quadrant loaded cells are dashes (03c:286) | Chase from domain 0 into socket 1, domain 0; loaded. The Quadrant loaded remote-socket value was never measured; the table shows a dash. Add it only if a Quadrant node is available again | `thesis` locality (`flat-thesis-20261011T182357Z`, idle 250.32 / 222.48), `uloaded` for loaded |
 | 2.2 | `tab:measured-limits` "Local / remote read" (03b:179) | 56-core read, local domains against the other socket | `remotehbm`, `uremote` |
-| 2.3 | row "Uncore clock and package power, 56 HBM readers" (03c:282) | `sudo perf stat` uncore clock and RAPL power during 1.1 | `ustreams` (Quadrant: `uncore_ghz_s0` 1.535, `pkg_power_w_s0` 350.0) |
-| 2.4 | row "42 HBM + 14 DDR against 56 HBM" (03c:286); `tab:measured-limits` node-aggregate cell (03b:189) | Per socket and per domain (for example 10 HBM + 4 DDR cores in a domain, against 14 HBM): does non-additivity hold within one tile? | `bandwidth_search` (Quadrant: `s0_striped_h42` 586.99, `s0_split_h56` 571.19; node `s01_striped_h42` 1,186.65 vs `s01_hbm_capacity56` 1,164.03). Needs the rewrite in section 0 |
-| 2.5 | `fig:snc4-read-scaling` `\phfigure` (03c:302) | Read sweep 1, 2, 4, 8, 14 cores in one domain, and 14, 28, 42, 56 cores over four domains, HBM and DDR, useful rate, window medians and SD | `bandwidth2` (`bw2_read_scaling`; Quadrant overlay from `flat-bandwidth2-20261011T230637Z`, as in `figures/hw-characterisation/flat-read-scaling.tex`). Replace `\phfigure` with a pgfplots file using the `hw bench hbm/ddr` styles |
+| 2.3 | row "Uncore clock and package power, 56 HBM readers" (03c:291) | `sudo perf stat` uncore clock and RAPL power during 1.1 | `ustreams` (Quadrant: `uncore_ghz_s0` 1.535, `pkg_power_w_s0` 350.0) |
+| 2.4 | row "42 HBM + 14 DDR against 56 HBM" (03c:295); `tab:measured-limits` node-aggregate cell (03b:189) | Per socket and per domain (for example 10 HBM + 4 DDR cores in a domain, against 14 HBM): does non-additivity hold within one tile? | `bandwidth_search` (Quadrant: `s0_striped_h42` 586.99, `s0_split_h56` 571.19; node `s01_striped_h42` 1,186.65 vs `s01_hbm_capacity56` 1,164.03). Needs the rewrite in section 0 |
+| 2.5 | `fig:snc4-read-scaling` `\phfigure` (03c:229) | Read sweep 1, 2, 4, 8, 14 cores in one domain, and 14, 28, 42, 56 cores over four domains, HBM and DDR, useful rate, window medians and SD | `bandwidth2` (`bw2_read_scaling`; Quadrant overlay from `flat-bandwidth2-20261011T230637Z`, as in `figures/hw-characterisation/flat-read-scaling.tex`). Replace `\phfigure` with a pgfplots file using the `hw bench hbm/ddr` styles |
 | 2.6 | `tab:measured-limits` "Two sockets, local / interleaved" (03b:184) | 112-thread read with per-domain first touch, against pages interleaved over all eight HBM nodes | `bandwidth_search` `span_hbm_membind` / `span_hbm_interleave` |
 
 ### Priority 3: optional
@@ -69,11 +69,11 @@ The first block decides the comparison; run it first. "S0" means socket 0, the r
 |---|---|---|---|
 | 3.1 | `\phtodo[SNC4]` Cache + SNC4 (03c:223); `tab:measured-limits` Cache-hit cell (03b:194) | Working-set sweep 8–128 GiB, 56 cores, hit fraction from counters. Under SNC4 each domain's cache holds that domain's DDR, so sweep per domain too | `ucapacity`, `cachefill` (Cache node only) |
 | 3.2 | `\phtodo[SNC4]` projection Rooflines (03c:226) | oneDNN M-sweep at 14336×4096, per domain and per socket | `ugemmconv` |
-| 3.3 | text `\tbd` campaign date (02b:271, 03c:222) | — | Fill in when 1.1–1.5 are done |
+| 3.3 | text `\tbd` campaign date (02b:285, 03c:222) | — | Fill in when 1.1–1.5 are done |
 
 ## 2. Literature placeholder (not a run)
 
-- `\phtodo[LIT]` (02b:177): source the address interleaving in Quadrant and SNC4 and how last-level
+- `\phtodo[LIT]` (02b:178): source the address interleaving in Quadrant and SNC4 and how last-level
   cache slices are used under SNC4 on Sapphire Rapids. The Intel Xeon CPU Max Configuration and
   Tuning Guide (bib key `intelmaxtuning`) is the first place to look. Its landing page loads, but
   the PDF could not be fetched automatically. LP1738 states the partitioning, not the interleave.
