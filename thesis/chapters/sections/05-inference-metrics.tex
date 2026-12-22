@@ -70,5 +70,5 @@ their boundaries are placed, phase timers may also include non-kernel
 runtime overhead such as scheduling, sampling and synchronisation, which an
 operation count does not reflect.  Output throughput counts emitted
 tokens, the first of which comes from the prefill logits.  Loading
-and warm-up differ from steady-state inference.  Medians and 95th
-percentiles describe different things according to the observation unit.
+and warm-up differ from steady-state inference.  A median or 95th
+percentile must name its unit of observation: tokens, requests or runs.

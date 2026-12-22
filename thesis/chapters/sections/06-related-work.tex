@@ -18,8 +18,9 @@ contrast the modes.  Peng et al.\ compared them on hybrid-memory
 workloads~\cite{peng2017hybridmemory}.  Doerfler et al.\ built measured
 Roofline models per mode and found the lowest sustained MCDRAM bandwidth in
 Cache mode~\cite{doerfler2016roofline}.  Allen et al.\ attributed a lower
-STREAM rate in Cache mode, and its run-to-run variability, to the
-direct-mapped cache~\cite{allen2017knl}.  Ramos and Hoefler derived capability
+rate of the STREAM bandwidth benchmark~\cite{mccalpin1995balance} in
+Cache mode, and its run-to-run variability, to the direct-mapped
+cache~\cite{allen2017knl}.  Ramos and Hoefler derived capability
 models from microbenchmarks and concluded that Cache mode eases allocation at
 a cost in bandwidth, whereas Flat mode requires deciding which data go
 where~\cite{ramos2017capability}.
@@ -85,10 +86,10 @@ SGLang and CachedAttention reuse it across requests, the latter by holding it
 in a hierarchy of memory and storage~\cite{zheng2024sglang,gao2024cachedattention}.
 Other methods shrink KV state by retaining only some entries or by lowering its
 precision~\cite{zhang2023h2o,liu2024kivi}.
-Weight quantisation reduces the other large term; GPTQ (published as OPTQ) and AWQ are
-examples of weight-only methods~\cite{frantar2023gptq,lin2024awq}.
-This thesis treats such methods as determining the sizes of the quantities to
-be placed rather than as subjects of study.
+Weight quantisation reduces the other large term; GPTQ and AWQ are
+weight-only examples~\cite{frantar2023gptq,lin2024awq}.
+In this thesis such methods only set the sizes of the quantities to be
+placed.
 
 Offloading systems place tensors across tiers.  FlexGen chooses where to store
 weights and the attention cache across GPU, CPU memory and

@@ -205,7 +205,6 @@ limited parallelism, inefficient instructions and runtime overhead can all
 contribute.  A kernel is compared only with ceilings for the same cores,
 precision and memory boundary~\cite{nerscroofline2026}; integer kernels use integer-operation
 counts, not FLOP/s.
-\FloatBarrier
 
 \subsection{Reuse and access traffic}
 \label{sec:reuse-traffic}
@@ -215,11 +214,18 @@ The dense operation in \eqnref{eq:weights-activations} performs about
 activation rows.  If its weight matrix is fetched once, weight traffic is
 \(s_W d_{\mathrm{in}}d_{\mathrm{out}}\) bytes, and neglecting all other
 traffic gives an arithmetic intensity (\eqnref{eq:arithmetic-intensity})
-of \(2m/s_W\) FLOP/byte.  This weight-only estimate is the thesis's own
-derivation; input and output traffic, packing, cache reuse and repeated
-tile loads determine the actual intensity, and quantised kernels need an
-operation-count convention.  Qualitatively, prefill reuses each weight
-across many positions whereas low-batch decode reuses little~\cite{na2024llmcpu}.
+of \(2m/s_W\) FLOP/byte.  At \(m=1\) this is the decode estimate of Bi
+et al., about 1\,FLOP/byte for 16-bit weights~\cite{bi2026rooflinebench},
+and a per-layer Roofline analysis on a GPU finds every decode operation
+memory-bound~\cite{yuan2024roofline}.  The estimate counts weights only:
+input and output traffic, packing, cache reuse and repeated tile loads
+determine the actual intensity, and quantised kernels need an
+operation-count convention.  Prefill reuses each weight across many
+positions whereas low-batch decode reuses little~\cite{na2024llmcpu}.
+% bi2026rooflinebench (arXiv v5, Appendix A.2, Eq. 11, read 22 Dec 2026):
+%  OI_dec ~ 2 n_params / (n_params b_prec) = 2 / b_prec; 1 FLOP/byte at
+%  b_prec = 2.  yuan2024roofline (arXiv v6, Section 2, Table 1, A6000):
+%  "in the decode stage, all computations are memory-bound".
 With data in both HBM and DDR, each tier's traffic is compared with its own
 ceiling.  An estimated logical read of \(D\) bytes is not a measurement of
 main-memory traffic, since cache hits, writeback, prefetching and
