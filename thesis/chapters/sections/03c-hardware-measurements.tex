@@ -105,7 +105,17 @@ controllers, as is the traffic of the projections in
 figures exceed 553.  On the 9480 itself, in Flat mode with Quadrant
 clustering, McCalpin reports all-read HBM bandwidth of about 575\,GB/s
 with 56 cores and a maximum of about 590\,GB/s~\cite{mccalpin2023slides},
-close to the upper end of the spread observed here.
+close to the upper end of the spread observed here.  Published
+fractions of the peak use the interface rate of
+\secref{sec:xeon-max-peaks}, not the quoted 1\,TB/s: 39--44\% on the
+9480 nodes of MareNostrum5 with copy and Triad
+kernels~\cite{banchelli2026marenostrum5} and 45\% for applications in
+HBM-only mode~\cite{dravai2025multigen}.  On that scale the 553\,GB/s
+measured here is 34\%.
+% banchelli2026marenostrum5 (arXiv 2503.09917, Section 6): HBM nodes
+%  (2 x 9480) peak 3.28 TB/s; copy kernel 1.35 TB/s = 39.40%; STREAM Triad
+%  up to 44.49%.  dravai2025multigen: 2 x 9480, HBM-only, SNC4, "on SPR HBM
+%  only 45% of peak bandwidth is achieved on average".  553 / 1638.4 = 33.8%.
 % Spread sources: 542 = October 8 GiB useful read, 56 cores (flat-read-scaling);
 % 553 = October counted (flat-usweep-20261020, principal_memory.csv);
 % 571/587 = November search s0_split_h56 / s1_split_h56 (ranking.csv@3865c21).
@@ -127,6 +137,9 @@ the package drew about 350\,W, with power clipping throughout the
 measured intervals and no thermal clipping.  This is consistent with HBM
 saturating below the nominal rate because of a power-limited uncore
 clock; no run varied the power limit, so the cause is not established.
+The mechanism is documented for an earlier Xeon generation: when the
+package reaches its power limit, the processor lowers the uncore clock,
+even if a fixed uncore frequency was requested~\cite{schoene2019skylake}.
 
 A 1\,GiB pointer chase took 139\,ns per dependent load on idle HBM and
 116\,ns on idle DDR, rising to 209 and 373\,ns with 55 other cores
