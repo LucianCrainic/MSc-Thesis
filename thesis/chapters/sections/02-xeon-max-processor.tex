@@ -9,7 +9,8 @@ The Xeon CPU Max series is the Sapphire Rapids generation of Xeon
 Scalable processors with high-bandwidth memory added to the package.
 The Max 9480 installed on CRESCO8 is the series' largest part: 56 cores,
 112.5\,MiB of last-level cache, 64\,GiB of on-package HBM, eight DDR5-4800
-channels and four UPI links at 16\,GT/s, with a 1.9\,GHz base frequency,
+channels and four socket-to-socket links (UPI) at 16\,GT/s, with a
+1.9\,GHz base frequency,
 a 3.5\,GHz maximum turbo frequency and a 350\,W thermal design
 power~\cite{intel9480,intelmaxoverview}.  This section covers the parts that determine how
 an engine's work and data map onto it; memory follows in
@@ -18,14 +19,19 @@ an engine's work and data map onto it; memory follows in
 \subsection{Tiles, mesh and locality}
 \label{sec:xeon-max-tiles}
 
-A Max 9480 package has four compute tiles joined by EMIB bridges into one
+A Max 9480 package has four compute tiles, separate dies joined by
+silicon bridges (EMIB) into one
 cache-coherent processor.  Each tile enables 14 cores and carries one DDR5
 controller with two channels and one 16\,GiB HBM
-stack~\cite{nassif2022sapphire}, as the EDAC driver confirms on CRESCO8 (HBM stacks per EDAC listing).
+stack~\cite{nassif2022sapphire}; the memory-error (EDAC) driver on
+CRESCO8 lists the same four HBM stacks per socket.
 % FLAG(E4): per-tile "14 cores", "two channels per controller" and "one 16 GiB
 % stack per tile" are now supported by nassif2022sapphire plus the observed
 % EDAC/lscpu topology only (cut-map §6); intelmaxoverview/lp1738 removed.
-UPI joins the sockets.  How addresses map onto the tiles depends on the
+UPI joins the sockets.  The mesh that links the cores, the last-level
+cache and the memory controllers form the \emph{uncore}, which has its
+own clock and shares the package power limit with the cores.  How
+addresses map onto the tiles depends on the
 clustering mode (\figref{fig:quadrant-vs-snc4},
 \secref{sec:clustering-modes}).
 
@@ -48,7 +54,7 @@ not the physical floorplan~\cite{nassif2022sapphire}.}
 \subsection{Cores and caches}
 \label{sec:xeon-max-cores}
 
-The cores are Golden Cove server cores.  On the allocated node
+The cores are Golden Cove server cores.  On the HBM nodes
 \texttt{lscpu} reports a 48\,KiB, 12-way L1 data cache and a 2\,MiB,
 16-way private L2 per core, and a 112.5\,MiB, 15-way last-level cache
 shared by the 56 cores of a socket.  % FLAG(E4): "non-inclusive LLC" removed;
@@ -67,15 +73,14 @@ Each core has two 512-bit FMA units and supports AVX-512 VNNI, BF16 and
 FP16.  Advanced Matrix Extensions (AMX) add eight 1\,KiB tile registers and a
 tile multiply unit for BF16 and INT8, with peaks of 1{,}024 BF16 and 2{,}048
 INT8 operations per cycle per core, against 256 INT8 operations with
-VNNI~\cite{intelarchday2021}.  For AVX-512 BF16 (\texttt{vdpbf16ps}) this
-thesis uses 32 operations per cycle, from the instruction's listed
-throughput of one instruction every two cycles on cores of the same
-family; the hw-bench throughput kernel
-on the node sustained 4.18\,TOP/s per socket at 2.49\,GHz, about 30 per cycle
-per core (hw-bench \texttt{principal\_compute.csv}, revision
-\texttt{3865c21}).  Intel quotes 64 BF16 operations per cycle without
-AMX~\cite{intelarchday2021}, which the measurement does not reach.  The
-64\,FLOP/cycle of \tabref{tab:xeon-max-peaks} is the FP32 FMA rate.
+VNNI~\cite{intelarchday2021}.  Without AMX, Intel quotes 64 BF16
+operations per cycle~\cite{intelarchday2021}; a throughput kernel with
+the AVX-512 BF16 instruction (\texttt{vdpbf16ps}) sustained about 30 per
+cycle per core on the Flat node~\cite{hwbench2026}.
+% src: hw-bench:principal_compute.csv@3865c21 (4.18e12 op/s per socket at
+% 2.49 GHz = 30.0 per cycle per core).  The earlier text also stated a
+% 32-per-cycle convention from the instruction's listed throughput; it had
+% no cited source and no later use, so it was removed (22 Dec 2026).
 
 AMX makes matrix--matrix work such as prompt prefill practical on this CPU.
 The oneDNN library lists AMX with BF16 and INT8 support among the
@@ -89,9 +94,10 @@ delivery rather than arithmetic (\secref{sec:platform-llm}).
 
 Dense vector code does not run at the 1.9\,GHz base or 3.5\,GHz turbo
 frequency, so peaks at the base frequency are reference values, not upper
-bounds.  The measured effective clocks on the Flat node (campaign of 11 October 2026) were
-1.99\,GHz for AMX and 2.49--2.59\,GHz for the AVX-512 and VNNI kernels
-(hw-bench \texttt{principal\_compute.csv}, revision \texttt{3865c21}).
+bounds.  On the Flat node the measured effective clocks were 1.99\,GHz
+for AMX and 2.49--2.59\,GHz for the AVX-512 and VNNI
+kernels~\cite{hwbench2026}.
+% src: hw-bench:principal_compute.csv@3865c21 (campaign of 11 October 2026).
 
 \tabref{tab:xeon-max-peaks} lists the nominal per-socket peaks: compute rows
 are the per-core rate times 56 cores at the base frequency, the DDR5 row is
@@ -111,46 +117,38 @@ Sustainable ceilings are measured in \secref{sec:measured-memory}.
 \centering
 \small
 \tabsetup
-\begin{tabularx}{\textwidth}{P{3.4cm}P{2.7cm}P{2.4cm}Y}
+\begin{tabularx}{\textwidth}{P{3.6cm}P{2.6cm}Y}
 \headrow
-\headcell{Resource} & \headcell{Per-core rate} & \headcell{Per socket} &
-\headcell{Basis} \\[3pt]
+\headcell{Resource} & \headcell{Per socket} & \headcell{Basis} \\[3pt]
 \tabheadrule
 \tabstripeRow
-AVX-512 FP64 & 32 FLOP/cycle & 3.4\,TFLOP/s & Two FMA units, 8 lanes \\[3pt]
+AVX-512 FP32 & 6.8\,TFLOP/s & 64 FLOP/cycle per core: two FMA units,
+  16 lanes \\[3pt]
 
 \tabrowsep
 \tabplainRow
-AVX-512 FP32 & 64 FLOP/cycle & 6.8\,TFLOP/s & Two FMA units, 16 lanes \\[3pt]
+AMX BF16 & 108.9\,TFLOP/s & 1{,}024 FLOP/cycle per
+  core~\cite{intelarchday2021} \\[3pt]
 
 \tabrowsep
 \tabstripeRow
-AMX BF16 & 1{,}024 FLOP/cycle & 108.9\,TFLOP/s & Intel peak
-  figure~\cite{intelarchday2021} \\[3pt]
+AMX INT8 & 217.9\,TOP/s & 2{,}048 operations/cycle per
+  core~\cite{intelarchday2021} \\[3pt]
 
 \tabrowsep
 \tabplainRow
-AMX INT8 & 2{,}048 op/cycle & 217.9\,TOP/s & Intel peak
-  figure~\cite{intelarchday2021} \\[3pt]
-
-\tabrowsep
-\tabstripeRow
-DDR5-4800, 8 channels & -- & 307.2\,GB/s & $8 \times 4{,}800\,\text{MT/s}
+DDR5-4800, 8 channels & 307.2\,GB/s & $8 \times 4{,}800\,\text{MT/s}
   \times 8$\,B \\[3pt]
 
 \tabrowsep
-\tabplainRow
-HBM2e, 4 stacks & -- & up to ${\approx}1$\,TB/s & Quoted product figure~\cite{intelmaxoverview} \\[3pt]
-
-\tabrowsep
 \tabstripeRow
-UPI 2.0 & -- & 4 links, 16\,GT/s & Socket-to-socket
-  links~\cite{intel9480} \\[3pt]
+HBM2e, 4 stacks & about 1\,TB/s & Quoted product
+  figure~\cite{intelmaxoverview} \\[3pt]
 \tabbottomrule
 \end{tabularx}
 \caption{Nominal per-socket peaks of the Max 9480.  Compute rates assume
 all 56 cores at the 1.9\,GHz base frequency and are reference values, not
-upper bounds; the memory rows are interface or quoted peaks, not sustainable
-bandwidths.}
+upper bounds; TOP/s is \(10^{12}\) integer operations per second.  The
+memory rows are interface or quoted peaks, not sustainable bandwidths.}
 \label{tab:xeon-max-peaks}
 \end{table}

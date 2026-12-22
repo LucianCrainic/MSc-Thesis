@@ -139,7 +139,7 @@ conversion of the HBM DAX devices to system RAM
 
 The firmware describes the cache to the operating system through the ACPI
 Heterogeneous Memory Attribute Table, and Linux exposes it in
-sysfs~\cite{linuxnumaperf}.  On the allocated CRESCO8 node each DDR5 NUMA
+sysfs~\cite{linuxnumaperf}.  On a Cache node each DDR5 NUMA
 node reports a memory-side cache of 64\,GiB with 64-byte lines,
 direct-mapped and write-back, and \texttt{lstopo} shows a 64\,GiB
 \texttt{MemCache} object above each 503\,GiB NUMA node.  Each socket's cache
@@ -149,8 +149,10 @@ socket's memory crosses UPI and is served by that socket's cache.
 A read that hits is served from HBM.  Lookup, miss fill and victim
 write-back are separate HBM or DDR5 transactions: a miss reads the line from
 DDR5, returns it to the core and installs it in HBM, first writing a dirty
-victim back to DDR5~\cite{intelmaxoverview}.  The tag check likely also consumes HBM bandwidth, even on a miss (the
-likely mechanism).  With 512\,GiB of DDR5
+victim back to DDR5~\cite{intelmaxoverview}.  The tag check probably
+also consumes HBM bandwidth, even on a miss, the cost that Yu et al.\
+identify for in-package DRAM caches in general~\cite{yu2017banshee}.
+With 512\,GiB of DDR5
 behind 64\,GiB of cache, eight DDR5 lines compete for each direct-mapped slot,
 chosen by physical address.  Streaming beyond capacity can therefore be worse
 than no cache (\secref{sec:measured-cache}), and conflict misses between
@@ -241,19 +243,17 @@ Distance to HBM & 13 own socket, 23 other socket &
 \tabbottomrule
 \end{tabularx}
 \caption{NUMA topology observed in Flat mode on the Flat node (Quadrant)
-and on the SNC4 node, each a two-socket node, as recorded by hw-bench
-(revisions \texttt{3865c21} and \texttt{cfb95f76}).  Node numbers are
+and on the SNC4 node, each a two-socket node~\cite{hwbench2026}.  Node
+numbers are
 assigned at boot and are read from the running system.  Distances are
 from a domain's cores; to DDR5 the SNC4 node reports 10, 12 and 21.}
 \label{tab:snc4-topology}
 \label{tab:flat-numa-nodes}
 \end{table}
 
-SNC4 cuts the largest local HBM allocation from 64 to 16\,GiB.  Of the
-weights in \tabref{tab:model-capacity}, the 8B model in Q8\_0 or
-Q4\_K\_M fits one domain's HBM with room for KV cache; in BF16 its
-15.0\,GiB fills a domain nominally, and the 70B model in Q4\_K\_M
-(40.2\,GiB) needs three domains.  A program that keeps threads and
+SNC4 cuts the largest local HBM allocation from 64 to 16\,GiB, which
+only the smaller weight formats fit (\tabref{tab:model-capacity}).  A
+program that keeps threads and
 pages in the same domain gains shorter on-die paths: McCalpin attributes
 lower average latency under SNC4 to fewer mesh hops, no die-to-die
 crossings and no contention with cores of other

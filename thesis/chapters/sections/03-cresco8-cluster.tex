@@ -13,9 +13,9 @@ Each node is a Lenovo ThinkSystem SD650~V3 with two Xeon CPU Max 9480
 sockets.  Two nodes share a tray and six trays share a 6U enclosure
 (DW612S)~\cite{lp1603}.  Direct water cooling sustains all-core load but
 does not fix the clock: the package power limit still applies
-(\secref{sec:xeon-max-peaks}).  The node has power meters~\cite{lp1603};
-that CRESCO8 restricts them to administrators is the author's own
-observation (RAPL and MSR registers were readable only by root).
+(\secref{sec:xeon-max-peaks}).  The node has power
+meters~\cite{lp1603}, but on CRESCO8 the energy counters (RAPL) and the
+model-specific registers are readable only by root.
 
 CRESCO8 is an ENEA system at Portici, in service since
 2025~\cite{cresco8doc,eneapress}.  It has about 790 compute nodes.  The

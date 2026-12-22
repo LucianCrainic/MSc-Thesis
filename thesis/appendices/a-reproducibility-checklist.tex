@@ -310,7 +310,8 @@ Residency can also be queried with \texttt{move\_pages}(2).  The batch system mu
 the job cgroup contains every NUMA node of the machine:
 \texttt{cpuset.mems.effective} was \texttt{0-1} in an exclusive
 allocation (Slurm job record, 12 October 2026) and in an
-earlier 56-core allocation.  The platform record of the Flat node
-was taken from a login shell and carries no Slurm cpuset,
-so whether a job cpuset admits its memory-only HBM nodes is not shown
-by these records.
+earlier 56-core allocation.  The platform record of the Flat node was
+taken from a login shell and carries no Slurm cpuset.  The Flat-mode
+measurements of \secref{sec:measured-memory} bound their buffers to the
+HBM nodes inside Slurm allocations and verified residency, so the job
+cpuset admits the memory-only nodes.

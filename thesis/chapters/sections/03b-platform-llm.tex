@@ -72,11 +72,13 @@ across both sockets.
 \subsection{Ridges and decode bounds}
 \label{sec:platform-token-bounds}
 
-\tabref{tab:token-bounds} gives the ridge of each AMX path against each
-tier (\secref{sec:roofline}) and the decode bound that each tier's
-bandwidth implies, with nominal values in brackets.  Measured ridges use
-the counted rates of \tabref{tab:flat-memory-references} and the
-register-only tile ceilings of \secref{sec:measured-projections}.
+The ridges of \secref{sec:measured-projections}, 204 and
+432\,FLOP/byte for BF16 and 409 and 864 operations per byte for INT8
+against HBM and DDR, use measured ceilings (\secref{sec:roofline}).
+With the nominal peaks of \tabref{tab:xeon-max-peaks} they would be 109
+and 355, and 218 and 709: the HBM ridges lie almost twice as far right
+as the specification suggests, because HBM delivers about half its
+quoted bandwidth.
 The weight-only estimate of \secref{sec:reuse-traffic}, \(2m/s_W\),
 gives about \(m\) FLOP/byte for BF16 weights and \(2m\) operations per
 byte for INT8, where \(m\) is the number of evaluated positions: one per
@@ -100,7 +102,7 @@ neglecting other traffic gives the conditional bound
 bandwidth divided by weight and KV read traffic per evaluated position.
 Payload size is not automatically equal to this traffic.}
 
-The table takes \(D_W\approx M_W\), one full weight fetch per position,
+\tabref{tab:token-bounds} takes \(D_W\approx M_W\), one full weight fetch per position,
 and neglects KV traffic for a short context.  Cache reuse, embedding
 lookups and format details can invalidate this.  The HBM bound exceeds
 the DDR bound by the measured ratio, about 2.1 rather than the nominal
@@ -114,44 +116,32 @@ runtime achieves.
 \centering
 \small
 \tabsetup
-\begin{tabularx}{\textwidth}{P{4.4cm}P{1.8cm}YY}
+\begin{tabularx}{\textwidth}{P{3.6cm}P{1.8cm}YY}
 \headrow
-\headcell{Per socket} & \headcell{Weights} &
-\headcell{HBM [nominal]} & \headcell{DDR5 [nominal]} \\[3pt]
+\headcell{Decode bound (tokens/s)} & \headcell{Weights} &
+\headcell{HBM, 553\,GB/s} & \headcell{DDR5, 261\,GB/s} \\[3pt]
 \tabheadrule
 \tabstripeRow
-Read ceiling (GB/s) & & 553 [1{,}000] & 261 [307.2] \\[3pt]
+8B BF16 & 16.1\,GB & 34 [62] & 16 [19] \\[3pt]
 
 \tabrowsep
 \tabplainRow
-BF16 ridge (FLOP/byte) & & 204 [109] & 432 [355] \\[3pt]
-
-\tabrowsep
-\tabstripeRow
-INT8 ridge (op/byte) & & 409 [218] & 864 [709] \\[3pt]
-
-\tabrowsep
-\tabplainRow
-Decode bound, 8B BF16 (tokens/s) & 16.1\,GB & 34 [62] & 16 [19] \\[3pt]
-
-\tabrowsep
-\tabstripeRow
 8B Q4\_K\_M & 4.9\,GB & 113 [204] & 53 [63] \\[3pt]
 
 \tabrowsep
-\tabplainRow
+\tabstripeRow
 70B Q4\_K\_M & 43.1\,GB & 13 [23] & 6.1 [7.1] \\[3pt]
 
 \tabrowsep
-\tabstripeRow
+\tabplainRow
 70B Q8\_0 & 75.0\,GB & Does not fit one socket & 3.5 [4.1] \\[3pt]
 \tabbottomrule
 \end{tabularx}
-\caption{Measured ceilings, ridges and decode bounds of one Max 9480
-socket, with nominal values from \tabref{tab:xeon-max-peaks} in
-brackets.  Ridges divide the tile ceiling by the read ceiling (integer
-paths in operations).  Bounds use \eqnref{eq:token-bound} with
-\(D_W=M_W\) and \(D_{\mathrm{KV}}=0\), treating payload bytes as counted.}
+\caption{Decode bounds of one Max 9480 socket from
+\eqnref{eq:token-bound} with \(D_W=M_W\) and \(D_{\mathrm{KV}}=0\),
+treating payload bytes as counted.  The column heads give the measured
+read ceilings; values in brackets use the nominal 1\,TB/s and
+307.2\,GB/s of \tabref{tab:xeon-max-peaks}.}
 \label{tab:token-bounds}
 \end{table}
 
