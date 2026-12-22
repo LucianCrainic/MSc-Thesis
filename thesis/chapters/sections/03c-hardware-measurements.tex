@@ -9,8 +9,8 @@
 \label{sec:measured-memory}
 
 Microbenchmarks pin workers to physical cores and place buffers on
-verified NUMA nodes (\secref{sec:cresco8-observed}); Flat and Cache were
-measured on different hosts.  October values are medians of timed
+verified NUMA nodes (\appref{app:placement-verification}); Flat and
+Cache were measured on different nodes.  October values are medians of timed
 windows, November values of three launches on an exclusive allocation.
 December values, all under SNC4, are medians over at least three
 launches of five 2\,s windows each.  Bandwidth is in decimal GB/s
@@ -23,6 +23,10 @@ and working sets in GiB.  Four byte counts are kept apart:
         Cache mode; and
   \item \textbf{DDR fill bytes} are data the cache fetches from DDR.
 \end{itemize}
+For the 56-core reads of this chapter, counted and useful rates agree
+within about 2\%.
+% src: ranking.csv@3865c21 s0_split_h56 568.5 counted / 571.2 useful;
+%  cases.csv@cfb95f76 687 / 691; October 553 counted against 542-549 useful.
 Measured values come from hw-bench~\cite{hwbench2026}, revision
 \texttt{3865c21} for Quadrant and \texttt{cfb95f76} for SNC4; published
 and derived values are marked.
@@ -130,11 +134,11 @@ ones on this node.  In November, a single 112-thread process reached 1{,}159\,GB
 with socket-local first touch and 254\,GB/s with pages interleaved
 across both HBM nodes (\tabref{tab:flat-node-placement}).
 
-The tiers are not additive.  With 56 cores per socket, replacing 14 HBM
-readers by 14 DDR readers changed the node aggregate from 1{,}164 to
-1{,}187\,GB/s (about 2\%; the 1{,}180--1{,}194 range overlaps that of the
-52/4 split), whereas the same core groups measured separately gave
-1{,}004 and 425\,GB/s, 1{,}429\,GB/s together.  A shared package power
+The tiers are not additive.  With 56 readers per socket and a 16\,GiB
+pool, moving 14 of them from HBM to DDR raised the node total from
+1{,}163 to 1{,}187\,GB/s, about 2\%.  Measured separately, the 42 HBM
+readers and the 14 DDR readers reached 1{,}004 and 425\,GB/s, which
+would add to 1{,}429\,GB/s.  A shared package power
 or uncore limit would explain this; the campaign did not test it.
 % 1,004 + 425: ranking.csv@3865c21 rows s01_hbm_cores42 (1003.8) and s01_ddr_cores14 (425.3).
 % The 42/14 row is a 16 GiB pool; the 16 GiB 56/0 control s01_split_h56 gave 1,162.8.
@@ -218,7 +222,8 @@ matched working sets: each domain's 14 cores read their own 2\,GiB of
 random data, 8\,GiB per socket as in the Quadrant sweep.  Repeats of
 the 56-core HBM read span 691--702\,GB/s.  The two modes were measured
 on different nodes, so no comparison between them separates mode from
-node (\tabref{tab:quadrant-snc4-references}).  Differences below 5\% count as none.
+node (\tabref{tab:quadrant-snc4-references}).  Differences below 5\% are
+treated as noise: the two sockets of one node differ by up to 3.4\%.
 % Protocol. src: hw-bench:docs/SNC4_FINDINGS.md@cfb95f76 (13, 14 and 21
 % December 2026; 818 of 819 launches accepted) and
 % hw-bench:data/processed/two_modes/cases.csv@cfb95f76 (56-core HBM read:
@@ -294,13 +299,13 @@ Within the SNC4 node, locality decides the rate
 222\,GB/s, another domain's at 121--143 and one HBM node of the other
 socket at 40.  The three other domains share one NUMA distance but are
 not equal: domain~1 reads fastest, and idle DDR latency rises from
-domain~1 to 2 to 3, the order of the row, column and diagonal neighbours
-of tile~0 in \figref{fig:quadrant-vs-snc4} (a layout inferred from the
-data).  When all four domains read across tiles at once, the socket
+domain~1 to 2 to 3.  This order would match the row, column and
+diagonal neighbours of tile~0 in \figref{fig:quadrant-vs-snc4}; the
+physical layout was not verified.  When all four domains read across tiles at once, the socket
 falls to 268--326\,GB/s.  The 40\,GB/s is one remote HBM node's rate,
 not that of the link between the sockets: all 56 cores read 116\,GB/s
-from the other socket's four nodes (46.5 on the Flat node; not
-explained).
+from the other socket's four nodes.  The corresponding test on the Flat
+node gave 46.5\,GB/s; the difference was not investigated.
 % src: hw-bench:data/processed/two_modes/cases.csv@cfb95f76
 %  (gtile_read_hbm_k14_d4_tile1_random, gbs 267.62;
 %  gtile_read_hbm_k14_d4_tile2_random, gbs 325.74;
@@ -360,7 +365,8 @@ pages land in DDR at 267.  The tiers stay non-additive
 14 DDR readers read 721\,GB/s if every fourth core reads DDR, within 5\%
 of HBM alone as under Quadrant, and 538 if the DDR readers are each
 domain's last cores.  Only in one unclipped domain does a split gain: 12 HBM and 2 DDR
-cores read 237\,GB/s, \(1.07\times\) HBM alone.
+cores read 237\,GB/s, \(1.07\times\) HBM alone, as a shared package
+limit (\secref{sec:measured-placement}) would predict.
 % src: hw-bench:data/processed/two_modes/cases.csv@cfb95f76
 %  (gplace_read_hbm_ft56_s0_random, gbs 692.15;
 %  anchor_gplace_read_hbm_k14_d4_random, gbs 694.41 (four bound processes,
@@ -476,9 +482,10 @@ sustained 112.95\,TFLOP/s in BF16 and 225.92\,TOP/s in INT8, about 99\%
 of their per-cycle references.
 This is the register-only AMX tile ceiling.  The oneDNN tests sweep
 \(M=1\)--\(4096\) input rows, the \(m\) of
-\eqnref{eq:weights-activations}, at a Llama~3.1-8B
-projection shape (\(N=14336\), \(K=4096\)) over a weight pool larger than
-the last-level cache.
+\eqnref{eq:weights-activations}, for one matrix product of the shape
+of a Llama~3.1-8B feed-forward up-projection (\(K=4096\) inputs,
+\(N=14336\) outputs), called a projection below, over a weight pool
+larger than the last-level cache.
 
 \figref{fig:measured-projection-rooflines} divides \(2MNK\) operations
 per call by counted DDR and HBM bytes (\eqnref{eq:roofline}).  With the
@@ -492,7 +499,8 @@ operations/byte in INT8.
   \caption[Flat BF16 and INT8 projection Rooflines]{Measured oneDNN
     projections on 56 cores of the Flat node.  Solid and dashed slopes use the
     HBM and DDR counted read rates.  The horizontal line marks the
-    register-only AMX tile ceiling.}
+    register-only AMX tile ceiling.  BF16 weights are in oneDNN's plain
+    layout, INT8 weights prepacked.}
   \label{fig:measured-projection-rooflines}
 \end{figure}
 
@@ -505,9 +513,10 @@ ceiling.
 
 BF16 first crosses the HBM and DDR ridges at \(M=512\) and \(1024\);
 INT8 crosses the HBM ridge at \(M=256\) and stays below the DDR ridge.
-Crossing a ridge does not make a projection compute-bound: at
-\(M=4096\), HBM BF16 attains 486\,FLOP/byte against 1{,}792 when each
-tensor is counted once, and the counters do not resolve rereads,
+Right of a ridge the Roofline bound is the compute ceiling, yet the
+projections stay near a third of it.  At \(M=4096\) the BF16
+projection on HBM moves 3.7 times the bytes of one pass over each tensor
+(486 against 1{,}792\,FLOP/byte); the counters do not separate rereads,
 packing and scratch traffic.  End-to-end inference also depends on KV
 traffic, other operators and inter-socket synchronisation.
 

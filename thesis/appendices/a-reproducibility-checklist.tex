@@ -7,15 +7,14 @@ facts, the placement and verification recipe and the Flat-mode setup.  It
 is separate from the platform section because these details support the
 argument but are not part of it.  The hardware measurement campaigns,
 with their kernels, scripts and raw records, and the platform records
-described below are maintained in a separate repository, which is the
-single source for both~\cite{hwbench2026}.
+described below are published in a separate repository~\cite{hwbench2026}.
 
 \section{Configuration probes}
 \label{app:configuration-probes}
 
 Every item of \tabref{tab:cresco8-manifest} is read by an ordinary user
-without root privileges, on the node itself: the Cache column inside an
-exclusive allocation, the Flat column from a login shell.  The benchmark suite's system snapshot performs
+without root privileges, on the node itself: the Cache and SNC4 columns
+inside exclusive allocations, the Flat column from a login shell.  The benchmark suite's system snapshot performs
 these reads at the start of every campaign and stores them as a
 structured platform record next to the topology map, together with the
 \texttt{lstopo} capture of \figref{fig:cresco8-lstopo}.

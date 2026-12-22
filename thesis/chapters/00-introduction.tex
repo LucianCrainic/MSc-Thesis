@@ -13,11 +13,11 @@ serve a workload (\secref{sec:memory-requirements}).
 
 Low-batch decoding reuses little of each weight it reads.  If the
 weights are read from main memory once per generated token, the token
-rate is bounded by the bytes read per step divided by the available
-memory bandwidth rather than by arithmetic throughput
+rate cannot exceed the memory bandwidth divided by the bytes read per
+token, whatever the arithmetic throughput
 (\secref{sec:reuse-traffic}, \secref{sec:platform-token-bounds}).  CPU
-runtimes reduce this memory demand with weight-only quantisation and
-optimised kernels~\cite{shen2023efficientcpu}.  Recent CPUs also add
+runtimes reduce the bytes read with weight-only quantisation and pair
+it with optimised kernels~\cite{shen2023efficientcpu}.  Recent CPUs also add
 matrix accelerators and combine DDR with high-bandwidth memory (HBM).  On
 the Xeon CPU Max, HBM may be exposed as separately addressable memory or
 used as a hardware-managed cache for DDR~\cite{intelmaxoverview}.
@@ -26,14 +26,15 @@ On the Xeon CPU Max 9480 nodes of CRESCO8, the measured ceilings
 already show a tension.  Per socket, HBM sustained 553\,GB/s against
 261\,GB/s for DDR5, counted at the memory controllers, a ratio of about
 2.1.  HBM reached about 55\% of its quoted 1\,TB/s and DDR5 about 85\%
-of its nominal 307.2\,GB/s (\tabref{tab:flat-memory-references}).  For a decode-shaped
-projection with \(M=1\), HBM raised throughput over DDR by only
+of its nominal 307.2\,GB/s (\tabref{tab:flat-memory-references}).  For one
+matrix product of decode shape, with a single input row, HBM raised
+throughput over DDR by only
 \(1.43\times\) (BF16) and \(1.51\times\) (INT8)
 (\secref{sec:measured-projections}).  Capacity pulls the other way:
 each socket has 64\,GiB of HBM against 512\,GiB of DDR5
 (\secref{sec:xeon-max-platform}).  The KV state grows with context
 length and concurrency, so weights and KV state compete for the smaller
-tier.  As an example, a 70B-parameter model in 4-bit precision fits in
+tier.  As an example, a 70B-parameter model quantised to 4.89 bits per weight fits in
 the HBM of one socket alone, but not together with sixteen concurrent
 8k-token contexts (\secref{sec:platform-capacity}).
 

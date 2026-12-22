@@ -73,10 +73,10 @@ Each core has two 512-bit FMA units and supports AVX-512 VNNI, BF16 and
 FP16.  Advanced Matrix Extensions (AMX) add eight 1\,KiB tile registers and a
 tile multiply unit for BF16 and INT8, with peaks of 1{,}024 BF16 and 2{,}048
 INT8 operations per cycle per core, against 256 INT8 operations with
-VNNI~\cite{intelarchday2021}.  Without AMX, Intel quotes 64 BF16
-operations per cycle~\cite{intelarchday2021}; a throughput kernel with
-the AVX-512 BF16 instruction (\texttt{vdpbf16ps}) sustained about 30 per
-cycle per core on the Flat node~\cite{hwbench2026}.
+VNNI~\cite{intelarchday2021}.  Without AMX, the AVX-512 BF16
+instruction (\texttt{vdpbf16ps}) reached about 30 operations per cycle
+per core on the Flat node~\cite{hwbench2026}, half of Intel's quoted
+64~\cite{intelarchday2021}.
 % src: hw-bench:principal_compute.csv@3865c21 (4.18e12 op/s per socket at
 % 2.49 GHz = 30.0 per cycle per core).  The earlier text also stated a
 % 32-per-cycle convention from the instruction's listed throughput; it had
@@ -87,7 +87,9 @@ The oneDNN library lists AMX with BF16 and INT8 support among the
 instruction sets it can target~\cite{onednn2026dispatcher}, and the
 projection measurements of \secref{sec:measured-projections} use it.
 It does little for low-batch decode, which is limited by weight
-delivery rather than arithmetic (\secref{sec:platform-llm}).
+delivery rather than arithmetic (\secref{sec:platform-llm}); Na et al.\
+measured the same split, AMX helping prefill and HBM
+decode~\cite{na2024llmcpu}.
 
 \subsection{Clocks and nominal peaks}
 \label{sec:xeon-max-peaks}

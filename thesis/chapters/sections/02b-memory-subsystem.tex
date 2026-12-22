@@ -15,8 +15,9 @@ a capacity ratio of 8:1.
 \subsection{Two local tiers and three access paths}
 \label{sec:memory-hierarchy}
 
-HBM and DDR5 trade different resources.  HBM offers several times the
-bandwidth of DDR5 (\tabref{tab:xeon-max-peaks}); DDR5 offers eight times the
+HBM and DDR5 trade different resources.  HBM offers about three times
+the nominal bandwidth of DDR5 (\tabref{tab:xeon-max-peaks}) and about
+twice the measured one (\secref{sec:measured-local-memory}); DDR5 offers eight times the
 capacity and a lower unloaded latency~\cite{ibeid2025aurora}.  HBM bandwidth is useful only with enough concurrent requests and
 socket-local data.  The access path is local, remote through UPI, or mixed, and the node's 128\,GiB of HBM is two 64\,GiB
 local tiers.  The bandwidth of the CRESCO8 nodes is
@@ -142,7 +143,8 @@ Heterogeneous Memory Attribute Table, and Linux exposes it in
 sysfs~\cite{linuxnumaperf}.  On a Cache node each DDR5 NUMA
 node reports a memory-side cache of 64\,GiB with 64-byte lines,
 direct-mapped and write-back, and \texttt{lstopo} shows a 64\,GiB
-\texttt{MemCache} object above each 503\,GiB NUMA node.  Each socket's cache
+\texttt{MemCache} object above each 503\,GiB NUMA node
+(\figref{fig:cresco8-lstopo}).  Each socket's cache
 holds lines of its own socket's DDR5 only; a thread that reads the other
 socket's memory crosses UPI and is served by that socket's cache.
 
@@ -154,8 +156,8 @@ also consumes HBM bandwidth, even on a miss, the cost that Yu et al.\
 identify for in-package DRAM caches in general~\cite{yu2017banshee}.
 With 512\,GiB of DDR5
 behind 64\,GiB of cache, eight DDR5 lines compete for each direct-mapped slot,
-chosen by physical address.  Streaming beyond capacity can therefore be worse
-than no cache (\secref{sec:measured-cache}), and conflict misses between
+chosen by physical address.  Streaming beyond capacity therefore hits
+rarely, 12\% at 128\,GiB (\secref{sec:measured-cache}), and conflict misses between
 hot pages vary from run to run, so hit rates depend on warm-up,
 allocation and a hot set well below 64\,GiB.
 

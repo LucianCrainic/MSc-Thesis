@@ -5,11 +5,14 @@ This chapter characterises the hardware under study: Intel Xeon CPU Max
 9480 processors in the Lenovo ThinkSystem SD650~V3 nodes of CRESCO8.  It
 describes the processor (\secref{sec:xeon-max-processor}), its two memory
 tiers (\secref{sec:xeon-max-platform}) and the platform configuration
-(\secref{sec:cresco8-observed}).  It then measures memory performance
+(\secref{sec:cresco8}).  It then measures memory performance
 under Quadrant clustering (\secref{sec:measured-memory}), compares it
 with SNC4 on a second node (\secref{sec:snc4-measurements}), measures projection
 Rooflines (\secref{sec:measured-projections}) and derives what these ceilings imply
-for LLM inference (\secref{sec:platform-llm}).
+for LLM inference (\secref{sec:platform-llm}).  Three node roles recur
+(\secref{sec:cresco8-observed}): the \emph{Flat node} and the
+\emph{Cache nodes} run Flat and Cache mode under Quadrant clustering,
+and the \emph{SNC4 node} runs Flat mode under SNC4.
 
 \input{chapters/sections/02-xeon-max-processor}
 \FloatBarrier

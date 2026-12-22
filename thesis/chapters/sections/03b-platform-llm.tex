@@ -28,7 +28,7 @@ node (128\,GiB).
 \tabheadrule
 \tabstripeRow
 8B & BF16 & 16.1\,GB & One tile only nominally (15.0 of 16\,GiB); one
-  socket once KV cache and buffers are added \\[3pt]
+  socket once KV state and buffers are added \\[3pt]
 
 \tabrowsep
 \tabplainRow
@@ -53,13 +53,13 @@ node (128\,GiB).
 \end{tabularx}
 \caption{Weight footprints (GB, \(10^9\) bytes) against HBM capacity (GiB).
 Usable capacity is lower than nominal: in HBM-only mode the operating
-system shares it, and KV cache and runtime buffers compete for it in
+system shares it, and KV state and runtime buffers compete for it in
 every mode.  ``One tile'' is the HBM of one SNC4 domain, which only that domain's
 14 cores read at local latency (\secref{sec:clustering-modes}).}
 \label{tab:model-capacity}
 \end{table}
 
-The KV cache adds a workload-dependent footprint
+KV state adds a workload-dependent footprint
 (\eqnref{eq:kv-live-payload}).  With eight KV heads of dimension 128 and
 BF16 entries, one token occupies 128\,KiB in the 8B model's 32 layers
 and 320\,KiB in the 70B model's 80 layers.  A 32k-token context therefore
@@ -85,7 +85,7 @@ byte for INT8, where \(m\) is the number of evaluated positions: one per
 sequence in a decode batch, or the prompt positions evaluated together
 in prefill.  Single-sequence decode is therefore two orders of magnitude
 left of every ridge; the measured projections cross a ridge only from
-\(M=256\), and without becoming compute-bound
+\(M=256\), and then stay far below the compute ceiling
 (\secref{sec:measured-projections}).  Attention additionally reads KV
 histories, generally distinct across sequences.
 
@@ -98,19 +98,17 @@ neglecting other traffic gives the conditional bound
 \label{eq:token-bound}
   r_{\text{token}} \leq \frac{B}{D_W + D_{\mathrm{KV}}}.
 \end{equation}
-\eqcaption{Conditional bandwidth bound on single-sequence decode:
-bandwidth divided by weight and KV read traffic per evaluated position.
-Payload size is not automatically equal to this traffic.}
+\eqcaption{Conditional bandwidth bound on single-sequence decode.}
 
 \tabref{tab:token-bounds} takes \(D_W\approx M_W\), one full weight fetch per position,
-and neglects KV traffic for a short context.  Cache reuse, embedding
-lookups and format details can invalidate this.  The HBM bound exceeds
+and neglects KV traffic for a short context; cache reuse and embedding
+lookups change the real traffic.  The HBM bound exceeds
 the DDR bound by the measured ratio, about 2.1 rather than the nominal
 3.3, and this is not a demonstrated placement gain: the oneDNN \(M=1\)
 projections gained only \(1.43\times\) and \(1.51\times\) from HBM.
 Splitting a model across both sockets can at most double a bound, if
-each reads its half locally.  Measurements establish the utilisation a
-runtime achieves.
+each reads its half locally.  How close an engine comes to these
+bounds is measured in the following chapters.
 
 \begin{table}[htbp]
 \centering
