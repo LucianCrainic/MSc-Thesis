@@ -82,13 +82,10 @@ gives about \(m\) FLOP/byte for BF16 weights and \(2m\) operations per
 byte for INT8, where \(m\) is the number of evaluated positions: one per
 sequence in a decode batch, or the prompt positions evaluated together
 in prefill.  Single-sequence decode is therefore two orders of magnitude
-left of every ridge.  In the
-measured projections, BF16 crosses the HBM ridge at \(M=512\) and the DDR
-ridge at \(M=1024\); INT8 crosses the HBM ridge at \(M=256\) and does
-not cross the DDR ridge up to \(M=4096\).  Crossing is not
-compute-bound execution: oneDNN reaches 35\% and 31\% of the tile
-ceiling at \(M=4096\).  Attention additionally reads KV histories, generally distinct across
-sequences.
+left of every ridge; the measured projections cross a ridge only from
+\(M=256\), and without becoming compute-bound
+(\secref{sec:measured-projections}).  Attention additionally reads KV
+histories, generally distinct across sequences.
 
 For single-sequence decode, let \(D_W\) and \(D_{\mathrm{KV}}\) be the
 main-memory bytes read per evaluated position for weights and KV state.
@@ -161,50 +158,64 @@ paths in operations).  Bounds use \eqnref{eq:token-bound} with
 \subsection{Measured platform limits}
 \label{sec:measured-limits}
 
+% SNC4 column. src: hw-bench:data/processed/two_modes/cases.csv@cfb95f76
+%  (q6_latency_local_{hbm,ddr}_n00, latency_ns 126.96 / 103.95;
+%  gfill_latency_local_{hbm,ddr}_n55, latency_ns 179.68 / 406.92;
+%  q3_read_hbm_k14_d4_spread_random, gbs 691.41;
+%  gfill_read_hbm_remote_k14_d4_random, gbs 116.32;
+%  gplace_read_hbm_ft112_random, gbs 1367.51;
+%  gfill_read_hbm_interleave_k112_thpon_random, gbs 225.92;
+%  gfill_read_h84_striped_d8_random, gbs 1453.02;
+%  q5_read_hbm_k14_d8_random, gbs 1380.54)
+% The two node-aggregate values are from blocks eight days apart; their
+% ratio of 1.05 sits on the 5% threshold (1.04 on one socket, same block).
 \begin{table}[htbp]
 \centering
 \small
 \tabsetup
-\begin{tabularx}{\textwidth}{P{4.6cm}YY>{\leavevmode}P{2.3cm}}
+\begin{tabularx}{\textwidth}{P{5.3cm}YY>{\leavevmode}P{3.3cm}}
 \headrow
 \headcell{Measured limit} & \headcell{HBM} & \headcell{DDR5} &
-\headcell{SNC4 HBM / DDR5} \\[3pt]
+\headcell{SNC4 node} \\[3pt]
 \tabheadrule
 \tabstripeRow
 Idle / loaded latency (ns) & 139 / 209 & 116 / 373 &
-  \tbd{} / \tbd{}; \tbd{} / \tbd \\[3pt]
+  127 / 180; 104 / 407 \\[3pt]
 
 \tabrowsep
 \tabplainRow
-Local / remote read (GB/s) & 539 / 46.5 & & \tbd{} / \tbd \\[3pt]
+Local / remote read & 539 / 46.5 & & 691 / 116 \\[3pt]
 
 \tabrowsep
 \tabstripeRow
-Two sockets, local / interleaved (GB/s) & 1{,}159 / 254 & &
-  \tbd{} / \tbd \\[3pt]
+Two sockets, local / interleaved & 1{,}159 / 254 & &
+  1{,}368 / 226 \\[3pt]
 
 \tabrowsep
 \tabplainRow
-Node aggregate, 42 HBM + 14 DDR vs 56 HBM cores per socket (GB/s) &
-  \multicolumn{2}{c}{1{,}187 against 1{,}164} & \tbd \\[3pt]
+Node aggregate, 42 HBM + 14 DDR vs 56 HBM cores per socket &
+  \multicolumn{2}{c}{1{,}187 against 1{,}164} &
+  1{,}453 against 1{,}381 \\[3pt]
 
 \tabrowsep
 \tabstripeRow
 Cache-mode hit at 8 / 16 / 64 / 128\,GiB &
-  \multicolumn{2}{c}{92\% / 85\% / 45\% / 12\%} & \tbd \\[3pt]
+  \multicolumn{2}{c}{92\% / 85\% / 45\% / 12\%} & -- \\[3pt]
 \tabbottomrule
 \end{tabularx}
 \caption{Measured platform limits beyond the read ceilings and ridges of
 \tabref{tab:token-bounds} (\secref{sec:measured-memory}).  HBM and DDR5
-columns are Quadrant; the SNC4 column waits for
-\secref{sec:snc4-measurements}.  The local/remote and two-socket rows
-are useful read rates.}
+columns are Quadrant on the Flat node; the last column is the SNC4 node
+(\secref{sec:snc4-measurements}), HBM then DDR5.  Rates are useful GB/s,
+from HBM in the local/remote and two-socket rows; a dash marks a case
+not measured.}
 \label{tab:measured-limits}
 \end{table}
 
 Per socket under Quadrant, HBM streams about 553\,GB/s and DDR 261\,GB/s in counted
-bytes, a ratio of 2.1 rather than the nominal 3.3.  In these streaming
-measurements, replacing HBM readers by DDR readers within 56 cores per
-socket raised the node aggregate by only about 2\%, and Cache-mode hits
-fall from about 85\% at 16\,GiB to 12\% at 128\,GiB.  These measured
-limits are summarised for reference.
+bytes, a ratio of 2.1 rather than the nominal 3.3.  The SNC4 node
+streams 687 and 266\,GB/s when every domain reads its own memory, with
+mode and node not separable (\secref{sec:snc4-measurements}).  On both
+nodes, replacing a quarter of the HBM readers by DDR readers changed the
+aggregate by at most 5\%.  Cache-mode hits fall from about 85\% at
+16\,GiB to 12\% at 128\,GiB.

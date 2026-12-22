@@ -1,6 +1,9 @@
 % Evidence from hw-bench revision 3865c2101dc538908cbb4856eea30674a3958994.
 % The October references follow configs/analysis.json. The November search
 % follows configs/bandwidth_search.json. Both retain individual window records.
+% SNC4 evidence (sec:snc4-measurements) from hw-bench revision cfb95f76,
+% data/processed/two_modes/cases.csv: useful rate = gbs, counted = ctrl_gbs.
+% Node names (hbm14 = Flat node, hbm13 = SNC4 node) stay in comments.
 
 \section{Measured memory performance}
 \label{sec:measured-memory}
@@ -8,7 +11,9 @@
 Microbenchmarks pin workers to physical cores and place buffers on
 verified NUMA nodes (\secref{sec:cresco8-observed}); Flat and Cache were
 measured on different hosts.  October values are medians of timed
-windows, November values of three launches on an exclusive allocation.  Bandwidth is in decimal GB/s
+windows, November values of three launches on an exclusive allocation.
+December values, all under SNC4, are medians over at least three
+launches of five 2\,s windows each.  Bandwidth is in decimal GB/s
 and working sets in GiB.  Four byte counts are kept apart:
 \begin{itemize}
   \item \textbf{useful bytes} are those read by the benchmark;
@@ -18,9 +23,9 @@ and working sets in GiB.  Four byte counts are kept apart:
         Cache mode; and
   \item \textbf{DDR fill bytes} are data the cache fetches from DDR.
 \end{itemize}
-Measured values come from hw-bench revision \texttt{3865c21}
-(\texttt{hwbench2026})~\cite{hwbench2026}; published and derived values
-are marked.
+Measured values come from hw-bench~\cite{hwbench2026}, revision
+\texttt{3865c21} for Quadrant and \texttt{cfb95f76} for SNC4; published
+and derived values are marked.
 
 \begingroup
 \pgfplotsset{
@@ -121,8 +126,8 @@ The chase latency is assumed to represent the streamers' requests.
 
 In an October 56-core Flat read repeat, moving the HBM buffers to the
 other socket reduced useful read bandwidth from about 539 to 46.5\,GB/s.
-Remote HBM reads thus run an order of magnitude below local
-ones.  In November, a single 112-thread process reached 1{,}159\,GB/s
+Remote HBM reads thus ran an order of magnitude below local
+ones on this node.  In November, a single 112-thread process reached 1{,}159\,GB/s
 with socket-local first touch and 254\,GB/s with pages interleaved
 across both HBM nodes (\tabref{tab:flat-node-placement}).
 
@@ -207,111 +212,256 @@ lacks hit counters, so the cause is unresolved.
 \subsection{Quadrant and SNC4}
 \label{sec:snc4-measurements}
 
-All measurements above were taken under Quadrant.  This subsection
-compares them with SNC4 on the same nodes, to establish whether SNC4
-changes the per-socket ceilings used in the rest of the thesis and what
-a domain-local placement gains or loses against the Quadrant socket
-(\secref{sec:clustering-modes}).  The literature suggests the
-hypothesis: with threads and pages bound per domain, SNC4 raises the
-socket's HBM read rate above Quadrant's and lowers local latency, while
-reads that cross domains pay for remote traffic within the socket.  The
-comparison also tests whether the tiers remain non-additive
-(\secref{sec:measured-placement}) within one tile.
-\tabref{tab:quadrant-snc4-references} lists the reference measurements
-and \figref{fig:snc4-read-scaling} the scaling with cores; SNC4 values
-come from the campaign of \tbd.
-\phtodo[SNC4]{Cache with SNC4: working-set sweep as in
-\figref{fig:cache-working-set}, if a Cache node runs SNC4 and time
-allows.}
-\phtodo[SNC4]{Projection Rooflines of \secref{sec:measured-projections}
-under SNC4, if time allows.}
+All measurements above were taken under Quadrant.  In December 2026 the
+SNC4 node (\secref{sec:clustering-modes}) was measured in Flat mode with
+matched working sets: each domain's 14 cores read their own 2\,GiB of
+random data, 8\,GiB per socket as in the Quadrant sweep.  Repeats of
+the 56-core HBM read span 691--702\,GB/s.  The two modes were measured
+on different nodes, so no comparison between them separates mode from
+node (\tabref{tab:quadrant-snc4-references}).  Differences below 5\% count as none.
+% Protocol. src: hw-bench:docs/SNC4_FINDINGS.md@cfb95f76 (13, 14 and 21
+% December 2026; 818 of 819 launches accepted) and
+% hw-bench:data/processed/two_modes/cases.csv@cfb95f76 (56-core HBM read:
+% q3_read_hbm_k14_d4_spread_random, gbs 691.41, and the 14 block anchors
+% anchor_*_read_hbm_k14_d4_random, gbs 693.92-701.73).  Data pattern,
+% process structure and window length differ from the Quadrant runs
+% (comparison.csv), hence "matched working sets", not "the same protocol".
 
-\phfigure{fig:snc4-read-scaling}{5.6cm}{Useful read bandwidth against
-  active cores under SNC4 on socket~0, for one domain (1--14 cores) and
-  for the socket (four domains, up to 56 cores), on HBM and DDR, with
-  the Quadrant curves of \figref{fig:flat-read-scaling}
-  overlaid.}{SNC4 read scaling, one domain and four domains, HBM and
-  DDR; Quadrant overlay from flat-bandwidth2-20261011T230637Z}
+\begin{figure}[htbp]
+  \centering
+  \input{figures/hw-characterisation/snc4-read-scaling}
+  \caption[Read bandwidth by core count under SNC4 and Quadrant]{Useful
+    read bandwidth on socket~0 of the SNC4 node and of the Flat node
+    under Quadrant (medians; Quadrant from the October sweep of
+    \figref{fig:flat-read-scaling}).  (a)~Cores 0 to \(k-1\): one SNC4
+    domain, with two of the eight DDR5 channels.  (b)~SNC4 readers spread over the four domains,
+    Quadrant cores 0 to \(k-1\).}
+  \label{fig:snc4-read-scaling}
+\end{figure}
 
-% Quadrant column, socket 0, hw-bench revision 3865c21:
-%  56-core counted read 553 / 261:
-%   src: hw-bench:data/processed/thesis/principal_memory.csv@3865c21
-%   (counted_gbs 552.99 / 261.38, flat-usweep-20261020T210357Z)
-%  14-core counted read 226 / 213, uncore 1.54 GHz and package 350 W at
-%  56 HBM readers:
-%   src: hw-bench:data/processed/measurements.csv@3865c21
-%   (flat-ustreams-20261019T205225Z, notes u1_read, steady medians:
-%   ctrl_bandwidth_gbs 226.16 / 212.73 at 14 threads, cpu_bind 0-13;
-%   uncore_ghz_s0 1.535, pkg_power_w_s0 350.00 at 56 HBM threads; the five
-%   windows span 1.51-1.71 GHz and 349-377 W, and the November search
-%   s0_split_h56 gave 1.61 GHz and 362 W)
-%  Local idle / loaded latency 139 / 209 and 116 / 373:
-%   src: hw-bench:data/processed/thesis/principal_memory.csv@3865c21
-%  Remote-socket idle latency 250 / 222:
-%   src: hw-bench:data/processed/thesis/locality.csv@3865c21
-%   (flat-thesis-20261011T182357Z, socket 0, remote, 250.32 / 222.48)
-%  Mixed readers 587 against 571:
-%   src: hw-bench:data/processed/bandwidth_search/ranking.csv@3865c21
-%   (column gbs, useful: s0_striped_h42 586.99, s0_split_h56 571.19)
+The power-clipped socket reads more HBM bandwidth on the SNC4 node:
+691\,GB/s of useful bytes with 56 cores, against 571 in the November
+Quadrant search (\(1.21\times\), and \(1.28\times\) the 542 of the
+October sweep in the figure), at the same package power and a higher
+uncore clock (\tabref{tab:quadrant-snc4-references}).  The gap is not
+uniform (\figref{fig:snc4-read-scaling}).  With one to eight cores the
+SNC4 node reads 9--15\% more; a full domain, still unclipped, reads
+222\,GB/s, as 14 Quadrant cores do; beyond it the gap widens as the
+package clips.  DDR is the same on both nodes at 56 cores, so the
+counted HBM-to-DDR ratio is 2.6 (\(687/266\)) instead of 2.1.
+% src: hw-bench:data/processed/two_modes/cases.csv@cfb95f76
+%  (q3_read_hbm_k14_d4_spread_random, gbs 691.41, pkg_w 363.29,
+%  uncore_ghz 1.738, pcu_clip 1; q3_read_hbm_k14_d1_spread_random,
+%  gbs 222.34, pkg_w 313.78, pcu_clip 0; q3_read_ddr_k14_d4_spread_random,
+%  gbs 266.66; q1_read_ddr_k07/k10/k14_d1_random, gbs 68.22 / 67.66 / 67.25;
+%  q1_read_ddr_k04_d1_random, gbs 39.78)
+% DDR step (figure caption). src: hw-bench:docs/SNC4_FINDINGS.md@cfb95f76,
+%  section 5 (four DDR readers read 39.7 GB/s on CPUs 0-3 and 64.0-64.2
+%  spread over the domain's CPU groups, q1e.csv; cause not identified)
+% Quadrant: ranking.csv@3865c21 s0_split_h56 (gbs 571.19, pkg_power_w_s0
+%  362.33, uncore_ghz_s0 1.609); 14 cores useful 223.34 and DDR 261.92-267.83
+%  (flat-read-scaling.tex).
+
+Whether the mode or the node causes the gap is not settled.  The two
+sockets of either node differ by at most 3.4\% in clipped rate, which
+bounds chip variation within a node only.  The SNC4 node is the node of
+the Cache-mode sweep (\figref{fig:cache-working-set}).  In October,
+under Quadrant, its 56 cores read 8\,GiB at about 530--560\,GB/s, as the
+Flat node did; but Cache mode adds tag checks and fills.  McCalpin's
+pair for the 9480 is similar, about 590 and 707\,GB/s
+(\secref{sec:clustering-modes}), but comes from two
+tools~\cite{mccalpin2023slides}.  The clean test, this node under
+Quadrant, was not run.
+% src: hw-bench:data/processed/two_modes/socket_spread.csv@cfb95f76
+%  (gbs_ratio 0.967-1.028 over the clipped 56-core reads of both nodes)
+% src: hw-bench:data/processed/measurements.csv@60050ce9 and
+%  docs/SNC4_FINDINGS.md@60050ce9, section 9 (e): hbm13 in Cache mode,
+%  56-core 8 GiB read on socket 0, campaign medians 527-561 GB/s useful
+%  (cache-ucacherep-*, cache-ucapacity-*, cache-udual-20261031T192325Z,
+%  cache-ustreams-20261020T201649Z; 349-360 W, 1.55-1.69 GHz), against
+%  534-555 on hbm14 in October.  cache-ucapacity-20261031T192305Z is the
+%  sweep of cache-working-set.tex.
+
+Within the SNC4 node, locality decides the rate
+(\tabref{tab:snc4-locality}).  Domain~0's cores read their own HBM at
+222\,GB/s, another domain's at 121--143 and one HBM node of the other
+socket at 40.  The three other domains share one NUMA distance but are
+not equal: domain~1 reads fastest, and idle DDR latency rises from
+domain~1 to 2 to 3, the order of the row, column and diagonal neighbours
+of tile~0 in \figref{fig:quadrant-vs-snc4} (a layout inferred from the
+data).  When all four domains read across tiles at once, the socket
+falls to 268--326\,GB/s.  The 40\,GB/s is one remote HBM node's rate,
+not that of the link between the sockets: all 56 cores read 116\,GB/s
+from the other socket's four nodes (46.5 on the Flat node; not
+explained).
+% src: hw-bench:data/processed/two_modes/cases.csv@cfb95f76
+%  (gtile_read_hbm_k14_d4_tile1_random, gbs 267.62;
+%  gtile_read_hbm_k14_d4_tile2_random, gbs 325.74;
+%  gfill_read_hbm_remote_k14_d4_random, gbs 116.32)
+
+% src: hw-bench:data/processed/two_modes/cases.csv@cfb95f76
+%  Own domain: q3_read_hbm_k14_d1_spread_random (gbs 222.34),
+%   q6_latency_local_{hbm,ddr}_n00 (latency_ns 126.96 / 103.95),
+%   q6_latency_local_{hbm,ddr}_n13 (160.87 / 410.08)
+%  Domain 1: q4_read_hbm_tile_k14_d1_random (gbs 142.89),
+%   q6_latency_tile_{hbm,ddr}_n00 (139.20 / 114.25), ..._n13 (177.89 / 437.60)
+%  Domain 2: gtile_read_hbm_s0d0_tile2_k14_random (gbs 125.89),
+%   gtile_latency_tile2_{hbm,ddr}_n00 (143.59 / 121.45)
+%  Domain 3: gtile_read_hbm_s0d0_tile3_k14_random (gbs 121.15),
+%   gtile_latency_tile3_{hbm,ddr}_n00 (155.29 / 132.19)
+%  Other socket: q4_read_hbm_remote_k14_d1_random (gbs 40.42),
+%   q6_latency_remote_{hbm,ddr}_n00 (248.01 / 220.86), ..._n13 (593.91 / 387.89)
 \begin{table}[htbp]
   \centering
   \small
   \tabsetup
-  \begin{tabularx}{\linewidth}{P{4.9cm}Y>{\leavevmode}Y}
+  \begin{tabularx}{\linewidth}{Yrrrr}
     \headrow
-    \headcell{Socket 0, HBM / DDR} & \headcell{Quadrant} &
+    \headcell{Domain 0 reads} & \headcell{Distance} &
+    \headcell{HBM read} & \headcell{Idle latency} &
+    \headcell{Loaded latency} \\[3pt]
+    \tabheadrule
+    \tabstripeRow
+    Own domain & 13 & 222 & 127 / 104 & 161 / 410 \\[3pt]
+    \tabrowsep
+    \tabplainRow
+    Domain 1 & 14 & 143 & 139 / 114 & 178 / 438 \\[3pt]
+    \tabrowsep
+    \tabstripeRow
+    Domain 2 & 14 & 126 & 144 / 121 & -- \\[3pt]
+    \tabrowsep
+    \tabplainRow
+    Domain 3 & 14 & 121 & 155 / 132 & -- \\[3pt]
+    \tabrowsep
+    \tabstripeRow
+    Other socket & 23 & 40 & 248 / 221 & 594 / 388 \\[3pt]
+    \tabbottomrule
+  \end{tabularx}
+  \caption[Locality on the SNC4 node]{Locality on the SNC4 node for the
+    14 cores of domain~0: NUMA distance to the HBM node, useful read
+    rate (GB/s) and pointer-chase latency, HBM / DDR (ns).  The last row
+    is one domain of the other socket.  Loaded: the 13 other cores
+    stream from the same memory; a dash marks a case not measured.}
+  \label{tab:snc4-locality}
+\end{table}
+
+A socket needs per-domain locality, not several processes.  One
+56-thread process whose threads first-touch their own pages, bound to
+the socket's four HBM nodes, reads 692\,GB/s, as four bound processes
+do.  Bound to one HBM node it reads 123\,GB/s, with pages interleaved
+over the four nodes 381 (432 without huge pages), and with no policy the
+pages land in DDR at 267.  The tiers stay non-additive
+(\secref{sec:measured-placement}), and the layout decides: 42 HBM and
+14 DDR readers read 721\,GB/s if every fourth core reads DDR, within 5\%
+of HBM alone as under Quadrant, and 538 if the DDR readers are each
+domain's last cores.  Only in one unclipped domain does a split gain: 12 HBM and 2 DDR
+cores read 237\,GB/s, \(1.07\times\) HBM alone.
+% src: hw-bench:data/processed/two_modes/cases.csv@cfb95f76
+%  (gplace_read_hbm_ft56_s0_random, gbs 692.15;
+%  anchor_gplace_read_hbm_k14_d4_random, gbs 694.41 (four bound processes,
+%  same block); anchor_gfill_read_hbm_k14_d4_random, gbs 693.92 (HBM alone,
+%  same block as the mixed readers);
+%  gplace_read_hbm_one56_s0_random, gbs 123.24;
+%  q4_read_hbm_interleave_k56_s0_thpon_random, gbs 381.39; ..._thpoff_, 432.13;
+%  gplace_read_ddr_local56_s0_random, gbs 266.53;
+%  gfill_read_h42_striped_d4_random, gbs 720.99;
+%  gfill_read_h42_contiguous_d4_random, gbs 537.63;
+%  ghybrid_read_h12_k14_d1_random, gbs 237.05, pcu_clip 0)
+
+HBM remains slower than DDR when idle and faster under load, as under
+Quadrant; idle latency is about 12\,ns lower than on the Flat node on
+both tiers (\tabref{tab:quadrant-snc4-references}).  The AMX and oneDNN runs of \secref{sec:measured-projections} were
+not repeated under SNC4, so the ridges and decode bounds of
+\secref{sec:platform-token-bounds} keep the Quadrant ceilings.
+
+% Quadrant column, Flat node, socket 0, hw-bench revision 3865c21:
+%  56-core counted read 553 / 261:
+%   src: hw-bench:data/processed/thesis/principal_memory.csv@3865c21
+%   (counted_gbs 552.99 / 261.38, flat-usweep-20261020T210357Z)
+%  14-core counted read 226 / 213:
+%   src: hw-bench:data/processed/measurements.csv@3865c21
+%   (flat-ustreams-20261019T205225Z, notes u1_read, steady medians:
+%   ctrl_bandwidth_gbs 226.16 / 212.73 at 14 threads, cpu_bind 0-13; the
+%   same run read uncore_ghz_s0 1.535 and pkg_power_w_s0 350.00 at 56 HBM
+%   threads, windows 1.51-1.71 GHz and 349-377 W)
+%  Local idle / loaded latency 139 / 209 and 116 / 373:
+%   src: hw-bench:data/processed/thesis/principal_memory.csv@3865c21
+%  Uncore clock 1.61 GHz, package power 362 W, mixed readers 587 against 571:
+%   src: hw-bench:data/processed/bandwidth_search/ranking.csv@3865c21
+%   (s0_split_h56: gbs 571.19, uncore_ghz_s0 1.609, pkg_power_w_s0 362.33;
+%   s0_striped_h42: gbs 586.99)
+% SNC4 column, SNC4 node, socket 0:
+%  src: hw-bench:data/processed/two_modes/cases.csv@cfb95f76
+%  (q3_read_hbm_k14_d4_spread_random, ctrl_gbs 687.11, uncore_ghz 1.738,
+%  pkg_w 363.29; q3_read_ddr_k14_d4_spread_random, ctrl_gbs 265.76;
+%  q3_read_hbm_k14_d1_spread_random, ctrl_gbs 221.91;
+%  q1_read_ddr_k14_d1_random, ctrl_gbs 67.42;
+%  q6_latency_local_{hbm,ddr}_n00, latency_ns 126.96 / 103.95;
+%  gfill_latency_local_{hbm,ddr}_n55, latency_ns 179.68 / 406.92;
+%  gfill_read_h42_striped_d4_random, gbs 720.99;
+%  anchor_gfill_read_hbm_k14_d4_random, gbs 693.92;
+%  gfill_read_hbm_remote_k14_d4_random, gbs 116.32;
+%  gplace_read_hbm_ft112_random, gbs 1367.51;
+%  gfill_read_hbm_interleave_k112_thpon_random, gbs 225.92)
+%  Quadrant 539 / 46.5: October remote repeat (sec:measured-placement);
+%  SNC4 local: q3_read_hbm_k14_d4_spread_random, gbs 691.41;
+%  1,159 / 254: ranking.csv@3865c21 span_hbm_membind / span_hbm_interleave.
+\begin{table}[tb]
+  \centering
+  \small
+  \tabsetup
+  \begin{tabularx}{\linewidth}{Yrr}
+    \headrow
+    \headcell{Socket 0 unless stated} & \headcell{Quadrant} &
     \headcell{SNC4} \\[3pt]
     \tabheadrule
     \tabstripeRow
-    Counted read, 56 cores (GB/s) & 553 / 261 &
-      \tbd[S0] / \tbd[S0] \\[3pt]
+    Counted read, 56 cores, HBM / DDR (GB/s) & 553 / 261 &
+      687 / 266 \\[3pt]
     \tabrowsep
     \tabplainRow
-    Counted read, 14 cores (GB/s) & 226 / 213 &
-      \tbd[S0] / \tbd[S0] \\[3pt]
+    Counted read, cores 0--13, HBM / DDR (GB/s) & 226 / 213 &
+      222 / 67 \\[3pt]
     \tabrowsep
     \tabstripeRow
-    Four domains of 14 cores, each local (GB/s) & -- &
-      \tbd[S0] / \tbd[S0] \\[3pt]
+    Uncore clock (GHz) / power (W), 56-core HBM read &
+      1.61 / 362 & 1.74 / 363 \\[3pt]
     \tabrowsep
     \tabplainRow
-    Idle / loaded latency, local (ns) & 139 / 209; 116 / 373 &
-      \tbd[S0] / \tbd[S0]; \tbd[S0] / \tbd[S0] \\[3pt]
+    Idle latency, HBM / DDR (ns) & 139 / 116 & 127 / 104 \\[3pt]
     \tabrowsep
     \tabstripeRow
-    Idle / loaded latency, other domain, same socket (ns) & -- &
-      \tbd[S0] / \tbd[S0]; \tbd[S0] / \tbd[S0] \\[3pt]
+    Latency beside 55 streaming cores, HBM / DDR (ns) & 209 / 373 &
+      180 / 407 \\[3pt]
     \tabrowsep
     \tabplainRow
-    Idle / loaded latency, other socket (ns) & 250 / --; 222 / -- &
-      \tbd[S0] / \tbd[S0]; \tbd[S0] / \tbd[S0] \\[3pt]
+    42 HBM + 14 DDR readers / 56 HBM readers (GB/s) &
+      587 / 571 & 721 / 694 \\[3pt]
     \tabrowsep
     \tabstripeRow
-    Uncore clock (GHz) and package power (W), 56 HBM readers &
-      1.54 and 350 & \tbd[S0] and \tbd[S0] \\[3pt]
+    HBM read, 56 cores, local / other socket (GB/s) & 539 / 46.5 &
+      691 / 116 \\[3pt]
     \tabrowsep
     \tabplainRow
-    42 HBM + 14 DDR readers against 56 HBM readers, useful (GB/s) &
-      587 against 571 & \tbd[S0] against \tbd[S0] \\[3pt]
+    Both sockets, HBM, local / interleaved (GB/s) &
+      1{,}159 / 254 & 1{,}368 / 226 \\[3pt]
     \tabbottomrule
   \end{tabularx}
   \caption[Quadrant and SNC4 reference measurements]{Reference
-    measurements on socket~0 under Quadrant and SNC4.  The
-    14-core reads use cores 0--13, which under SNC4 are expected to form
-    one domain~\cite{lp1738}; under Quadrant they read the whole socket's
-    interleaved memory.  Loaded
-    latency runs with the other cores of the socket streaming from the
-    same tier.  The last row uses the November search, the others the
-    October campaigns.  A dash marks a measurement with no Quadrant
-    counterpart or, for the remote-socket loaded latency, one not
-    measured under Quadrant.}
+    measurements on the Flat node (Quadrant) and on the SNC4 node; mode
+    and node are not separable.  Cores 0--13 are one SNC4 domain, with
+    two of the socket's eight DDR5 channels; power is package power.
+    The last three rows are useful rates; in the mixed row every fourth
+    core reads DDR, and the last row uses one 112-thread process.  Quadrant values are from
+    October, except the clock, power, mixed and two-socket rows from the
+    November search (October: 1.54\,GHz and 350\,W).}
   \label{tab:quadrant-snc4-references}
 \end{table}
 
 \section{Measured projection Rooflines}
 \label{sec:measured-projections}
 
-On Flat socket~0 at 1.99\,GHz, native AMX loops with no memory traffic
+On socket~0 of the Flat node at 1.99\,GHz, native AMX loops with no memory traffic
 sustained 112.95\,TFLOP/s in BF16 and \(225.92\times10^{12}\) integer
 operations per second in INT8, about 99\% of their per-cycle references.
 This is the register-only AMX tile ceiling.  The oneDNN tests sweep \(M=1\)--\(4096\) input rows at a Llama~3.1-8B
@@ -328,7 +478,7 @@ operations/byte in INT8.
   \centering
   \input{figures/hw-characterisation/projection-rooflines}
   \caption[Flat BF16 and INT8 projection Rooflines]{Measured oneDNN
-    projections on 56 Flat cores.  Solid and dashed slopes use the
+    projections on 56 cores of the Flat node.  Solid and dashed slopes use the
     HBM and DDR counted read rates.  The horizontal line marks the
     register-only AMX tile ceiling.}
   \label{fig:measured-projection-rooflines}
