@@ -1,13 +1,16 @@
 <p align="center">
-  <img src="assets/header.svg" alt="MSc Thesis — quantized LLM inference on HBM-equipped CPUs" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg">
+    <img src="assets/header.svg" alt="Memory-Tier-Aware LLM Inference on HBM-Equipped CPUs: Characterisation, Placement and a Purpose-Built Engine. MSc thesis by Lucian Dorin Crainic, Sapienza University of Rome." width="100%">
+  </picture>
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-800020?style=flat-square"></a>
-  <img alt="Status" src="https://img.shields.io/badge/status-work%20in%20progress-d57d1c?style=flat-square">
-  <img alt="LaTeX" src="https://img.shields.io/badge/LaTeX-sapthesis-008080?style=flat-square&logo=latex&logoColor=white">
-  <img alt="Tectonic" src="https://img.shields.io/badge/build-Tectonic-2b5797?style=flat-square">
-  <img alt="Invoke" src="https://img.shields.io/badge/tasks-Invoke-3776AB?style=flat-square&logo=python&logoColor=white">
+  <a href="LICENSE"><img alt="License: MIT" src="assets/badges/license.svg" height="30"></a>
+  <img alt="Status: work in progress" src="assets/badges/status.svg" height="30">
+  <img alt="LaTeX: sapthesis" src="assets/badges/latex.svg" height="30">
+  <img alt="Build: Tectonic" src="assets/badges/tectonic.svg" height="30">
+  <img alt="Tasks: Invoke" src="assets/badges/invoke.svg" height="30">
 </p>
 
 <p align="center">
@@ -17,6 +20,22 @@
 </p>
 
 ---
+
+## The two memory systems, in five minutes
+
+Each socket has two memories: a small, fast one inside the package (HBM) and a
+large, slower one on conventional DIMMs (DDR5). A five-minute documentary will
+explain how each of them works.
+
+<!-- VIDEO PLACEHOLDER: when the documentary is ready, replace the <p> block below.
+     Hosted on GitHub: drag the .mp4 into any issue or pull request comment, then paste
+       the https://github.com/user-attachments/assets/... URL here, alone on its own line.
+       A video committed to the repository does not play inline in a README.
+     Hosted elsewhere: wrap the <img> in <a href="VIDEO_URL">...</a>, and replace the
+       "coming soon" image and its alt text with a frame from the video. -->
+<p align="center">
+  <img src="assets/video-placeholder.svg" alt="Placeholder for the five-minute documentary on HBM and DDR5, coming soon" width="640">
+</p>
 
 ## What this thesis argues
 
