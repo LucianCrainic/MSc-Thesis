@@ -13,16 +13,16 @@ Each node is a Lenovo ThinkSystem SD650~V3 with two Xeon CPU Max 9480
 sockets.  Two nodes share a tray and six trays share a 6U enclosure
 (DW612S)~\cite{lp1603}.  Direct water cooling sustains all-core load but
 does not fix the clock: the package power limit still applies
-(\secref{sec:xeon-max-peaks}).  The node has power meters~\cite{lp1603};
-that CRESCO8 restricts them to administrators is the author's own
-observation (RAPL and MSR registers were readable only by root).
+(\secref{sec:xeon-max-peaks}).  The node has power
+meters~\cite{lp1603}, but on CRESCO8 the energy counters (RAPL) and the
+model-specific registers are readable only by root.
 
 CRESCO8 is an ENEA system at Portici, in service since
 2025~\cite{cresco8doc,eneapress}.  It has about 790 compute nodes.  The
-documentation lists 15 CPU--HBM nodes (14 in its partition table), each
+documentation lists 15 nodes with Xeon CPU Max processors, each
 with 1{,}024\,GiB of DDR5 and 128\,GiB of HBM.  Nodes are linked by
 Mellanox NDR InfiniBand at 200\,Gb/s per node~\cite{cresco8doc}.  Only
-the HBM nodes are characterised: the general CPU nodes use Xeon Platinum
+these Xeon Max nodes are characterised: the general CPU nodes use Xeon Platinum
 8592+ processors with different core counts, memory speed and
 last-level cache~\cite{intel8592}, so a comparison with them could not
 isolate an HBM effect.
@@ -43,84 +43,32 @@ frequency is governed by \texttt{acpi-cpufreq} and is not fixed.
 
 Counter access depends on the node.  Unprivileged jobs see
 \texttt{perf\_\allowbreak event\_\allowbreak paranoid} = 2, which permits only per-thread,
-user-mode counters.  Since 2026-10-19 the Flat node has
-allowed \texttt{sudo perf stat}; this provided the uncore
-memory-controller counts, RAPL power and uncore clock used in
-\secref{sec:measured-memory}~\cite{hwbench2026}.  The same counts became
-available on a Cache node after a probe of 2026-10-31.
+user-mode counters.  The site then allowed \texttt{sudo perf stat} on
+the Flat node, on one Cache node and on the SNC4 node; this provided the
+uncore memory-controller counts, RAPL power and uncore clock used in
+\secref{sec:measured-memory}.
+% Dates: Flat node 2026-10-19, a Cache node after a probe of 2026-10-31,
+% the SNC4 node in December 2026 (hw-bench methods document).
 
-\subsection{Observed configuration of the HBM nodes}
+\subsection{Observed configuration of the Xeon Max nodes}
 \label{sec:cresco8-observed}
 
-\tabref{tab:cresco8-manifest} lists the configuration, with the probes of
-\appref{app:configuration-probes}.  The Cache column was captured inside
-an exclusive allocation on a Cache node on 11 October 2026.
-The Flat column is the platform record of the Flat node, taken from a
-login shell on the same date~\cite{hwbench2026}.  One node ran Flat mode
-at that date; NUMA node identifiers are assigned at boot and differ
-between modes.  Site facts and the \texttt{lstopo} topology are in
-\appref{app:cresco8-site}.
+Three kinds of Xeon Max node were measured.  The \emph{Cache nodes} run
+Cache mode and the \emph{Flat node} Flat mode, both under Quadrant
+clustering; the \emph{SNC4 node} runs Flat mode under SNC4
+(\secref{sec:clustering-modes}).  The other settings are the same on
+all of them.  Simultaneous multithreading is off, so a node shows 112
+CPUs.  The clock follows \texttt{acpi-cpufreq} with the
+\texttt{schedutil} governor.  Transparent huge pages are set to
+\texttt{always}, with defragmentation on \texttt{madvise}.  Automatic
+NUMA balancing is off and \texttt{zone\_\allowbreak reclaim\_\allowbreak
+mode} is 1.  NUMA node identifiers are assigned at boot and differ
+between modes (\tabref{tab:snc4-topology}).
+\appref{app:configuration-probes} gives the full record and the probes
+that read it (\tabref{tab:cresco8-manifest}), and
+\appref{app:cresco8-site} the site facts and the \texttt{lstopo}
+topology.
 
-\begin{table}[htbp]
-\centering
-\small
-\tabsetup
-\begin{tabularx}{\textwidth}{P{2.4cm}YY}
-\headrow
-\headcell{Item} & \headcell{Cache node} & \headcell{Flat node} \\[3pt]
-\tabheadrule
-\tabstripeRow
-Memory mode
-  & Two NUMA nodes of 503\,GiB behind a 64\,GiB direct-mapped,
-    write-back cache with 64\,B lines
-  & Four NUMA nodes, two of them CPU-less HBM
-    (\secref{sec:hbm-clustering}) \\[3pt]
-
-\tabrowsep
-\tabplainRow
-Clustering
-  & Quadrant
-  & Quadrant \\[3pt]
-
-\tabrowsep
-\tabstripeRow
-Threads and clock
-  & SMT inactive, 112 CPUs; \texttt{acpi-cpufreq}, \texttt{schedutil}
-  & The same \\[3pt]
-
-\tabrowsep
-\tabplainRow
-Kernel page policy
-  & NUMA balancing and demotion off; \texttt{zone\_reclaim\_mode} = 1
-  & The same \\[3pt]
-
-\tabrowsep
-\tabstripeRow
-Huge pages
-  & Transparent \texttt{always}; defragmentation \texttt{madvise}
-  & The same \\[3pt]
-
-\tabrowsep
-\tabplainRow
-Counters
-  & \texttt{perf\_event\_paranoid} = 2; MSR and RAPL root only
-  & The same; \texttt{sudo perf stat} allowed since 2026-10-19
-    (this node only) \\[3pt]
-
-\tabrowsep
-\tabstripeRow
-Probe
-  & Exclusive allocation, 11 October 2026
-  & Login shell, 11 October 2026 \\[3pt]
-\tabbottomrule
-\end{tabularx}
-\caption{Configuration of the CRESCO8 HBM nodes.  Cache: read inside an
-exclusive allocation, 11 October 2026.  Flat: platform record from a
-login shell, 11 October 2026; the
-\texttt{sudo perf stat} entry is from the hw-bench methods
-document~\cite{hwbench2026}.  DDR5 is eight 64\,GiB DIMMs per socket.}
-\label{tab:cresco8-manifest}
-\end{table}
 
 With NUMA balancing and demotion off, the kernel does not migrate pages
 during a run.  With \texttt{zone\_reclaim\_mode} = 1, a full local node

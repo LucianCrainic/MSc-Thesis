@@ -18,8 +18,9 @@ contrast the modes.  Peng et al.\ compared them on hybrid-memory
 workloads~\cite{peng2017hybridmemory}.  Doerfler et al.\ built measured
 Roofline models per mode and found the lowest sustained MCDRAM bandwidth in
 Cache mode~\cite{doerfler2016roofline}.  Allen et al.\ attributed a lower
-STREAM rate in Cache mode, and its run-to-run variability, to the
-direct-mapped cache~\cite{allen2017knl}.  Ramos and Hoefler derived capability
+rate of the STREAM bandwidth benchmark~\cite{mccalpin1995balance} in
+Cache mode, and its run-to-run variability, to the direct-mapped
+cache~\cite{allen2017knl}.  Ramos and Hoefler derived capability
 models from microbenchmarks and concluded that Cache mode eases allocation at
 a cost in bandwidth, whereas Flat mode requires deciding which data go
 where~\cite{ramos2017capability}.
@@ -40,7 +41,10 @@ bandwidth scales per NUMA region and how AMX interacts with HBM
 locality~\cite{sanca2023postmoore}.  Reguly evaluated bandwidth-bound
 applications in HBM-only mode~\cite{reguly2023xeonmax}, and Ibeid et al.\
 examined memory and clustering modes on the Aurora
-system~\cite{ibeid2025aurora}.  Asiminakis et al.\ migrate pages between the
+system~\cite{ibeid2025aurora}.  On the 9480 itself, applications reach
+45\% of the peak HBM bandwidth on average~\cite{dravai2025multigen}, and
+the MareNostrum5 nodes sustain 39--44\% of
+it~\cite{banchelli2026marenostrum5}.  Asiminakis et al.\ migrate pages between the
 HBM and DDR nodes of a Xeon Max 9468 transparently to HPC
 applications~\cite{asiminakis2026shambles}.  These studies measure the
 platform and HPC codes; none of them evaluates an LLM.
@@ -71,8 +75,12 @@ memory wastes bandwidth, for both cache and flat organisations of
 stacked DRAM~\cite{chou2017batman}.  On real hardware, the work on CXL-attached
 memory tunes or weights the share of pages placed there, and Camp provides a
 model for choosing the ratio~\cite{sun2023cxl,sehgal2024micronweighted,liu2026camp}.
-In these studies the second tier is CXL memory or a simulated device, not the
-HBM and DDR5 of one package.
+Saxena et al.\ carry the idea to LLM inference on a GPU: BOOST spreads
+weight and KV pages over GPU HBM and host memory in proportion to their
+bandwidths, and gains 4.3\% in time per output token over serving from
+HBM alone~\cite{saxena2026boost}.
+In these studies the second tier is CXL memory, host memory behind a GPU or a
+simulated device, not the HBM and DDR5 of one package.
 
 \subsection{Memory management in LLM inference systems}
 \label{sec:related-llm-memory}
@@ -85,10 +93,10 @@ SGLang and CachedAttention reuse it across requests, the latter by holding it
 in a hierarchy of memory and storage~\cite{zheng2024sglang,gao2024cachedattention}.
 Other methods shrink KV state by retaining only some entries or by lowering its
 precision~\cite{zhang2023h2o,liu2024kivi}.
-Weight quantisation reduces the other large term; GPTQ (published as OPTQ) and AWQ are
-examples of weight-only methods~\cite{frantar2023gptq,lin2024awq}.
-This thesis treats such methods as determining the sizes of the quantities to
-be placed rather than as subjects of study.
+Weight quantisation reduces the other large term; GPTQ and AWQ are
+weight-only examples~\cite{frantar2023gptq,lin2024awq}.
+In this thesis such methods only set the sizes of the quantities to be
+placed.
 
 Offloading systems place tensors across tiers.  FlexGen chooses where to store
 weights and the attention cache across GPU, CPU memory and
@@ -105,6 +113,9 @@ with HBM3 and LPDDR5X~\cite{fang2025kvplacement}.  Finally, prefill is
 compute-heavy and decode bandwidth-heavy, which motivates chunked prefill and
 the disaggregation of the two phases onto different
 resources~\cite{agrawal2024sarathi,zhong2024distserve,patel2024splitwise}.
+An analytical study of decode limits finds that eight times the memory
+bandwidth returns only 1.1 to 4.2 times the token rate across six
+models~\cite{davies2025liminal}.
 
 \subsection{LLM inference on CPUs}
 \label{sec:related-cpu}
@@ -123,31 +134,82 @@ tensor placement on a dual-socket Xeon with a GPU~\cite{chen2025ktransformers}.
 Gerogiannis et al.\ propose a
 decompression engine for a simulated Xeon with HBM~\cite{gerogiannis2025deca}.
 
+Memory bandwidth and locality shape several recent CPU engines.  Lu et
+al.\ run LLM inference on the many-core processors of a Tianhe
+supercomputer and organise it around their limited main-memory
+bandwidth~\cite{lu2026thinfer}.  Li and Lu show on DDR-only dual-socket
+Xeons that placing each weight on the NUMA node of the thread that reads
+it is necessary but not sufficient~\cite{li2026weightplacement}.  Zhang
+et al.\ keep weights in the stacked last-level caches of an EPYC server,
+with weight operators on one socket and attention with its KV state on
+the other~\cite{zhang2026cacheresident}.  Kim and Cho redesign the KV
+cache for CPUs with matrix engines, because such CPUs read cached KV
+state far more slowly than GPUs~\cite{kim2026tilekv}.
+
 The study closest to this thesis is that of Na et al., who examined AMX with
 BF16, core count, batch size, and the memory and clustering modes for LLM
 inference on a Xeon CPU Max 9468~\cite{na2024llmcpu}.  They report that Flat mode
 with Quadrant clustering performed best, and that AMX benefited prefill and HBM
 benefited decode.  The 9468 has 48 cores per socket, against 56 on the 9480 examined here.  The
 study varies the memory mode as a whole: in Flat mode its allocations
-preferred HBM and used DDR only beyond the 64\,GB of HBM of a socket, so
-weights and KV state were not placed separately.
+preferred HBM and used DDR only beyond the 64\,GiB of HBM of a socket, so
+weights and KV state were not placed separately.  They name NUMA-aware
+placement of hot and cold data across HBM, local DDR and remote DDR as
+future work and do not measure it.
 
 \subsection{Position of this thesis}
 \label{sec:related-position}
 
-Work on HBM-equipped CPUs targets HPC kernels and applications, tiering work
-targets general workloads or GPU and CXL systems, and work on LLM inference on
-CPUs treats memory mostly as one tier, apart from the mode comparison of Na
-et al.\ and NUMA-aware placement across sockets.  The studies
-that do place LLM state across tiers either act on GPU, CPU and storage
-tiers~\cite{sheng2023flexgen,lee2024infinigen,jiang2025neo} or simulate a
-GPU-class system~\cite{fang2025kvplacement}.  The bandwidth-aware placement
-literature supplies principles, such as splitting traffic in proportion to
-bandwidth~\cite{agarwal2015bwaware,chou2017batman}, but not for LLM inference
-on a CPU with HBM and DDR.
+\tabref{tab:positioning} sets the nearest studies beside this thesis.
+Work on HBM-equipped CPUs targets HPC kernels and applications, and
+tiering work targets general workloads or GPU and CXL systems.  Work on
+LLM inference on CPUs treats memory as one tier or places data by NUMA
+node, not by memory type.  The studies that place LLM state across tiers
+act on GPU memory, host memory and
+storage~\cite{sheng2023flexgen,lee2024infinigen,jiang2025neo,saxena2026boost}
+or simulate a GPU-class system~\cite{fang2025kvplacement}.
 
-The literature search for this thesis, completed in November 2026, found no
-published study that measures the placement of model weights and KV state
-across HBM and DDR on a Xeon CPU Max for LLM inference; unpublished or
-unindexed work may exist.  The objective of the thesis is stated in
-\secref{sec:intro-objective}.
+\begin{table}[htbp]
+\centering
+\small
+\tabsetup
+\begin{tabularx}{\textwidth}{P{2.7cm}P{2.9cm}P{2.9cm}Y}
+\headrow
+\headcell{Study} & \headcell{Platform} & \headcell{Memory tiers} &
+\headcell{What is placed} \\[3pt]
+\tabheadrule
+\tabstripeRow
+Na et al.~\cite{na2024llmcpu} & Xeon Max 9468 & HBM, DDR5 & The whole
+  process, by memory mode \\[3pt]
+\tabrowsep
+\tabplainRow
+Li and Lu~\cite{li2026weightplacement} & Two-socket Xeon & DDR, by NUMA
+  node & Weights and KV cache, per node \\[3pt]
+\tabrowsep
+\tabstripeRow
+Zhang et al.~\cite{zhang2026cacheresident} & Two-socket EPYC & Stacked
+  last-level caches & Weights and KV state, per socket \\[3pt]
+\tabrowsep
+\tabplainRow
+Saxena et al.~\cite{saxena2026boost} & GPU with host CPU & GPU HBM, host
+  memory & Weight and KV pages, by bandwidth share \\[3pt]
+\tabrowsep
+\tabstripeRow
+Fang et al.~\cite{fang2025kvplacement} & GPU-class system, simulated &
+  HBM3, LPDDR5X & KV state \\[3pt]
+\tabrowsep
+\tabkeyRow
+\textbf{This thesis} & Xeon Max 9480 & HBM, DDR5 & Weights and KV state,
+  separately \\[3pt]
+\tabbottomrule
+\end{tabularx}
+\caption{Studies that place LLM inference data across memories, and the
+position of this thesis.  All are measured on hardware except that of
+Fang et al.  Highlighted: this thesis.}
+\label{tab:positioning}
+\end{table}
+
+To the author's knowledge, as of December 2026 no published study
+measures the placement of model weights and KV state across HBM and DDR
+on a Xeon CPU Max for LLM inference.  The objective of the thesis is
+stated in \secref{sec:intro-objective}.

@@ -21,7 +21,7 @@ Lifetime & Model residency, often many requests & Needed history; pool can outli
 Size drivers & Parameter count, types, format, packing, copies & Layers, KV heads, head size, retained positions, type, pool policy & Batch, prompt chunk, operator, implementation \\[3pt]
 \tabrowsep
 \tabstripeRow
-Access & Dense transforms reuse matrix tiles; embeddings select rows & Append state and read permitted history & Short-lived reads and writes; fusion can reduce materialisation \\[3pt]
+Access & Dense transforms reuse matrix blocks; embeddings select rows & Append state and read permitted history & Short-lived reads and writes; fusion can reduce materialisation \\[3pt]
 \tabbottomrule
 \end{tabularx}
 \caption{Lifetime, size drivers and access behaviour of inference data.
@@ -104,11 +104,92 @@ time \(t\) has measured throughput \(P=F/t\).  With a compute ceiling
 \eqcaption{The Roofline bound: attainable throughput is limited by both
 the arithmetic rate and the supply of data.}
 
-The two limits meet at the \textbf{ridge point}
-\(I_{\mathrm{ridge}}=P_{\max}/B_{\max}\).  Left of it a kernel is
+\figref{fig:roofline} plots this bound on logarithmic axes: the sloping
+part is the bandwidth limit \(B_{\max}I\) and the horizontal part the
+compute limit \(P_{\max}\).  The two limits meet at the \textbf{ridge
+point} \(I_{\mathrm{ridge}}=P_{\max}/B_{\max}\).  Left of it a kernel is
 \textbf{memory-bound}: more bandwidth raises the bound, as does reusing
 each byte more often.  Right of it the kernel is \textbf{compute-bound}
-and bandwidth alone does not raise the bound.
+and bandwidth alone does not raise the bound.  For example, with the
+figure's ceilings, intensity \(1\) limits throughput to 100\,GFLOP/s,
+whereas intensity \(20\) permits at most 1{,}000\,GFLOP/s.
+
+\begin{figure}[htbp]
+\centering
+\begingroup
+\definecolor{roofink}{HTML}{263445}
+\definecolor{roofblue}{HTML}{365D85}
+\colorlet{roofaccent}{sapred}
+\definecolor{roofborder}{HTML}{CBD5DF}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\small\sffamily, text=roofink,
+  axis/.style={-{Stealth[length=5pt,width=4pt]},
+               draw=roofink!80, line width=0.8pt},
+  note/.style={font=\footnotesize\sffamily, align=center}
+]
+  % x = 3 log10(I / 0.1); y = 1.5 log10(P / 10).
+  % Illustrative ceilings: 100 GB/s and 1000 GFLOP/s; ridge at 10 FLOP/byte.
+  \fill[roofblue!7] (0,0) -- (6,3) -- (6,0) -- cycle;
+  \fill[roofaccent!7] (6,0) rectangle (9,3);
+  \foreach \x in {3,6,9}
+    \draw[roofborder, line width=0.4pt] (\x,0) -- (\x,3.35);
+  \foreach \y in {1.5,3}
+    \draw[roofborder, line width=0.4pt] (0,\y) -- (9,\y);
+
+  \draw[axis] (0,0) -- (9.45,0);
+  \draw[axis] (0,0) -- (0,3.8);
+  \foreach \x/\value in {0/0.1,3/1,6/10,9/100}
+    \draw[roofink!70] (\x,0) -- (\x,-0.08)
+      node[below, font=\footnotesize\sffamily] {\value};
+  \foreach \y/\value in {0/10,1.5/100,3/{1{,}000}}
+    \draw[roofink!70] (0,\y) -- (-0.08,\y)
+      node[left, font=\footnotesize\sffamily] {$\value$};
+  \node[note, rotate=90] at (-1.15,1.75)
+    {Compute throughput $P$ [GFLOP/s]};
+  \node[note] at (4.5,-0.65)
+    {Arithmetic intensity $I$ [FLOP/byte]};
+
+  \draw[roofaccent!55, densely dashed, line width=0.7pt]
+    (0,3) -- (6,3);
+  \draw[roofblue, line width=1.9pt] (0,0) -- (6,3)
+    node[pos=0.58, sloped, above=4pt, note, text=roofblue]
+      {Bandwidth limit: $B_{\max} I$};
+  \draw[roofaccent, line width=1.9pt] (6,3) -- (9,3)
+    node[midway, above=4pt, note, text=roofaccent]
+      {Compute limit: $P_{\max}$};
+
+  \draw[roofink!60, densely dashed] (6,0) -- (6,3);
+  \fill[roofink] (6,3) circle (2.3pt);
+  \node[note, anchor=south] (ridge) at (5.3,3.6)
+    {Ridge point: $I_{\mathrm{ridge}}=P_{\max}/B_{\max}$};
+  \draw[roofink!65, -{Stealth[length=4pt,width=3pt]}]
+    (ridge.south) -- (6,3.08);
+
+  \node[note, text=roofblue, font=\small\sffamily\bfseries]
+    at (2.65,4.35) {Memory-bound region};
+  \node[note, text=roofaccent, font=\small\sffamily\bfseries]
+    at (7.6,4.35) {Compute-bound region};
+
+  % Points are illustrative measurements below the roof.
+  \draw[roofink!60, densely dashed] (3,1.05) -- (3,1.5);
+  \fill[roofink] (3,1.05) circle (2.6pt);
+  \node[note, anchor=north west] at (3.1,1.0) {Kernel A};
+  \draw[roofink!60, densely dashed] (7.8,2.6) -- (7.8,3);
+  \fill[roofink] (7.8,2.6) circle (2.6pt);
+  \node[note, anchor=north] at (7.8,2.45) {Kernel B};
+\end{tikzpicture}%
+}
+\endgroup
+\caption{A Roofline plot with illustrative ceilings of 100\,GB/s and
+1{,}000\,GFLOP/s, giving a ridge at 10\,FLOP/byte.  Both axes are
+logarithmic.  The sloping segment is the bandwidth limit and the
+horizontal segment is the compute limit.  The roof is an upper
+bound; the dots represent example kernel measurements below it, and the
+dashed vertical segments show their gap to the bound.  This is a
+conceptual example, not a measurement of the thesis platform.}
+\label{fig:roofline}
+\end{figure}
 
 Ceilings come in two kinds.  \emph{Nominal} ceilings follow from
 specifications under ideal conditions; \emph{measured} ceilings come from
@@ -116,15 +197,15 @@ microbenchmarks on the configuration studied~\cite{nerscroofline2026}.
 Bytes likewise differ: \emph{useful} bytes are those the benchmark's
 algorithm implies, \emph{counted} bytes those observed at the memory
 controller, including writeback, fills and prefetch.  Ridges are
-comparable only under one convention; \chapref{chap:experimental-platform}
-uses measured ceilings with counted bytes.
+comparable only under one convention; the ridges of
+\chapref{chap:experimental-platform} use measured ceilings and counted
+bytes.
 
 A point below the roof does not identify the cause of the gap: latency,
 limited parallelism, inefficient instructions and runtime overhead can all
 contribute.  A kernel is compared only with ceilings for the same cores,
 precision and memory boundary~\cite{nerscroofline2026}; integer kernels use integer-operation
 counts, not FLOP/s.
-\FloatBarrier
 
 \subsection{Reuse and access traffic}
 \label{sec:reuse-traffic}
@@ -134,11 +215,18 @@ The dense operation in \eqnref{eq:weights-activations} performs about
 activation rows.  If its weight matrix is fetched once, weight traffic is
 \(s_W d_{\mathrm{in}}d_{\mathrm{out}}\) bytes, and neglecting all other
 traffic gives an arithmetic intensity (\eqnref{eq:arithmetic-intensity})
-of \(2m/s_W\) FLOP/byte.  This weight-only estimate is the thesis's own
-derivation; input and output traffic, packing, cache reuse and repeated
-tile loads determine the actual intensity, and quantised kernels need an
-operation-count convention.  Qualitatively, prefill reuses each weight
-across many positions whereas low-batch decode reuses little~\cite{na2024llmcpu}.
+of \(2m/s_W\) FLOP/byte.  At \(m=1\) this is the decode estimate of Bi
+et al., about 1\,FLOP/byte for 16-bit weights~\cite{bi2026rooflinebench},
+and a per-layer Roofline analysis on a GPU finds every decode operation
+memory-bound~\cite{yuan2024roofline}.  The estimate counts weights only:
+input and output traffic, packing, cache reuse and repeated loads
+determine the actual intensity, and quantised kernels need an
+operation-count convention.  Prefill reuses each weight across many
+positions whereas low-batch decode reuses little~\cite{na2024llmcpu}.
+% bi2026rooflinebench (arXiv v5, Appendix A.2, Eq. 11, read 22 Dec 2026):
+%  OI_dec ~ 2 n_params / (n_params b_prec) = 2 / b_prec; 1 FLOP/byte at
+%  b_prec = 2.  yuan2024roofline (arXiv v6, Section 2, Table 1, A6000):
+%  "in the decode stage, all computations are memory-bound".
 With data in both HBM and DDR, each tier's traffic is compared with its own
 ceiling.  An estimated logical read of \(D\) bytes is not a measurement of
 main-memory traffic, since cache hits, writeback, prefetching and

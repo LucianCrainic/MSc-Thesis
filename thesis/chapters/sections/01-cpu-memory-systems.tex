@@ -6,7 +6,7 @@
 A load or store uses a virtual address translated to a physical page,
 and data moves between registers, caches and main memory in cache lines.
 The \textbf{working set} is the data used during the interval under
-study.  A cache can allow a tile of a large matrix to be reused even when
+study.  A cache can allow a block of a large matrix to be reused even when
 the model far exceeds the last-level cache, but presence in RAM does not
 imply a cache hit.  Stores add traffic through writeback and, on some
 paths, a line fetch before the update, so the bytes a kernel logically
@@ -45,14 +45,46 @@ link, and one socket can expose several domains~\cite{linuxnumaperf}.
 policy} decides which domains supply pages.  They are separate controls.
 Under the default local policy, anonymous pages are normally placed on
 first touch, not when a virtual range is reserved, so parallel and serial
-initialisation can give different locality.  Binding and interleaving
-policies change this, and file-backed mappings follow their own
-rules~\cite{linuxnumapolicy2026}.  A tensor touched by one core is not
-thereby local to the others: locality depends on the observed page
-placement and the loading mechanism.
+initialisation can give different locality.  Explicit policies change
+this (\tabref{tab:placement-policies}), and file-backed mappings follow
+their own rules~\cite{linuxnumapolicy2026}.  A tensor touched by one
+core is not thereby local to the others: locality depends on the
+observed page placement and the loading mechanism.
+
+\begin{table}[htbp]
+\centering
+\small
+\tabsetup
+\begin{tabularx}{\textwidth}{P{2.6cm}P{5.2cm}Y}
+\headrow
+\headcell{Policy} & \headcell{Semantics} & \headcell{Failure mode} \\[3pt]
+\tabheadrule
+\tabstripeRow
+Bind & Allocate only from the listed nodes & Fails or is killed when the
+  nodes are full \\[3pt]
+
+\tabrowsep
+\tabplainRow
+Preferred & Try one node first, then fall back & Spills silently to other
+  nodes, including DDR5 \\[3pt]
+
+\tabrowsep
+\tabstripeRow
+Interleave & Round-robin pages over the listed nodes & Spreads pages across
+  sockets, so threads read remote pages \\[3pt]
+
+\tabrowsep
+\tabplainRow
+First touch & Page goes to the node of the thread that first writes it &
+  Initialisation on the wrong cores places the page remotely \\[3pt]
+\tabbottomrule
+\end{tabularx}
+\caption{Linux page-placement policies and how each can go
+wrong~\cite{linuxnumapolicy2026}.}
+\label{tab:placement-policies}
+\end{table}
 
 \textbf{Placement} is where backing storage resides, \textbf{access
 traffic} the bytes transferred while using it, and \textbf{migration} a
 change of residency, which adds reads and writes and may need both copies
 at once.  Cache-line fills do not migrate pages.
-\FloatBarrier

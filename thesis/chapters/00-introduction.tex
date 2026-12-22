@@ -11,31 +11,35 @@ sequences being processed, and runtime workspaces add further demand.
 Model size alone therefore does not describe the memory required to
 serve a workload (\secref{sec:memory-requirements}).
 
+A CPU server is an attractive place to run these models when a model
+does not fit the memory of an accelerator: a two-socket server holds
+hundreds of gigabytes of main memory, and recent processors add matrix
+instructions for the arithmetic~\cite{na2024llmcpu}.  Its weakness is
+memory bandwidth.  Server compute has grown about 3.0 times every two
+years against 1.6 times for DRAM bandwidth, which makes bandwidth the
+limit for serving decoder models~\cite{gholami2024memorywall}.
+
 Low-batch decoding reuses little of each weight it reads.  If the
 weights are read from main memory once per generated token, the token
-rate is bounded by the bytes read per step divided by the available
-memory bandwidth rather than by arithmetic throughput
+rate cannot exceed the memory bandwidth divided by the bytes read per
+token, whatever the arithmetic throughput
 (\secref{sec:reuse-traffic}, \secref{sec:platform-token-bounds}).  CPU
-runtimes reduce this memory demand with weight-only quantisation and
-optimised kernels~\cite{shen2023efficientcpu}.  Recent CPUs also add
-matrix accelerators and combine DDR with high-bandwidth memory (HBM).  On
-the Xeon CPU Max, HBM may be exposed as separately addressable memory or
-used as a hardware-managed cache for DDR~\cite{intelmaxoverview}.
+runtimes reduce the bytes read with weight-only quantisation and pair
+it with optimised kernels~\cite{shen2023efficientcpu}.  The Xeon CPU Max adds
+high-bandwidth memory (HBM) to the package, beside DDR.  HBM may be
+exposed as separately addressable memory or used as a hardware-managed
+cache for DDR~\cite{intelmaxoverview}.
 
-On the Xeon CPU Max 9480 nodes of CRESCO8, the measured ceilings
-already show a tension.  Per socket, HBM sustained 553\,GB/s against
-261\,GB/s for DDR5, counted at the memory controllers, a ratio of about
-2.1.  HBM reached about 55\% of its quoted 1\,TB/s and DDR5 about 85\%
-of its nominal 307.2\,GB/s (\tabref{tab:flat-memory-references}).  For a decode-shaped
-projection with \(M=1\), HBM raised throughput over DDR by only
-\(1.43\times\) (BF16) and \(1.51\times\) (INT8)
-(\secref{sec:measured-projections}).  Capacity pulls the other way:
-each socket has 64\,GiB of HBM against 512\,GiB of DDR5
-(\secref{sec:xeon-max-platform}).  The KV state grows with context
-length and concurrency, so weights and KV state compete for the smaller
-tier.  As an example, a 70B-parameter model in 4-bit precision fits in
-the HBM of one socket alone, but not together with sixteen concurrent
-8k-token contexts (\secref{sec:platform-capacity}).
+On the Xeon CPU Max 9480 nodes of CRESCO8, the two memories pull in
+opposite directions.  Per socket, HBM sustains about 2.1 times the read
+bandwidth of DDR5, not the 3.3 times of the specifications
+(\secref{sec:platform-concurrency}), and it has one eighth of the
+capacity: 64\,GiB against 512\,GiB (\secref{sec:xeon-max-platform}).
+The KV state grows with context length and concurrency, so weights and
+KV state compete for the smaller tier.  As an example, a 70B-parameter
+model quantised to 4.89 bits per weight fits in the HBM of one socket
+alone, but not together with sixteen concurrent 8k-token contexts
+(\secref{sec:platform-capacity}).
 
 Prior work addresses parts of this problem (\secref{sec:related-work}).  Na et al.\ studied AMX with
 BF16, core count, batch size and the memory and clustering modes for LLM
@@ -55,25 +59,27 @@ latency and throughput on a CPU with both memory types.
 
 This thesis investigates the memory requirements and performance of
 CPU-based LLM inference on systems combining HBM and DDR, considering
-the storage and access behaviour of model weights and KV state.
+the storage and access behaviour of model weights and KV state.  To
+decide where each tensor resides, it uses an inference engine written
+for this purpose; \lcpp{} and vLLM serve as baselines.
 
 \subsection*{Research questions}
 
-\todo[inline,size=\normalsize]{Formulate the research questions once the
+\phtodo[RQ]{Formulate the research questions once the
 thesis direction and experimental results are clearer.}
 
 \subsection*{Contributions}
 
-\todo[inline,size=\normalsize]{Describe the thesis contributions once
+\phtodo[CONTRIB]{Describe the thesis contributions once
 the research questions and results are clearer.}
 
 \subsection*{Scope}
 
-\todo[inline,size=\normalsize]{Define the thesis scope once the research
+\phtodo[SCOPE]{Define the thesis scope once the research
 questions and experimental plan are clearer.}
 
 \section{Thesis organisation}
 
-\todo[inline,size=\normalsize]{\textbf{TODO:} Write the thesis organisation
+\phtodo[ORG]{Write the thesis organisation
 once the thesis is complete, describing the final chapters and appendices
 in their actual order.}

@@ -39,7 +39,7 @@
 \begin{tikzpicture}
   \begin{loglogaxis}[
     hw bench roofline axis, title={Prepacked INT8},
-    ylabel={Trillion integer op/s}, ymax=430,
+    ylabel={TOP/s}, ymax=430,
   ]
     \addplot[black!55, forget plot] coordinates {(408.5461,225.9239) (1600,225.9239)};
     \addplot[hw bench hbm, no marks, forget plot] coordinates {(.5,0.2765) (408.5461,225.9239)};
