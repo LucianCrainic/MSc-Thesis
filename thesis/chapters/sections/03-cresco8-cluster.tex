@@ -43,12 +43,12 @@ frequency is governed by \texttt{acpi-cpufreq} and is not fixed.
 
 Counter access depends on the node.  Unprivileged jobs see
 \texttt{perf\_\allowbreak event\_\allowbreak paranoid} = 2, which permits only per-thread,
-user-mode counters.  Since 2026-10-19 the Flat node has
-allowed \texttt{sudo perf stat}; this provided the uncore
-memory-controller counts, RAPL power and uncore clock used in
-\secref{sec:measured-memory}~\cite{hwbench2026}.  The same counts became
-available on a Cache node after a probe of 2026-10-31, and on the SNC4
-node in December.
+user-mode counters.  The site then allowed \texttt{sudo perf stat} on
+the Flat node, on one Cache node and on the SNC4 node; this provided the
+uncore memory-controller counts, RAPL power and uncore clock used in
+\secref{sec:measured-memory}.
+% Dates: Flat node 2026-10-19, a Cache node after a probe of 2026-10-31,
+% the SNC4 node in December 2026 (hw-bench methods document).
 
 \subsection{Observed configuration of the HBM nodes}
 \label{sec:cresco8-observed}
