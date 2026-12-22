@@ -41,15 +41,15 @@ one node (128\,GiB), with the decode bounds derived in
 8B Q4\_K\_M & 4.6 & One SNC4 domain & 113 & 53 \\[3pt]
 \tabrowsep
 \tabplainRow
-70B BF16 & 131 & None: exceeds the node's 128\,GiB & does not fit
+70B BF16 & 131 & None: exceeds the node's 128\,GiB & \tabmuted{does not fit}
   & 1.8 \\[3pt]
 \tabrowsep
 \tabstripeRow
-70B Q8\_0 & 69.8 & Both sockets, split between them & does not fit
+70B Q8\_0 & 69.8 & Both sockets, split between them & \tabmuted{does not fit}
   & 3.5 \\[3pt]
 \tabrowsep
 \tabplainRow
-70B Q4\_K\_M & 40.2 & One socket & 13 & 6.1 \\[3pt]
+70B Q4\_K\_M & 40.2 & One socket & \tabkey{13} & \tabkey{6.1} \\[3pt]
 \tabbottomrule
 \end{tabularx}
 \caption[Weight footprints and decode bounds]{Llama~3.1 weights (GiB)
@@ -58,7 +58,9 @@ HBM and on DDR5.  The bounds follow \eqnref{eq:token-bound} with
 \(D_W=M_W\) and \(D_{\mathrm{KV}}=0\) at the measured 553 and
 261\,GB/s.  One SNC4 domain holds 16\,GiB, which only its own 14 cores
 read at local latency (\secref{sec:clustering-modes}); KV state and
-runtime buffers compete for the same capacity.}
+runtime buffers compete for the same capacity.  Highlighted: the
+example of the Introduction, the only 70B format that fits the HBM of
+one socket.}
 \label{tab:model-capacity}
 \label{tab:token-bounds}
 \end{table}
@@ -94,7 +96,7 @@ byte for INT8, where \(m\) is the number of evaluated positions: one per
 sequence in a decode batch, or the prompt positions evaluated together
 in prefill.  Single-sequence decode is therefore two orders of magnitude
 left of every ridge; the measured projections cross a ridge only from
-\(M=256\), and then stay far below the compute ceiling
+\(m=256\), and then stay far below the compute ceiling
 (\secref{sec:measured-projections}).  Attention additionally reads KV
 histories, generally distinct across sequences.
 
@@ -114,7 +116,7 @@ and neglects KV traffic for a short context; cache reuse and embedding
 lookups change the real traffic.  The HBM bound exceeds
 the DDR bound by the measured ratio, about 2.1 rather than the nominal
 3.3 (the nominal ceilings would raise the HBM bounds 1.8 times and the
-DDR bounds 1.2 times), and this is not a demonstrated placement gain: the oneDNN \(M=1\)
+DDR bounds 1.2 times), and this is not a demonstrated placement gain: the oneDNN \(m=1\)
 projections gained only \(1.43\times\) and \(1.51\times\) from HBM.
 Splitting a model across both sockets can at most double a bound, if
 each reads its half locally.  How close an engine comes to these

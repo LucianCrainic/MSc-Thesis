@@ -72,6 +72,8 @@
 \colorlet{tabhead}{figcol}
 \definecolor{tabstripe}{HTML}{F2F4F6}
 \definecolor{tabline}{HTML}{D8DEE5}
+\definecolor{tabkeybg}{HTML}{F5E1E4}
+\definecolor{tabmutedink}{HTML}{7A808A}
 
 \setlist[itemize]{leftmargin=*, itemsep=2pt, topsep=4pt}
 \setlist[enumerate]{leftmargin=*, itemsep=2pt, topsep=4pt}
@@ -113,6 +115,14 @@
 \newcommand{\tabrowsep}{\arrayrulecolor{tabline}\hline}
 \newcommand{\tabheadrule}{\arrayrulecolor{white}\hline\arrayrulecolor{tabline}}
 \newcommand{\tabbottomrule}{\arrayrulecolor{tabhead}\hline\arrayrulecolor{tabline}}
+% Emphasis inside a table, used sparingly: at most two key cells or one key
+% row per table, and the caption says what is highlighted.
+%   \tabkey{v}    a value that the text carries forward (tinted cell, bold)
+%   \tabkeyRow    the row a table is built around (replaces the stripe macro)
+%   \tabmuted{t}  secondary content: a range, or a cell that holds no value
+\newcommand{\tabkey}[1]{\cellcolor{tabkeybg}\textbf{#1}}
+\newcommand{\tabkeyRow}{\rowcolor{tabkeybg}}
+\newcommand{\tabmuted}[1]{\textcolor{tabmutedink}{#1}}
 % Keep these settings local to each table or grouped multipage table.
 % Explicit body-row colours preserve the stripe sequence across page breaks.
 \newcommand{\tabsetup}{%

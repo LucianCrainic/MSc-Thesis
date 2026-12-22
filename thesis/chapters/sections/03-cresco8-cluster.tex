@@ -19,10 +19,10 @@ model-specific registers are readable only by root.
 
 CRESCO8 is an ENEA system at Portici, in service since
 2025~\cite{cresco8doc,eneapress}.  It has about 790 compute nodes.  The
-documentation lists 15 CPU--HBM nodes, each
+documentation lists 15 nodes with Xeon CPU Max processors, each
 with 1{,}024\,GiB of DDR5 and 128\,GiB of HBM.  Nodes are linked by
 Mellanox NDR InfiniBand at 200\,Gb/s per node~\cite{cresco8doc}.  Only
-the HBM nodes are characterised: the general CPU nodes use Xeon Platinum
+these Xeon Max nodes are characterised: the general CPU nodes use Xeon Platinum
 8592+ processors with different core counts, memory speed and
 last-level cache~\cite{intel8592}, so a comparison with them could not
 isolate an HBM effect.
@@ -50,10 +50,10 @@ uncore memory-controller counts, RAPL power and uncore clock used in
 % Dates: Flat node 2026-10-19, a Cache node after a probe of 2026-10-31,
 % the SNC4 node in December 2026 (hw-bench methods document).
 
-\subsection{Observed configuration of the HBM nodes}
+\subsection{Observed configuration of the Xeon Max nodes}
 \label{sec:cresco8-observed}
 
-Three kinds of HBM node were measured.  The \emph{Cache nodes} run
+Three kinds of Xeon Max node were measured.  The \emph{Cache nodes} run
 Cache mode and the \emph{Flat node} Flat mode, both under Quadrant
 clustering; the \emph{SNC4 node} runs Flat mode under SNC4
 (\secref{sec:clustering-modes}).  The other settings are the same on

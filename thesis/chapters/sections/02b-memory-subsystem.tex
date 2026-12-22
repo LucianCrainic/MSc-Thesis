@@ -7,7 +7,7 @@
 
 Each Max 9480 socket has two local memory systems: eight DDR5 channels
 with conventional DIMMs, and four HBM stacks inside the package.  On the
-CRESCO8 HBM nodes the EDAC labels list one DIMM on each channel, so all
+Xeon Max nodes of CRESCO8 the EDAC labels list one DIMM on each channel, so all
 channels are populated at one DIMM per channel.  A socket therefore has
 about 512\,GiB of DDR5 (503\,GiB visible to Linux) behind 64\,GiB of HBM,
 a capacity ratio of 8:1.
@@ -191,6 +191,22 @@ Sapphire Rapids family in general, not for HBM.
 % caching agent to the closest memory controller in the same domain).  The
 % page does not mention HBM or the Max series in these sections.
 
+\begin{figure}[htbp]
+\centering
+\input{figures/quadrant-vs-snc4}
+\caption{Quadrant and SNC4 clustering on one Max 9480 socket.  Each tile
+has 14 cores, two DDR5 channels and one HBM2e stack, reached through the
+tile's memory controllers (circle); the bars between tiles are EMIB
+bridges.  (a)~Under Quadrant the socket is one domain whose memory spans all four
+tiles~\cite{mccalpin2023slides}, and Flat mode shows one DDR5 node with the
+cores and one CPU-less HBM node.  (b)~Under SNC4 each dash-dot outline is
+one domain~\cite{lp1738}, with the node layout read on CRESCO8
+(\tabref{tab:snc4-topology}).  The drawing shows ownership and paths,
+not the physical floorplan~\cite{nassif2022sapphire}.}
+\label{fig:quadrant-vs-snc4}
+\label{fig:node-locality}
+\end{figure}
+
 Both settings are fixed at boot~\cite{lp1738}.  Per socket, Quadrant
 gives Linux one node with the 56 cores and the DDR5 and, in Flat mode,
 one CPU-less 64\,GiB HBM node.  SNC4 gives four nodes with 14 cores and
@@ -225,12 +241,12 @@ Quadrant, so the two clustering modes are observed on different nodes
 \headcell{SNC4 (SNC4 node)} \\[3pt]
 \tabheadrule
 \tabstripeRow
-CPU + DDR5 nodes & 0, 1: 56 cores and 503--504\,GiB each &
+NUMA nodes with cores and DDR5 & 0, 1: 56 cores and 503--504\,GiB each &
   0--7: 14 cores and 125--126\,GiB each \\[3pt]
 
 \tabrowsep
 \tabplainRow
-CPU-less HBM nodes & 2, 3: 64\,GiB each & 8--15: 16\,GiB each \\[3pt]
+NUMA nodes with HBM only & 2, 3: 64\,GiB each & 8--15: 16\,GiB each \\[3pt]
 
 \tabrowsep
 \tabstripeRow

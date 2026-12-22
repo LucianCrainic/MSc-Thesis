@@ -21,7 +21,7 @@ Lifetime & Model residency, often many requests & Needed history; pool can outli
 Size drivers & Parameter count, types, format, packing, copies & Layers, KV heads, head size, retained positions, type, pool policy & Batch, prompt chunk, operator, implementation \\[3pt]
 \tabrowsep
 \tabstripeRow
-Access & Dense transforms reuse matrix tiles; embeddings select rows & Append state and read permitted history & Short-lived reads and writes; fusion can reduce materialisation \\[3pt]
+Access & Dense transforms reuse matrix blocks; embeddings select rows & Append state and read permitted history & Short-lived reads and writes; fusion can reduce materialisation \\[3pt]
 \tabbottomrule
 \end{tabularx}
 \caption{Lifetime, size drivers and access behaviour of inference data.
@@ -219,7 +219,7 @@ of \(2m/s_W\) FLOP/byte.  At \(m=1\) this is the decode estimate of Bi
 et al., about 1\,FLOP/byte for 16-bit weights~\cite{bi2026rooflinebench},
 and a per-layer Roofline analysis on a GPU finds every decode operation
 memory-bound~\cite{yuan2024roofline}.  The estimate counts weights only:
-input and output traffic, packing, cache reuse and repeated tile loads
+input and output traffic, packing, cache reuse and repeated loads
 determine the actual intensity, and quantised kernels need an
 operation-count convention.  Prefill reuses each weight across many
 positions whereas low-batch decode reuses little~\cite{na2024llmcpu}.

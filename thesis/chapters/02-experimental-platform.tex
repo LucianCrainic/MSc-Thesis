@@ -12,10 +12,13 @@ Rooflines (\secref{sec:measured-projections}) and derives what these ceilings im
 for LLM inference (\secref{sec:platform-llm}).  Three node roles recur
 (\secref{sec:cresco8-observed}): the \emph{Flat node} and the
 \emph{Cache nodes} run Flat and Cache mode under Quadrant clustering,
-and the \emph{SNC4 node} runs Flat mode under SNC4.
+and the \emph{SNC4 node} runs Flat mode under SNC4.  These are
+machines; an \emph{HBM node} or a \emph{DDR5 node} is a NUMA node of
+Linux inside one of them.
 
 \input{chapters/sections/02-xeon-max-processor}
-\FloatBarrier
+% No \FloatBarrier here: it would flush the deferred peaks table and leave
+% the page before it a quarter empty.
 \input{chapters/sections/02b-memory-subsystem}
 \FloatBarrier
 \input{chapters/sections/03-cresco8-cluster}

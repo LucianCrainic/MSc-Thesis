@@ -6,7 +6,7 @@
 A load or store uses a virtual address translated to a physical page,
 and data moves between registers, caches and main memory in cache lines.
 The \textbf{working set} is the data used during the interval under
-study.  A cache can allow a tile of a large matrix to be reused even when
+study.  A cache can allow a block of a large matrix to be reused even when
 the model far exceeds the last-level cache, but presence in RAM does not
 imply a cache hit.  Stores add traffic through writeback and, on some
 paths, a line fetch before the update, so the bytes a kernel logically

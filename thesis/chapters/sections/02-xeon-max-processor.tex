@@ -32,29 +32,13 @@ UPI joins the sockets.  The mesh that links the cores, the last-level
 cache and the memory controllers form the \emph{uncore}, which has its
 own clock and shares the package power limit with the cores.  How
 addresses map onto the tiles depends on the
-clustering mode (\figref{fig:quadrant-vs-snc4},
-\secref{sec:clustering-modes}).
-
-\begin{figure}[htbp]
-\centering
-\input{figures/quadrant-vs-snc4}
-\caption{Quadrant and SNC4 clustering on one Max 9480 socket.  Each tile
-has 14 cores, two DDR5 channels and one HBM2e stack, reached through the
-tile's memory controllers (circle); the bars between tiles are EMIB
-bridges.  (a)~Under Quadrant the socket is one domain whose memory spans all four
-tiles~\cite{mccalpin2023slides}, and Flat mode shows one DDR5 node with the
-cores and one CPU-less HBM node.  (b)~Under SNC4 each dash-dot outline is
-one domain~\cite{lp1738}, with the node layout read on CRESCO8
-(\tabref{tab:snc4-topology}).  The drawing shows ownership and paths,
-not the physical floorplan~\cite{nassif2022sapphire}.}
-\label{fig:quadrant-vs-snc4}
-\label{fig:node-locality}
-\end{figure}
+clustering mode (\secref{sec:clustering-modes},
+\figref{fig:quadrant-vs-snc4}).
 
 \subsection{Cores and caches}
 \label{sec:xeon-max-cores}
 
-The cores are Golden Cove server cores.  On the HBM nodes
+The cores are Golden Cove server cores.  On the Xeon Max nodes of CRESCO8
 \texttt{lscpu} reports a 48\,KiB, 12-way L1 data cache and a 2\,MiB,
 16-way private L2 per core, and a 112.5\,MiB, 15-way last-level cache
 shared by the 56 cores of a socket.  % FLAG(E4): "non-inclusive LLC" removed;
@@ -70,8 +54,8 @@ a memory tier needs (\secref{sec:platform-concurrency}).
 \label{sec:xeon-max-isa}
 
 Each core has two 512-bit FMA units and supports AVX-512 VNNI, BF16 and
-FP16.  Advanced Matrix Extensions (AMX) add eight 1\,KiB tile registers and a
-tile multiply unit for BF16 and INT8, with peaks of 1{,}024 BF16 and 2{,}048
+FP16.  Advanced Matrix Extensions (AMX) add eight 1\,KiB matrix registers
+(\texttt{tmm0}--\texttt{tmm7}) and a matrix multiply unit for BF16 and INT8, with peaks of 1{,}024 BF16 and 2{,}048
 INT8 operations per cycle per core, against 256 INT8 operations with
 VNNI~\cite{intelarchday2021}.  Without AMX, the AVX-512 BF16
 instruction (\texttt{vdpbf16ps}) reached about 30 operations per cycle
@@ -101,20 +85,6 @@ for AMX and 2.49--2.59\,GHz for the AVX-512 and VNNI
 kernels~\cite{hwbench2026}.
 % src: hw-bench:principal_compute.csv@3865c21 (campaign of 11 October 2026).
 
-\tabref{tab:xeon-max-peaks} lists the nominal per-socket peaks: compute rows
-are the per-core rate times 56 cores at the base frequency, the DDR5 row is
-channel arithmetic, and the HBM row is Intel's quoted
-figure~\cite{intelmaxoverview}.  McCalpin gives 1{,}638.4\,GB/s as the
-theoretical peak of the four HBM stacks of a socket~\cite{mccalpin2023slides}.
-This thesis uses Intel's quoted figure of about 1\,TB/s as its nominal HBM
-reference, and all HBM fractions are stated against it; against
-1{,}638.4\,GB/s, the measured 553\,GB/s
-would be about 34\%.
-% A4: 1,638.4 GB/s from McCalpin's IXPUG/ISC23 slides (text read); pin-rate
-% derivation still not stated because the per-pin rate is not in a cited source.
-% Author decision 2026-11-28: keep 1 TB/s as the nominal HBM reference.
-Sustainable ceilings are measured in \secref{sec:measured-memory}.
-
 \begin{table}[htbp]
 \centering
 \small
@@ -139,18 +109,34 @@ AMX INT8 & 217.9\,TOP/s & 2{,}048 operations/cycle per
 
 \tabrowsep
 \tabplainRow
-DDR5-4800, 8 channels & 307.2\,GB/s & $8 \times 4{,}800\,\text{MT/s}
+DDR5-4800, 8 channels & \tabkey{307.2\,GB/s} & $8 \times 4{,}800\,\text{MT/s}
   \times 8$\,B \\[3pt]
 
 \tabrowsep
 \tabstripeRow
-HBM2e, 4 stacks & about 1\,TB/s & Quoted product
+HBM2e, 4 stacks & \tabkey{about 1\,TB/s} & Quoted product
   figure~\cite{intelmaxoverview} \\[3pt]
 \tabbottomrule
 \end{tabularx}
 \caption{Nominal per-socket peaks of the Max 9480.  Compute rates assume
 all 56 cores at the 1.9\,GHz base frequency and are reference values, not
 upper bounds; TOP/s is \(10^{12}\) integer operations per second.  The
-memory rows are interface or quoted peaks, not sustainable bandwidths.}
+memory rows are interface or quoted peaks, not sustainable bandwidths.
+Highlighted: the two peaks against which measured bandwidth is stated.}
 \label{tab:xeon-max-peaks}
 \end{table}
+
+\tabref{tab:xeon-max-peaks} lists the nominal per-socket peaks: compute rows
+are the per-core rate times 56 cores at the base frequency, the DDR5 row is
+channel arithmetic, and the HBM row is Intel's quoted
+figure~\cite{intelmaxoverview}.  McCalpin gives 1{,}638.4\,GB/s as the
+theoretical peak of the four HBM stacks of a socket~\cite{mccalpin2023slides}.
+This thesis uses Intel's quoted figure of about 1\,TB/s as its nominal HBM
+reference, and all HBM fractions are stated against it; against
+1{,}638.4\,GB/s, the measured 553\,GB/s
+would be about 34\%.
+% A4: 1,638.4 GB/s from McCalpin's IXPUG/ISC23 slides (text read); pin-rate
+% derivation still not stated because the per-pin rate is not in a cited source.
+% Author decision 2026-11-28: keep 1 TB/s as the nominal HBM reference.
+Sustainable ceilings are measured in \secref{sec:measured-memory}.
+

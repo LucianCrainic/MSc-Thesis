@@ -31,16 +31,16 @@ work over the shared window.
       touched itself, with AVX-512 loads & GB/s, useful and counted \\[3pt]
     \tabrowsep
     \tabplainRow
-    Pointer chase & One core follows a random cycle of 64-byte nodes
+    Pointer chase & One core follows a random cycle of 64-byte elements
       over 1\,GiB, alone or beside 55 streaming cores & ns per
       dependent load \\[3pt]
     \tabrowsep
     \tabstripeRow
-    AMX loop & Tile multiply instructions on registers, with no memory
+    AMX loop & AMX multiply instructions on registers, with no memory
       traffic & TFLOP/s (BF16), TOP/s (INT8) \\[3pt]
     \tabrowsep
     \tabplainRow
-    oneDNN projection & \(y=xW^{\top}\) for \(M\) input rows, over
+    oneDNN projection & \(Y=XW\) for \(m\) input rows, over
       copies of the weight matrix that exceed the last-level cache &
       operations/s and operations per counted byte \\[3pt]
     \tabbottomrule
@@ -186,35 +186,42 @@ at 1{,}015\,GB/s.
   \centering
   \small
   \tabsetup
-  \begin{tabularx}{\linewidth}{Yrr}
+  \begin{tabularx}{\linewidth}{Yrrr}
     \headrow
-    \headcell{Two-socket placement, 56 readers per socket} &
-    \headcell{Pool (GiB)} & \headcell{Useful rate (GB/s)} \\[3pt]
+    \headcell{Placement, 56 readers per socket} &
+    \headcell{Pool (GiB)} & \headcell{Rate (GB/s)} &
+    \headcell{Range} \\[3pt]
     \tabheadrule
     \tabstripeRow
-    HBM, one process, local first touch & 16 & 1{,}159 [1{,}145--1{,}175] \\[3pt]
+    HBM, one process, local first touch & 16 & \tabkey{1{,}159} &
+      \tabmuted{1{,}145--1{,}175} \\[3pt]
     \tabrowsep
     \tabplainRow
-    HBM, one process, pages interleaved & 16 & 254 [251--256] \\[3pt]
+    HBM, one process, pages interleaved & 16 & \tabkey{254} &
+      \tabmuted{251--256} \\[3pt]
     \tabrowsep
     \tabstripeRow
-    56 HBM readers & 16 & 1{,}163 [1{,}139--1{,}170] \\[3pt]
+    56 HBM readers & 16 & 1{,}163 &
+      \tabmuted{1{,}139--1{,}170} \\[3pt]
     \tabrowsep
     \tabplainRow
-    42 HBM + 14 DDR readers & 16 & 1{,}187 [1{,}180--1{,}194] \\[3pt]
+    42 HBM + 14 DDR readers & 16 & 1{,}187 &
+      \tabmuted{1{,}180--1{,}194} \\[3pt]
     \tabrowsep
     \tabstripeRow
     The same 42 and 14 readers, measured separately & 16 &
-      1{,}004 + 425 \\[3pt]
+      1{,}004 + 425 & \\[3pt]
     \tabrowsep
     \tabplainRow
-    28 HBM + 28 DDR readers & 256 & 1{,}015 [1{,}008--1{,}024] \\[3pt]
+    28 HBM + 28 DDR readers & 256 & 1{,}015 &
+      \tabmuted{1{,}008--1{,}024} \\[3pt]
     \tabbottomrule
   \end{tabularx}
   \caption[Flat placement and capacity]{Two-socket placements on the
     Flat node.  Readers are per socket and pools are whole-node totals;
-    rates are medians over launches, with the range of the timed windows
-    in brackets.}
+    rates are useful rates, medians over launches, beside the range of
+    the timed windows.  Highlighted: the same 112 threads and 16\,GiB of
+    HBM with local and with interleaved pages.}
   \label{tab:flat-node-placement}
 \end{table}
 % src: ranking.csv@3865c21 rows span_hbm_membind, span_hbm_interleave,
@@ -276,7 +283,7 @@ treated as noise: the two sockets of one node differ by up to 3.4\%.
       \headcell{HBM} & \headcell{DDR} \\[3pt]
     \tabheadrule
     \tabstripeRow
-    Counted read, 56 cores (GB/s) & 553 & 261 & 687 & 266 \\[3pt]
+    Counted read, 56 cores (GB/s) & \tabkey{553} & \tabkey{261} & 687 & 266 \\[3pt]
     \tabrowsep
     \tabplainRow
     Counted read, cores 0--13 (GB/s) & 226 & 213 & 222 & 67 \\[3pt]
@@ -327,7 +334,8 @@ treated as noise: the two sockets of one node differ by up to 3.4\%.
     pointer-chase latencies per tier.  Cores 0--13 are one SNC4 domain,
     with two of the socket's eight DDR5 channels.  Lower part: useful
     HBM rates on socket~0 unless stated; in the mixed row every fourth
-    core reads DDR, and the two-socket rows use one 112-thread process.}
+    core reads DDR, and the two-socket rows use one 112-thread process.  Highlighted:
+    the two ceilings used in the rest of the thesis.}
   \label{tab:quadrant-snc4-references}
   \label{tab:measured-limits}
   \label{tab:flat-memory-references}
@@ -408,10 +416,10 @@ socket at 40.  The three other domains share one NUMA distance but are
 not equal: domain~1 reads fastest, and idle DDR latency rises from
 domain~1 to 2 to 3.  This order would match the row, column and
 diagonal neighbours of tile~0 in \figref{fig:quadrant-vs-snc4}; the
-physical layout was not verified.  When all four domains read across tiles at once, the socket
-falls to 268--326\,GB/s.  The 40\,GB/s is one remote HBM node's rate,
+physical layout was not verified.  When all four domains read
+another domain's HBM at once, the socket falls to 268--326\,GB/s.  The 40\,GB/s is one remote HBM node's rate,
 not that of the link between the sockets: all 56 cores read 116\,GB/s
-from the other socket's four nodes.  The corresponding test on the Flat
+from the other socket's four HBM nodes.  The corresponding test on the Flat
 node gave 46.5\,GB/s; the difference was not investigated.
 % src: hw-bench:data/processed/two_modes/cases.csv@cfb95f76
 %  (gtile_read_hbm_k14_d4_tile1_random, gbs 267.62;
@@ -440,7 +448,7 @@ node gave 46.5\,GB/s; the difference was not investigated.
     \headcell{HBM read} & \headcell{Idle latency} \\[3pt]
     \tabheadrule
     \tabstripeRow
-    Own domain & 13 & 222 & 127 / 104 \\[3pt]
+    Own domain & 13 & \tabkey{222} & 127 / 104 \\[3pt]
     \tabrowsep
     \tabplainRow
     Domain 1 & 14 & 143 & 139 / 114 \\[3pt]
@@ -452,13 +460,14 @@ node gave 46.5\,GB/s; the difference was not investigated.
     Domain 3 & 14 & 121 & 155 / 132 \\[3pt]
     \tabrowsep
     \tabstripeRow
-    Other socket & 23 & 40 & 248 / 221 \\[3pt]
+    Other socket & 23 & \tabkey{40} & 248 / 221 \\[3pt]
     \tabbottomrule
   \end{tabularx}
   \caption[Locality on the SNC4 node]{Locality on the SNC4 node for the
     14 cores of domain~0: NUMA distance to the HBM node, useful read
     rate (GB/s) and idle pointer-chase latency, HBM / DDR (ns).  The
-    last row is one domain of the other socket.}
+    last row is one domain of the other socket.  Highlighted: the two
+    ends of the locality range.}
   \label{tab:snc4-locality}
 \end{table}
 
@@ -535,14 +544,14 @@ not repeated under SNC4, so the ridges and decode bounds of
 On socket~0 of the Flat node at 1.99\,GHz, native AMX loops with no memory traffic
 sustained 112.95\,TFLOP/s in BF16 and 225.92\,TOP/s in INT8, about 99\%
 of their per-cycle references.
-This is the register-only AMX tile ceiling.  The oneDNN tests sweep
-\(M=1\)--\(4096\) input rows, the \(m\) of
-\eqnref{eq:weights-activations}, for one matrix product of the shape
-of a Llama~3.1-8B feed-forward up-projection (\(K=4096\) inputs,
-\(N=14336\) outputs), called a projection below, over a weight pool
+This is the register-only AMX ceiling.  The oneDNN tests sweep
+\(m=1\)--\(4096\) input rows (\eqnref{eq:weights-activations}) for one
+matrix product of the shape of a Llama~3.1-8B feed-forward
+up-projection (\(d_{\mathrm{in}}=4096\), \(d_{\mathrm{out}}=14336\)),
+called a projection below, over a weight pool
 larger than the last-level cache.
 
-\figref{fig:measured-projection-rooflines} divides \(2MNK\) operations
+\figref{fig:measured-projection-rooflines} divides \(2m\,d_{\mathrm{in}}d_{\mathrm{out}}\) operations
 per call by counted DDR and HBM bytes (\eqnref{eq:roofline}).  With the
 counted rates of \tabref{tab:flat-memory-references}, the HBM and DDR
 ridges lie at 204 and 432\,FLOP/byte in BF16 and 409 and 864 integer
@@ -554,22 +563,22 @@ operations/byte in INT8.
   \caption[Flat BF16 and INT8 projection Rooflines]{Measured oneDNN
     projections on 56 cores of the Flat node.  Solid and dashed slopes use the
     HBM and DDR counted read rates.  The horizontal line marks the
-    register-only AMX tile ceiling.  BF16 weights are in oneDNN's plain
+    register-only AMX ceiling.  BF16 weights are in oneDNN's plain
     layout, INT8 weights prepacked.}
   \label{fig:measured-projection-rooflines}
 \end{figure}
 
-At \(M=1\) both projections lie far below their ridges, at about
+At \(m=1\) both projections lie far below their ridges, at about
 1.01\,FLOP/byte and 2.04 integer operations/byte.  HBM raised BF16
 throughput from 0.229 to 0.327\,TFLOP/s (\(1.43\times\)) and INT8
-throughput from 0.471 to 0.713\,TOP/s (\(1.51\times\)).  At \(M=4096\) the HBM gains narrowed to 7\% and 0.4\%,
-and oneDNN reached about 35\% (BF16) and 31\% (INT8) of the tile
+throughput from 0.471 to 0.713\,TOP/s (\(1.51\times\)).  At \(m=4096\) the HBM gains narrowed to 7\% and 0.4\%,
+and oneDNN reached about 35\% (BF16) and 31\% (INT8) of the AMX
 ceiling.
 
-BF16 first crosses the HBM and DDR ridges at \(M=512\) and \(1024\);
-INT8 crosses the HBM ridge at \(M=256\) and stays below the DDR ridge.
+BF16 first crosses the HBM and DDR ridges at \(m=512\) and \(1024\);
+INT8 crosses the HBM ridge at \(m=256\) and stays below the DDR ridge.
 Right of a ridge the Roofline bound is the compute ceiling, yet the
-projections stay near a third of it.  At \(M=4096\) the BF16
+projections stay near a third of it.  At \(m=4096\) the BF16
 projection on HBM moves 3.7 times the bytes of one pass over each tensor
 (486 against 1{,}792\,FLOP/byte); the counters do not separate rereads,
 packing and scratch traffic.  End-to-end inference also depends on KV
