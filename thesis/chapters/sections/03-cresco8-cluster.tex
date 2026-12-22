@@ -47,7 +47,8 @@ user-mode counters.  Since 2026-10-19 the Flat node has
 allowed \texttt{sudo perf stat}; this provided the uncore
 memory-controller counts, RAPL power and uncore clock used in
 \secref{sec:measured-memory}~\cite{hwbench2026}.  The same counts became
-available on a Cache node after a probe of 2026-10-31.
+available on a Cache node after a probe of 2026-10-31, and on the SNC4
+node in December.
 
 \subsection{Observed configuration of the HBM nodes}
 \label{sec:cresco8-observed}
@@ -58,16 +59,22 @@ an exclusive allocation on a Cache node on 11 October 2026.
 The Flat column is the platform record of the Flat node, taken from a
 login shell on the same date~\cite{hwbench2026}.  One node ran Flat mode
 at that date; NUMA node identifiers are assigned at boot and differ
-between modes.  Both nodes then used Quadrant clustering; the SNC4
-column is filled when a reconfigured node is probed
+between modes.  Both nodes then used Quadrant clustering.  The SNC4
+column was captured inside an exclusive allocation on the SNC4 node on
+13 December 2026 and read again on 21 December
 (\secref{sec:clustering-modes}).  Site facts and the \texttt{lstopo}
 topology are in \appref{app:cresco8-site}.
 
+% SNC4 column. src: hw-bench:docs/SNC4_CAMPAIGN_LOG.md@cfb95f76 (node-state
+% table of 13 December 2026: SMT off, acpi-cpufreq + schedutil, THP always
+% with defrag madvise, NUMA balancing 0, zone_reclaim_mode 1) and
+% hw-bench:data/processed/two_modes/node_state.csv@cfb95f76.  Demotion was
+% not recorded on the SNC4 node, so its cell does not claim it.
 \begin{table}[htbp]
 \centering
 \small
 \tabsetup
-\begin{tabularx}{\textwidth}{P{2.3cm}YY>{\leavevmode}P{2.6cm}}
+\begin{tabularx}{\textwidth}{P{2.0cm}YY>{\leavevmode}P{3.3cm}}
 \headrow
 \headcell{Item} & \headcell{Cache node} & \headcell{Flat node} &
 \headcell{SNC4 node} \\[3pt]
@@ -78,7 +85,7 @@ Memory mode
     write-back cache with 64\,B lines
   & Four NUMA nodes, two of them CPU-less HBM
     (\secref{sec:hbm-clustering})
-  & \tbd; 16 (Flat) or 8 (Cache) nodes expected \\[3pt]
+  & Flat: 16 NUMA nodes, eight of them CPU-less HBM \\[3pt]
 
 \tabrowsep
 \tabplainRow
@@ -92,44 +99,44 @@ Clustering
 Threads and clock
   & SMT inactive, 112 CPUs; \texttt{acpi-cpufreq}, \texttt{schedutil}
   & The same
-  & \tbd \\[3pt]
+  & The same \\[3pt]
 
 \tabrowsep
 \tabplainRow
 Kernel page policy
   & NUMA balancing and demotion off; \texttt{zone\_reclaim\_mode} = 1
   & The same
-  & \tbd \\[3pt]
+  & NUMA balancing off; \texttt{zone\_\allowbreak reclaim\_\allowbreak mode} = 1 \\[3pt]
 
 \tabrowsep
 \tabstripeRow
 Huge pages
   & Transparent \texttt{always}; defragmentation \texttt{madvise}
   & The same
-  & \tbd \\[3pt]
+  & The same \\[3pt]
 
 \tabrowsep
 \tabplainRow
 Counters
-  & \texttt{perf\_event\_paranoid} = 2; MSR and RAPL root only
+  & \texttt{perf\_\allowbreak event\_\allowbreak paranoid} = 2; MSR
+    and RAPL root only
   & The same; \texttt{sudo perf stat} allowed since 2026-10-19
-    (this node only)
-  & \tbd \\[3pt]
+  & The same level; \texttt{sudo perf stat} allowed \\[3pt]
 
 \tabrowsep
 \tabstripeRow
 Probe
   & Exclusive allocation, 11 October 2026
   & Login shell, 11 October 2026
-  & \tbd \\[3pt]
+  & Exclusive allocation, 13 December 2026 \\[3pt]
 \tabbottomrule
 \end{tabularx}
 \caption{Configuration of the CRESCO8 HBM nodes.  Cache: read inside an
 exclusive allocation, 11 October 2026.  Flat: platform record from a
 login shell, 11 October 2026; the
 \texttt{sudo perf stat} entry is from the hw-bench methods
-document~\cite{hwbench2026}.  SNC4: HBM nodes reconfigured on 4 December
-2026, not yet probed; expected node counts from \tabref{tab:snc4-topology}.
+document~\cite{hwbench2026}.  SNC4: read inside an exclusive allocation,
+13 December 2026; node layout in \tabref{tab:snc4-topology}.
 DDR5 is eight 64\,GiB DIMMs per socket.}
 \label{tab:cresco8-manifest}
 \end{table}

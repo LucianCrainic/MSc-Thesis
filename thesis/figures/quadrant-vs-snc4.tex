@@ -1,8 +1,9 @@
 % Quadrant versus SNC4 on one Max 9480 socket (conceptual, not a floorplan).
 % Colours, card styles and fonts follow the tile map that this figure
 % replaces and the memory-mode figure (fig:hbm-modes).
-% Expected SNC4 node layout: LP1738 (Flat + SNC4, 16 NUMA nodes per node);
-% node identifiers are left out until numactl -H on the SNC4 node confirms them.
+% SNC4 node layout: LP1738 (Flat + SNC4, 16 NUMA nodes per node), confirmed
+% on the SNC4 node in December 2026 (DDR5 nodes 0-7, HBM nodes 8-15;
+% tab:snc4-topology).  Node identifiers are not drawn.
 \begingroup
 \definecolor{socketink}{HTML}{263445}
 \definecolor{socketblue}{HTML}{365D85}
