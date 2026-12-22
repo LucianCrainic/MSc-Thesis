@@ -1,0 +1,95 @@
+% SNC4 read scaling on socket 0 of the SNC4 node (hbm13 in hw-bench), with the
+% Quadrant sweep of flat-read-scaling.tex overlaid.  Useful GB/s, medians.
+% src: hw-bench:data/processed/two_modes/cases.csv@cfb95f76, column gbs:
+%  HBM, one domain: q1_read_hbm_k01/k02_d1_random (18.95, 37.58),
+%   q3_read_hbm_kNN_d1_spread_random, NN = 04..14 (74.27, 108.49, 141.59,
+%   170.38, 198.40, 222.34)
+%  HBM, spread over four domains: q3_read_hbm_kNN_d4_spread_random,
+%   NN = 04..14 (296.17, 421.19, 518.02, 573.75, 636.65, 691.41)
+%  DDR, one domain, CPUs 0..k-1: q1_read_ddr_kNN_d1_random (19.39, 37.39,
+%   39.78, 68.22, 67.66, 67.25 for k = 1, 2, 4, 7, 10, 14) and
+%   ghybrid_read_ddr_kNN_d1_random (39.79, 52.39, 64.61 for k = 3, 5, 6)
+%  DDR, spread over four domains: q3_read_ddr_kNN_d4_spread_random
+%   (158.75, 271.13, 266.66 for 16, 32, 56 cores)
+% The retained 2 s windows of every SNC4 point lie within 3.2% of its median
+% (columns low and high), so no error bars are drawn.
+% Quadrant overlay. src: HW Bench notebook 00, report.read_scaling,
+%  flat-bandwidth2-20261011T230637Z (as in flat-read-scaling.tex).
+\pgfplotsset{
+  hw bench quad/.style={thin, densely dotted, mark size=1.5pt,
+    mark options={solid, fill=white}},
+  hw bench panel/.style={hw bench axis, width=.5\linewidth, height=4.1cm,
+    ymin=0, xlabel={Active physical cores},
+    title style={font=\small, yshift=-4pt}},
+}
+\begin{tikzpicture}
+  \begin{axis}[
+    hw bench panel, title={(a) One domain},
+    xmin=0, xmax=15, ymax=250, xtick={1,2,4,6,8,10,12,14},
+    ytick distance=50, ylabel={Useful read rate (GB/s)},
+    legend to name=snc4scalinglegend, legend columns=4,
+    legend style={draw=none, font=\scriptsize, /tikz/every even column/.append style={column sep=8pt}},
+  ]
+    \addplot[hw bench hbm]
+      table[row sep=\\, x=cores, y=rate] {
+        cores rate\\
+        1 18.95\\ 2 37.58\\ 4 74.27\\ 6 108.49\\ 8 141.59\\
+        10 170.38\\ 12 198.40\\ 14 222.34\\
+      };
+    \addlegendentry{HBM, SNC4}
+    \addplot[hw bench ddr]
+      table[row sep=\\, x=cores, y=rate] {
+        cores rate\\
+        1 19.39\\ 2 37.39\\ 3 39.79\\ 4 39.78\\ 5 52.39\\ 6 64.61\\
+        7 68.22\\ 10 67.66\\ 14 67.25\\
+      };
+    \addlegendentry{DDR, SNC4}
+    \addplot[hw bench hbm, hw bench quad]
+      table[row sep=\\, x=cores, y=rate] {
+        cores rate\\
+        1 16.53\\ 2 33.05\\ 4 65.25\\ 8 129.59\\ 14 223.34\\
+      };
+    \addlegendentry{HBM, Quadrant}
+    \addplot[hw bench ddr, hw bench quad]
+      table[row sep=\\, x=cores, y=rate] {
+        cores rate\\
+        1 17.01\\ 2 31.01\\ 4 66.33\\ 8 129.34\\ 14 213.74\\
+      };
+    \addlegendentry{DDR, Quadrant}
+  \end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+  \begin{axis}[
+    hw bench panel, title={(b) The socket},
+    xmin=10, xmax=60, ymax=800, xtick={16,24,32,40,48,56},
+    ytick distance=200,
+  ]
+    \addplot[hw bench hbm]
+      table[row sep=\\, x=cores, y=rate] {
+        cores rate\\
+        16 296.17\\ 24 421.19\\ 32 518.02\\ 40 573.75\\ 48 636.65\\
+        56 691.41\\
+      };
+    \addplot[hw bench ddr]
+      table[row sep=\\, x=cores, y=rate] {
+        cores rate\\
+        16 158.75\\ 32 271.13\\ 56 266.66\\
+      };
+    \addplot[hw bench hbm, hw bench quad]
+      table[row sep=\\, x=cores, y=rate] {
+        cores rate\\
+        14 223.34\\ 28 387.12\\ 56 541.86\\
+      };
+    \addplot[hw bench ddr, hw bench quad]
+      table[row sep=\\, x=cores, y=rate] {
+        cores rate\\
+        14 213.74\\ 28 267.83\\ 56 261.92\\
+      };
+    \node[font=\scriptsize, anchor=south east, inner sep=2pt]
+      at (axis cs:56,700) {691};
+    \node[font=\scriptsize, anchor=north east, inner sep=3pt]
+      at (axis cs:56,542) {542};
+  \end{axis}
+\end{tikzpicture}
+
+\pgfplotslegendfromname{snc4scalinglegend}

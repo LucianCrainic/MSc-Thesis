@@ -1,0 +1,8 @@
+\newif\ifphdraft \phdrafttrue
+\newcommand{\phtodo}[2][]{\ifphdraft{\color{red!70!black}\textbf{[TODO #1]} #2}%
+  \else\PackageError{placeholders}{Unresolved TODO: #2}{}\fi}
+\newcommand{\tbd}[1][]{\ifphdraft{\color{gray}TBD}\else\PackageError{placeholders}{Unfilled cell #1}{}\fi}
+\newcommand{\interim}[1]{#1$^{\dagger}$}
+\newcommand{\phfigure}[4]{\begin{figure}[tbp]\centering
+  \fbox{\parbox[c][#2][c]{0.9\linewidth}{\centering\small\color{gray}PLACEHOLDER: #4}}
+  \caption{#3}\label{#1}\end{figure}}

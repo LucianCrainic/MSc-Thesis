@@ -36,12 +36,12 @@ Time between tokens (TBT)~\cite{agrawal2025evaluating}; alias
     variability of generation. \\[3pt]
 \tabrowsep
 \tabplainRow
-End-to-end latency (defined here)
+End-to-end latency
   & ms or s
   & Time from the declared request start to its completion. \\[3pt]
 \tabrowsep
 \tabstripeRow
-Prefill and output (decode) throughput (defined here)
+Prefill and output (decode) throughput
   & tokens/s
   & Prompt tokens processed per second of prompt evaluation; emitted
     tokens per second of decode evaluation.  Both use direct phase
@@ -70,5 +70,5 @@ their boundaries are placed, phase timers may also include non-kernel
 runtime overhead such as scheduling, sampling and synchronisation, which an
 operation count does not reflect.  Output throughput counts emitted
 tokens, the first of which comes from the prefill logits.  Loading
-and warm-up differ from steady-state inference.  Medians and 95th
-percentiles describe different things according to the observation unit.
+and warm-up differ from steady-state inference.  A median or 95th
+percentile must name its unit of observation: tokens, requests or runs.

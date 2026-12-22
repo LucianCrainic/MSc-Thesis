@@ -149,6 +149,18 @@
   urldate      = {2026-07-26}
 }
 
+@manual{intel2022fourthgen,
+  author       = {Mulnix, David},
+  title        = {Technical Overview of the 4th Gen {Intel Xeon}
+                  Scalable Processor Family},
+  organization = {Intel Corporation},
+  year         = {2022},
+  month        = jul,
+  note         = {Article ID 766082, updated 25 July 2022},
+  url          = {https://www.intel.com/content/www/us/en/developer/articles/technical/fourth-generation-xeon-scalable-family-overview.html},
+  urldate      = {2026-12-22}
+}
+
 @manual{intelmax,
   author       = {{Intel Corporation}},
   title        = {Intel Xeon CPU Max Series Product Brief},
@@ -519,18 +531,25 @@
   urldate       = {2026-08-28}
 }
 
+% Title, author list and venue as on arXiv v5 (6 Dec 2026), read 22 Dec 2026;
+% earlier versions were titled "RooflineBench: A Benchmarking Framework for
+% On-Device LLMs via Roofline Analysis".
 @misc{bi2026rooflinebench,
   author        = {Bi, Zhen and Chen, Xueshu and Sun, Luoyang and
-                   Yao, Yuhang and Shen, Qing and Lou, Jungang and
-                   Deng, Cheng},
-  title         = {{RooflineBench}: A Benchmarking Framework for
-                   On-Device {LLM}s via Roofline Analysis},
+                   Yao, Yuhang and Wang, Yan and Shen, Qing and
+                   Lou, Jungang and Deng, Cheng},
+  title         = {From Throughput to Deployment Decisions:
+                   Roofline-Based Diagnosis for On-Device {LLM}
+                   Inference},
   year          = {2026},
   month         = feb,
   eprint        = {2602.11506},
   archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  note          = {Accepted at the 8th International Conference on
+                   Distributed Artificial Intelligence ({DAI} 2026)},
   url           = {https://arxiv.org/abs/2602.11506},
-  urldate       = {2026-08-28}
+  urldate       = {2026-12-22}
 }
 
 @inproceedings{arif2026inferencescaling,
@@ -1253,14 +1272,18 @@
   urldate   = {2026-11-28}
 }
 
+% The original address (www.ixpug.org/images/docs/ISC23/
+% McCalpin_SPR_BW_limits_2023-05-24_final.pdf) redirects to an unrelated
+% domain since at least 22 Dec 2026; the entry points to the Internet
+% Archive snapshot of 28 Sep 2026 (PDF, 3,054,279 bytes).
 @misc{mccalpin2023slides,
   author       = {McCalpin, John D.},
   title        = {Bandwidth Limits in the {Intel Xeon Max} ({Sapphire Rapids} with {HBM}) Processors},
   howpublished = {Slides, IXPUG Workshop at ISC High Performance 2023},
   year         = {2023},
   month        = may,
-  url          = {https://www.ixpug.org/images/docs/ISC23/McCalpin_SPR_BW_limits_2023-05-24_final.pdf},
-  urldate      = {2026-11-28}
+  url          = {https://web.archive.org/web/20260928164846/https://www.ixpug.org/images/docs/ISC23/McCalpin_SPR_BW_limits_2023-05-24_final.pdf},
+  urldate      = {2026-12-22}
 }
 
 @misc{meta2024llama31eightb,
@@ -1636,4 +1659,110 @@
   publisher = {USENIX Association},
   address   = {Santa Clara, CA},
   url       = {https://www.usenix.org/conference/osdi24/presentation/zhong-yinmin}
+}
+
+% ---- Added 22 Dec 2026 after the review of chapters 1 to 3; every landing
+% ---- page was opened on that date.
+@article{banchelli2026marenostrum5,
+  author    = {Banchelli, Fabio and Garcia-Gasulla, Marta and
+               Mantovani, Filippo and Vinyals, Joan and Pocurull, Josep and
+               Vicente, David and Eguzkitza, Beatriz and
+               Galeazzo, Flavio C. C. and Acosta, Mario C. and
+               Girona, Sergi},
+  title     = {Introducing {MareNostrum5}: A {European} Pre-Exascale
+               Energy-Efficient System Designed to Serve a Broad Spectrum
+               of Scientific Workloads},
+  journal   = {Future Generation Computer Systems},
+  volume    = {176},
+  pages     = {108125},
+  year      = {2026},
+  doi       = {10.1016/j.future.2025.108125},
+  eprint    = {2503.09917},
+  archivePrefix = {arXiv},
+  url       = {https://doi.org/10.1016/j.future.2025.108125},
+  urldate   = {2026-12-22}
+}
+
+@article{dravai2025multigen,
+  author    = {Dr{\'a}vai, Bal{\'a}zs and Reguly, Istv{\'a}n Z.},
+  title     = {Performance and Efficiency: A Multi-Generational Benchmark
+               of Modern Processors on Bandwidth-Bound {HPC} Applications},
+  journal   = {Future Generation Computer Systems},
+  volume    = {169},
+  pages     = {107793},
+  year      = {2025},
+  doi       = {10.1016/j.future.2025.107793},
+  url       = {https://doi.org/10.1016/j.future.2025.107793},
+  urldate   = {2026-12-22}
+}
+
+@inproceedings{schoene2019skylake,
+  author    = {Sch{\"o}ne, Robert and Ilsche, Thomas and Bielert, Mario and
+               Gocht, Andreas and Hackenberg, Daniel},
+  title     = {Energy Efficiency Features of the {Intel Skylake-SP}
+               Processor and Their Impact on Performance},
+  booktitle = {2019 International Conference on High Performance
+               Computing \& Simulation (HPCS)},
+  publisher = {IEEE},
+  year      = {2019},
+  pages     = {399--406},
+  doi       = {10.1109/HPCS48598.2019.9188239},
+  eprint    = {1905.12468},
+  archivePrefix = {arXiv},
+  url       = {https://doi.org/10.1109/HPCS48598.2019.9188239},
+  urldate   = {2026-12-22}
+}
+
+@misc{saxena2026boost,
+  author        = {Saxena, Anish and Ju, Jae Hyung and Taneja, Hritvik and
+                   Tsai, Po-An and Jaleel, Aamer and Kozyrakis, Christos and
+                   Qureshi, Moinuddin},
+  title         = {{BOOST}: Concurrent Access to Host Memory and {HBM} to
+                   Accelerate {LLM} Inference},
+  year          = {2026},
+  month         = sep,
+  eprint        = {2609.13592},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.DC},
+  url           = {https://arxiv.org/abs/2609.13592},
+  urldate       = {2026-12-22}
+}
+
+@misc{li2026weightplacement,
+  author        = {Li, Runguo and Lu, Dezhen},
+  title         = {Weight Placement Is Not Enough: Synchronization in
+                   Multi-Node {CPU} Decoding of Ternary {LLM}s},
+  year          = {2026},
+  month         = oct,
+  eprint        = {2610.28620},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.DC},
+  url           = {https://arxiv.org/abs/2610.28620},
+  urldate       = {2026-12-22}
+}
+
+@misc{davies2025liminal,
+  author        = {Davies, Michael and Crago, Neal and
+                   Sankaralingam, Karthikeyan and Kozyrakis, Christos},
+  title         = {{LIMINAL}: Exploring the Frontiers of {LLM} Decode
+                   Performance},
+  year          = {2025},
+  month         = jul,
+  eprint        = {2507.14397},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AR},
+  url           = {https://arxiv.org/abs/2507.14397},
+  urldate       = {2026-12-22}
+}
+
+@misc{kim2026tilekv,
+  author        = {Kim, Gyuyeong and Cho, Soobin},
+  title         = {Rearchitecting the {KV} Cache for On-{CPU} {LLM} Serving},
+  year          = {2026},
+  month         = dec,
+  eprint        = {2612.12029},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.OS},
+  url           = {https://arxiv.org/abs/2612.12029},
+  urldate       = {2026-12-22}
 }
