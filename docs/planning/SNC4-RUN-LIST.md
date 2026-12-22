@@ -1,5 +1,12 @@
 # SNC4 run list for Chapter 3 (5 December 2026)
 
+> **Status, 22 December 2026: closed.** The SNC4 campaign ran on 13, 14 and 21 December (hw-bench
+> `cfb95f76`, `data/processed/two_modes/`), and every placeholder listed below is filled or removed.
+> The line numbers below refer to the branch as it was on 5 December. Not run: Cache with SNC4 (3.1)
+> and the projection Rooflines under SNC4 (3.2); the chapter says so instead of promising them. The
+> closing table `tab:measured-limits` was folded into `tab:quadrant-snc4-references`, which carries
+> both labels. The brief for the integration is hw-bench `docs/SNC4_THESIS_HANDOUT.md`.
+
 This file lists every SNC4 placeholder that branch `docs/ch3-quadrant-snc4` adds to Chapter 3,
 the measurement that fills each one, and the hw-bench code that would give a wrong answer under
 SNC4. hw-bench was read at `3865c21` (branch `feature/bandwidth-configuration-study`); none of its
