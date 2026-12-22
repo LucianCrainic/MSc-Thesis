@@ -14,50 +14,59 @@ models of 8.03 and 70.55 billion parameters~\cite{grattafiori2024llama3}
 checkpoints~\cite{meta2024llama31eightb,meta2024llama31seventyb})
 in BF16 and in two llama.cpp quantisation formats, Q8\_0 at 8.5 and
 Q4\_K\_M at 4.89 bits per weight, scales included~\cite{llamacpp2026},
-against the HBM of one SNC4 tile (16\,GiB), one socket (64\,GiB) and one
-node (128\,GiB).
+against the HBM of one SNC4 domain (16\,GiB), one socket (64\,GiB) and
+one node (128\,GiB), with the decode bounds derived in
+\secref{sec:platform-token-bounds}.
 
 \begin{table}[htbp]
 \centering
 \small
 \tabsetup
-\begin{tabularx}{\textwidth}{P{1.5cm}P{3.0cm}P{2.0cm}Y}
+\begin{tabularx}{\textwidth}{P{2.4cm}rYrr}
 \headrow
-\headcell{Model} & \headcell{Weight format} & \headcell{Weights} &
-\headcell{Smallest HBM domain that holds them} \\[3pt]
+ & & & \multicolumn{2}{c}{\headcell{Decode bound}} \\
+\headrow
+\headcell{Model, format} & \headcell{Weights} &
+\headcell{Smallest HBM that holds them} & \headcell{HBM} &
+\headcell{DDR5} \\[3pt]
 \tabheadrule
 \tabstripeRow
-8B & BF16 & 16.1\,GB & One tile only nominally (15.0 of 16\,GiB); one
-  socket once KV state and buffers are added \\[3pt]
-
+8B BF16 & 15.0 & One socket; one SNC4 domain only without KV state
+  & 34 & 16 \\[3pt]
 \tabrowsep
 \tabplainRow
-8B & Q8\_0 (8.5 bits/weight) & 8.5\,GB & One tile \\[3pt]
-
+8B Q8\_0 & 7.9 & One SNC4 domain & 65 & 31 \\[3pt]
 \tabrowsep
 \tabstripeRow
-8B & Q4\_K\_M (4.89 bits/weight) & 4.9\,GB & One tile \\[3pt]
-
+8B Q4\_K\_M & 4.6 & One SNC4 domain & 113 & 53 \\[3pt]
 \tabrowsep
 \tabplainRow
-70B & BF16 & 141\,GB & None; exceeds the node's 128\,GiB (137\,GB) \\[3pt]
-
+70B BF16 & 131 & None: exceeds the node's 128\,GiB & does not fit
+  & 1.8 \\[3pt]
 \tabrowsep
 \tabstripeRow
-70B & Q8\_0 (8.5 bits/weight) & 75.0\,GB & Both sockets, split between them \\[3pt]
-
+70B Q8\_0 & 69.8 & Both sockets, split between them & does not fit
+  & 3.5 \\[3pt]
 \tabrowsep
 \tabplainRow
-70B & Q4\_K\_M (4.89 bits/weight) & 43.1\,GB & One socket \\[3pt]
+70B Q4\_K\_M & 40.2 & One socket & 13 & 6.1 \\[3pt]
 \tabbottomrule
 \end{tabularx}
-\caption{Weight footprints (GB, \(10^9\) bytes) against HBM capacity (GiB).
-Usable capacity is lower than nominal: in HBM-only mode the operating
-system shares it, and KV state and runtime buffers compete for it in
-every mode.  ``One tile'' is the HBM of one SNC4 domain, which only that domain's
-14 cores read at local latency (\secref{sec:clustering-modes}).}
+\caption[Weight footprints and decode bounds]{Llama~3.1 weights (GiB)
+against HBM capacity, and the decode bound of one socket (tokens/s) on
+HBM and on DDR5.  The bounds follow \eqnref{eq:token-bound} with
+\(D_W=M_W\) and \(D_{\mathrm{KV}}=0\) at the measured 553 and
+261\,GB/s.  One SNC4 domain holds 16\,GiB, which only its own 14 cores
+read at local latency (\secref{sec:clustering-modes}); KV state and
+runtime buffers compete for the same capacity.}
 \label{tab:model-capacity}
+\label{tab:token-bounds}
 \end{table}
+% Weights: parameters x bits per weight / 8, in GiB (16.06, 8.53, 4.91,
+% 141.1, 74.96 and 43.12 GB).  Bounds: 553 or 261 GB/s divided by the
+% weights in GB.  With the nominal 1 TB/s and 307.2 GB/s the bounds would
+% be 1.81 and 1.18 times higher (the bracketed values of the earlier
+% Table 3.10, removed 22 Dec 2026).
 
 KV state adds a workload-dependent footprint
 (\eqnref{eq:kv-live-payload}).  With eight KV heads of dimension 128 and
@@ -104,44 +113,13 @@ neglecting other traffic gives the conditional bound
 and neglects KV traffic for a short context; cache reuse and embedding
 lookups change the real traffic.  The HBM bound exceeds
 the DDR bound by the measured ratio, about 2.1 rather than the nominal
-3.3, and this is not a demonstrated placement gain: the oneDNN \(M=1\)
+3.3 (the nominal ceilings would raise the HBM bounds 1.8 times and the
+DDR bounds 1.2 times), and this is not a demonstrated placement gain: the oneDNN \(M=1\)
 projections gained only \(1.43\times\) and \(1.51\times\) from HBM.
 Splitting a model across both sockets can at most double a bound, if
 each reads its half locally.  How close an engine comes to these
 bounds is measured in the following chapters.
 
-\begin{table}[htbp]
-\centering
-\small
-\tabsetup
-\begin{tabularx}{\textwidth}{P{3.6cm}P{1.8cm}YY}
-\headrow
-\headcell{Decode bound (tokens/s)} & \headcell{Weights} &
-\headcell{HBM, 553\,GB/s} & \headcell{DDR5, 261\,GB/s} \\[3pt]
-\tabheadrule
-\tabstripeRow
-8B BF16 & 16.1\,GB & 34 [62] & 16 [19] \\[3pt]
-
-\tabrowsep
-\tabplainRow
-8B Q4\_K\_M & 4.9\,GB & 113 [204] & 53 [63] \\[3pt]
-
-\tabrowsep
-\tabstripeRow
-70B Q4\_K\_M & 43.1\,GB & 13 [23] & 6.1 [7.1] \\[3pt]
-
-\tabrowsep
-\tabplainRow
-70B Q8\_0 & 75.0\,GB & Does not fit one socket & 3.5 [4.1] \\[3pt]
-\tabbottomrule
-\end{tabularx}
-\caption{Decode bounds of one Max 9480 socket from
-\eqnref{eq:token-bound} with \(D_W=M_W\) and \(D_{\mathrm{KV}}=0\),
-treating payload bytes as counted.  The column heads give the measured
-read ceilings; values in brackets use the nominal 1\,TB/s and
-307.2\,GB/s of \tabref{tab:xeon-max-peaks}.}
-\label{tab:token-bounds}
-\end{table}
 
 \subsection{Measured platform limits}
 \label{sec:measured-limits}

@@ -303,35 +303,3 @@ the binding and residency-verification recipe is in
 \appref{app:placement-verification}.  In Lenovo's Flat/Quadrant STREAM measurement, binding gave about
 2$\times$ the unbound bandwidth, on a relative scale~\cite{lp1738}.
 
-\begin{table}[htbp]
-\centering
-\small
-\tabsetup
-\begin{tabularx}{\textwidth}{P{2.6cm}P{5.2cm}Y}
-\headrow
-\headcell{Policy} & \headcell{Semantics} & \headcell{Failure mode} \\[3pt]
-\tabheadrule
-\tabstripeRow
-Bind & Allocate only from the listed nodes & Fails or is killed when the
-  nodes are full \\[3pt]
-
-\tabrowsep
-\tabplainRow
-Preferred & Try one node first, then fall back & Spills silently to other
-  nodes, including DDR5 \\[3pt]
-
-\tabrowsep
-\tabstripeRow
-Interleave & Round-robin pages over the listed nodes & Spreads pages across
-  sockets, so threads read remote pages
-  (\secref{sec:measured-placement}) \\[3pt]
-
-\tabrowsep
-\tabplainRow
-First touch & Page goes to the node of the thread that first writes it &
-  Initialisation on the wrong cores places the page remotely \\[3pt]
-\tabbottomrule
-\end{tabularx}
-\caption{Linux page-placement policies relevant to Flat mode.}
-\label{tab:placement-policies}
-\end{table}

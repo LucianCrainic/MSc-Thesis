@@ -99,30 +99,9 @@ than the 48-miss L2 queue (\secref{sec:xeon-max-cores}).
 
 % data/processed/thesis/principal_memory.csv (Flat rows).
 % The paired stream rates are from report.loaded_latency.
-\begin{table}[htbp]
-  \centering
-  \small
-  \tabsetup
-  \begin{tabularx}{\linewidth}{Yrr}
-    \headrow
-    \headcell{Measurement on socket 0} & \headcell{HBM} & \headcell{DDR} \\[3pt]
-    \tabheadrule
-    \tabstripeRow
-    Counted 8\,GiB read at 56 cores (GB/s) & 553 & 261 \\[3pt]
-    \tabrowsep
-    \tabplainRow
-    Idle dependent load (ns) & 139 & 116 \\[3pt]
-    \tabrowsep
-    \tabstripeRow
-    Dependent load with 55 streaming cores (ns) & 209 & 373 \\[3pt]
-    \tabbottomrule
-  \end{tabularx}
-  \caption[Flat memory reference rates and latency]{Single-socket
-    Flat references (October).  Latency uses a 1\,GiB pointer chase;
-    during the loaded chase the other cores stream at 549\,GB/s on HBM
-    and 262\,GB/s on DDR.}
-  \label{tab:flat-memory-references}
-\end{table}
+% Table "Single-socket Flat references" removed 22 Dec 2026: its six values
+% are in the paragraph above and in tab:quadrant-snc4-references, which now
+% carries the label tab:flat-memory-references as an alias.
 
 \subsection{NUMA locality and the capacity trade-off}
 \label{sec:measured-placement}
@@ -142,9 +121,8 @@ would add to 1{,}429\,GB/s.  A shared package power
 or uncore limit would explain this; the campaign did not test it.
 % 1,004 + 425: ranking.csv@3865c21 rows s01_hbm_cores42 (1003.8) and s01_ddr_cores14 (425.3).
 % The 42/14 row is a 16 GiB pool; the 16 GiB 56/0 control s01_split_h56 gave 1,162.8.
-The 256\,GiB run (112\,GiB in HBM, 144\,GiB in DDR) reached
-1{,}015\,GB/s, against a shard-completion bound
-\(\min_i B_i/f_i\) of 817\,GB/s that assumes the rates persist.
+A 256\,GiB working set, 112\,GiB in HBM and 144\,GiB in DDR, was read
+at 1{,}015\,GB/s.
 
 % data/processed/bandwidth_search/ranking.csv
 % span_hbm_membind, span_hbm_interleave, s01_striped_h42, s01_striped_h52,
@@ -153,37 +131,42 @@ The 256\,GiB run (112\,GiB in HBM, 144\,GiB in DDR) reached
   \centering
   \small
   \tabsetup
-  \begin{tabularx}{\linewidth}{Yrrr}
+  \begin{tabularx}{\linewidth}{Yrr}
     \headrow
-    \headcell{Two-socket placement} &
-    \headcell{Pool} & \headcell{Useful rate} & \headcell{Shard bound} \\[3pt]
+    \headcell{Two-socket placement, 56 readers per socket} &
+    \headcell{Pool (GiB)} & \headcell{Useful rate (GB/s)} \\[3pt]
     \tabheadrule
     \tabstripeRow
-    HBM, local first touch & 16 & 1{,}159 [1{,}145--1{,}175] & 1{,}159 \\[3pt]
+    HBM, one process, local first touch & 16 & 1{,}159 [1{,}145--1{,}175] \\[3pt]
     \tabrowsep
     \tabplainRow
-    HBM, interleaved & 16 & 254 [251--256] & 254 \\[3pt]
+    HBM, one process, pages interleaved & 16 & 254 [251--256] \\[3pt]
     \tabrowsep
     \tabstripeRow
-    42 HBM / 14 DDR & 16 & 1{,}187 [1{,}180--1{,}194] & 1{,}147 \\[3pt]
+    56 HBM readers & 16 & 1{,}163 [1{,}139--1{,}170] \\[3pt]
     \tabrowsep
     \tabplainRow
-    52 HBM / 4 DDR & 16 & 1{,}169 [1{,}162--1{,}182] & 1{,}160 \\[3pt]
+    42 HBM + 14 DDR readers & 16 & 1{,}187 [1{,}180--1{,}194] \\[3pt]
     \tabrowsep
     \tabstripeRow
-    56 HBM / 0 DDR & 112 & 1{,}164 [1{,}141--1{,}169] & 1{,}154 \\[3pt]
+    The same 42 and 14 readers, measured separately & 16 &
+      1{,}004 + 425 \\[3pt]
     \tabrowsep
     \tabplainRow
-    28 HBM / 28 DDR & 256 & 1{,}015 [1{,}008--1{,}024] & 817 \\[3pt]
+    28 HBM + 28 DDR readers & 256 & 1{,}015 [1{,}008--1{,}024] \\[3pt]
     \tabbottomrule
   \end{tabularx}
-  \caption[Flat placement and capacity]{Selected placements from the
-    November Flat search.  Cores are per socket, pools (GiB) are
-    whole-node totals and rates are GB/s: launch medians with the range
-    of retained windows in brackets.  The first two rows each use one
-    112-thread process.}
+  \caption[Flat placement and capacity]{Two-socket placements on the
+    Flat node.  Readers are per socket and pools are whole-node totals;
+    rates are medians over launches, with the range of the timed windows
+    in brackets.}
   \label{tab:flat-node-placement}
 \end{table}
+% src: ranking.csv@3865c21 rows span_hbm_membind, span_hbm_interleave,
+%  s01_split_h56 (1162.8, 1138.8-1169.7), s01_striped_h42, s01_hbm_cores42,
+%  s01_ddr_cores14, s01_capacity256_h28.  Removed 22 Dec 2026: the
+%  "Shard bound" column (fixed_shard_gbs), the 52/4 row (s01_striped_h52,
+%  1,169) and the 112 GiB row (s01_hbm_capacity56, 1,164).
 
 \subsection{Working-set sensitivity in Cache mode}
 \label{sec:measured-cache}
@@ -425,53 +408,70 @@ not repeated under SNC4, so the ridges and decode bounds of
   \centering
   \small
   \tabsetup
-  \begin{tabularx}{\linewidth}{Yrr}
+  \begin{tabularx}{\linewidth}{Yrrrr}
     \headrow
-    \headcell{Socket 0 unless stated} & \headcell{Quadrant} &
-    \headcell{SNC4} \\[3pt]
+    & \multicolumn{2}{c}{\headcell{Quadrant}} &
+      \multicolumn{2}{c}{\headcell{SNC4}} \\
+    \headrow
+    \headcell{Per tier, socket 0} & \headcell{HBM} & \headcell{DDR} &
+      \headcell{HBM} & \headcell{DDR} \\[3pt]
     \tabheadrule
     \tabstripeRow
-    Counted read, 56 cores, HBM / DDR (GB/s) & 553 / 261 &
-      687 / 266 \\[3pt]
+    Counted read, 56 cores (GB/s) & 553 & 261 & 687 & 266 \\[3pt]
     \tabrowsep
     \tabplainRow
-    Counted read, cores 0--13, HBM / DDR (GB/s) & 226 / 213 &
-      222 / 67 \\[3pt]
+    Counted read, cores 0--13 (GB/s) & 226 & 213 & 222 & 67 \\[3pt]
     \tabrowsep
     \tabstripeRow
-    Uncore clock (GHz) / power (W), 56-core HBM read &
-      1.61 / 362 & 1.74 / 363 \\[3pt]
+    Idle latency (ns) & 139 & 116 & 127 & 104 \\[3pt]
     \tabrowsep
     \tabplainRow
-    Idle latency, HBM / DDR (ns) & 139 / 116 & 127 / 104 \\[3pt]
+    Latency beside 55 streaming cores (ns) & 209 & 373 & 180 & 407 \\[3pt]
+    \tabrowsep
+    \headrow
+    \headcell{HBM reads, useful rate} &
+      \multicolumn{2}{r}{\headcell{Quadrant}} &
+      \multicolumn{2}{r}{\headcell{SNC4}} \\[3pt]
+    \tabheadrule
+    \tabstripeRow
+    56 HBM readers (GB/s) & \multicolumn{2}{r}{571} &
+      \multicolumn{2}{r}{694} \\[3pt]
+    \tabrowsep
+    \tabplainRow
+    42 HBM + 14 DDR readers (GB/s) & \multicolumn{2}{r}{587} &
+      \multicolumn{2}{r}{721} \\[3pt]
     \tabrowsep
     \tabstripeRow
-    Latency beside 55 streaming cores, HBM / DDR (ns) & 209 / 373 &
-      180 / 407 \\[3pt]
+    Uncore clock with 56 HBM readers (GHz) & \multicolumn{2}{r}{1.61} &
+      \multicolumn{2}{r}{1.74} \\[3pt]
     \tabrowsep
     \tabplainRow
-    42 HBM + 14 DDR readers / 56 HBM readers (GB/s) &
-      587 / 571 & 721 / 694 \\[3pt]
+    Package power with 56 HBM readers (W) & \multicolumn{2}{r}{362} &
+      \multicolumn{2}{r}{363} \\[3pt]
     \tabrowsep
     \tabstripeRow
-    HBM read, 56 cores, local / other socket (GB/s) & 539 / 46.5 &
-      691 / 116 \\[3pt]
+    HBM of the other socket, 56 cores (GB/s) &
+      \multicolumn{2}{r}{46.5} & \multicolumn{2}{r}{116} \\[3pt]
     \tabrowsep
     \tabplainRow
-    Both sockets, HBM, local / interleaved (GB/s) &
-      1{,}159 / 254 & 1{,}368 / 226 \\[3pt]
+    Both sockets, local HBM (GB/s) & \multicolumn{2}{r}{1{,}159} &
+      \multicolumn{2}{r}{1{,}368} \\[3pt]
+    \tabrowsep
+    \tabstripeRow
+    Both sockets, HBM interleaved (GB/s) & \multicolumn{2}{r}{254} &
+      \multicolumn{2}{r}{226} \\[3pt]
     \tabbottomrule
   \end{tabularx}
   \caption[Quadrant and SNC4 reference measurements]{Reference
     measurements on the Flat node (Quadrant) and on the SNC4 node; mode
-    and node are not separable.  Cores 0--13 are one SNC4 domain, with
-    two of the socket's eight DDR5 channels; power is package power.
-    The last three rows are useful rates; in the mixed row every fourth
-    core reads DDR, and the last row uses one 112-thread process.  Quadrant values are from
-    October, except the clock, power, mixed and two-socket rows from the
-    November search (October: 1.54\,GHz and 350\,W).}
+    and node are not separable.  Upper part: counted read rates and
+    pointer-chase latencies per tier.  Cores 0--13 are one SNC4 domain,
+    with two of the socket's eight DDR5 channels.  Lower part: useful
+    HBM rates on socket~0 unless stated; in the mixed row every fourth
+    core reads DDR, and the two-socket rows use one 112-thread process.}
   \label{tab:quadrant-snc4-references}
   \label{tab:measured-limits}
+  \label{tab:flat-memory-references}
 \end{table}
 
 \section{Measured projection Rooflines}

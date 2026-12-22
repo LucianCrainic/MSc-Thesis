@@ -53,93 +53,22 @@ node in December.
 \subsection{Observed configuration of the HBM nodes}
 \label{sec:cresco8-observed}
 
-\tabref{tab:cresco8-manifest} lists the configuration, with the probes of
-\appref{app:configuration-probes}.  The Cache column was captured inside
-an exclusive allocation on a Cache node on 11 October 2026.
-The Flat column is the platform record of the Flat node, taken from a
-login shell on the same date~\cite{hwbench2026}.  One node ran Flat mode
-at that date; NUMA node identifiers are assigned at boot and differ
-between modes.  Both nodes then used Quadrant clustering.  The SNC4
-column was captured inside an exclusive allocation on the SNC4 node on
-13 December 2026 and read again on 21 December
-(\secref{sec:clustering-modes}).  Site facts and the \texttt{lstopo}
-topology are in \appref{app:cresco8-site}.
+Three kinds of HBM node were measured.  The \emph{Cache nodes} run
+Cache mode and the \emph{Flat node} Flat mode, both under Quadrant
+clustering; the \emph{SNC4 node} runs Flat mode under SNC4
+(\secref{sec:clustering-modes}).  The other settings are the same on
+all of them.  Simultaneous multithreading is off, so a node shows 112
+CPUs.  The clock follows \texttt{acpi-cpufreq} with the
+\texttt{schedutil} governor.  Transparent huge pages are set to
+\texttt{always}, with defragmentation on \texttt{madvise}.  Automatic
+NUMA balancing is off and \texttt{zone\_\allowbreak reclaim\_\allowbreak
+mode} is 1.  NUMA node identifiers are assigned at boot and differ
+between modes (\tabref{tab:snc4-topology}).
+\appref{app:configuration-probes} gives the full record and the probes
+that read it (\tabref{tab:cresco8-manifest}), and
+\appref{app:cresco8-site} the site facts and the \texttt{lstopo}
+topology.
 
-% SNC4 column. src: hw-bench:docs/SNC4_CAMPAIGN_LOG.md@cfb95f76 (node-state
-% table of 13 December 2026: SMT off, acpi-cpufreq + schedutil, THP always
-% with defrag madvise, NUMA balancing 0, zone_reclaim_mode 1) and
-% hw-bench:data/processed/two_modes/node_state.csv@cfb95f76.  Demotion was
-% not recorded on the SNC4 node, so its cell does not claim it.
-\begin{table}[htbp]
-\centering
-\small
-\tabsetup
-\begin{tabularx}{\textwidth}{P{2.0cm}YY>{\leavevmode}P{3.3cm}}
-\headrow
-\headcell{Item} & \headcell{Cache node} & \headcell{Flat node} &
-\headcell{SNC4 node} \\[3pt]
-\tabheadrule
-\tabstripeRow
-Memory mode
-  & Two NUMA nodes of 503\,GiB behind a 64\,GiB direct-mapped,
-    write-back cache with 64\,B lines
-  & Four NUMA nodes, two of them CPU-less HBM
-    (\secref{sec:hbm-clustering})
-  & Flat: 16 NUMA nodes, eight of them CPU-less HBM \\[3pt]
-
-\tabrowsep
-\tabplainRow
-Clustering
-  & Quadrant
-  & Quadrant
-  & SNC4 \\[3pt]
-
-\tabrowsep
-\tabstripeRow
-Threads and clock
-  & SMT inactive, 112 CPUs; \texttt{acpi-cpufreq}, \texttt{schedutil}
-  & The same
-  & The same \\[3pt]
-
-\tabrowsep
-\tabplainRow
-Kernel page policy
-  & NUMA balancing and demotion off; \texttt{zone\_reclaim\_mode} = 1
-  & The same
-  & NUMA balancing off; \texttt{zone\_\allowbreak reclaim\_\allowbreak mode} = 1 \\[3pt]
-
-\tabrowsep
-\tabstripeRow
-Huge pages
-  & Transparent \texttt{always}; defragmentation \texttt{madvise}
-  & The same
-  & The same \\[3pt]
-
-\tabrowsep
-\tabplainRow
-Counters
-  & \texttt{perf\_\allowbreak event\_\allowbreak paranoid} = 2; MSR
-    and RAPL root only
-  & The same; \texttt{sudo perf stat} allowed since 2026-10-19
-  & The same level; \texttt{sudo perf stat} allowed \\[3pt]
-
-\tabrowsep
-\tabstripeRow
-Probe
-  & Exclusive allocation, 11 October 2026
-  & Login shell, 11 October 2026
-  & Exclusive allocation, 13 December 2026 \\[3pt]
-\tabbottomrule
-\end{tabularx}
-\caption{Configuration of the CRESCO8 HBM nodes.  Cache: read inside an
-exclusive allocation, 11 October 2026.  Flat: platform record from a
-login shell, 11 October 2026; the
-\texttt{sudo perf stat} entry is from the hw-bench methods
-document~\cite{hwbench2026}.  SNC4: read inside an exclusive allocation,
-13 December 2026; node layout in \tabref{tab:snc4-topology}.
-DDR5 is eight 64\,GiB DIMMs per socket.}
-\label{tab:cresco8-manifest}
-\end{table}
 
 With NUMA balancing and demotion off, the kernel does not migrate pages
 during a run.  With \texttt{zone\_reclaim\_mode} = 1, a full local node
