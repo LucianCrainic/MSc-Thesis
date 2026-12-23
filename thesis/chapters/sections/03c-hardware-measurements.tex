@@ -601,7 +601,11 @@ larger than the last-level cache.
 per call by counted DDR and HBM bytes (\eqnref{eq:roofline}).  With the
 counted rates of \tabref{tab:flat-memory-references}, the HBM and DDR
 ridges lie at 204 and 432\,FLOP/byte in BF16 and 409 and 864 integer
-operations/byte in INT8.
+operations/byte in INT8.  BF16 weights are in oneDNN's plain layout and
+INT8 weights are prepacked (\secref{sec:parallel-execution}); no
+prepacked BF16 run exists.  The two panels differ in data type and in
+weight layout, so differences between them cannot be attributed to
+precision alone.
 
 \begin{figure}[htbp]
   \centering
