@@ -2,7 +2,8 @@
 \label{chap:engine-design}
 
 This chapter presents \enginename{}, the inference engine built for this thesis and the
-instrument of its measurements.  When a placement is set, the engine itself, not a wrapper
+instrument of its measurements; \figref{fig:inference-workflow} shows the workflow it
+implements.  When a placement is set, the engine itself, not a wrapper
 around it, decides which memory tier holds each large allocation, binds the allocation there
 before first use and verifies where its pages landed.  Only then can a throughput figure in
 \chapref{chap:tiers-and-modes} to \chapref{chap:prefill-context-concurrency} be attributed to a

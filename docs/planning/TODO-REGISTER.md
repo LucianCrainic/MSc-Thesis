@@ -26,7 +26,7 @@ Generated with `python3 scripts/todo_register.py`; verified with `python3 script
 
 | id | file:line | tag | what is missing | plan block | blocker | data source |
 | --- | --- | --- | --- | --- | --- | --- |
-| TODO-4-1 | thesis/chapters/03-engine-design.tex:10 | RUN | draft status: sections 4.2--4.6 are placeholders; the design ladder awaits the one-tree ablation (block K) and the SNC4 branch is not merged | — | — | — |
+| TODO-4-1 | thesis/chapters/03-engine-design.tex:11 | RUN | draft status: sections 4.2--4.6 are placeholders; the design ladder awaits the one-tree ablation (block K) and the SNC4 branch is not merged | — | — | — |
 | TODO-4-1 | thesis/chapters/sections/ch4-decode-kernels.tex:11 | RUN | GEMV and attention kernels, VNNI W8A8, head-major KV layout and the stagger. Needs block K, the one-tree ablation, so that F4.1 sits on one tree; the stagger... | — | — | — |
 | F4.1 | thesis/chapters/sections/ch4-decode-kernels.tex:16 | FIG | Missing: one-tree ablation (block K). Today the steps sit on four trees of one node: simd-kernels, numa-placement, tensor-parallel and gemv-stagger result ta... | K | mixed trees and unrun one-tree ablation | E:docs/results/simd-kernels.md, numa-placement.md:34, tensor-parallel.md, gemv-stagger.md:80-84 (jobs 5713411, 5839003, 5839004, 5934862, 5934863, 5934864) |
 | tab:design-steps:K | thesis/chapters/sections/ch4-decode-kernels.tex:36 | DATA | 64 cells marked TBD in table tab:design-steps (lines 36-96) | K | — | — |

@@ -69,9 +69,24 @@ storage and workspaces, dispatches numerical kernels and returns generated
 tokens.  \lcpp{}~\cite{llamacppproject2026} and
 vLLM~\cite{kwon2023pagedattention} are two such engines; the engine
 written for this thesis has the same responsibilities.
+\figref{fig:inference-workflow} shows how a request, the engine, its
+data and the two memories of the platform fit together.
 % TODO(BG-2): add a forward reference here to the chapter that describes
 % the C engine and the llama.cpp and vLLM baselines, once that chapter
 % exists (decision D2).
+
+\begin{figure}[t]
+  \centering
+  \input{figures/fig-inference-workflow.tikz}
+  \caption{Inference workflow and the placement question.  Prefill
+    evaluates all prompt positions together; decode then evaluates one new
+    position per step and feeds the chosen token back.  Every step reads
+    the weights and the retained KV cache, and appends to the cache.
+    Placement decides which memory holds each: HBM stacks on the processor
+    package, or DDR5 on DIMMs.  The drawing shows one socket and is not to
+    scale.}
+  \label{fig:inference-workflow}
+\end{figure}
 
 \textbf{Concurrency} counts requests or sequences active within a stated
 observation boundary.  An \textbf{execution batch} is the set of positions
