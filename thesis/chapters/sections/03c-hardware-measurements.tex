@@ -78,7 +78,7 @@ The measurements form three campaigns.  The \emph{reference campaign}
 The \emph{placement search} (November 2026) varies placements on the
 Flat node, with three launches per case.  The \emph{SNC4 campaign}
 (December 2026) covers the SNC4 node, with at least three launches per
-case.  Flat, Cache and SNC4 were thus measured on different nodes.
+case.
 % Revisions: hw-bench 3865c21 (reference campaign and placement search)
 % and cfb95f76 (SNC4 campaign); stated in Appendix A.
 
@@ -291,14 +291,16 @@ edge of this drop, and weights plus KV state go past it.
 \subsection{Quadrant and SNC4}
 \label{sec:snc4-measurements}
 
-All measurements above were taken under Quadrant.  The SNC4 campaign
-measured the SNC4 node (\secref{sec:clustering-modes}) in Flat mode with
-matched working sets: each domain's 14 cores read their own 2\,GiB of
-random data, 8\,GiB per socket as under Quadrant.  Repeats of
-the 56-core HBM read span 691--702\,GB/s.  The two modes were measured
-on different nodes, so no comparison between them separates mode from
-node (\tabref{tab:quadrant-snc4-references}).  Differences below 5\% are
-treated as noise: the two sockets of one node differ by up to 3.4\%.
+All measurements above were taken under Quadrant.  SNC4 was measured
+on the SNC4 node (\secref{sec:clustering-modes}), which is not the Flat
+node, so no comparison between Quadrant and SNC4 in this thesis
+separates the mode from the node
+(\tabref{tab:quadrant-snc4-references}).  The SNC4 campaign measured
+that node in Flat mode with matched working sets: each domain's 14 cores
+read their own 2\,GiB of random data, 8\,GiB per socket as under
+Quadrant.  Repeats of the 56-core HBM read span 691--702\,GB/s.
+Differences below 5\% are treated as noise: the two sockets of one node
+differ by up to 3.4\%.
 
 \begin{table}[tb]
   \centering
@@ -362,8 +364,8 @@ treated as noise: the two sockets of one node differ by up to 3.4\%.
     \tabbottomrule
   \end{tabularx}
   \caption[Quadrant and SNC4 reference measurements]{Reference
-    measurements on the Flat node (Quadrant) and on the SNC4 node; mode
-    and node are not separable.  Upper part: counted read rates and
+    measurements on the Flat node (Quadrant) and on the SNC4 node, a
+    different node (\secref{sec:snc4-measurements}).  Upper part: counted read rates and
     pointer-chase latencies per tier.  Cores 0--13 are one SNC4 domain,
     with two of the socket's eight DDR5 channels.  The Triad row counts
     24 bytes per element and so leaves out the read of a destination
@@ -417,7 +419,7 @@ counted HBM-to-DDR ratio is 2.6 (\(687/266\)) instead of 2.1.
 %  362.33, uncore_ghz_s0 1.609); 14 cores useful 223.34 and DDR 261.92-267.83
 %  (flat-read-scaling.tex).
 
-Whether the mode or the node causes the gap is not settled.  The two
+Some evidence bears on the node's share of the gap.  The two
 sockets of either node differ by at most 3.4\% in clipped rate, which
 bounds chip variation within a node only.  The SNC4 node is the node of
 the Cache-mode sweep (\figref{fig:cache-working-set}).  Then,
