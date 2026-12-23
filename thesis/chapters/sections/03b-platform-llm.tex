@@ -206,8 +206,8 @@ and KV state in two tiers.  \(\kappa\) is the KV state of one position
 (\eqnref{eq:kv-live-payload}): 128\,KiB for the 8B model and 320\,KiB
 for the 70B model in BF16.}
 
-The estimate assumes that every step reads all weights once and the
-full retained history, and that operators run one after another, so the
+\tabref{tab:kv-placement} applies the estimate.  It assumes that every
+step reads all weights once and the full retained history, and that operators run one after another, so the
 two tiers are never read at the same time.  It is an estimate, not an
 upper bound: an engine that overlaps the reads of the two tiers could do
 better when the data do not fit in HBM.  The mixed read of
@@ -269,7 +269,7 @@ the two mixed placements tie.}
 \label{tab:kv-placement}
 \end{table}
 
-\tabref{tab:kv-placement} applies the estimate.  If only one of the two
+If only one of the two
 fits in HBM, the estimate puts there the one that causes more traffic
 per step.  KV traffic equals weight traffic at \(M_W/\kappa\) retained
 positions in total, about 37{,}000 for the 8B model in Q4\_K\_M and about
