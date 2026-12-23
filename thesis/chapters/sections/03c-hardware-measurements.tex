@@ -59,6 +59,13 @@ about 2\%.  In Cache mode, \emph{lookup} bytes are requests to the HBM
 cache and \emph{fill} bytes are data that it fetches from DDR; every
 miss is one DDR read, so the hit fraction is one minus fills over
 lookups.  Bandwidth is in decimal GB/s and working sets in GiB.
+
+Bandwidth is measured with reads because decode is almost entirely a
+read workload: one step of the 70B model in Q4\_K\_M reads about 43\,GB
+of weights and appends 320\,KiB of KV state per sequence
+(\secref{sec:platform-capacity}).  STREAM Triad, which reads two arrays
+and writes a third, is reported once for comparison
+(\tabref{tab:quadrant-snc4-references}).
 % src: hw-bench:docs/03_METHODS_AND_DATA.md and docs/06_COUNTERS.md@60050ce9
 %  (kernels; five duration-based samples; synchronised start; controller
 %  bytes = DDR CAS x 64 B + HBM CAS x 32 B; hit rate = 1 - DDR reads/lookups).
@@ -100,10 +107,13 @@ from 387 to 542\,GB/s (\figref{fig:flat-read-scaling}).  The counted rates of th
 runs and sockets the 56-core HBM rate lay between 542 and 587\,GB/s.
 The thesis uses 553\,GB/s throughout: it is counted at the memory
 controllers, as is the traffic of the projections in
-\secref{sec:measured-projections}.  Published STREAM results are on other SKUs, a 9468
-(588 and 233.8\,GB/s for HBM and DDR5~\cite{na2024llmcpu}) and a 9470C
-(680--840 and 235--245\,GB/s~\cite{ibeid2025aurora}), and the 9470C HBM
-figures exceed 553.  On the 9480 itself, in Flat mode with Quadrant
+\secref{sec:measured-projections}.  Published results on other SKUs use
+STREAM, whose kernels also write: a 9468 (588 and 233.8\,GB/s for HBM
+and DDR5, kernel not stated~\cite{na2024llmcpu}) and a 9470C with Triad
+(680--840 and 235--245\,GB/s~\cite{ibeid2025aurora}).  Such mixed
+read--write rates are not directly comparable with a read rate; the
+Triad rate measured here is 554 and 235\,GB/s
+(\tabref{tab:quadrant-snc4-references}).  On the 9480 itself, in Flat mode with Quadrant
 clustering, McCalpin reports all-read HBM bandwidth of about 575\,GB/s
 with 56 cores and a maximum of about 590\,GB/s~\cite{mccalpin2023slides},
 close to the upper end of the spread observed here.  Published
@@ -308,9 +318,12 @@ treated as noise: the two sockets of one node differ by up to 3.4\%.
     Counted read, cores 0--13 (GB/s) & 226 & 213 & 222 & 67 \\[3pt]
     \tabrowsep
     \tabstripeRow
-    Idle latency (ns) & 139 & 116 & 127 & 104 \\[3pt]
+    Useful Triad, 56 cores (GB/s) & 554 & 235 & 725 & 243 \\[3pt]
     \tabrowsep
     \tabplainRow
+    Idle latency (ns) & 139 & 116 & 127 & 104 \\[3pt]
+    \tabrowsep
+    \tabstripeRow
     Latency beside 55 streaming cores (ns) & 209 & 373 & 180 & 407 \\[3pt]
     \tabrowsep
     \headrow
@@ -318,31 +331,31 @@ treated as noise: the two sockets of one node differ by up to 3.4\%.
       \multicolumn{2}{r}{\headcell{Quadrant}} &
       \multicolumn{2}{r}{\headcell{SNC4}} \\[3pt]
     \tabheadrule
-    \tabstripeRow
+    \tabplainRow
     56 HBM readers (GB/s) & \multicolumn{2}{r}{571} &
       \multicolumn{2}{r}{694} \\[3pt]
     \tabrowsep
-    \tabplainRow
+    \tabstripeRow
     42 HBM + 14 DDR readers (GB/s) & \multicolumn{2}{r}{587} &
       \multicolumn{2}{r}{721} \\[3pt]
     \tabrowsep
-    \tabstripeRow
+    \tabplainRow
     Uncore clock with 56 HBM readers (GHz) & \multicolumn{2}{r}{1.61} &
       \multicolumn{2}{r}{1.74} \\[3pt]
     \tabrowsep
-    \tabplainRow
+    \tabstripeRow
     Package power with 56 HBM readers (W) & \multicolumn{2}{r}{362} &
       \multicolumn{2}{r}{363} \\[3pt]
     \tabrowsep
-    \tabstripeRow
+    \tabplainRow
     HBM of the other socket, 56 cores (GB/s) &
       \multicolumn{2}{r}{46.5} & \multicolumn{2}{r}{116} \\[3pt]
     \tabrowsep
-    \tabplainRow
+    \tabstripeRow
     Both sockets, local HBM (GB/s) & \multicolumn{2}{r}{1{,}159} &
       \multicolumn{2}{r}{1{,}368} \\[3pt]
     \tabrowsep
-    \tabstripeRow
+    \tabplainRow
     Both sockets, HBM interleaved (GB/s) & \multicolumn{2}{r}{254} &
       \multicolumn{2}{r}{226} \\[3pt]
     \tabbottomrule
@@ -351,7 +364,9 @@ treated as noise: the two sockets of one node differ by up to 3.4\%.
     measurements on the Flat node (Quadrant) and on the SNC4 node; mode
     and node are not separable.  Upper part: counted read rates and
     pointer-chase latencies per tier.  Cores 0--13 are one SNC4 domain,
-    with two of the socket's eight DDR5 channels.  Lower part: useful
+    with two of the socket's eight DDR5 channels.  The Triad row counts
+    24 bytes per element and so leaves out the read of a destination
+    line before it is written.  Lower part: useful
     HBM rates on socket~0 unless stated; in the mixed row every fourth
     core reads DDR, and the two-socket rows use one 112-thread process.  Highlighted:
     the two ceilings used in the rest of the thesis.}
@@ -408,7 +423,8 @@ the Cache-mode sweep (\figref{fig:cache-working-set}).  Then,
 under Quadrant, its 56 cores read 8\,GiB at about 530--560\,GB/s, as the
 Flat node did; but Cache mode adds tag checks and fills.  Published
 pairs point the same way.  McCalpin's for the 9480, about 590 and
-707\,GB/s, comes from two tools~\cite{mccalpin2023slides}.  Ibeid et
+707\,GB/s, comes from two tools, his own read kernel and the all-read
+test of Intel's Memory Latency Checker~\cite{mccalpin2023slides}.  Ibeid et
 al.\ measure both modes on one 9470C testbed with STREAM Triad: 680 and
 840\,GB/s (\(1.24\times\)), and 210\,GB/s for one SNC4
 domain~\cite{ibeid2025aurora}.  The node's share of the gap measured
@@ -524,6 +540,12 @@ The AMX and oneDNN runs of \secref{sec:measured-projections} were
 not repeated under SNC4, so the ridges and decode bounds of
 \secref{sec:platform-token-bounds} keep the Quadrant ceilings.
 
+% Triad row (useful rate, 24 B per element, ordinary stores):
+%  src: hw-bench:data/processed/thesis/principal_memory.csv@3865c21
+%  (useful_triad_gbs 554.21 / 234.86, flat-thesis-20261011T183750Z) and
+%  hw-bench:data/processed/two_modes/cases.csv@cfb95f76
+%  (q1_triad_hbm_k14_d4_random, gbs 725.26; q1_triad_ddr_k14_d4_random,
+%  gbs 242.76).  Byte convention: hw-bench:docs/03_METHODS_AND_DATA.md.
 % Quadrant column, Flat node, socket 0, hw-bench revision 3865c21:
 %  56-core counted read 553 / 261:
 %   src: hw-bench:data/processed/thesis/principal_memory.csv@3865c21
