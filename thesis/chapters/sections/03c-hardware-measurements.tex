@@ -568,11 +568,34 @@ operations/byte in INT8.
 \end{figure}
 
 At \(m=1\) both projections lie far below their ridges, at about
-1.01\,FLOP/byte and 2.04 integer operations/byte.  HBM raised BF16
-throughput from 0.229 to 0.327\,TFLOP/s (\(1.43\times\)) and INT8
-throughput from 0.471 to 0.713\,TOP/s (\(1.51\times\)).  At \(m=4096\) the HBM gains narrowed to 7\% and 0.4\%,
-and oneDNN reached about 35\% (BF16) and 31\% (INT8) of the AMX
-ceiling.
+1.01\,FLOP/byte and 2.04 integer operations/byte, so the supply of bytes
+bounds them.  Throughput divided by intensity is the rate at which a
+projection draws those bytes.  On DDR it is 226\,GB/s in BF16 and
+231\,GB/s in INT8, 86\% and 88\% of the read ceiling; on HBM it is 323
+and 349\,GB/s, 58\% and 63\%.  HBM therefore raised throughput by
+\(1.43\times\) in BF16 (0.229 to 0.327\,TFLOP/s) and \(1.51\times\) in
+INT8 (0.471 to 0.713\,TOP/s), not by the 2.1 of the read ceilings: the
+projections leave about 40\% of the HBM bandwidth unused while they
+nearly saturate DDR.  The HBM rate is almost flat from \(m=1\) to
+\(m=16\) (323 to 311\,GB/s in BF16, 349 to 345 in INT8) and falls only
+beyond, to 45--48\% of the ceiling at \(m=64\), so the shortfall does
+not come from rising arithmetic intensity.  Its cause was not tested.
+Candidates are too few outstanding misses per core (the read stream
+held about 33 lines per core at 549\,GB/s,
+\secref{sec:measured-local-memory}), hardware prefetching that restarts
+on each thread's short slice of the weights, synchronisation between
+calls, and the power-limited uncore clock.
+% src: hw-bench:data/processed/thesis/principal_gemm.csv@3865c21, column
+%  measured_gbs (counted bytes per second, uncore_cas), as a share of
+%  read_reference_gbs (552.99 HBM, 261.38 DDR), for m = 1, 4, 16, 32, 64:
+%  BF16 HBM 322.7 322.1 311.3 292.6 246.3 GB/s = 58.3 58.2 56.3 52.9 44.5%
+%  BF16 DDR 225.6 224.8 226.6 218.3 211.8 GB/s = 86.3 86.0 86.7 83.5 81.0%
+%  INT8 HBM 349.1 349.6 344.6 314.2 265.8 GB/s = 63.1 63.2 62.3 56.8 48.1%
+%  INT8 DDR 230.9 230.3 226.8 211.7 193.4 GB/s = 88.3 88.1 86.8 81.0 74.0%
+% Recomputed by scripts/platform_estimates.py.
+
+At \(m=4096\) the HBM gains narrowed to 7\% and 0.4\%, and oneDNN
+reached about 35\% (BF16) and 31\% (INT8) of the AMX ceiling.
 
 BF16 first crosses the HBM and DDR ridges at \(m=512\) and \(1024\);
 INT8 crosses the HBM ridge at \(m=256\) and stays below the DDR ridge.

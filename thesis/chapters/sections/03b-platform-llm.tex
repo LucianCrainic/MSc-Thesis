@@ -22,51 +22,58 @@ one node (128\,GiB), with the decode bounds derived in
 \centering
 \small
 \tabsetup
-\begin{tabularx}{\textwidth}{P{2.4cm}rYrr}
+\begin{tabularx}{\textwidth}{P{2.3cm}rYrrrr}
 \headrow
- & & & \multicolumn{2}{c}{\headcell{Decode bound}} \\
+ & & & \multicolumn{2}{c}{\headcell{HBM}} &
+ \multicolumn{2}{c}{\headcell{DDR5}} \\
 \headrow
 \headcell{Model, format} & \headcell{Weights} &
-\headcell{Smallest HBM that holds them} & \headcell{HBM} &
-\headcell{DDR5} \\[3pt]
+\headcell{Smallest HBM that holds them} & \headcell{Read} &
+\headcell{Proj.} & \headcell{Read} & \headcell{Proj.} \\[3pt]
 \tabheadrule
 \tabstripeRow
 8B BF16 & 15.0 & One socket; one SNC4 domain only without KV state
-  & 34 & 16 \\[3pt]
+  & 34 & 20 & 16 & 14 \\[3pt]
 \tabrowsep
 \tabplainRow
-8B Q8\_0 & 7.9 & One SNC4 domain & 65 & 31 \\[3pt]
+8B Q8\_0 & 7.9 & One SNC4 domain & 65 & 41 & 31 & 27 \\[3pt]
 \tabrowsep
 \tabstripeRow
-8B Q4\_K\_M & 4.6 & One SNC4 domain & 113 & 53 \\[3pt]
+8B Q4\_K\_M & 4.6 & One SNC4 domain & 113 & 71 & 53 & 47 \\[3pt]
 \tabrowsep
 \tabplainRow
-70B BF16 & 131 & None: exceeds the node's 128\,GiB & \tabmuted{does not fit}
-  & 1.8 \\[3pt]
+70B BF16 & 131 & None: exceeds the node's 128\,GiB &
+  \multicolumn{2}{r}{\tabmuted{does not fit}} & 1.8 & 1.6 \\[3pt]
 \tabrowsep
 \tabstripeRow
-70B Q8\_0 & 69.8 & Both sockets, split between them & \tabmuted{does not fit}
-  & 3.5 \\[3pt]
+70B Q8\_0 & 69.8 & Both sockets, split between them &
+  \multicolumn{2}{r}{\tabmuted{does not fit}} & 3.5 & 3.1 \\[3pt]
 \tabrowsep
 \tabplainRow
-70B Q4\_K\_M & 40.2 & One socket & \tabkey{13} & \tabkey{6.1} \\[3pt]
+70B Q4\_K\_M & 40.2 & One socket & \tabkey{12.8} & 8.1 & \tabkey{6.1} &
+  5.4 \\[3pt]
 \tabbottomrule
 \end{tabularx}
 \caption[Weight footprints and decode bounds]{Llama~3.1 weights (GiB)
-against HBM capacity, and the decode bound of one socket (tokens/s) on
-HBM and on DDR5.  The bounds follow \eqnref{eq:token-bound} with
-\(D_W=M_W\) and \(D_{\mathrm{KV}}=0\) at the measured 553 and
-261\,GB/s.  One SNC4 domain holds 16\,GiB, which only its own 14 cores
-read at local latency (\secref{sec:clustering-modes}); KV state and
-runtime buffers compete for the same capacity.  Highlighted: the
-example of the Introduction, the only 70B format that fits the HBM of
-one socket.}
+against HBM capacity, and two decode bounds of one socket (tokens/s) on
+each tier.  Both follow \eqnref{eq:token-bound} with \(D_W=M_W\) and
+\(D_{\mathrm{KV}}=0\).  The Read columns use the measured read ceilings, 553
+and 261\,GB/s.  The Proj.\ columns use the rate that the \(m=1\)
+projections drew (\secref{sec:measured-projections}): 323 and 226\,GB/s for BF16,
+349 and 231\,GB/s for the two quantised formats.  One SNC4 domain holds
+16\,GiB, which only its own 14 cores read at local latency
+(\secref{sec:clustering-modes}); KV state and runtime buffers compete
+for the same capacity.  Highlighted: the example of the Introduction,
+the only 70B format that fits the HBM of one socket.}
 \label{tab:model-capacity}
 \label{tab:token-bounds}
 \end{table}
 % Weights: parameters x bits per weight / 8, in GiB (16.06, 8.53, 4.91,
 % 141.1, 74.96 and 43.12 GB).  Bounds: 553 or 261 GB/s divided by the
-% weights in GB.  With the interface peaks of 1,638.4 and 307.2 GB/s the
+% weights in GB.  Projection-rate bounds: 322.7 and 225.6 GB/s (BF16) or
+% 349.1 and 230.9 GB/s (INT8, used for Q8_0 and Q4_K_M) divided by the
+% weights in GB (hw-bench:principal_gemm.csv@3865c21, m = 1); recomputed
+% by scripts/platform_estimates.py.  With the interface peaks of 1,638.4 and 307.2 GB/s the
 % bounds would be 2.96 and 1.18 times higher.
 
 KV state adds a workload-dependent footprint
@@ -85,11 +92,11 @@ across both sockets.
 The ridges of \secref{sec:measured-projections}, 204 and
 432\,FLOP/byte for BF16 and 409 and 864 operations per byte for INT8
 against HBM and DDR, use measured ceilings (\secref{sec:roofline}).
-With the nominal peaks of \tabref{tab:xeon-max-peaks} they would be 66
-and 355, and 133 and 709: the HBM ridges lie about three times as far
+With the nominal peaks of \tabref{tab:xeon-max-peaks} they would be
+66.5 and 355, and 133 and 709: the HBM ridges lie about three times as far
 right as the specification suggests, because HBM delivers a third of its
 interface peak.
-% 108.9 / 1638.4 = 66.5 and 217.9 / 1638.4 = 133.0; 204.2 / 66.5 = 3.07.
+% 108.95 / 1638.4 = 66.5 and 217.91 / 1638.4 = 133.0; 204.2 / 66.5 = 3.07.
 The weight-only estimate of \secref{sec:reuse-traffic}, \(2m/s_W\),
 gives about \(m\) FLOP/byte for BF16 weights and \(2m\) operations per
 byte for INT8, where \(m\) is the number of evaluated positions: one per
@@ -118,6 +125,11 @@ the DDR bound by the measured ratio, about 2.1 rather than the nominal
 5.3 (the nominal ceilings would raise the HBM bounds 3.0 times and the
 DDR bounds 1.2 times), and this is not a demonstrated placement gain: the oneDNN \(m=1\)
 projections gained only \(1.43\times\) and \(1.51\times\) from HBM.
+The second bound of \tabref{tab:token-bounds} is therefore the more
+realistic one.  It divides the rate that those projections drew from
+each tier by the same weights, and on it HBM leads DDR5 by about 1.5,
+not 2.1.  Its Q4\_K\_M rows assume that a 4-bit kernel reaches the INT8
+traffic rate, which was not measured.
 Splitting a model across both sockets can at most double a bound, if
 each reads its half locally.  How close an engine comes to these
 bounds is measured in the following chapters.
