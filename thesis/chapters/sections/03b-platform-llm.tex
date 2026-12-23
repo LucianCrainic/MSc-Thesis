@@ -78,10 +78,12 @@ one node (128\,GiB), with the decode bounds derived in
 \tabsetup
 \begin{tabularx}{\textwidth}{P{2.3cm}rYrrrr}
 \headrow
- & & & \multicolumn{2}{c}{\headcell{HBM}} &
+ & & & \multicolumn{4}{c}{\headcell{Decode bound (tokens/s)}} \\
+\headrow
+ & \headcell{Weights} & & \multicolumn{2}{c}{\headcell{HBM}} &
  \multicolumn{2}{c}{\headcell{DDR5}} \\
 \headrow
-\headcell{Model, format} & \headcell{Weights} &
+\headcell{Model, format} & \headcell{(GiB)} &
 \headcell{Smallest HBM that holds them} & \headcell{Read} &
 \headcell{Proj.} & \headcell{Read} & \headcell{Proj.} \\[3pt]
 \tabheadrule
@@ -108,9 +110,8 @@ one node (128\,GiB), with the decode bounds derived in
   5.4 \\[3pt]
 \tabbottomrule
 \end{tabularx}
-\caption[Weight footprints and decode bounds]{Llama~3.1 weights (GiB)
-against HBM capacity, and two decode bounds of one socket (tokens/s) on
-each tier.  Both follow \eqnref{eq:token-bound} with \(D_W=M_W\) and
+\caption[Weight footprints and decode bounds]{Llama~3.1 weights
+against HBM capacity, and two decode bounds of one socket on each tier.  Both follow \eqnref{eq:token-bound} with \(D_W=M_W\) and
 \(D_{\mathrm{KV}}=0\).  The Read columns use the measured read ceilings, 553
 and 261\,GB/s.  The Proj.\ columns use the rate that the \(m=1\)
 projections drew (\secref{sec:measured-projections}): 323 and 226\,GB/s for BF16,
