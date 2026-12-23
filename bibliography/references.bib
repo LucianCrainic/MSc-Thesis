@@ -1148,6 +1148,27 @@
   url       = {https://www.usenix.org/conference/atc21/presentation/kim-jonghyeon}
 }
 
+% ryu2026infamax: full text read on 23 Dec 2026 (IEEE Xplore PDF supplied by
+% the author, 4 pages).  System (section IV.A): dual-socket Xeon Gold 6554S
+% (Emerald Rapids), 36 cores per socket, 4 x 128 GB DDR5-5600; no HBM.
+% Section III.B: threads pinned per socket; matrices split row-wise or
+% column-wise across sockets by shape, the other operand replicated locally.
+% Results: up to 2x over IPEX end to end; 3.84x (M = 4) and 2.23x (M = 2048)
+% over the single-socket baseline for one GEMM case.
+@article{ryu2026infamax,
+  author  = {Ryu, Kyeonghyeon and Jeon, Yunhyeong and Park, Gyeongseo and
+             Kim, Minho and Kim, Daehoon},
+  title   = {{InfAMAX}: Bridging the Compute-Memory Gap in {Intel} {AMX}
+             for Efficient {LLM} Inference},
+  journal = {IEEE Computer Architecture Letters},
+  year    = {2026},
+  volume  = {25},
+  number  = {1},
+  pages   = {198--201},
+  doi     = {10.1109/LCA.2026.3693303},
+  url     = {https://doi.org/10.1109/LCA.2026.3693303}
+}
+
 % kim2025lia: full text read on 23 Dec 2026 (ACM PDF supplied by the author):
 % abstract, sections 1, 6 and 7 with Table 2.  System: Xeon Platinum 8460H
 % (40 cores, 8 DDR5-4800 channels, 512 GB), A100 or H100 GPU, two 128 GB

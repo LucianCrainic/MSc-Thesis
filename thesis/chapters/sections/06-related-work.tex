@@ -152,11 +152,11 @@ et al.\ keep weights in the stacked last-level caches of an EPYC server,
 with weight operators on one socket and attention with its KV state on
 the other~\cite{zhang2026cacheresident}.  Kim and Cho redesign the KV
 cache for CPUs with matrix engines, because such CPUs read cached KV
-state far more slowly than GPUs~\cite{kim2026tilekv}.
-\phtodo[LIT]{Add one sentence for InfAMAX (IEEE CAL 2026) after reading
-it; it was not found on 23 Dec 2026.  Check whether it uses HBM and
-whether \tabref{tab:positioning} and the claim of
-\secref{sec:related-position} still hold.}
+state far more slowly than GPUs~\cite{kim2026tilekv}.  Ryu et al.\ pin
+the threads of an AMX engine to their socket on a two-socket Xeon Gold
+6554S with DDR5 and split each matrix product across the sockets by rows
+or by columns, chosen by its shape, for up to twice the throughput of
+the Intel Extension for PyTorch~\cite{ryu2026infamax}.
 
 The study closest to this thesis is that of Na et al., who examined AMX with
 BF16, core count, batch size, and the memory and clustering modes for LLM
