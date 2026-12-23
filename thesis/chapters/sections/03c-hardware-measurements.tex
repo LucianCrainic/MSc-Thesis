@@ -94,8 +94,9 @@ case.  Flat, Cache and SNC4 were thus measured on different nodes.
 In the 8\,GiB read sweep on socket~0, DDR reached 268\,GB/s of useful
 bandwidth with 28 cores and stayed near that level at 56, while HBM rose
 from 387 to 542\,GB/s (\figref{fig:flat-read-scaling}).  The counted rates of the reference campaign are 553\,GB/s for HBM
-(55\% of the nominal 1\,TB/s) and 261\,GB/s for DDR
-(\tabref{tab:flat-memory-references}), a ratio of about 2.1.  Across
+(34\% of its interface peak, \tabref{tab:xeon-max-peaks}) and
+261\,GB/s for DDR (85\%), a ratio of about 2.1
+(\tabref{tab:flat-memory-references}).  Across
 runs and sockets the 56-core HBM rate lay between 542 and 587\,GB/s.
 The thesis uses 553\,GB/s throughout: it is counted at the memory
 controllers, as is the traffic of the projections in
@@ -106,12 +107,10 @@ figures exceed 553.  On the 9480 itself, in Flat mode with Quadrant
 clustering, McCalpin reports all-read HBM bandwidth of about 575\,GB/s
 with 56 cores and a maximum of about 590\,GB/s~\cite{mccalpin2023slides},
 close to the upper end of the spread observed here.  Published
-fractions of the peak use the interface rate of
-\secref{sec:xeon-max-peaks}, not the quoted 1\,TB/s: 39--44\% on the
-9480 nodes of MareNostrum5 with copy and Triad
+fractions of the same interface peak are 39--44\% on the 9480 nodes of
+MareNostrum5 with copy and Triad
 kernels~\cite{banchelli2026marenostrum5} and 45\% for applications in
-HBM-only mode~\cite{dravai2025multigen}.  On that scale the 553\,GB/s
-measured here is 34\%.
+HBM-only mode~\cite{dravai2025multigen}.
 % banchelli2026marenostrum5 (arXiv 2503.09917, Section 6): HBM nodes
 %  (2 x 9480) peak 3.28 TB/s; copy kernel 1.35 TB/s = 39.40%; STREAM Triad
 %  up to 44.49%.  dravai2025multigen: 2 x 9480, HBM-only, SNC4, "on SPR HBM
@@ -148,7 +147,7 @@ about 28 cores and HBM does not, so these loads are compared at unequal
 traffic (549 against 262\,GB/s).  Using 209\,ns as a
 latency proxy in Little's law (\eqnref{eq:little}), 549\,GB/s implies
 about 33 outstanding 64-byte lines per streaming core (55 cores).
-Sustaining the nominal 1\,TB/s at 209\,ns would need about 58 lines per
+Sustaining Intel's quoted 1\,TB/s at 209\,ns would need about 58 lines per
 core across 56 cores (\(10^{12}\times209\times10^{-9}/64/56\)), more
 than the 48-miss L2 queue (\secref{sec:xeon-max-cores}).
 

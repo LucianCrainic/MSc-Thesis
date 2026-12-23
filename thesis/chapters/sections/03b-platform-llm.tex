@@ -66,9 +66,8 @@ one socket.}
 \end{table}
 % Weights: parameters x bits per weight / 8, in GiB (16.06, 8.53, 4.91,
 % 141.1, 74.96 and 43.12 GB).  Bounds: 553 or 261 GB/s divided by the
-% weights in GB.  With the nominal 1 TB/s and 307.2 GB/s the bounds would
-% be 1.81 and 1.18 times higher (the bracketed values of the earlier
-% Table 3.10, removed 22 Dec 2026).
+% weights in GB.  With the interface peaks of 1,638.4 and 307.2 GB/s the
+% bounds would be 2.96 and 1.18 times higher.
 
 KV state adds a workload-dependent footprint
 (\eqnref{eq:kv-live-payload}).  With eight KV heads of dimension 128 and
@@ -86,10 +85,11 @@ across both sockets.
 The ridges of \secref{sec:measured-projections}, 204 and
 432\,FLOP/byte for BF16 and 409 and 864 operations per byte for INT8
 against HBM and DDR, use measured ceilings (\secref{sec:roofline}).
-With the nominal peaks of \tabref{tab:xeon-max-peaks} they would be 109
-and 355, and 218 and 709: the HBM ridges lie almost twice as far right
-as the specification suggests, because HBM delivers about half its
-quoted bandwidth.
+With the nominal peaks of \tabref{tab:xeon-max-peaks} they would be 66
+and 355, and 133 and 709: the HBM ridges lie about three times as far
+right as the specification suggests, because HBM delivers a third of its
+interface peak.
+% 108.9 / 1638.4 = 66.5 and 217.9 / 1638.4 = 133.0; 204.2 / 66.5 = 3.07.
 The weight-only estimate of \secref{sec:reuse-traffic}, \(2m/s_W\),
 gives about \(m\) FLOP/byte for BF16 weights and \(2m\) operations per
 byte for INT8, where \(m\) is the number of evaluated positions: one per
@@ -115,7 +115,7 @@ neglecting other traffic gives the conditional bound
 and neglects KV traffic for a short context; cache reuse and embedding
 lookups change the real traffic.  The HBM bound exceeds
 the DDR bound by the measured ratio, about 2.1 rather than the nominal
-3.3 (the nominal ceilings would raise the HBM bounds 1.8 times and the
+5.3 (the nominal ceilings would raise the HBM bounds 3.0 times and the
 DDR bounds 1.2 times), and this is not a demonstrated placement gain: the oneDNN \(m=1\)
 projections gained only \(1.43\times\) and \(1.51\times\) from HBM.
 Splitting a model across both sockets can at most double a bound, if
@@ -130,7 +130,7 @@ bounds is measured in the following chapters.
 % and tab:snc4-locality (03c), where their sources are given.
 The limits that the following chapters use are these.  Per socket under
 Quadrant, HBM streams about 553\,GB/s and DDR 261\,GB/s in counted
-bytes, a ratio of 2.1 rather than the nominal 3.3
+bytes, a ratio of 2.1 rather than the nominal 5.3
 (\tabref{tab:flat-memory-references}).  The SNC4 node streams 687 and
 266\,GB/s when every domain reads its own memory, with mode and node not
 separable (\tabref{tab:quadrant-snc4-references}).  In useful bytes, 56
