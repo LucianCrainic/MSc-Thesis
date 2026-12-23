@@ -254,6 +254,16 @@ def report() -> list[tuple[str, str]]:
     print(f"  lookups fall below the DDR5 ceiling ({B_DDR:.0f} GB/s) from {first_below} GiB; "
           f"at 128 GiB they are {100 * CACHE_SWEEP[128][0] / B_DDR:.0f}% of it")
 
+    claims += [
+        (meas, f"to {CACHE_SWEEP[48][0]:.0f} GB/s at 48 GiB, {CACHE_SWEEP[64][0]:.0f} GB/s at 64 GiB "
+               f"and {CACHE_SWEEP[128][0]:.0f} GB/s at 128 GiB"),
+        (meas, "hit fractions of " + ", ".join(f"{CACHE_SWEEP[g][2]:.0f}%" for g in (8, 48, 64))
+               + f" and {CACHE_SWEEP[128][2]:.0f}%"),
+        (meas, f"From about {first_below} GiB a Cache node therefore reads more slowly"),
+        (meas, f"within {worst:.0f} percentage points of the estimate at all ten sizes"),
+        (meas, f"from {CACHE_SWEEP[40][0]:.0f} to {CACHE_SWEEP[48][0]:.0f} GB/s, while the hit fraction"),
+    ]
+
     upi = UPI_LINKS * UPI_LANES * UPI_GTS / 8
     print(f"\nUPI reference: {UPI_LINKS} x {UPI_LANES} x {UPI_GTS} / 8 = {upi:.0f} GB/s per direction")
     print(f"  other socket's HBM: {100 * REMOTE_QUADRANT / upi:.0f}% (Quadrant), "
