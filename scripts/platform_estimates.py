@@ -74,7 +74,11 @@ CACHE_SWEEP = {
 }
 DDR_PER_SOCKET_GIB, HBM_PER_SOCKET_GIB = 512, 64
 
-#: UPI 2.0 on the Max 9480: links, lanes per link, GT/s per lane.
+#: Useful Triad rates with 56 cores (24 B per element), from principal_memory.csv
+#: (Flat node) and two_modes/cases.csv (SNC4 node).
+TRIAD = {"Flat HBM": 554.21, "Flat DDR": 234.86, "SNC4 HBM": 725.26, "SNC4 DDR": 242.76}
+
+#: UPI on the Max 9480 (intelmaxoverview): links, lanes per link, GT/s per lane.
 UPI_LINKS, UPI_LANES, UPI_GTS = 4, 24, 16
 
 
@@ -268,6 +272,23 @@ def report() -> list[tuple[str, str]]:
     print(f"\nUPI reference: {UPI_LINKS} x {UPI_LANES} x {UPI_GTS} / 8 = {upi:.0f} GB/s per direction")
     print(f"  other socket's HBM: {100 * REMOTE_QUADRANT / upi:.0f}% (Quadrant), "
           f"{100 * REMOTE_SNC4 / upi:.0f}% (SNC4 node)")
+    q, s4 = 100 * REMOTE_QUADRANT / upi, 100 * REMOTE_SNC4 / upi
+    claims += [
+        (proc, f"UPI, {UPI_LINKS} links & {upi:.0f} GB/s & ${UPI_LINKS} \\times {UPI_LANES}$ lanes "
+               f"$\\times$ {UPI_GTS} GT/s"),
+        (meas, f"to {REMOTE_QUADRANT} GB/s. Remote HBM reads thus ran an order of magnitude below "
+               f"local ones on this node, and at about {q:.0f}% of the {upi:.0f} GB/s"),
+        (meas, f"read {REMOTE_SNC4:.0f} GB/s from the other socket's four HBM nodes, "
+               f"about {s4:.0f}% of the UPI reference"),
+        (meas, f"gave {REMOTE_QUADRANT} GB/s, about {q:.0f}%."),
+    ]
+
+    print("\nTriad reference (Table 3.5), useful GB/s: "
+          + ", ".join(f"{k} {v:.0f}" for k, v in TRIAD.items()))
+    claims.append((meas, "Useful Triad, 56 cores (GB/s) & "
+                         + " & ".join(f"{v:.0f}" for v in TRIAD.values())))
+    claims.append((meas, f"the Triad rate measured here is {TRIAD['Flat HBM']:.0f} and "
+                         f"{TRIAD['Flat DDR']:.0f} GB/s"))
     return claims
 
 
@@ -311,6 +332,19 @@ def check_hw_bench(repo: Path) -> int:
             want = {"Flat HBM": B_HBM, "Flat DDR": B_DDR}.get(row["configuration"])
             if want is not None and abs(float(row["counted_gbs"]) - want) > 0.5:
                 print(f"DIFFERS: {row['configuration']} counted {row['counted_gbs']}, {want} here")
+                errors += 1
+            want = TRIAD.get(row["configuration"])
+            if want is not None and abs(float(row["useful_triad_gbs"]) - want) > 0.01:
+                print(f"DIFFERS: {row['configuration']} Triad {row['useful_triad_gbs']}, {want} here")
+                errors += 1
+    cases = {"q1_triad_hbm_k14_d4_random": TRIAD["SNC4 HBM"],
+             "q1_triad_ddr_k14_d4_random": TRIAD["SNC4 DDR"],
+             "gfill_read_hbm_remote_k14_d4_random": REMOTE_SNC4}
+    with open(repo / "data/processed/two_modes/cases.csv", newline="") as fh:
+        for row in csv.DictReader(fh):
+            want = cases.get(row["name"])
+            if want is not None and abs(float(row["gbs"]) - want) > 0.5:
+                print(f"DIFFERS: {row['name']} {row['gbs']}, {want} here")
                 errors += 1
     return errors
 

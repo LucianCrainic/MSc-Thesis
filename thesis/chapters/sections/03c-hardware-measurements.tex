@@ -173,7 +173,8 @@ than the 48-miss L2 queue (\secref{sec:xeon-max-cores}).
 With 56 cores, moving the HBM buffers to the other socket reduced
 useful read bandwidth from about 539 to 46.5\,GB/s.
 Remote HBM reads thus ran an order of magnitude below local
-ones on this node.  In the placement search, a single 112-thread process reached 1{,}159\,GB/s
+ones on this node, and at about 24\% of the 192\,GB/s that the UPI links
+carry in one direction (\tabref{tab:xeon-max-peaks}).  In the placement search, a single 112-thread process reached 1{,}159\,GB/s
 with socket-local first touch and 254\,GB/s with pages interleaved
 across both HBM nodes (\tabref{tab:flat-node-placement}).
 
@@ -454,8 +455,12 @@ diagonal neighbours of tile~0 in \figref{fig:quadrant-vs-snc4}; the
 physical layout was not verified.  When all four domains read
 another domain's HBM at once, the socket falls to 268--326\,GB/s.  The 40\,GB/s is one remote HBM node's rate,
 not that of the link between the sockets: all 56 cores read 116\,GB/s
-from the other socket's four HBM nodes.  The corresponding test on the Flat
-node gave 46.5\,GB/s; the difference was not investigated.
+from the other socket's four HBM nodes, about 60\% of the UPI reference
+(\tabref{tab:xeon-max-peaks}).  The corresponding test on the Flat
+node gave 46.5\,GB/s, about 24\%.  Why the two nodes differ is open.  It
+does not change the conclusion: on both nodes the remote rate is below
+the link reference and several times below any local rate, so weights
+must be local to the socket that reads them.
 % src: hw-bench:data/processed/two_modes/cases.csv@cfb95f76
 %  (gtile_read_hbm_k14_d4_tile1_random, gbs 267.62;
 %  gtile_read_hbm_k14_d4_tile2_random, gbs 325.74;

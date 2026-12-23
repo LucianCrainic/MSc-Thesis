@@ -116,12 +116,18 @@ DDR5-4800, 8 channels & \tabkey{307.2\,GB/s} & $8 \times 4{,}800\,\text{MT/s}
 \tabstripeRow
 HBM2e, 4 stacks & \tabkey{1{,}638.4\,GB/s} & Interface peak of the
   four stacks~\cite{mccalpin2023slides} \\[3pt]
+
+\tabrowsep
+\tabplainRow
+UPI, 4 links & 192\,GB/s & $4 \times 24$ lanes $\times$ 16\,GT/s, per
+  direction, before protocol overhead~\cite{intelmaxoverview} \\[3pt]
 \tabbottomrule
 \end{tabularx}
 \caption{Nominal per-socket peaks of the Max 9480.  Compute rates assume
 all 56 cores at the 1.9\,GHz base frequency and are reference values, not
 upper bounds; TOP/s is \(10^{12}\) integer operations per second.  The
-memory rows are interface peaks, not sustainable bandwidths.
+memory rows are interface peaks, not sustainable bandwidths, and the UPI
+row is the raw rate of the links between the two sockets.
 Highlighted: the two peaks against which measured bandwidth is stated.}
 \label{tab:xeon-max-peaks}
 \end{table}
@@ -134,7 +140,12 @@ Both memory rows are thus interface peaks, and every fraction of a
 nominal bandwidth in this thesis is stated against them, which makes the
 nominal HBM-to-DDR5 ratio 5.3.  Intel quotes about 1\,TB/s for the
 product~\cite{intelmaxoverview}, well below the interface peak; that
-figure is the vendor's and is not used as a reference here.
+figure is the vendor's and is not used as a reference here.  The UPI row
+is link arithmetic and serves as the reference for reads from the other
+socket (\secref{sec:measured-placement}).
+% src: intelmaxoverview states "Up to 4 links per CPU (x24 wide)" and "Up to
+% 16 GT/s" (page read 23 Dec 2026); it gives no GB/s figure, so 192 GB/s is
+% this thesis's arithmetic: 4 * 24 * 16 Gbit/s / 8.
 % A4: 1,638.4 GB/s from McCalpin's IXPUG/ISC23 slides (text read); pin-rate
 % derivation still not stated because the per-pin rate is not in a cited source.
 % Basis changed on 23 Dec 2026 (revision task 8): interface peaks for both
