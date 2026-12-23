@@ -129,6 +129,10 @@ quantisation with optimised kernels for CPU inference~\cite{shen2023efficientcpu
 AMX has attracted specific attention.  Kim et al.\ run part of a model on the
 AMX units of Sapphire Rapids and the rest on a GPU~\cite{kim2024amx}, and
 SparAMX builds sparse kernels on AMX for decode~\cite{abouelhamayed2025sparamx}.
+The later LIA of Kim et al.\ chooses for each sublayer whether the CPU or
+the single GPU computes it and, for large batches, keeps all parameters
+in CXL memory and the intermediate values, KV cache included, in
+DDR5~\cite{kim2025lia}.
 KTransformers uses AMX kernels for prefill, AVX-512 for decode and NUMA-aware
 tensor placement on a dual-socket Xeon with a GPU~\cite{chen2025ktransformers}.
 Gerogiannis et al.\ propose a
@@ -149,10 +153,8 @@ with weight operators on one socket and attention with its KV state on
 the other~\cite{zhang2026cacheresident}.  Kim and Cho redesign the KV
 cache for CPUs with matrix engines, because such CPUs read cached KV
 state far more slowly than GPUs~\cite{kim2026tilekv}.
-\phtodo[LIT]{Add one sentence each for LIA (Kim et al., ISCA 2025: AMX
-on the CPU beside one GPU, with CXL memory) and InfAMAX (IEEE CAL 2026)
-after reading them.  The full text of LIA could not be opened and
-InfAMAX was not found on 23 Dec 2026; check whether InfAMAX uses HBM and
+\phtodo[LIT]{Add one sentence for InfAMAX (IEEE CAL 2026) after reading
+it; it was not found on 23 Dec 2026.  Check whether it uses HBM and
 whether \tabref{tab:positioning} and the claim of
 \secref{sec:related-position} still hold.}
 
@@ -183,8 +185,8 @@ Work on HBM-equipped CPUs targets HPC kernels and applications, and
 tiering work targets general workloads or GPU and CXL systems.  Work on
 LLM inference on CPUs treats memory as one tier or places data by NUMA
 node, not by memory type.  The studies that place LLM state across tiers
-act on GPU memory, host memory and
-storage~\cite{sheng2023flexgen,lee2024infinigen,jiang2025neo,saxena2026boost}
+act on GPU memory, host memory, CXL memory and
+storage~\cite{sheng2023flexgen,lee2024infinigen,jiang2025neo,saxena2026boost,kim2025lia}
 or simulate a GPU-class system~\cite{fang2025kvplacement}.
 
 \begin{table}[htbp]
@@ -209,10 +211,14 @@ Zhang et al.~\cite{zhang2026cacheresident} & Two-socket EPYC & Stacked
   last-level caches & Weights and KV state, per socket \\[3pt]
 \tabrowsep
 \tabplainRow
+Kim et al.~\cite{kim2025lia} & Sapphire Rapids with a GPU & DDR5, CXL &
+  Weights in CXL, KV cache and activations in DDR5 \\[3pt]
+\tabrowsep
+\tabstripeRow
 Saxena et al.~\cite{saxena2026boost} & GPU with host CPU & GPU HBM, host
   memory & Weight and KV pages, by bandwidth share \\[3pt]
 \tabrowsep
-\tabstripeRow
+\tabplainRow
 Fang et al.~\cite{fang2025kvplacement} & GPU-class system, simulated &
   HBM3, LPDDR5X & KV state \\[3pt]
 \tabrowsep

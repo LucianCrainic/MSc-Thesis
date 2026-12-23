@@ -1148,6 +1148,27 @@
   url       = {https://www.usenix.org/conference/atc21/presentation/kim-jonghyeon}
 }
 
+% kim2025lia: full text read on 23 Dec 2026 (ACM PDF supplied by the author):
+% abstract, sections 1, 6 and 7 with Table 2.  System: Xeon Platinum 8460H
+% (40 cores, 8 DDR5-4800 channels, 512 GB), A100 or H100 GPU, two 128 GB
+% Samsung CXL Type-3 expanders; a 128-core Granite Rapids system in 7.6.
+% Policy: all parameters in CXL memory, intermediate values (KV cache and
+% activations) in DDR, for large batches; CXL at about half the DDR bandwidth.
+@inproceedings{kim2025lia,
+  author    = {Kim, Hyungyo and Wang, Nachuan and Xia, Qirong and Huang, Jinghan
+               and Yazdanbakhsh, Amir and Kim, Nam Sung},
+  title     = {{LIA}: A Single-{GPU} {LLM} Inference Acceleration with
+               Cooperative {AMX}-Enabled {CPU}-{GPU} Computation and {CXL}
+               Offloading},
+  booktitle = {Proceedings of the 52nd Annual International Symposium on
+               Computer Architecture (ISCA~'25)},
+  year      = {2025},
+  pages     = {544--558},
+  publisher = {ACM},
+  doi       = {10.1145/3695053.3731092},
+  url       = {https://doi.org/10.1145/3695053.3731092}
+}
+
 @article{kim2024amx,
   author  = {Kim, Hyungyo and Ye, Gaohan and Wang, Nachuan and Yazdanbakhsh, Amir and Kim, Nam Sung},
   title   = {Exploiting {Intel} Advanced Matrix Extensions ({AMX}) for Large Language Model Inference},
