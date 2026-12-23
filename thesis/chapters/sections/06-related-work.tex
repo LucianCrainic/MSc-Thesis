@@ -139,12 +139,22 @@ al.\ run LLM inference on the many-core processors of a Tianhe
 supercomputer and organise it around their limited main-memory
 bandwidth~\cite{lu2026thinfer}.  Li and Lu show on DDR-only dual-socket
 Xeons that placing each weight on the NUMA node of the thread that reads
-it is necessary but not sufficient~\cite{li2026weightplacement}.  Zhang
+it is necessary but not sufficient~\cite{li2026weightplacement}.  Xu et
+al.\ give each NUMA node of a four-node Kunpeng-920 server with DDR4 its
+own buffers and split the layers across the nodes by tensor parallelism,
+which raises throughput by up to 46\% over mainstream
+frameworks~\cite{xu2026arclight}.  Zhang
 et al.\ keep weights in the stacked last-level caches of an EPYC server,
 with weight operators on one socket and attention with its KV state on
 the other~\cite{zhang2026cacheresident}.  Kim and Cho redesign the KV
 cache for CPUs with matrix engines, because such CPUs read cached KV
 state far more slowly than GPUs~\cite{kim2026tilekv}.
+\phtodo[LIT]{Add one sentence each for LIA (Kim et al., ISCA 2025: AMX
+on the CPU beside one GPU, with CXL memory) and InfAMAX (IEEE CAL 2026)
+after reading them.  The full text of LIA could not be opened and
+InfAMAX was not found on 23 Dec 2026; check whether InfAMAX uses HBM and
+whether \tabref{tab:positioning} and the claim of
+\secref{sec:related-position} still hold.}
 
 The study closest to this thesis is that of Na et al., who examined AMX with
 BF16, core count, batch size, and the memory and clustering modes for LLM
@@ -155,7 +165,15 @@ study varies the memory mode as a whole: in Flat mode its allocations
 preferred HBM and used DDR only beyond the 64\,GiB of HBM of a socket, so
 weights and KV state were not placed separately.  They name NUMA-aware
 placement of hot and cold data across HBM, local DDR and remote DDR as
-future work and do not measure it.
+future work and do not measure it.  With 96 cores on both sockets their
+latency and throughput worsened, which they attribute to communication
+between the sockets over UPI; this is a reason to keep the data of each
+socket local, as done here.
+% na2024llmcpu, section V with Fig. 16 (local PDF read 23 Dec 2026): using
+% 96 cores "led to poor performance due to the need for inter-socket
+% communication via Intel UPI".
+% xu2026arclight: abstract and section 4 (192 cores, 4 NUMA nodes, each 48
+% Kunpeng-920 cores and 6 DDR4 channels; up to 46% over llama.cpp).
 
 \subsection{Position of this thesis}
 \label{sec:related-position}
