@@ -151,6 +151,15 @@ def report() -> list[tuple[str, str]]:
             raise SystemExit(f"parameter count of {name} does not follow from its dimensions")
         print(f"       KV per token, BF16: {kv_bytes_per_token(name) / KIB:.0f} KiB")
 
+    rows = [("Decoder layers & L", "layers"), ("Hidden width &", "hidden"),
+            ("Feed-forward width &", "ffn"), ("Attention heads per layer &", "heads"),
+            ("KV heads per layer & n_ KV", "kv_heads"), ("Head dimension & d_h", "head_dim"),
+            ("Vocabulary &", "vocab"), ("Parameters & n_W", "params")]
+    for label, key in rows:
+        claims.append((llm, f"{label} & " + " & ".join(f"{m[key]:,}" for m in MODELS.values())))
+    claims.append((llm, "KV state per position, BF16 & \\kappa & "
+                        + " & ".join(f"{kv_bytes_per_token(n) / KIB:.0f} KiB" for n in MODELS)))
+
     print("\nNominal references (Table 3.1, interface peaks)")
     ratio = PEAK_HBM / PEAK_DDR
     print(f"  HBM {PEAK_HBM:.1f} GB/s, DDR5 {PEAK_DDR:.1f} GB/s, ratio {ratio:.2f}")
@@ -299,6 +308,7 @@ def visible(tex: str) -> str:
     tex = re.sub(r"(?<!\\)%.*", "", tex)
     tex = re.sub(r"\\multicolumn\{\d+\}\{[^}]*\}", "", tex)
     tex = re.sub(r"\\(tabkey|tabmuted|textbf|emph)\b", "", tex)
+    tex = re.sub(r"\\[()]|\\mathrm\b", "", tex)
     tex = tex.replace("\\,", " ").replace("{,}", ",").replace("\\%", "%").replace("\\_", "_")
     tex = re.sub(r"\\\\\[3pt\]|\\tabrowsep|\\tab\w+Row|[{}]", " ", tex)
     return re.sub(r"\s+", " ", tex)
@@ -310,6 +320,7 @@ def check_claims(root: Path, claims: list[tuple[str, str]]) -> int:
     for rel, snippet in claims:
         if rel not in cache:
             cache[rel] = visible((root / rel).read_text(encoding="utf-8"))
+        snippet = re.sub(r"\\[()]|\\mathrm\b", "", snippet)
         if re.sub(r"\s+", " ", snippet) not in cache[rel]:
             print(f"MISSING in {rel}: {snippet}")
             missing += 1

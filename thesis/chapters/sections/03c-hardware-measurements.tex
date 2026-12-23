@@ -260,16 +260,16 @@ the hit fraction was already about 85\%, with 78\,GB/s of DDR fills.
     estimated hit fraction for the counted Cache-mode sweep with 56
     cores on socket~0.  The vertical line marks the nominal 64\,GiB
     of HBM on the socket, and the grey line the conflict model
-    \((1-W/512)^7\).}
+    \((1-w/512)^7\).}
   \label{fig:cache-working-set}
 \end{figure}
 
 A model with no fitted parameter reproduces the hit fractions.  Each
 cache slot serves \(512/64=8\) DDR5 lines (\secref{sec:cache-mode}).  If
-the pages of a working set of \(W\)\,GiB are scattered at random over
+the pages of a working set of \(w\)\,GiB are scattered at random over
 the socket's DDR5, a line survives a full pass only when none of its
 seven competitors is also in the set, so the hit fraction is
-\((1-W/512)^7\).  This stays within 7 percentage points of the estimate
+\((1-w/512)^7\).  This stays within 7 percentage points of the estimate
 at all ten sizes, which supports the explanation by conflicts between
 pages without proving it.  It does not explain one launch at 56\,GiB,
 which read 531\,GB/s of useful bytes where four later launches read

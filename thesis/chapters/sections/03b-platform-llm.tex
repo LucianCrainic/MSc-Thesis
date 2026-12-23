@@ -8,10 +8,64 @@
 \subsection{What fits where}
 \label{sec:platform-capacity}
 
-\tabref{tab:model-capacity} gives the weight footprints of Llama~3.1
-models of 8.03 and 70.55 billion parameters~\cite{grattafiori2024llama3}
-(safetensors totals of the published
-checkpoints~\cite{meta2024llama31eightb,meta2024llama31seventyb})
+\tabref{tab:model-dimensions} lists the dimensions of the two
+Llama~3.1 models used in this thesis~\cite{grattafiori2024llama3}.
+
+\begin{table}[htbp]
+\centering
+\small
+\tabsetup
+\begin{tabularx}{.9\textwidth}{Ylrr}
+\headrow
+\headcell{Dimension} & \headcell{Symbol} & \headcell{8B} &
+\headcell{70B} \\[3pt]
+\tabheadrule
+\tabstripeRow
+Decoder layers & \(L\) & 32 & 80 \\[3pt]
+\tabrowsep
+\tabplainRow
+Hidden width & & 4{,}096 & 8{,}192 \\[3pt]
+\tabrowsep
+\tabstripeRow
+Feed-forward width & & 14{,}336 & 28{,}672 \\[3pt]
+\tabrowsep
+\tabplainRow
+Attention heads per layer & & 32 & 64 \\[3pt]
+\tabrowsep
+\tabstripeRow
+KV heads per layer & \(n_{\mathrm{KV}}\) & 8 & 8 \\[3pt]
+\tabrowsep
+\tabplainRow
+Head dimension & \(d_h\) & 128 & 128 \\[3pt]
+\tabrowsep
+\tabstripeRow
+Vocabulary & & 128{,}256 & 128{,}256 \\[3pt]
+\tabrowsep
+\tabplainRow
+Parameters & \(n_W\) & 8{,}030{,}261{,}248 & 70{,}553{,}706{,}496 \\[3pt]
+\tabrowsep
+\tabstripeRow
+KV state per position, BF16 & \(\kappa\) & 128\,KiB & 320\,KiB \\[3pt]
+\tabbottomrule
+\end{tabularx}
+\caption[Dimensions of the Llama~3.1 models]{Dimensions of the two
+Llama~3.1 models, from their model
+repositories~\cite{meta2024llama31eightb,meta2024llama31seventyb}.  The
+parameter counts are the safetensors totals of the published checkpoints
+and follow from the dimensions.  \(\kappa\) is
+\(2Ln_{\mathrm{KV}}d_hs_{\mathrm{KV}}\) with \(s_{\mathrm{KV}}=2\) bytes
+(\eqnref{eq:kv-live-payload}).}
+\label{tab:model-dimensions}
+\end{table}
+% src: dimensions as recorded for the engine,
+%  E:docs/research/hbm-capacity-study.md (70B shape 8192, 80, 64/8, 28672,
+%  vocab 128256) and E:docs/research/snc4-design.md; the 8B shape is the one
+%  of the projection in sec:measured-projections (4096 x 14336).
+%  scripts/platform_estimates.py rebuilds both parameter counts from these
+%  dimensions (embedding + per-layer attention, feed-forward and two norms +
+%  final norm + output head) and stops if they differ from the Hub totals.
+
+\tabref{tab:model-capacity} gives their weight footprints
 in BF16 and in two llama.cpp quantisation formats, Q8\_0 at 8.5 and
 Q4\_K\_M at 4.89 bits per weight, scales included~\cite{llamacpp2026},
 against the HBM of one SNC4 domain (16\,GiB), one socket (64\,GiB) and
@@ -77,9 +131,9 @@ the only 70B format that fits the HBM of one socket.}
 % bounds would be 2.96 and 1.18 times higher.
 
 KV state adds a workload-dependent footprint
-(\eqnref{eq:kv-live-payload}).  With eight KV heads of dimension 128 and
-BF16 entries, one token occupies 128\,KiB in the 8B model's 32 layers
-and 320\,KiB in the 70B model's 80 layers.  A 32k-token context therefore
+(\eqnref{eq:kv-live-payload}).  With BF16 entries, one position occupies
+128\,KiB in the 8B model and 320\,KiB in the 70B model
+(\tabref{tab:model-dimensions}).  A 32k-token context therefore
 needs 4\,GiB and 10\,GiB, and sixteen 8k-token contexts need 16\,GiB and
 40\,GiB.  The 8B model in BF16 (15.0\,GiB) plus sixteen such contexts
 takes about 31\,GiB, half a socket's HBM; the 70B model in Q4\_K\_M

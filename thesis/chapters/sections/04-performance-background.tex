@@ -29,18 +29,18 @@ A logical lifetime does not imply immediate deallocation or page eviction.}
 \label{tab:inference-data}
 \end{table}
 
-For \(N\) distinct stored parameters, uniform payload size \(s_W\)
+For \(n_W\) distinct stored parameters, uniform payload size \(s_W\)
 bytes per parameter, and representation overhead \(M_{\mathrm{format}}\),
 a weight representation occupies approximately
 \begin{equation}
 \label{eq:weight-payload}
- M_W \approx Ns_W + M_{\mathrm{format}}.
+ M_W \approx n_W s_W + M_{\mathrm{format}}.
 \end{equation}
 \eqcaption{Weight representation estimate.  Format overhead includes
 quantisation metadata, alignment and padding; additional runtime copies
 are accounted for separately.}
 
-With mixed tensor types the payload term becomes \(\sum_j N_j s_j\),
+With mixed tensor types the payload term becomes \(\sum_j n_j s_j\),
 counting shared storage once.  A training checkpoint may also contain
 optimiser state, so checkpoint bytes need not equal the inference weight
 payload.  In this thesis GB denotes \(10^9\) bytes, GiB \(2^{30}\) bytes
