@@ -26,7 +26,7 @@ measured in \secref{sec:measured-memory}.
 \subsection{HBM memory modes}
 \label{sec:hbm-modes}
 
-The firmware's \emph{memory hierarchy} setting gives the HBM one of three
+The firmware's memory hierarchy setting gives the HBM one of three
 roles: the only main memory, a separately addressable tier beside DDR5, or a
 hardware-managed cache in front of DDR5 (\figref{fig:hbm-modes}).  The
 setting is fixed at boot and is a property of the node, not a policy a batch
@@ -143,7 +143,7 @@ The firmware describes the cache to the operating system through the ACPI
 Heterogeneous Memory Attribute Table, and Linux exposes it in
 sysfs~\cite{linuxnumaperf}.  On a Cache node each DDR5 NUMA
 node reports a memory-side cache of 64\,GiB with 64-byte lines,
-direct-mapped and write-back, and \texttt{lstopo} shows a 64\,GiB
+\textbf{direct-mapped} and write-back, and \texttt{lstopo} shows a 64\,GiB
 \texttt{MemCache} object above each 503\,GiB NUMA node
 (\figref{fig:cresco8-lstopo}).  Each socket's cache
 holds lines of its own socket's DDR5 only; a thread that reads the other
@@ -172,13 +172,13 @@ node; those contrasts need the Flat node.  Hit and fill counts need privileged u
 
 A second firmware setting, independent of the memory mode, decides how
 each socket is partitioned (\figref{fig:quadrant-vs-snc4}).  With
-sub-NUMA clustering disabled, which Lenovo calls \emph{Quadrant}, the
+sub-NUMA clustering disabled, which Lenovo calls \textbf{Quadrant}, the
 socket is one locality domain.  Every core uses all caching agents and
 memory controllers, and a hash pairs each caching agent with a memory
 controller in its own quarter of the die~\cite{intel2022fourthgen}.  A core's
 requests thus reach every DDR5 channel and HBM stack of the socket, some
 of them across die-to-die links~\cite{mccalpin2023slides}, and every
-core sees the same average distance to them.  Under \emph{SNC4} each
+core sees the same average distance to them.  Under \textbf{SNC4} each
 tile, with its 14 cores, its two DDR5 channels and its HBM stack,
 becomes a domain of its own~\cite{lp1738}: its addresses map to the
 local memory controller and the local last-level-cache slices, and
@@ -217,7 +217,7 @@ and 16 in Flat/SNC4; in Cache mode, where HBM stays hidden, it shows 2
 and 8~\cite{lp1738}.  Until December 2026 CRESCO8 ran the regular
 partitions in Cache with Quadrant and one dedicated node in Flat with
 Quadrant.  In December 2026 one Cache node was reconfigured to Flat with
-SNC4; it is the \emph{SNC4 node} of this chapter.  The Flat node kept
+SNC4; it is the SNC4 node of this chapter.  The Flat node kept
 Quadrant (\tabref{tab:snc4-topology}).
 % The SNC4 node is hbm13 and the Flat node hbm14 in hw-bench; hbm13 rebooted
 % into Flat/SNC4 on 4 December 2026 (hw-bench:docs/SNC4_CAMPAIGN_LOG.md@cfb95f76).

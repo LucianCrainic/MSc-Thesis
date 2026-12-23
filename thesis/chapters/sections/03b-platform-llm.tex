@@ -144,7 +144,8 @@ across both sockets.
 \subsection{Ridges and decode bounds}
 \label{sec:platform-token-bounds}
 
-The ridges of \secref{sec:measured-projections}, 204 and
+\textbf{The best placement depends on whether weights or KV state
+cause more traffic per step.}  The ridges of \secref{sec:measured-projections}, 204 and
 432\,FLOP/byte for BF16 and 409 and 864 operations per byte for INT8
 against HBM and DDR, use measured ceilings (\secref{sec:roofline}).
 With the nominal peaks of \tabref{tab:xeon-max-peaks} they would be

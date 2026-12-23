@@ -288,8 +288,7 @@ def report() -> list[tuple[str, str]]:
     claims += [
         (proc, f"UPI, {UPI_LINKS} links & {upi:.0f} GB/s & ${UPI_LINKS} \\times {UPI_LANES}$ lanes "
                f"$\\times$ {UPI_GTS} GT/s"),
-        (meas, f"to {REMOTE_QUADRANT} GB/s. Remote HBM reads thus ran an order of magnitude below "
-               f"local ones on this node, and at about {q:.0f}% of the {upi:.0f} GB/s"),
+        (meas, f"to {REMOTE_QUADRANT} GB/s, about {q:.0f}% of the {upi:.0f} GB/s"),
         (meas, f"read {REMOTE_SNC4:.0f} GB/s from the other socket's four HBM nodes, "
                f"about {s4:.0f}% of the UPI reference"),
         (meas, f"gave {REMOTE_QUADRANT} GB/s, about {q:.0f}%."),

@@ -94,7 +94,7 @@ submitted together in one model evaluation: a decode batch can hold one
 position from each selected sequence, a prefill batch many positions from
 one or several prompts.  Queueing and admission limits can leave
 concurrent requests outside a batch, so request count, sequence count and
-evaluated positions are distinct.  Continuous batching lets sequences
+evaluated positions are distinct.  \textbf{Continuous batching} lets sequences
 leave and enter between iterations~\cite{yu2022orca}.
 
 \subsection{Parallel execution on a CPU}

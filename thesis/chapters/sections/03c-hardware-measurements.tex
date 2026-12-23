@@ -50,13 +50,13 @@ work over the shared window.
   \label{tab:measurement-method}
 \end{table}
 
-Memory traffic is counted in two ways.  \emph{Useful} bytes are those
-the benchmark reads.  \emph{Counted} bytes are the transactions at the
+Memory traffic is counted in two ways.  Useful bytes are those
+the benchmark reads.  Counted bytes are the transactions at the
 socket's memory controllers, read from its uncore counters inside each
 timed window; the same counters give package power and the uncore
 clock.  For the 56-core reads of this chapter the two rates agree within
-about 2\%.  In Cache mode, \emph{lookup} bytes are requests to the HBM
-cache and \emph{fill} bytes are data that it fetches from DDR; every
+about 2\%.  In Cache mode, \textbf{lookup} bytes are requests to the HBM
+cache and \textbf{fill} bytes are data that it fetches from DDR; every
 miss is one DDR read, so the hit fraction is one minus fills over
 lookups.  Bandwidth is in decimal GB/s and working sets in GiB.
 
@@ -73,10 +73,10 @@ and writes a third, is reported once for comparison
 %  cases.csv@cfb95f76 687 / 691; reference campaign 553 counted against
 %  542-549 useful.
 
-The measurements form three campaigns.  The \emph{reference campaign}
+The measurements form three campaigns.  The \textbf{reference campaign}
 (October 2026) covers the Flat node and a Cache node under Quadrant.
-The \emph{placement search} (November 2026) varies placements on the
-Flat node, with three launches per case.  The \emph{SNC4 campaign}
+The \textbf{placement search} (November 2026) varies placements on the
+Flat node, with three launches per case.  The \textbf{SNC4 campaign}
 (December 2026) covers the SNC4 node, with at least three launches per
 case.
 % Revisions: hw-bench 3865c21 (reference campaign and placement search)
@@ -98,7 +98,8 @@ case.
 \label{sec:measured-local-memory}
 \label{sec:platform-concurrency}
 
-In the 8\,GiB read sweep on socket~0, DDR reached 268\,GB/s of useful
+\textbf{HBM sustains 553\,GB/s per socket and DDR5 261\,GB/s, a ratio
+of 2.1.}  In the 8\,GiB read sweep on socket~0, DDR reached 268\,GB/s of useful
 bandwidth with 28 cores and stayed near that level at 56, while HBM rose
 from 387 to 542\,GB/s (\figref{fig:flat-read-scaling}).  The counted rates of the reference campaign are 553\,GB/s for HBM
 (34\% of its interface peak, \tabref{tab:xeon-max-peaks}) and
@@ -170,11 +171,11 @@ than the 48-miss L2 queue (\secref{sec:xeon-max-cores}).
 \subsection{NUMA locality and the capacity trade-off}
 \label{sec:measured-placement}
 
-With 56 cores, moving the HBM buffers to the other socket reduced
-useful read bandwidth from about 539 to 46.5\,GB/s.
-Remote HBM reads thus ran an order of magnitude below local
-ones on this node, and at about 24\% of the 192\,GB/s that the UPI links
-carry in one direction (\tabref{tab:xeon-max-peaks}).  In the placement search, a single 112-thread process reached 1{,}159\,GB/s
+\textbf{Remote HBM is an order of magnitude slower than local HBM, and
+the two tiers do not add.}  With 56 cores, moving the HBM buffers to the
+other socket reduced useful read bandwidth from about 539 to
+46.5\,GB/s, about 24\% of the 192\,GB/s that the UPI links carry in one
+direction (\tabref{tab:xeon-max-peaks}).  In the placement search, a single 112-thread process reached 1{,}159\,GB/s
 with socket-local first touch and 254\,GB/s with pages interleaved
 across both HBM nodes (\tabref{tab:flat-node-placement}).
 
@@ -243,7 +244,8 @@ at 1{,}015\,GB/s.
 \subsection{Working-set sensitivity in Cache mode}
 \label{sec:measured-cache}
 
-With HBM acting as the memory-side cache, working-set size alone does
+\textbf{From about 48\,GiB, Cache mode reads more slowly than plain
+DDR5.}  With HBM acting as the memory-side cache, working-set size alone does
 not determine residency.  In the 56-core read sweep
 (\figref{fig:cache-working-set}), the lookup rate fell from 546\,GB/s at
 8\,GiB to 177\,GB/s at 48\,GiB, 134\,GB/s at 64\,GiB and 82\,GB/s at
@@ -291,7 +293,8 @@ edge of this drop, and weights plus KV state go past it.
 \subsection{Quadrant and SNC4}
 \label{sec:snc4-measurements}
 
-All measurements above were taken under Quadrant.  SNC4 was measured
+\textbf{The SNC4 node reads HBM 1.21 to 1.28 times as fast as the Flat
+node, if every domain reads its own memory.}  All measurements above were taken under Quadrant.  SNC4 was measured
 on the SNC4 node (\secref{sec:clustering-modes}), which is not the Flat
 node, so no comparison between Quadrant and SNC4 in this thesis
 separates the mode from the node
@@ -589,10 +592,11 @@ not repeated under SNC4, so the ridges and decode bounds of
 \section{Measured projection Rooflines}
 \label{sec:measured-projections}
 
-On socket~0 of the Flat node at 1.99\,GHz, native AMX loops with no memory traffic
+\textbf{At low \(m\), projections use about 60\% of the HBM ceiling
+but almost 90\% of the DDR5 ceiling.}  On socket~0 of the Flat node at 1.99\,GHz, native AMX loops with no memory traffic
 sustained 112.95\,TFLOP/s in BF16 and 225.92\,TOP/s in INT8, about 99\%
 of their per-cycle references.
-This is the register-only AMX ceiling.  The oneDNN tests sweep
+This is the \textbf{register-only AMX ceiling}.  The oneDNN tests sweep
 \(m=1\)--\(4096\) input rows (\eqnref{eq:weights-activations}) for one
 matrix product of the shape of a Llama~3.1-8B feed-forward
 up-projection (\(d_{\mathrm{in}}=4096\), \(d_{\mathrm{out}}=14336\)),

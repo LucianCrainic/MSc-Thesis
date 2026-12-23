@@ -6,7 +6,7 @@
 Large language models (LLMs) generate text by repeatedly evaluating a
 trained model on a growing sequence of tokens.  The model's parameters
 persist across requests, whereas the keys and values retained for
-attention, the key--value (KV) state, grow with the histories of the
+attention, the \textbf{key--value (KV) state}, grow with the histories of the
 sequences being processed, and runtime workspaces add further demand.
 Model size alone therefore does not describe the memory required to
 serve a workload (\secref{sec:memory-requirements}).
@@ -26,7 +26,7 @@ token, whatever the arithmetic throughput
 (\secref{sec:reuse-traffic}, \secref{sec:platform-token-bounds}).  CPU
 runtimes reduce the bytes read with weight-only quantisation and pair
 it with optimised kernels~\cite{shen2023efficientcpu}.  The Xeon CPU Max adds
-high-bandwidth memory (HBM) to the package, beside DDR.  HBM may be
+\textbf{high-bandwidth memory (HBM)} to the package, beside DDR.  HBM may be
 exposed as separately addressable memory or used as a hardware-managed
 cache for DDR~\cite{intelmaxoverview}.
 
