@@ -222,6 +222,10 @@ def report() -> list[tuple[str, str]]:
             fit = "" if total_gib <= HBM_PER_SOCKET_GIB else f"   (all-HBM needs {total_gib:.0f} GiB)"
             print(f"  {model:<5}  {label:<13} {share:>5}     {cells[0]:>5}     {cells[1]:>5}"
                   f"          {cells[2]:>5}          {cells[3]:>5}{fit}")
+            row = "one very short" if not sum(ctx) else label.replace(" x ", " \\(\\times\\) ")
+            first = cells[0] if total_gib <= HBM_PER_SOCKET_GIB else "does not fit"
+            claims.append((llm, f"{model}, {row} & {share} & {first} & {cells[1]} & "
+                                f"{cells[2]} & {cells[3]}"))
     for model in MODELS:
         even = weights_bytes(model, "Q4_K_M") / kv_bytes_per_token(model)
         print(f"  break-even, {model} Q4_K_M: {even:,.0f} retained tokens in total")
@@ -230,6 +234,12 @@ def report() -> list[tuple[str, str]]:
     overlapped = 16 * (MIXED_NODE / 2) / (w70 + kv70)
     print(f"  70B, 16 x 8k at the measured mixed read ({MIXED_NODE / 2:.0f} GB/s per socket): "
           f"{overlapped:.0f} tokens/s")
+    claims += [
+        (llm, f"would reach about {overlapped:.0f} tokens/s instead of "
+              f"{fmt_rate(decode_rate('70B', 'Q4_K_M', [8192] * 16, B_HBM, B_DDR))}"),
+        (llm, "about {:,.0f} for the 8B model in Q4_K_M and about {:,.0f} for the 70B model".format(
+            *(half_up(weights_bytes(m, "Q4_K_M") / kv_bytes_per_token(m), -3) for m in MODELS))),
+    ]
 
     print("\nCache-mode conflict model (Section 3.4.3): h(W) = (1 - W/512)^7")
     print("  GiB   lookups   fills   hits measured   hits model   difference")

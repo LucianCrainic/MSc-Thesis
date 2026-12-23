@@ -39,7 +39,9 @@ The KV state grows with context length and concurrency, so weights and
 KV state compete for the smaller tier.  As an example, a 70B-parameter
 model quantised to 4.89 bits per weight fits in the HBM of one socket
 alone, but not together with sixteen concurrent 8k-token contexts
-(\secref{sec:platform-capacity}).
+(\secref{sec:platform-capacity}).  At that point the KV state causes as
+much memory traffic as the weights, so neither is an obvious choice for
+HBM (\secref{sec:platform-token-bounds}).
 
 Prior work addresses parts of this problem (\secref{sec:related-work}).  Na et al.\ studied AMX with
 BF16, core count, batch size and the memory and clustering modes for LLM

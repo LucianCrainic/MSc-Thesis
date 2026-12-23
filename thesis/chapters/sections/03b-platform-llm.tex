@@ -131,8 +131,111 @@ each tier by the same weights, and on it HBM leads DDR5 by about 1.5,
 not 2.1.  Its Q4\_K\_M rows assume that a 4-bit kernel reaches the INT8
 traffic rate, which was not measured.
 Splitting a model across both sockets can at most double a bound, if
-each reads its half locally.  How close an engine comes to these
-bounds is measured in the following chapters.
+each reads its half locally.
+
+\eqnref{eq:token-bound} holds weights and KV state in one tier and
+decodes one sequence.  When \(N\) sequences decode together, a step
+reads the weights once and each sequence reads its own history.  With
+the weights in a tier of bandwidth \(B_W\) and the KV state in a tier of
+bandwidth \(B_{\mathrm{KV}}\), the total rate is about
+\begin{equation}
+\label{eq:two-tier-rate}
+  r_{\mathrm{total}} \approx
+  \frac{N}{\dfrac{M_W}{B_W} + \dfrac{\kappa \sum_i S_i}{B_{\mathrm{KV}}}},
+  \qquad \kappa = 2 L\, n_{\mathrm{KV}}\, d_h\, s_{\mathrm{KV}} .
+\end{equation}
+\eqcaption{Estimated total decode rate of \(N\) sequences with weights
+and KV state in two tiers.  \(\kappa\) is the KV state of one position
+(\eqnref{eq:kv-live-payload}): 128\,KiB for the 8B model and 320\,KiB
+for the 70B model in BF16.}
+
+The estimate assumes that every step reads all weights once and the
+full retained history, and that operators run one after another, so the
+two tiers are never read at the same time.  It is an estimate, not an
+upper bound: an engine that overlaps the reads of the two tiers could do
+better when the data do not fit in HBM.  The mixed read of
+\tabref{tab:flat-node-placement}, with 112\,GiB in HBM and 144\,GiB in
+DDR, ran at 1{,}015\,GB/s per node, half of that per socket.  At that
+rate the 70B model with sixteen 8k-token contexts would reach about
+94\,tokens/s instead of 66, which is the case for a hybrid
+configuration (\chapref{chap:hybrid-placement}).
+
+% Recomputed by scripts/platform_estimates.py from eq:two-tier-rate, the
+% weights of tab:model-capacity (4.908 and 43.126 GB) and the read ceilings.
+% KV share = kappa sum S / (M_W + kappa sum S).  All in HBM for 70B with
+% 16 x 8k would need 40.2 + 40.0 = 80.2 GiB.
+\begin{table}[htbp]
+\centering
+\small
+\tabsetup
+\begin{tabularx}{\textwidth}{Yrrrrr}
+\headrow
+ & & \multicolumn{4}{c}{\headcell{Held in HBM, the rest in DDR5}} \\
+\headrow
+\headcell{Model, contexts} & \headcell{KV share} &
+\headcell{Both} & \headcell{Weights} &
+\headcell{KV state} & \headcell{Neither} \\[3pt]
+\tabheadrule
+\tabstripeRow
+8B, one very short & 0\% & 113 & 113 & 53 & 53 \\[3pt]
+\tabrowsep
+\tabplainRow
+8B, 1 \(\times\) 8k & 18\% & 92 & 77 & 48 & 44 \\[3pt]
+\tabrowsep
+\tabstripeRow
+8B, 1 \(\times\) 32k & 47\% & 60 & 39 & 38 & 28 \\[3pt]
+\tabrowsep
+\tabplainRow
+8B, 16 \(\times\) 8k & 78\% & 401 & 214 & 321 & 189 \\[3pt]
+\tabrowsep
+\tabstripeRow
+70B, one very short & 0\% & 12.8 & 12.8 & 6.1 & 6.1 \\[3pt]
+\tabrowsep
+\tabplainRow
+70B, 1 \(\times\) 8k & 6\% & 12.1 & 11.3 & 5.9 & 5.7 \\[3pt]
+\tabrowsep
+\tabstripeRow
+70B, 1 \(\times\) 32k & 20\% & 10.3 & 8.4 & 5.4 & 4.8 \\[3pt]
+\tabrowsep
+\tabplainRow
+70B, 16 \(\times\) 8k & 50\% & \tabmuted{does not fit} & \tabkey{66} &
+  \tabkey{66} & 49 \\[3pt]
+\tabbottomrule
+\end{tabularx}
+\caption[Estimated decode rate by placement]{Estimated total decode
+rate of one socket (tokens/s) by placement, from
+\eqnref{eq:two-tier-rate} with Q4\_K\_M weights, BF16 KV state and the
+read ceilings of 553 and 261\,GB/s.  KV share is the share of the KV
+state in the bytes read per step.  The last 70B row needs 80\,GiB with
+everything in HBM.  Highlighted: the example of the Introduction, where
+the two mixed placements tie.}
+\label{tab:kv-placement}
+\end{table}
+
+\tabref{tab:kv-placement} applies the estimate.  If only one of the two
+fits in HBM, the estimate puts there the one that causes more traffic
+per step.  KV traffic equals weight traffic at \(M_W/\kappa\) retained
+positions in total, about 37{,}000 for the 8B model in Q4\_K\_M and about
+132{,}000 for the 70B model.  The example of the Introduction, the 70B
+model with sixteen 8k-token contexts (131{,}072 positions), sits almost
+exactly at this break-even point (\figref{fig:kv-placement}).  The 8B
+rows all fit in HBM, at most 20.6\,GiB; they show the trend, not a
+decision that a user would face.
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/hw-characterisation/kv-placement-estimate}
+  \caption[Estimated decode rate against retained positions]{Estimated
+    total decode rate of sixteen sequences on one socket against the
+    positions they retain in total, for the 70B model in Q4\_K\_M
+    (\eqnref{eq:two-tier-rate}).  The all-HBM curve ends where weights
+    and KV state fill the 64\,GiB of the socket.  The mixed placements
+    cross at the break-even point.}
+  \label{fig:kv-placement}
+\end{figure}
+
+How close an engine comes to these bounds and estimates is measured in
+the following chapters.
 
 
 \subsection{Measured platform limits}
