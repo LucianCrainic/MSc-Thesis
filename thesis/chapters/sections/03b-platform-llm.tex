@@ -130,8 +130,9 @@ realistic one.  It divides the rate that those projections drew from
 each tier by the same weights, and on it HBM leads DDR5 by about 1.5,
 not 2.1.  Its Q4\_K\_M rows assume that a 4-bit kernel reaches the INT8
 traffic rate, which was not measured.
-Splitting a model across both sockets can at most double a bound, if
-each reads its half locally.
+Splitting a model across both sockets by tensor parallelism
+(\secref{sec:parallel-execution}) can at most double a bound, if each
+socket reads its half locally.
 
 \eqnref{eq:token-bound} holds weights and KV state in one tier and
 decodes one sequence.  When \(N\) sequences decode together, a step
