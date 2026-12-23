@@ -59,7 +59,18 @@ clustering; the \emph{SNC4 node} runs Flat mode under SNC4
 (\secref{sec:clustering-modes}).  The other settings are the same on
 all of them.  Simultaneous multithreading is off, so a node shows 112
 CPUs.  The clock follows \texttt{acpi-cpufreq} with the
-\texttt{schedutil} governor.  Transparent huge pages are set to
+\texttt{schedutil} governor, and the package power limit is the
+350\,W thermal design power.  On the Flat node neither setting changed
+between the campaigns of this chapter, so all its numbers share one
+power and clock configuration.
+% src: hw-bench:docs/03_METHODS_AND_DATA.md@b559f028, "Platform conditions"
+%  (acpi-cpufreq with schedutil in every campaign's platform record) and
+%  hw-bench:docs/NODE14_NOCAP.md@b559f028, section 1 (PL1 350 W and PL2
+%  420 W read on 19 October 2026 and again on 9 December).  Confirmed by the
+%  author for the October and November campaigns (revision task 9).  The
+%  node lost its cpufreq driver at the reboot of 4 December 2026; runs after
+%  that date are a separate configuration and are not reported here.
+Transparent huge pages are set to
 \texttt{always}, with defragmentation on \texttt{madvise}.  Automatic
 NUMA balancing is off and \texttt{zone\_\allowbreak reclaim\_\allowbreak
 mode} is 1.  NUMA node identifiers are assigned at boot and differ
