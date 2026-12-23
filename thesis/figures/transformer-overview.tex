@@ -6,14 +6,14 @@
  font=\small\sffamily, text=black!80,
  box/.style={draw=tabline,fill=neutralcol,rounded corners=3pt,
    text width=2.5cm,minimum height=0.7cm,align=center,inner sep=5pt},
- operation/.style={box,draw=figcol,fill=figcol!7},
+ operation/.style={box,draw=cWeights,fill=cWeights!7},
  layerop/.style={operation,text width=3.3cm},
- state/.style={box,draw=ddrcol,fill=ddrcol!8,text width=2.5cm},
+ state/.style={box,draw=cKV,fill=cKV!8,text width=2.5cm},
  add/.style={circle,draw=black!65,fill=white,minimum size=0.43cm,
    inner sep=0pt,font=\normalsize\sffamily},
  arrow/.style={-{Stealth[length=4pt]},draw=black!65,line width=0.8pt},
  flow/.style={draw=black!65,line width=0.8pt},
- kvflow/.style={draw=ddrcol,line width=0.8pt},
+ kvflow/.style={draw=cKV,line width=0.8pt},
  note/.style={font=\footnotesize\sffamily,align=center},
  heading/.style={font=\small\sffamily\bfseries,align=center}
 ]
@@ -75,17 +75,17 @@
  {KV cache\\computed $K,V$\\one per layer};
 \draw[kvflow,{Stealth[length=4pt]}-{Stealth[length=4pt]}]
  (attention.east)--(cache.west);
-\node[note,text=ddrcol,text width=2.7cm] at (11.2,0.75)
+\node[note,text=cKV,text width=2.7cm] at (11.2,0.75)
  {Retain keys and values\\for later evaluations};
 
 % Match each swatch to the cards; describe the meaning without naming a colour.
-\node[draw=figcol,fill=figcol!7,rounded corners=1pt,
+\node[draw=cWeights,fill=cWeights!7,rounded corners=1pt,
  minimum width=0.3cm,minimum height=0.22cm,inner sep=0pt] at (-1.25,-1.5) {};
 \node[note,anchor=west] at (-0.95,-1.5) {Operations using weights};
 \node[draw=tabline,fill=neutralcol,rounded corners=1pt,
  minimum width=0.3cm,minimum height=0.22cm,inner sep=0pt] at (3.9,-1.5) {};
 \node[note,anchor=west] at (4.2,-1.5) {Input/output activations};
-\node[draw=ddrcol,fill=ddrcol!8,rounded corners=1pt,
+\node[draw=cKV,fill=cKV!8,rounded corners=1pt,
  minimum width=0.3cm,minimum height=0.22cm,inner sep=0pt] at (9.1,-1.5) {};
 \node[note,anchor=west] at (9.4,-1.5) {Retained request state};
 \end{tikzpicture}%

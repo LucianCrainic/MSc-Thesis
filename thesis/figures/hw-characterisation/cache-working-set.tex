@@ -25,7 +25,7 @@
     legend pos=north east,
   ]
     \addplot[black!50, densely dotted, forget plot] coordinates {(64,0) (64,600)};
-    \addplot[teal!80!black, thick, mark=*, mark size=1.5pt]
+    \addplot[hw bench hbm, mark size=1.5pt]
       table[x=gib,y=lookup] {\cacheworkingdata};
     \addlegendentry{Lookups}
     \addplot[hw bench ddr] table[x=gib,y=fill] {\cacheworkingdata};
@@ -39,7 +39,7 @@
     ylabel={Estimated hits (\%)}, ytick={0,25,50,75,100},
   ]
     \addplot[black!50, densely dotted, forget plot] coordinates {(64,0) (64,100)};
-    \addplot[teal!80!black, thick, mark=*, mark size=1.5pt]
+    \addplot[hw bench hbm, mark size=1.5pt]
       table[x=gib,y=hit] {\cacheworkingdata};
   \end{semilogxaxis}
 \end{tikzpicture}
