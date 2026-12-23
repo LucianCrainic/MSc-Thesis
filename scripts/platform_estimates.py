@@ -74,6 +74,9 @@ CACHE_SWEEP = {
 }
 DDR_PER_SOCKET_GIB, HBM_PER_SOCKET_GIB = 512, 64
 
+#: Counted read ceilings of the SNC4 node, 56 cores (Table 3.5).
+SNC4_HBM, SNC4_DDR = 687.0, 266.0
+
 #: Useful Triad rates with 56 cores (24 B per element), from principal_memory.csv
 #: (Flat node) and two_modes/cases.csv (SNC4 node).
 TRIAD = {"Flat HBM": 554.21, "Flat DDR": 234.86, "SNC4 HBM": 725.26, "SNC4 DDR": 242.76}
@@ -290,6 +293,21 @@ def report() -> list[tuple[str, str]]:
         (meas, f"read {REMOTE_SNC4:.0f} GB/s from the other socket's four HBM nodes, "
                f"about {s4:.0f}% of the UPI reference"),
         (meas, f"gave {REMOTE_QUADRANT} GB/s, about {q:.0f}%."),
+    ]
+
+    shares = {t: [100 * PROJECTION[(d, t)][1] / c for d in ("bf16", "int8")]
+              for t, c in (("hbm", B_HBM), ("ddr", B_DDR))}
+    proj_row = " / ".join(f"{min(v):.0f}--{max(v):.0f}" for v in shares.values())
+    hits_row = " / ".join(f"{CACHE_SWEEP[g][2]:.0f}" for g in (16, 64, 128))
+    print(f"\nLimits table: projection shares {proj_row}; Cache hits {hits_row}; "
+          f"ratios {B_HBM / B_DDR:.1f} and {SNC4_HBM / SNC4_DDR:.1f}")
+    claims += [
+        (llm, f"Local HBM read, counted (GB/s) & {B_HBM:.0f} & {SNC4_HBM:.0f} &"),
+        (llm, f"Local DDR5 read, counted (GB/s) & {B_DDR:.0f} & {SNC4_DDR:.0f} &"),
+        (llm, f"Ratio of HBM to DDR5 & {B_HBM / B_DDR:.1f} & {SNC4_HBM / SNC4_DDR:.1f} &"),
+        (llm, f"Other socket's HBM, 56 cores (GB/s) & {REMOTE_QUADRANT} & {REMOTE_SNC4:.0f} &"),
+        (llm, f"(% of read ceiling) & {proj_row} &"),
+        (llm, f"Cache-mode hits at 16 / 64 / 128 GiB (%) & {hits_row} &"),
     ]
 
     print("\nTriad reference (Table 3.5), useful GB/s: "

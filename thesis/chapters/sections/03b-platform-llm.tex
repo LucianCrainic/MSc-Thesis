@@ -296,17 +296,61 @@ the following chapters.
 \subsection{Measured platform limits}
 \label{sec:measured-limits}
 
-% Values repeat tab:flat-memory-references, tab:quadrant-snc4-references
-% and tab:snc4-locality (03c), where their sources are given.
-The limits that the following chapters use are these.  Per socket under
-Quadrant, HBM streams about 553\,GB/s and DDR 261\,GB/s in counted
-bytes, a ratio of 2.1 rather than the nominal 5.3
-(\tabref{tab:flat-memory-references}).  The SNC4 node streams 687 and
-266\,GB/s when every domain reads its own memory, with mode and node not
-separable (\tabref{tab:quadrant-snc4-references}).  In useful bytes, 56
-cores read the other socket's HBM at 116\,GB/s or less, and under SNC4
-14 cores read another domain's HBM at 121--143\,GB/s instead of 222
-(\tabref{tab:snc4-locality}).  The tiers do not add: with every fourth
-core reading DDR, 42 HBM and 14 DDR readers stayed within 5\% of 56 HBM
-readers on both nodes.  Cache-mode hits fall from about 85\% at 16\,GiB
-to 12\% at 128\,GiB.
+% Values repeat tab:quadrant-snc4-references and tab:snc4-locality,
+% sec:measured-projections and fig:cache-working-set (03c), where their
+% sources are given.  Checked by scripts/platform_estimates.py.
+\tabref{tab:platform-limits} collects the limits that the following
+chapters use.
+
+\begin{table}[htbp]
+\centering
+\small
+\tabsetup
+\begin{tabularx}{\textwidth}{Yrrl}
+\headrow
+\headcell{Limit, per socket unless stated} & \headcell{Quadrant} &
+\headcell{SNC4 node} & \headcell{Source} \\[3pt]
+\tabheadrule
+\tabstripeRow
+Local HBM read, counted (GB/s) & 553 & 687 &
+  \tabref{tab:quadrant-snc4-references} \\[3pt]
+\tabrowsep
+\tabplainRow
+Local DDR5 read, counted (GB/s) & 261 & 266 &
+  \tabref{tab:quadrant-snc4-references} \\[3pt]
+\tabrowsep
+\tabstripeRow
+Ratio of HBM to DDR5 & 2.1 & 2.6 &
+  \tabref{tab:quadrant-snc4-references} \\[3pt]
+\tabrowsep
+\tabplainRow
+Other socket's HBM, 56 cores (GB/s) & 46.5 & 116 &
+  \tabref{tab:quadrant-snc4-references} \\[3pt]
+\tabrowsep
+\tabstripeRow
+Another domain's HBM, 14 cores (GB/s; own domain: 222) &
+  \tabmuted{no domains} & 121--143 & \tabref{tab:snc4-locality} \\[3pt]
+\tabrowsep
+\tabplainRow
+42 HBM and 14 DDR5 readers against 56 HBM readers & within 5\% &
+  within 5\% & \tabref{tab:quadrant-snc4-references} \\[3pt]
+\tabrowsep
+\tabstripeRow
+Projection at \(m=1\), HBM / DDR5 (\% of read ceiling) &
+  58--63 / 86--88 & \tabmuted{not measured} &
+  \secref{sec:measured-projections} \\[3pt]
+\tabrowsep
+\tabplainRow
+Cache-mode hits at 16 / 64 / 128\,GiB (\%) & 85 / 45 / 12 &
+  \tabmuted{not measured} & \figref{fig:cache-working-set} \\[3pt]
+\tabbottomrule
+\end{tabularx}
+\caption[Measured platform limits]{Measured limits of the platform that
+the following chapters use.  The nominal ratio of HBM to DDR5 is 5.3
+(\tabref{tab:xeon-max-peaks}).}
+\label{tab:platform-limits}
+\end{table}
+
+The Quadrant column is the Flat node, except its last row, which is a
+Cache node; the SNC4 column is a different node, so the two columns
+differ in mode and in node (\secref{sec:snc4-measurements}).
