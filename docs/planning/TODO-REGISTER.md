@@ -3,7 +3,7 @@
 
 Generated with `python3 scripts/todo_register.py`; verified with `python3 scripts/todo_register.py --check`.
 
-82 rows. Items counts individual cells or values for DATA and RUN rows.
+81 rows. Items counts individual cells or values for DATA and RUN rows.
 
 | Tag | Rows | Items |
 | --- | --- | --- |
@@ -11,13 +11,13 @@ Generated with `python3 scripts/todo_register.py`; verified with `python3 script
 | DATA | 14 | 115 |
 | DECIDE | 15 | 15 |
 | FIG | 14 | 14 |
-| LIT | 5 | 5 |
+| LIT | 4 | 4 |
 | RUN | 14 | 43 |
 | SNC4 | 5 | 5 |
 
 | Chapter | Rows |
 | --- | --- |
-| 4 | 9 |
+| 4 | 8 |
 | 5 | 13 |
 | 6 | 28 |
 | 7 | 17 |
@@ -27,27 +27,26 @@ Generated with `python3 scripts/todo_register.py`; verified with `python3 script
 | id | file:line | tag | what is missing | plan block | blocker | data source |
 | --- | --- | --- | --- | --- | --- | --- |
 | TODO-4-1 | thesis/chapters/03-engine-design.tex:21 | RUN | the design-step effects (fig:decode-ladder, fig:prefill-ladder, tab:design-steps) wait for an ablation on one source tree | — | — | — |
-| F4.1 | thesis/chapters/sections/ch4-decode-kernels.tex:85 | FIG | Missing: an ablation on one source tree (block K). The existing numbers come from several trees and nodes and are not shown. | K | one-tree ablation not run (the steps were measured on different trees) | E:docs/results/simd-kernels.md, numa-placement.md, tensor-parallel.md, gemv-stagger.md, decode-bf16-packed.md (earlier measurements, not comparable) |
-| tab:design-steps:K | thesis/chapters/sections/ch4-decode-kernels.tex:103 | DATA | 13 cells marked TBD in table tab:design-steps (lines 103-151) | K | — | — |
-| TODO-4-1 | thesis/chapters/sections/ch4-placement-planner.tex:110 | DATA | replace ``about a quarter'' with the share that the plan of the 70B one-socket runs reports | — | — | — |
-| F4.2 | thesis/chapters/sections/ch4-prefill.tex:67 | FIG | Missing: an ablation on one source tree (block K). The existing numbers come from three trees on two nodes and are not shown. | K | one-tree ablation not run (the prefill steps were measured on three trees and two nodes) | E:docs/results/numa-tp-prefill.md, prefill-gap.md, gs64-gemm.md, prefill-amx.md (earlier measurements, not comparable) |
+| F4.1 | thesis/chapters/sections/ch4-decode-kernels.tex:90 | FIG | Missing: an ablation on one source tree. The existing numbers come from several trees and nodes and are not shown. | K | one-tree ablation not run (the steps were measured on different trees) | E:docs/results/simd-kernels.md, numa-placement.md, tensor-parallel.md, gemv-stagger.md, decode-bf16-packed.md (earlier measurements, not comparable) |
+| tab:design-steps:K | thesis/chapters/sections/ch4-decode-kernels.tex:108 | DATA | 13 cells marked TBD in table tab:design-steps (lines 108-156) | K | — | — |
+| TODO-4-1 | thesis/chapters/sections/ch4-placement-planner.tex:119 | DATA | replace ``a little more than a quarter'' with the share that the plan of the 70B one-socket runs reports | — | — | — |
+| F4.2 | thesis/chapters/sections/ch4-prefill.tex:70 | FIG | Missing: an ablation on one source tree. The existing numbers come from three trees on two nodes and are not shown. | K | one-tree ablation not run (the prefill steps were measured on three trees and two nodes) | E:docs/results/numa-tp-prefill.md, prefill-gap.md, gs64-gemm.md, prefill-amx.md (earlier measurements, not comparable) |
 | TODO-4-1 | thesis/chapters/sections/ch4-requirements.tex:13 | LIT | no bibliography key for the TinyLlama language model | — | — | — |
-| TODO-4-2 | thesis/chapters/sections/ch4-requirements.tex:51 | CONSISTENCY | Chapter 3 (tab:model-dimensions) lists the 8B and 70B models only; the measurements also use Llama 3.2 1B. Chapter 3 is closed: add the model there or say he... | — | — | — |
-| TODO-4-3 | thesis/chapters/sections/ch4-requirements.tex:56 | LIT | karpathy2023llama2c: no bibliography key for llama2.c (karpathy/llama2.c); add one | — | — | — |
-| TODO-4-4 | thesis/chapters/sections/ch4-requirements.tex:58 | LIT | no bibliography key for the engine repository (LucianCrainic/TinyLlama.c); add one | — | — | — |
+| TODO-4-2 | thesis/chapters/sections/ch4-requirements.tex:53 | CONSISTENCY | Chapter 3 (tab:model-dimensions) lists the 8B and 70B models only; the measurements also use Llama 3.2 1B. Chapter 3 is closed: add the model there or say he... | — | — | — |
+| TODO-4-3 | thesis/chapters/sections/ch4-requirements.tex:59 | LIT | karpathy2023llama2c: no bibliography key for llama2.c; none for the engine repository either; add both | — | — | — |
 | TODO-5-1 | thesis/chapters/04-experimental-method.tex:10 | RUN | status on 24 December 2026: the main campaign is running, the settings round is queued, the Cache block is designed and waits for free Cache nodes; no result... | — | — | — |
-| TODO-5-1 | thesis/chapters/sections/ch5-baselines.tex:62 | DECIDE | author: the HBM cells of vLLM leave one core free per group, its DDR5 and Cache cells do not; a comparison of these cells also compares core counts. Rerun th... | — | — | — |
-| TODO-5-1 | thesis/chapters/sections/ch5-instrumentation.tex:33 | CONSISTENCY | item 11: Chapter 3 reports privileged counter data from a Cache node, the cross-engine Cache job had none; by the available records these were two nodes with... | — | — | — |
-| TODO-5-2 | thesis/chapters/sections/ch5-instrumentation.tex:58 | CONSISTENCY | items 13, 14 | — | — | — |
-| TODO-5-3 | thesis/chapters/sections/ch5-instrumentation.tex:135 | RUN | the correctness jobs 5968583 and 5962597 of the earlier campaign have no recorded result; record or rerun | — | — | — |
-| TODO-5-4 | thesis/chapters/sections/ch5-instrumentation.tex:145 | CONSISTENCY | stall duration for the 8B: about 1.5 s in the configuration reference, 6.5 to 14 s in the campaign ledger | — | — | — |
-| TODO-5-1 | thesis/chapters/sections/ch5-platform.tex:15 | RUN | which Cache nodes run the Cache block, and whether one or two, is not decided | — | — | — |
-| TODO-5-2 | thesis/chapters/sections/ch5-platform.tex:25 | DATA | compiler and Linux kernel versions of the runs: take them from the build and environment records of the campaign | — | — | — |
-| TODO-5-1 | thesis/chapters/sections/ch5-protocol.tex:71 | RUN | the Cache block (58 cells) has not run; its nodes are not chosen. For the baseline engines it compares Cache mode with Flat HBM only: they have no 8B cells i... | — | — | — |
-| TODO-5-2 | thesis/chapters/sections/ch5-protocol.tex:87 | DECIDE | author: confirm this rule. It joins the rule of the earlier campaign (ranges must not overlap; a second node for a win) with the rule planned for the setting... | — | — | — |
-| TODO-5-3 | thesis/chapters/sections/ch5-protocol.tex:109 | CONSISTENCY | item 1: model uses the engine's 569.1 GB/s stream rate, Chapter 3 553 GB/s counted. | — | — | — |
+| TODO-5-1 | thesis/chapters/sections/ch5-baselines.tex:63 | DECIDE | author: the HBM cells of vLLM leave one core free per group, its DDR5 and Cache cells do not; a comparison of these cells also compares core counts. Rerun th... | — | — | — |
+| TODO-5-1 | thesis/chapters/sections/ch5-instrumentation.tex:35 | CONSISTENCY | item 11: Chapter 3 reports privileged counter data from a Cache node, the cross-engine Cache job had none; by the available records these were two nodes with... | — | — | — |
+| TODO-5-2 | thesis/chapters/sections/ch5-instrumentation.tex:60 | CONSISTENCY | items 13, 14 | — | — | — |
+| TODO-5-3 | thesis/chapters/sections/ch5-instrumentation.tex:139 | RUN | two correctness jobs of the earlier campaign have no recorded result; record or rerun (job numbers in the source comment) | — | — | — |
+| TODO-5-4 | thesis/chapters/sections/ch5-instrumentation.tex:150 | CONSISTENCY | stall duration for the 8B: about 1.5 s in the configuration reference, 6.5 to 14 s in the campaign ledger | — | — | — |
+| TODO-5-1 | thesis/chapters/sections/ch5-platform.tex:16 | RUN | the Cache block has not started. Last plan: two Cache nodes, all 8B runs on one and all 70B runs on the other. Confirm the nodes when it runs | — | — | — |
+| TODO-5-2 | thesis/chapters/sections/ch5-platform.tex:27 | DATA | compiler and Linux kernel versions of the runs: take them from the build and environment records of the campaign | — | — | — |
+| TODO-5-1 | thesis/chapters/sections/ch5-protocol.tex:80 | RUN | the Cache block is postponed until Cache nodes are free; confirm the nodes and the division when it runs | — | — | — |
+| TODO-5-2 | thesis/chapters/sections/ch5-protocol.tex:98 | DECIDE | author: confirm this rule. It joins the rule of the earlier campaign (ranges must not overlap; a second node for a win) with the rule planned for the setting... | — | — | — |
+| TODO-5-3 | thesis/chapters/sections/ch5-protocol.tex:122 | CONSISTENCY | item 1: model uses the engine's 569.1 GB/s stream rate, Chapter 3 553 GB/s counted. | — | — | — |
 | TODO-5-1 | thesis/chapters/sections/ch5-questions.tex:13 | DECIDE | author: the five contrasts are working questions; align them with the research questions once sec:intro-objective states them | — | — | — |
-| TODO-5-2 | thesis/chapters/sections/ch5-questions.tex:97 | DECIDE | author: attribute Quadrant against SNC4 to the node (default used here) or to the mode; Chapter 3 is not touched | — | — | — |
+| TODO-5-2 | thesis/chapters/sections/ch5-questions.tex:98 | DECIDE | author: attribute Quadrant against SNC4 to the node (default used here) or to the mode; Chapter 3 is not touched | — | — | — |
 | TODO-6-1 | thesis/chapters/05-tiers-and-modes.tex:9 | RUN | draft status: the text of this chapter reports the earlier campaigns. The main campaign (sec:method-questions) delivers every cell of this chapter again on t... | — | — | — |
 | TODO-6-2 | thesis/chapters/05-tiers-and-modes.tex:14 | DECIDE | chapter title: sec:tiers-70b covers the 70B, which does not fit under hbm-only; candidates ``Memory Tiers and Modes'' or `` When the Weights Fit in HBM''. | — | — | — |
 | TODO-6-1 | thesis/chapters/sections/ch6-70b.tex:32 | CONSISTENCY | items 13 and 14 (this paragraph): the engine's weights arena (34.4 GiB, 36.9 GB, per socket) and its FP32 KV with a BF16 copy against the Q8_0 footprint and... | — | — | — |

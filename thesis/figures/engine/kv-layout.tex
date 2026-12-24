@@ -17,7 +17,7 @@
   \def\tpos{9}    % position of the new token
   \def\xo{1.35}   % left edge of the lanes
 
-  \node[ptitle, anchor=west] at (0,1.25) {One layer of the KV state: [KV head][position][head dimension]};
+  \node[ptitle, anchor=west] at (0,1.25) {One layer of the KV state: [keys or values][KV head][position][head dimension]};
 
   % ---- lanes: head h sits at y = -h*0.45, with a gap between the two ranks ----
   \foreach \h in {0,...,7} {
@@ -38,7 +38,7 @@
   \draw[req] (\xo+0.08,0) -- (\xo+\tpos*\cw-0.04,0);
 
   % labels above lane 0
-  \node[small note, anchor=south] (rd) at (\xo+4.5*\cw,0.3) {one forward read per head and step};
+  \node[small note, anchor=south] (rd) at (\xo+3.6*\cw,0.3) {one forward read per head and step};
   \node[small note, anchor=south] (nt) at (\xo+\tpos*\cw+0.5*\cw,0.58) {new token: write};
   \draw[req, line width=0.7pt] (nt.south) -- (\xo+\tpos*\cw+0.5*\cw,\ch/2+0.02);
 

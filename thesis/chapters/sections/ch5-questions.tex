@@ -8,26 +8,27 @@
 %   campaign plan of 24 December 2026 (cells per engine, Cache block);
 %   E:docs/results/hybrid-memory.md@5ddb243 and E:docs/results/xengine-8b.md@6be6533 (earlier campaigns).
 
-Every question of this thesis is answered by a contrast that changes one factor and holds the
-others fixed.  There are five such contrasts.
+Every question of this thesis is answered by a contrast between cells that differ in one factor;
+where a second factor moves with it, the text says so.  There are five such contrasts.
 \phtodo[DECIDE]{author: the five contrasts are working questions; align them with the research
   questions once \secref{sec:intro-objective} states them}
 
 \begin{enumerate}
   \item \emph{Tier.}  The same engine, model, socket count and workload run with all memory bound
     to HBM and with all memory bound to DDR5, on the same Flat node.  Only the bound node
-    changes.
+    changes.  For the 70B model in Q8\_0 on two sockets the HBM side is the plan over both tiers
+    in which decode reads its weights from HBM alone (\secref{sec:eng-placement-planner}).
   \item \emph{Mode.}  Three configurations form a ladder.  Flat mode with everything in DDR5 is
     the reference without HBM.  Cache mode shows what HBM gives to software that knows nothing
     about it.  Flat mode with a placement in HBM, or in both tiers, shows what explicit placement
-    adds and what it demands.
+    changes.
   \item \emph{Clustering.}  The same matrix runs on the Quadrant node and on the SNC4 node.  On
     the SNC4 node, ranks per memory domain are also set against ranks per socket.
   \item \emph{Capacity.}  For a model that exceeds the HBM of its sockets, the engine's split
     over both tiers is set against DDR5 alone, against the page interleave of the baseline
     engines and against Cache mode.
   \item \emph{Engine.}  \enginename{} is set against the baseline engines \lcpp{} and vLLM on the
-    same node and workload, to see whether an effect belongs to the platform or to one engine.
+    same node and workload, to see whether a result belongs to the platform or to one engine.
 \end{enumerate}
 
 \tabref{tab:factors} lists the factors and how far each is covered.  A \textbf{cell} is one
@@ -69,7 +70,7 @@ serves one request at a time; concurrency is not measured (\secref{sec:ctx-concu
 
     \tabrowsep
     \tabstripeRow
-    Sockets & One; two & Both, where the model fits \\[3pt]
+    Sockets & One; two & Both; the 70B model in FP32 on two only \\[3pt]
 
     \tabrowsep
     \tabplainRow
@@ -119,6 +120,7 @@ N tokens; the longest cell, d130816, allocates the model's limit of 131072 posit
 \paragraph{Evidence levels.}
 This thesis uses four evidence levels: published, measured (a named job), derived (arithmetic on
 stated inputs) and modelled (the output of a model, \secref{sec:hybrid-policy}).
-\chapref{chap:engine-design} and this chapter contain design facts and derived sizes only; every
+\chapref{chap:engine-design} and this chapter contain design facts, derived sizes and a few
+earlier measurements that explain a decision; every
 measured value of the new campaigns belongs to \chapref{chap:tiers-and-modes} and the chapters
 after it.

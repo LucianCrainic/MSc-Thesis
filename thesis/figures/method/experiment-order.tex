@@ -20,10 +20,10 @@
   \node[ptitle, anchor=west] at (0,1.45) {One cell = one process};
 
   \node[pstep, anchor=west, text width=1.3cm] (load) at (0,0) {load and\\place};
-  \node[pstep, anchor=west, text width=1.4cm] (chk) at ([xshift=2.6mm]load.east) {check\\placement};
-  \node[pstep, anchor=west, text width=2.3cm] (warm) at ([xshift=2.6mm]chk.east)
+  \node[pstep, anchor=west, text width=2.3cm] (warm) at ([xshift=2.6mm]load.east)
     {warm phase:\\at least 30\,s of\\prompt reading};
-  \node[pstep, anchor=west, text width=1.35cm] (wup) at ([xshift=2.6mm]warm.east) {1 \mbox{warm-up}\\request};
+  \node[pstep, anchor=west, text width=1.4cm] (chk) at ([xshift=2.6mm]warm.east) {check\\placement};
+  \node[pstep, anchor=west, text width=1.35cm] (wup) at ([xshift=2.6mm]chk.east) {1 \mbox{warm-up}\\request};
   \node[meas, anchor=west] (r1) at ([xshift=2.6mm]wup.east) {1};
   \foreach \i [evaluate=\i as \p using int(\i-1)] in {2,...,6} {
     \node[meas, anchor=west] (r\i) at ([xshift=0.5mm]r\p.east) {\i};
@@ -31,7 +31,7 @@
   \node[pstep, anchor=west, text width=1.4cm] (chk2) at ([xshift=2.6mm]r6.east) {check\\placement\\again};
   \node[pstep, anchor=west, text width=1.0cm] (end) at ([xshift=2.6mm]chk2.east) {process\\ends};
 
-  \foreach \a/\b in {load/chk, chk/warm, warm/wup, wup/r1, r6/chk2, chk2/end} {
+  \foreach \a/\b in {load/warm, warm/chk, chk/wup, wup/r1, r6/chk2, chk2/end} {
     \draw[flow] (\a.east) -- (\b.west);
   }
 
@@ -49,7 +49,7 @@
 
   \draw[draw=socketink!55, line width=0.6pt]
     ([yshift=-1.2mm]warm.south west) -- ++(0,-1.3mm) -- ([yshift=-2.5mm]wup.south east |- warm.south) -- ++(0,1.3mm);
-  \node[note, anchor=north] at ($(warm.south west)!0.5!(wup.south east |- warm.south)+(0,-2.8mm)$) {not counted};
+  \node[note, anchor=north] at ($(warm.south west)!0.5!(wup.south east |- warm.south)+(0,-2.8mm)$) {not timed};
 
   \node[note] (med) at ($(r1.south west)!0.5!(r6.south east)+(0,-1.65cm)$)
     {reported value: the median of the six};

@@ -10,7 +10,7 @@
 
 % recheck: C08
 Each rank holds its own part of every weight matrix and of the KV state in its own memory, so
-that no weight and no KV byte is read across a socket or domain border.  What crosses a border
+that no layer weight and no KV byte is read across a socket or domain border.  What crosses a border
 is a short vector of partial sums, twice per layer.  This is the tensor parallelism of
 \secref{sec:parallel-execution}, applied here not only to sockets but to any group of cores that
 has memory of its own.
@@ -54,19 +54,21 @@ across UPI, or 512\,KiB over the link for every sum of the 8B model.  In the two
 % src: E:docs/research/snc4-design.md@4339eb0 section 4.4 (8 ranks x 4 partial sums x 16 KiB), job -, derived, tree -
 % recheck: C10
 ranks of a socket first form the sum of their socket, and only the two socket sums cross:
-32\,KiB.  The engine uses the two-level form whenever a socket has several ranks.
+32\,KiB.  The engine uses the two-level form whenever there are more than two ranks and a socket
 % src: E:docs/research/snc4-design.md@4339eb0 section 4.4 (2 x 16 KiB); E:src/model/tp.c@4339eb0 l.528-537, job -, derived, tree 4339eb0
-The same holds in prefill, where a partial sum has one row per prompt token of the batch and is
-correspondingly larger.
+has several.
+The same forms serve prefill, where a partial sum has one row per prompt token of the batch and
+is correspondingly larger.
 
-The exchange is not a separate step.  A rank marks the rows of its partial sum as they become
+In decode the exchange is not a separate step.  A rank marks the rows of its partial sum as they become
 ready, and the other ranks add them as they arrive, inside the job of the projection itself.
 Every form adds the partial sums in one fixed order, first inside each socket and then across the
 sockets.  All ranks therefore hold bit-identical copies of the layer's result, whichever form
-moved the data.
+moved the data.  In prefill the sums are added inside the job only for a Q8\_0 checkpoint on two
+ranks; in the other cases they are added after the product.
 
 \paragraph{What stays shared.}
 Two small objects are not divided: the input embedding of the 8B and 70B models, of which every
 rank reads one row per token, and the buffer of the logits
-(\secref{sec:eng-memory-ownership}).  Everything else that a decode step reads lies in the memory
-of the rank that reads it.
+(\secref{sec:eng-memory-ownership}).  Apart from these and the partial sums, everything that a
+decode step reads lies in the memory of the rank that reads it.

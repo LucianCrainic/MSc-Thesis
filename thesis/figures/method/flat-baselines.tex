@@ -29,7 +29,7 @@
   \newcommand{\flatsocket}[2]{%
     \draw[nodebox, draw=socketblue] (#2+0.0,0.0) rectangle (#2+3.3,2.9);
     \node[small note, anchor=north west, text=socketblue] at (#2+0.05,2.88) {DDR5 node};
-    \node[cores] (#1c) at (#2+1.65,1.45) {56 cores};
+    \node[cores] (#1c) at (#2+1.65,1.45) {cores};
     \draw[membar] (#2+0.25,0.2) rectangle (#2+3.05,0.65);
     \draw[nodebox, draw=socketaccent] (#2+3.6,0.0) rectangle (#2+6.9,2.9);
     \node[small note, anchor=north west, text=socketaccent] at (#2+3.65,2.88) {HBM node};
@@ -48,7 +48,7 @@
       {The worker binds to the node of its first core.\\There is only that node, and the hardware puts\\HBM in front of it.}
     \draw[nodebox, draw=socketblue] (0.0,0.0) rectangle (6.9,2.9);
     \node[small note, anchor=north west, text=socketblue] at (0.05,2.88) {the only memory node of the socket};
-    \node[cores] (ac) at (1.65,1.45) {56 cores};
+    \node[cores] (ac) at (1.65,1.45) {cores};
     \node[proc, anchor=south] at ([yshift=1pt]ac.north) {vLLM worker};
     \draw[pages] (0.25,0.2) rectangle (3.05,0.65);
     \node[seg] at (1.65,0.425) {model and KV state};
@@ -89,10 +89,10 @@
     % two sockets, compact: cores of both, HBM nodes of both
     \draw[nodebox, draw=socketblue] (0.0,1.5) rectangle (3.3,2.7);
     \node[small note, anchor=north west, text=socketblue] at (0.05,2.68) {DDR5 node 0};
-    \node[cores, minimum width=1.5cm, minimum height=0.5cm] (d0) at (1.65,1.9) {56 cores};
+    \node[cores, minimum width=1.5cm, minimum height=0.5cm] (d0) at (1.65,1.9) {cores};
     \draw[nodebox, draw=socketblue] (3.6,1.5) rectangle (6.9,2.7);
     \node[small note, anchor=north west, text=socketblue] at (3.65,2.68) {DDR5 node 1};
-    \node[cores, minimum width=1.5cm, minimum height=0.5cm] (d1) at (5.25,1.9) {56 cores};
+    \node[cores, minimum width=1.5cm, minimum height=0.5cm] (d1) at (5.25,1.9) {cores};
     \node[proc] at (3.45,2.95) {one llama.cpp process on all cores};
     \draw[nodebox, draw=socketaccent] (0.0,0.0) rectangle (3.3,1.2);
     \node[small note, anchor=south west, text=socketaccent] at (0.05,0.02) {HBM node 0};
@@ -110,9 +110,9 @@
     \draw[pages] (0.0,-0.18) rectangle (0.7,0.18);
     \node[note, anchor=west] at (0.8,0) {pages of the engine};
     \draw[bindto] (4.6,0) -- (5.4,0);
-    \node[note, anchor=west] at (5.5,0) {memory binding};
+    \node[note, anchor=west] at (5.5,0) {memory binding (a--c)};
     \draw[pathlocal] (8.9,0) -- (9.7,0);
-    \node[note, anchor=west] at (9.8,0) {read, own socket};
+    \node[note, anchor=west] at (9.8,0) {read, own socket (d)};
     \draw[pathupi] (12.6,0) -- (13.4,0);
     \node[note, anchor=west] at (13.5,0) {read via UPI};
   \end{scope}

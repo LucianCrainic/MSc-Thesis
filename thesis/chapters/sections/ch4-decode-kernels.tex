@@ -18,10 +18,12 @@ state lies in memory.
 A projection in decode is a product of a matrix with one vector.  For a Q8\_0 checkpoint the
 engine quantises the input vector to INT8, group by group, and multiplies INT8 weights with INT8
 activations in AVX-512; the integer sum of each group is exact, and the two scales are applied in
-FP32.  For an FP32 checkpoint the product is plain AVX-512 arithmetic.  Each core of the team
-takes a fixed share of the rows and reads it from the first byte to the last.  The shares are
-shifted slightly against each other, so that the cores do not read addresses with the same offset
-inside a 2\,MiB page at the same moment; this changes no bit of the result.
+FP32.  For an FP32 checkpoint the product is plain AVX-512 arithmetic.  For Q8\_0 each core of
+the team takes a fixed, contiguous share of the rows.  The cores start at slightly shifted points
+of their shares and wrap around at the end, so that they do not read addresses with the same
+offset inside a 2\,MiB page at the same moment; this changes no bit of the result.  For a large
+FP32 matrix three quarters of the rows are shared out in the same way, and the cores claim the
+rest in small pieces.
 
 The engine keeps the INT8 weights of the layers in two orders.  The \textbf{original copy} has the
 row order of the checkpoint.  The \textbf{packed copy} holds the same values in the order that the
@@ -40,11 +42,10 @@ both settings.
 
 \paragraph{KV state.}
 % recheck: C06
-The engine stores the KV state of a layer head by head: all positions of the first KV head, then
-all positions of the second, and so on (\figref{fig:kv-layout}).  The attention of one head then
-reads one contiguous run of memory from the first position to the current one, which is the
-access pattern that memory handles best, and the query heads that share a KV head share that
-read.  A position-by-position order would interleave the heads and make every head skip over the
+The engine stores the keys of a layer head by head, and its values likewise: all positions of the
+first KV head, then all positions of the second, and so on (\figref{fig:kv-layout}).  The
+attention of one head then reads one contiguous run of keys and one of values, from the first
+position to the current one, and the query heads that share a KV head share that read.  A position-by-position order would interleave the heads and make every head skip over the
 others.  The layout also follows the ranks: each rank stores only the KV heads whose projections
 it computes, in its own memory, so attention never reads across a border.  The full capacity for
 the chosen context length is reserved and bound when the model is loaded.
@@ -54,8 +55,9 @@ the chosen context length is reserved and bound when the model is loaded.
 \begin{figure}[htbp]
   \centering
   \input{figures/engine/kv-layout}
-  \caption{Each KV head owns one contiguous run of positions, so the attention of one head is one
-    forward read, and the heads of a rank lie in that rank's memory.  The lower row shows what one
+  \caption{Each KV head owns one contiguous run of positions for its keys and one for its
+    values, so the attention of one head reads forward, and the heads of a rank lie in that
+    rank's memory.  The lower row shows what one
     position of one layer stores: three parts by default for a Q8\_0 checkpoint, one part in the
     measurements.}
   \label{fig:kv-layout}
@@ -67,16 +69,19 @@ of prefill, which uses matrix instructions: 12\,KiB per position and layer for t
 % src: derived, 2 (K and V) x 8 KV heads x 128 x 4 B = 8 KiB in FP32 plus 4 KiB for the BF16 copy; E:docs/configuration.md@4339eb0 l.71, job -, derived, tree 4339eb0
 % recheck: C07
 models.  In the measurements the BF16 copy is the only KV state, written and read by both phases:
-4\,KiB per position and layer, a third of the memory and a third of the bytes that a decode step
-% src: derived, 2 x 8 x 128 x 2 B = 4 KiB; E:docs/configuration.md@4339eb0 l.73 ("a third of the K/V memory"), job -, derived, tree 4339eb0
-reads from it.  This is the size that \secref{sec:platform-capacity} assumes.  FP32 checkpoints
-keep FP32 keys and values in both settings.  The earlier campaigns that
+4\,KiB per position and layer.  That is a third of the memory, and half of the bytes that a decode
+% src: derived, 2 x 8 x 128 x 2 B = 4 KiB against 12 KiB stored and 8 KiB read by the default decode; E:docs/configuration.md@4339eb0 l.73 ("a third of the K/V memory"), job -, derived, tree 4339eb0
+step reads from it, because the default decode reads only the FP32 part.  The BF16 state is
+stored in blocks of 32 positions, in the order the matrix registers need, and the attention of
+% src: E:src/kernels/attention.c@4339eb0 l.1265-1268 (blocks of 32 positions) and l.1717-1722 (decode attention on the BF16 copy), job -, derived, tree 4339eb0
+decode then runs on these registers with the arithmetic of prefill.  This is the size that \secref{sec:platform-capacity} assumes.  FP32 checkpoints
+keep FP32 keys and values in both settings.  The earlier campaign that
 \chapref{chap:hybrid-placement} reports ran with the defaults of that time: decode on the
 original copy and a KV state in three parts.
 
 \paragraph{The design steps.}
-The decode path was built in steps, each of which removed one obstacle between the cores and
-their memory.  \tabref{tab:design-steps} lists them with the mechanism they change.  Their
+The decode path was built in steps.  \tabref{tab:design-steps} lists them with the mechanism
+each one changes.  Their
 effects were measured as the engine grew, on different source trees and nodes, and such numbers
 cannot be compared with each other.  The effect column therefore stays open until all steps
 have been measured on one tree.
@@ -86,7 +91,7 @@ have been measured on one tree.
   {Decode throughput of the 8B model with Q8\_0 weights on one and two sockets at each design step
    of \enginename{}, with the bandwidth reached as a share of the HBM read rate of
    \tabref{tab:flat-memory-references}.}%
-  {Missing: an ablation on one source tree (block K). The existing numbers come from several
+  {Missing: an ablation on one source tree. The existing numbers come from several
    trees and nodes and are not shown.}
 
 % ph: id=T4.2; block=K; blocker=effect column needs the one-tree ablation; source=E:docs/history/decisions.md@4339eb0 (records 1, 9, 10, 14, 17, 24, 26, 30, 35, 36, 39, 40)
@@ -151,8 +156,8 @@ have been measured on one tree.
     Split of the packed copies & Both tiers are read at the same time & \ref{sec:eng-placement-planner} & \leavevmode\tbd[K] \\[3pt]
     \tabbottomrule
   \end{tabularx}
-  \caption{Design steps of \enginename{} in the order in which they were made, with the mechanism
-    each one changes.  The effect on decode throughput or on the time to first token is left
+  \caption{Design steps of \enginename{}, roughly in the order in which they were made, with the
+    mechanism each one changes.  The effect on decode throughput or on the time to first token is left
     open until every step has been measured on one source tree.}
   \label{tab:design-steps}
 \end{table}

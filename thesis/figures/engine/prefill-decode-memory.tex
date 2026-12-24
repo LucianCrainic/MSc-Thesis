@@ -33,7 +33,7 @@
     \draw[wread] (mem.north) -- (3.9,0.4) node[small note, pos=0.45, anchor=west, text=cWeights, xshift=2pt]
       {read once};
     \node[note, anchor=north west, align=left] at (0,-1.6)
-      {Weights read per token: about \textbf{7.7\,MB}.\\Each byte read is used for many tokens,\\so the arithmetic sets the pace.};
+      {Weights read per token: about \textbf{7.7\,MB}.\\Each byte read is used for many tokens:\\much arithmetic per byte.};
   \end{scope}
   % ================= decode =================
   \begin{scope}[xshift=8.0cm]
@@ -50,7 +50,7 @@
     \draw[wread] (mem.north) -- (3.9,0.4) node[small note, pos=0.45, anchor=west, text=cWeights, xshift=2pt]
       {read once};
     \node[note, anchor=north west, align=left] at (0,-1.6)
-      {Weights read per token: about \textbf{8.4\,GB}.\\Each byte read is used once,\\so the memory sets the pace.};
+      {Weights read per token: about \textbf{8.4\,GB}.\\Each byte read is used once:\\little arithmetic per byte.};
   \end{scope}
   \draw[socketborder, line width=0.6pt] (7.45,-3.0) -- (7.45,3.8);
 \end{tikzpicture}%

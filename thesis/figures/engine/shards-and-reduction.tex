@@ -79,7 +79,7 @@
     \draw[pathupi] (a7) to[bend left=20] (a0);
     \node[note, anchor=north west, align=left] at (0,-1.0)
       {\textbf{Direct:} every rank fetches the seven other\\partial sums, four of them over UPI\\(drawn for rank 0).
-       Over UPI: \textbf{512\,KiB} per addition.};
+       Over UPI: \textbf{512\,KiB} per sum.};
   \end{scope}
   % --- two-level ---
   \begin{scope}[xshift=8.1cm, yshift=-4.1cm]
@@ -102,7 +102,7 @@
     \draw[xupi] (s0) -- (s1);
     \node[note, anchor=north west, align=left] at (0,-1.0)
       {\textbf{Two-level:} the ranks of a socket form the socket\\sum first; only the two socket sums cross.\\
-       Over UPI: \textbf{32\,KiB} per addition.};
+       Over UPI: \textbf{32\,KiB} per sum.};
   \end{scope}
   \node[note, anchor=north west, align=left, text width=15.2cm] at (0,-6.85)
     {Both forms add in one fixed order, $s_k = ((p_{k,0} + p_{k,1}) + p_{k,2}) + p_{k,3}$ inside socket $k$ and then

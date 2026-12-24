@@ -10,8 +10,8 @@
 %   E:docs/configuration.md@4339eb0 l.71.
 
 Prefill processes many prompt tokens in one pass over the weights, so every byte read from memory
-is used many times.  This is the opposite of decode, and it changes what limits the phase
-(\figref{fig:prefill-decode-memory}).
+is used many times.  This is the opposite of decode, and it moves the phase away from the memory
+limit (\figref{fig:prefill-decode-memory}).
 
 % F4.8
 % src (figure): see the header of figures/engine/prefill-decode-memory.tex (1024 tokens per pass from E:src/model/engine.c@4339eb0 l.123-129; 7.7 MB and 8.4 GB per token derived for the 8B model with Q8_0 weights).
@@ -31,15 +31,18 @@ one starts.  Inside a layer a projection is then a product of a matrix with a ma
 activations of all tokens of the batch on one side, the weights on the other.  For a Q8\_0
 checkpoint a batch holds up to 1024 tokens.  One pass over the layer matrices of the 8B model
 % src: E:src/model/engine.c@4339eb0 l.123-129 (1024 rows per pass on AMX-INT8), job -, derived, tree 4339eb0
-reads 7.85\,GB, the same bytes as a decode step, but spread over a full batch that is about
+reads 7.85\,GB, whatever the size of the batch, so a full batch reads about
 % src: derived from the public model dimensions with 1.125 B per weight (6,979,321,856 layer weights), job -, derived, tree -
-7.7\,MB per token.  A decode step reads 8.4\,GB for its one token, the classifier included.
+7.7\,MB of weights per token.  A decode step reads the same matrices and the classifier, 8.4\,GB, for its one token.
 % src: derived from the public model dimensions with 1.125 B per weight (6,979,321,856 layer weights = 7.85 GB; / 1024 = 7.67 MB; plus the classifier 0.59 GB = 8.44 GB), job -, derived, tree -
-Prefill is thus the compute-bound phase and decode the memory-bound one in the sense of
-\secref{sec:roofline}: in prefill the arithmetic decides the speed, and the tier that holds
-the weights should matter far less than in decode.  \chapref{chap:tiers-and-modes} tests this
-expectation.
 % recheck: C09
+In the terms of \secref{sec:roofline} a larger batch means more arithmetic per byte read, which
+moves a product from the memory limit towards the compute limit.  How far it moves was measured in
+\secref{sec:measured-projections}: the INT8 product crosses the HBM ridge at 256 positions and
+% src: T:03c-hardware-measurements.tex l.657-658 (INT8 crosses the HBM ridge at m = 256 and stays below the DDR ridge; measured up to m = 4096), job -, measured, tree -
+stays below the DDR5 ridge up to 4096.  Whether the tier that holds the weights still matters in
+% src: T:03c-hardware-measurements.tex l.654-658, job -, measured, tree -
+prefill is therefore a question for the measurements of \chapref{chap:tiers-and-modes}.
 
 \paragraph{Arithmetic.}
 The products of a Q8\_0 batch run on the AMX matrix registers with INT8 weights and INT8
@@ -51,7 +54,7 @@ run on a node with AMX therefore holds the layer matrices twice, once in each or
 (\secref{sec:eng-decode-kernels}); the classifier and the embedding exist once.  An FP32
 checkpoint is multiplied in AVX-512 in batches of 128 tokens on one rank and 64 on several.  The
 % src: E:src/model/engine.c@4339eb0 l.88-94, job -, derived, tree 4339eb0
-engine can convert FP32 activations to BF16 and use the matrix registers for such a checkpoint as
+engine can convert the weights and activations of an FP32 checkpoint to BF16 and use the matrix registers for such a checkpoint as
 well, but only on request, because the conversion changes the arithmetic.
 
 \paragraph{Attention and ranks.}
@@ -67,5 +70,5 @@ classifier runs only for the last token of the prompt, whose logits select the f
 \phfigure{fig:prefill-ladder}{4.2cm}%
   {Time to first token for a prompt of 2048 tokens on one and two sockets at each prefill step: % src: K:docs/workloads.md@22d3aef l.31-38 (prompt length of the prefill cell), job -, derived, tree -
    one token at a time, batches in AVX-512, and batches on AMX with INT8 weights.}%
-  {Missing: an ablation on one source tree (block K). The existing numbers come from three trees
+  {Missing: an ablation on one source tree. The existing numbers come from three trees
    on two nodes and are not shown.}

@@ -39,3 +39,7 @@ value,unit,file,source,job,kind,tree,note
 16,KiB,thesis/chapters/sections/ch4-tensor-parallel.tex,E:docs/research/snc4-design.md@4339eb0 section 4.4,-,derived,-,one FP32 partial sum of the 8B model: 4096 x 4 B
 512,KiB,thesis/chapters/sections/ch4-tensor-parallel.tex,E:docs/research/snc4-design.md@4339eb0 section 4.4,-,derived,-,"UPI volume per reduction, eight ranks, direct form: 8 x 4 x 16 KiB (8B)"
 32,KiB,thesis/chapters/sections/ch4-tensor-parallel.tex,E:docs/research/snc4-design.md@4339eb0 section 4.4,-,derived,-,"UPI volume per reduction, two-level form: 2 x 16 KiB (8B)"
+32,positions,thesis/chapters/sections/ch4-decode-kernels.tex,"E:src/kernels/attention.c@4339eb0 l.561, 1265-1268",-,derived,4339eb0,positions per block of the BF16 KV state (AMX_ATTN_KB)
+2,%,thesis/chapters/sections/ch4-placement-planner.tex,T:03c-hardware-measurements.tex l.182-187 (Chapter 3),-,measured,-,"rise of the node read rate with 14 of 56 readers per socket on DDR (1,163 to 1,187 GB/s)"
+256,positions,thesis/chapters/sections/ch4-prefill.tex,T:03c-hardware-measurements.tex l.657-658 (Chapter 3),-,measured,-,batch at which the INT8 product crosses the HBM ridge
+4096,positions,thesis/chapters/sections/ch4-prefill.tex,T:03c-hardware-measurements.tex l.654-658 (Chapter 3),-,measured,-,largest batch measured; INT8 stays below the DDR ridge

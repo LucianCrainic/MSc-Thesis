@@ -27,9 +27,10 @@ in one tier and the KV state in the other, and it reports nothing when pages end
   \centering
   \input{figures/engine/region-lifecycle}
   \caption{A region gets its memory node before it gets its pages.  The engine reserves an address
-    range, binds it to one node, lets the rank's own threads write the data, asks the kernel where
+    range, binds it to one node, lets the rank's own threads write the data, asks the operating system where
     every page landed and only then uses the region.  The check stops the run in the strict mode
-    that all measurements use.}
+    that all measurements use.  The KV state is checked at the end of a run, over the positions
+    that were written.}
   \label{fig:region-lifecycle}
 \end{figure}
 
@@ -40,16 +41,19 @@ will use the region, and it refuses the reservation if the node cannot hold it. 
 then written by the threads that will later read it: each rank's team reads its part of the
 weights from the file, builds its packed copies and clears its KV state.  Each page therefore
 appears on the bound node.  The
-regions have fixed roles: weights, packed copies, KV state, activations, exchange buffers,
-logits and the loader's scratch space, which is released after loading.
+regions have fixed roles: weights, packed copies, input embedding, KV state, activations, exchange
+buffers, logits and the loader's scratch space, which is released after loading.
 
 \paragraph{Verify.}
-After loading, the engine asks the kernel for the node of every page of every bound region.  The
-query moves nothing.  In \textbf{strict mode} a single page on another node ends the run with a
+After loading, the engine makes the weights and the packed copies read-only and asks the operating
+system for the node of every page of every bound region except the KV state.  The KV state has
+no pages yet where nothing was written; it is checked at the end of the run, over the positions
+that were filled.  The query moves nothing.  In \textbf{strict mode} a single page on another node ends the run with a
 message that names the region and the node; without it the engine only warns.  Strict mode is the default whenever a placement is requested, and every measurement
-of this thesis runs with it.  The weights and the packed copies are then made read-only.  A
-throughput value in the later chapters therefore belongs to a placement that was checked page by
-page in the same process, not to a placement that was requested.
+of this thesis runs with it.  The new campaigns query every page; the earlier campaign of
+\chapref{chap:hybrid-placement} queried a sample of the pages of each region
+(\secref{sec:method-instrumentation}).  A throughput value in the later chapters therefore
+belongs to a placement that was checked in the same process, not to one that was only requested.
 
 \paragraph{What the check does not cover.}
 Three limits should be stated.  A region that is spread over several nodes, which the engine uses

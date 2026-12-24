@@ -14,8 +14,8 @@ A throughput value is used only together with two kinds of evidence from the sam
 counters that show which memory was read, and checks that show the run was the one intended.
 
 \paragraph{Counters.}
-Every measured request of the new campaigns runs under its own counter session, which covers
-the whole node, reports per socket and is read every 200\,ms.  The events of
+In the new campaigns four of the six measured requests of a cell run under a counter session of
+their own, which covers the whole node, reports per socket and is read every 200\,ms.  The events of
 % src: K:configs/campaigns/full.yaml@22d3aef l.16-17; K:docs/metrics.md@22d3aef l.160-170, job -, derived, tree -
 \tabref{tab:counters} do not fit one session without sharing counters, which would turn counts
 into estimates.  They are therefore divided into a memory group and a compute group, and the
@@ -27,7 +27,9 @@ interval that contains the first token is divided by time.
 
 The counters separate HBM from DDR5 and one socket from the other, and nothing finer.  On the
 SNC4 node the memory controllers of a socket are still counted together, so no counter shows
-whether a read stayed inside its domain.  That evidence comes from the placement checks below.
+whether a read stayed inside its domain.  For \enginename{} indirect evidence comes from its own
+page check, which names the memory node of every page; for the baseline engines the check of the
+benchmark covers the tier only.
 On a Cache node the HBM counters show the traffic of the cache, but they need a permission that
 not every Cache node grants; without it the Cache block yields rates only.
 \phtodo[CONSISTENCY]{item 11: Chapter 3 reports privileged counter data from a Cache node, the
@@ -96,20 +98,21 @@ not every Cache node grants; without it the Cache block yields rates only.
   \end{tabularx}
   \caption{Counter set: event, unit and conversion, calibration or caveat, and use.  H and X
     mark the hybrid-memory and the cross-engine campaign; the main campaign, the settings round
-    and the Cache block read every row.  Counts are read per socket and cut to the phase
+    and the Cache block read every row that is available.  Counts are read per socket and cut to the phase
     windows.}
   \label{tab:counters}
 \end{table}
 
 \paragraph{Checks of the new campaigns.}
-A cell enters the results only if every check passes; a failed cell is kept and marked, not
-deleted.  \enginename{} runs in strict mode and verifies every page of every bound region itself
+A cell is excluded from the results if a check fails; it is kept and marked, not deleted, and a
+check that lacks its evidence is recorded as skipped.  \enginename{} runs in strict mode and verifies every page of every bound region itself
 (\secref{sec:eng-memory-ownership}).  Independently, the benchmark reads the page counts per
-node of all engine processes from the kernel, after loading and after the run, and requires the
-share of \secref{sec:method-baselines} on the requested tier.  This second check is applied to
+node of the engine's worker processes from the operating system, after the warm phase and after
+the run, and requires the share of \secref{sec:method-baselines} on the requested nodes.  This second check is applied to
 all three engines with one exception: for the engine's own plan over both tiers no simple
-share is expected, and the engine's verification is the only guard.  Further checks compare the
-threads of every rank with the cores of its socket or domain, the prompt with its recorded
+share is expected, and the engine's verification is the only guard.  Further checks compare, for
+\enginename{}, the threads of every rank with the cores of its socket or domain, and for every
+engine the prompt with its recorded
 hash, and the number of generated tokens with the request, and they confirm that no counter was
 shared and that prefill used the AMX kernels where the configuration says so.  A cell whose
 measured requests vary by more than 0.05 in their coefficient of variation is marked but kept.
@@ -132,11 +135,13 @@ arena, the active KV pages and every worker team where the plan put them, in a s
 pages per region, and when all runs of one model, socket count, measurement and kernel set
 produced the same token sequence.
 % E:docs/results/hybrid-memory.md@5ddb243 (Validation record section 3, Token traces)
-\phtodo[RUN]{the correctness jobs 5968583 and 5962597 of the earlier campaign have no recorded
-  result; record or rerun}
+% jobs 5968583 and 5962597
+\phtodo[RUN]{two correctness jobs of the earlier campaign have no recorded result; record or
+  rerun (job numbers in the source comment)}
 
 \paragraph{The start-up stall.}
-Each engine process meets one stall of the whole node in kernel mode, 6.5 to 14\,s long for the
+In the earlier campaigns each engine process met one stall of the whole node, spent in the
+operating system, 6.5 to 14\,s long for the
 % src: E:docs/results/hbm-ddr-70b.md@5ddb243 (Fidelity correction), jobs 5950121 and 5950963, measured, tree 5bdaa80 and b68b823; restated in E:docs/results/hybrid-memory.md@5ddb243 section 0
 70B model and starting 3.4 to 10.3\,s after the first pass through the model; a timed window
 % src: E:docs/results/hbm-ddr-70b.md@5ddb243 (Fidelity correction), jobs 5950963 and 5950121, measured, tree b68b823 and 5bdaa80
@@ -144,7 +149,8 @@ that overlaps it loses up to 46\,\% of its rate.
 % src: E:docs/results/hbm-ddr-70b.md@5ddb243 (Fidelity correction), job 5950121, measured, tree 5bdaa80
 \phtodo[CONSISTENCY]{stall duration for the 8B: about 1.5 s in the configuration reference,
   6.5 to 14 s in the campaign ledger}
-Every campaign keeps the stall out of the timed windows by computing without timing first.  In
+The hybrid-memory campaign and the new campaigns keep the stall out of the timed windows by
+computing without timing first; the cross-engine campaign did not (\tabref{tab:threats}).  In
 the hybrid-memory campaign the \emph{prewarmed} cells spent 30\,s on repeated passes over the
 % src: E:docs/configuration.md@b227bf5 (LLAMA_BENCH_PREWARM_SECONDS, LLAMA_SYNTHETIC_KV_MIN_SECONDS); E:docs/results/hybrid-memory.md@5ddb243 section 3, job 5963862, derived, tree afc6c5f
 first 1024 prompt tokens, and cells with a synthetic KV fill spent them on the fill; \emph{cold}

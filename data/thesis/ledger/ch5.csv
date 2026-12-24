@@ -68,3 +68,5 @@ value,unit,file,source,job,kind,tree,note
 8192,tokens,thesis/chapters/sections/ch5-workloads.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,prompt of a depth workload; longest prompt of the nine workloads of the 70B model and vLLM
 32768,tokens,thesis/chapters/sections/ch5-workloads.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,longest prompt of the prefill and depth groups
 65536,tokens,thesis/chapters/sections/ch5-workloads.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,longest prompt of the long-prompt workloads
+58,cells,thesis/chapters/sections/ch5-protocol.tex,campaign plan of 24 December 2026 (Cache block),-,derived,-,cells of the Cache block: 24 + 20 + 14
+16384,tokens,thesis/chapters/sections/ch5-workloads.tex,K:configs/workloads/long-prompt.yaml@22d3aef,-,derived,-,shortest prompt of the long-prompt set

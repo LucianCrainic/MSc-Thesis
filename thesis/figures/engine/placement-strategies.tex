@@ -68,6 +68,7 @@
     \wsegm{0.8}{3.3}{1.5}{first layers}
     \ksegm{3.3}{4.8}{1.5}{KV}
     \wsegm{0.8}{2.6}{0.8}{last layers}
+    \ksegm{2.6}{3.5}{0.8}{KV}
     \hcores{0.8}{4.8}{first layers: all cores, HBM}
     \draw[dcore] (0.8,-1.0) rectangle (4.8,-0.6);
     \node[seg] at (2.8,-0.8) {last layers: all cores, DDR5};
@@ -95,7 +96,7 @@
       \draw[hcore] ({0.8+0.5*\i},-0.5) rectangle ({1.05+0.5*\i},-0.1);
       \draw[dcore] ({1.05+0.5*\i},-0.5) rectangle ({1.3+0.5*\i},-0.1);
     }
-    \node[small note, anchor=west] at (0.8,-0.8) {every core: pages of both tiers in turn};
+    \node[small note, anchor=west] at (0.8,-0.8) {every core: both tiers in turn};
   \end{scope}
   % ---------------- legend ----------------
   \begin{scope}[yshift=-8.3cm]

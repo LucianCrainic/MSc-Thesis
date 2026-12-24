@@ -29,15 +29,15 @@ of measurements.
 \end{figure}
 
 \paragraph{One cell.}
-The benchmark starts the engine, loads the model and checks the placement
-(\secref{sec:method-instrumentation}).  A \emph{warm phase} of at least 30\,s follows, in which
+The benchmark starts the engine and loads the model.  A \emph{warm phase} of at least 30\,s follows, in which
 % src: K:configs/campaigns/full.yaml@22d3aef l.12-15; K:drivers/common/bench.c@22d3aef l.1257-1277, job -, derived, tree -
 the engine repeats the prefill of the first 1024 tokens of the prompt, or of the whole prompt
 % src: K:drivers/common/bench.c@22d3aef l.1257-1277 (first min(prompt, 1024) tokens), job -, derived, tree -
 % recheck: C21
 if it is shorter, without being timed.  It brings the threads, the clock frequency and the
 memory into their steady state and lets the stall of \secref{sec:method-instrumentation} pass.
-One complete request is then run and discarded, and 6 requests are measured, two in each
+The placement is then checked (\secref{sec:method-instrumentation}),
+one complete request is run and discarded, and 6 requests are measured, two in each
 % src: K:configs/campaigns/full.yaml@22d3aef l.12-17 (1 warm-up, 6 measured; counter groups mem, compute, none), job -, derived, tree -
 counter form.  The placement is checked again at the end.  The value of the cell is the median
 of the measured requests, reported with their smallest and largest value.
@@ -49,11 +49,14 @@ process, not differences between starts.
 
 The \emph{settings round} asks whether the settings of the main campaign are the right ones.
 It runs \enginename{} only, on both Flat nodes, and changes one setting at a time against the
-configuration of the main campaign: the cores of a rank, from all down to half; the prefill
+configuration of the main campaign.  Two changes move a second setting with them: BF16 arithmetic
+also changes the prefill batch, and fewer cores also change the number of cores on the DDR5 rows
+(\secref{sec:eng-placement-planner}).  The settings are the cores of a rank, from all down to half; the prefill
 batch, from 256 to 2048 tokens; ranks per domain against ranks per socket on the SNC4 node; and
 % src: K2:configs/campaigns/config-study.yaml@2284e35 (prefill batches 256, 512, 1024, 2048; cores per socket 56 down to 28), job -, derived, tree 4339eb0
-BF16 arithmetic in the prefill of FP32 checkpoints.  Every cell is started three times, in three
-passes over the whole list that use the planned order, the reversed order and a shuffled one,
+BF16 arithmetic in the prefill of FP32 checkpoints.  The list of cells is run three times, each
+cell in a new process each time; the three passes use the planned order, the reversed order and
+a shuffled one,
 so that a drift of the node over time does not favour one setting.  The value of a setting is
 the median of its three pass medians.
 
@@ -68,8 +71,14 @@ all three engines and has its counterparts on the Flat nodes in the main campaig
 uses three passes like the settings round, for a reason of its own: in Cache mode the physical
 pages that a start receives decide which lines compete for the same place in the cache, so the
 same case can run at different rates after different starts (\secref{sec:measured-cache}).
-\phtodo[RUN]{the Cache block (58 cells) has not run; its nodes are not chosen.  For the baseline
-  engines it compares Cache mode with Flat HBM only: they have no 8B cells in DDR5}
+The block has 58 cells and has not run.  Its last plan puts all runs of the 8B model on one Cache
+% src: campaign plan of 24 December 2026 (Cache block: 58 cells, two Cache nodes, three passes), job -, derived, tree -
+node and all runs of the 70B model on another, so that a case is always repeated on the same
+node; a comparison of the two models in Cache mode then also compares two machines.  For the
+baseline engines the block compares Cache mode with HBM in Flat mode only, because they have no
+8B cells in DDR5.
+\phtodo[RUN]{the Cache block is postponed until Cache nodes are free; confirm the nodes and the
+  division when it runs}
 
 \paragraph{When a difference counts.}
 A cell is \emph{better} than another when its decode rate is higher or its time to first token
@@ -82,11 +91,15 @@ one start.  The thesis uses four words for the outcome.  A \emph{win} is a diffe
 counts over at least three starts of both cells and has the same direction on both Flat nodes
 where both ran the comparison.  A \emph{lead} is a difference that counts within single starts
 or on one node only; every difference of the main campaign alone is at most a lead.  A
-\emph{tie} is an overlap of the ranges, and a \emph{loss} is a win or lead of the other cell,
-always reported with its size.
+\emph{tie} is every other case, an overlap of the ranges or a difference below the threshold, and
+a \emph{loss} is a win or lead of the other cell, always reported with its size.  A Cache cell
+set against its Flat counterpart compares three starts with one, so such a difference is a lead
+at most.
 \phtodo[DECIDE]{author: confirm this rule.  It joins the rule of the earlier campaign (ranges
   must not overlap; a second node for a win) with the rule planned for the settings round
-  (three pass medians, at least 2 per cent).  Under it the main campaign yields leads only}
+  (three pass medians, at least 2 per cent).  Under it the main campaign yields leads only, and so
+  does Cache against Flat.  Chapter 3 treats differences below 5 per cent between sockets as
+  noise; decide whether 2 per cent is right here}
 
 \paragraph{Protocol of the hybrid-memory campaign.}
 The earlier campaign of \chapref{chap:hybrid-placement} grouped its cells into \emph{steps}, the

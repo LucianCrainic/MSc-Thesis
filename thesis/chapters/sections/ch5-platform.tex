@@ -11,8 +11,10 @@ All measurements run on nodes of the kind that \chapref{chap:experimental-platfo
 two Xeon CPU Max 9480 processors with HBM and DDR5, with simultaneous multithreading off.  The
 nodes are named by their role.  The \emph{Flat Quadrant node} and the \emph{Flat SNC4 node} carry
 the main campaign and the settings round; each job has its node to itself.  The \emph{Cache
-nodes} are nodes of the same hardware in Cache mode, as most nodes of the cluster are.
-\phtodo[RUN]{which Cache nodes run the Cache block, and whether one or two, is not decided}
+nodes} are nodes of the same hardware in Cache mode, as the regular Xeon Max nodes of the cluster
+are.
+\phtodo[RUN]{the Cache block has not started. Last plan: two Cache nodes, all 8B runs on one and
+  all 70B runs on the other. Confirm the nodes when it runs}
 
 \paragraph{Engines.}
 \enginename{} is built from one commit for every cell, with the settings of

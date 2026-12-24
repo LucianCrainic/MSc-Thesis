@@ -27,23 +27,25 @@ FP32 decode from 14.90 to 6.42~tokens/s, as half of every matrix was then read r
 % src: E:docs/results/simd-kernels.md@5ddb243 ("Other configurations"; E:docs/plans/README.md@5ddb243 section 1), job 5621182, measured, tree 117a59e (inferred from E:docs/plans/README.md section 1; not stated in the result document)
 Four principles follow, and the rest of the chapter takes them in turn.
 \begin{enumerate}
-  \item \emph{The engine owns its memory.}  Every large allocation is bound to a memory node
-    before its first write, and the engine asks the kernel afterwards where the pages are
+  \item \emph{The engine owns its memory.}  When a placement is requested, as in every
+    measurement, each large allocation is bound to a memory node before its first write, and the
+    engine asks the operating system afterwards where the pages are
     (\secref{sec:eng-memory-ownership}).
   \item \emph{A rank is a group of cores with its own memory.}  The cores of a socket, or of one
     memory domain on an SNC4 node, form a \textbf{rank} that holds its own part of the model
     (\secref{sec:eng-tensor-parallel}).
-  \item \emph{Only sums cross a border.}  No weight and no KV state is read from another rank;
-    the ranks exchange two short vectors per layer.
+  \item \emph{Only sums cross a border.}  Apart from one row of the input embedding per token,
+    no weight and no KV state is read from another rank; the ranks exchange two short vectors
+    per layer.
   \item \emph{One engine for every configuration.}  Cache mode, Quadrant and SNC4, one socket or
     two, HBM or DDR5 differ in the topology the engine finds and in a few settings, not in code
     paths chosen by hand (\secref{sec:eng-configurations}).
 \end{enumerate}
-Faster paths are gated against a slower reference by change class: bitwise, within a numerical
-tolerance or statistically (\secref{sec:method-instrumentation}).
+Every faster path is tested against a slower reference: bit for bit, within a numerical
+tolerance or statistically, depending on the kind of change.
 
 The engine executes FP32 checkpoints and Q8\_0 checkpoints, the latter by default with quantised
-activations (W8A8).  The Q8\_0 checkpoint of the measurements holds the INT8 values of the
+activations (\textbf{W8A8}: 8-bit weights and 8-bit activations).  The Q8\_0 checkpoint of the measurements holds the INT8 values of the
 \lcpp{} file of \secref{sec:model-weights} unchanged, in the same groups of 32 weights; only the
 % src: K:docs/setup.md@22d3aef l.261-270; K:tools/repack_q8.py@22d3aef l.3-6 (no requantisation, groups of 32), job -, derived, tree -
 scale of each group is stored as FP32, which is exact, so both engines compute with the same
@@ -53,12 +55,12 @@ The models run are Llama~3.2 1B and Llama~3.1 8B and 70B.\phtodo[CONSISTENCY]{Ch
 Llama 3.2 1B. Chapter 3 is closed: add the model there or say here why it is absent.}
 The engine links no BLAS, oneDNN, libnuma or MPI, so every kernel, thread and allocation measured
 is its own, and its report records every execution choice.
-\enginename{} descends from llama2.c\phtodo[LIT]{karpathy2023llama2c: no bibliography key for
-llama2.c (karpathy/llama2.c); add one} through a single-file Llama~3 fork (FP32 and Q8\_0, OpenMP
-threading); its repository\phtodo[LIT]{no bibliography key for the engine repository
-(LucianCrainic/TinyLlama.c); add one} starts with the author's first commits on 31~October 2026,
+\enginename{} descends from llama2.c through a single-file Llama~3 fork with FP32 and Q8\_0
+weights and OpenMP threading.\phtodo[LIT]{karpathy2023llama2c: no bibliography key for llama2.c;
+none for the engine repository either; add both}
+The AVX-512 kernels, worker teams, placement and tensor parallelism are the author's work, from
+the first commits of the repository on 31~October 2026.
 % src: E:docs/history/timeline.md@ca56c4d, job -, derived, tree -
-from which the AVX-512 kernels, worker teams, placement and tensor parallelism date.
 
 \tabref{tab:feature-status} lists the parts of the engine that touch memory, with the engine's
 default and the setting of the measurements where the two differ.  The defaults are the
@@ -77,7 +79,7 @@ measurements use the faster settings that a node with HBM and AMX allows, and st
     \headcell{Part} & \headcell{Engine default} & \headcell{In the measurements} \\[3pt]
     \tabheadrule
     \tabstripeRow
-    Ranks & One per socket; one per memory domain on an SNC4 node with two sockets
+    Ranks & One per socket; on an SNC4 node with two sockets, one per memory domain
       & One per socket on the Quadrant node, one per domain on the SNC4 node \\[3pt]
 
     \tabrowsep
@@ -103,7 +105,8 @@ measurements use the faster settings that a node with HBM and AMX allows, and st
 
     \tabrowsep
     \tabstripeRow
-    KV state, Q8\_0 & FP32 keys and values, and a BF16 copy for prefill & BF16 only \\[3pt]
+    KV state, Q8\_0 & FP32 keys and values, and a BF16 copy for prefill
+      & BF16 only; attention on AMX in both phases \\[3pt]
 
     \tabrowsep
     \tabplainRow

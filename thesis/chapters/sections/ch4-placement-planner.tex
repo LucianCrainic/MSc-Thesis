@@ -11,18 +11,17 @@
 %   K:configs/engines/tinyllama.yaml@22d3aef l.22-23.
 
 When a model and its KV state do not fit in the HBM of their ranks, the engine decides before
-loading which bytes go to DDR5, and it chooses them so that both tiers can be read at the same
-time.  The decision is a plan that is checked against the capacity of every node before any
-memory is reserved.
+loading which bytes go to DDR5.  The decision is a plan that is checked against the capacity of
+every node before any memory is reserved.
 
 \paragraph{The plan.}
 A placement can be requested in three forms: everything in HBM, everything in DDR5, or both
 tiers.  For each of them the engine lays out every region of the run in advance as a set of
 \textbf{arenas}, one for each rank, role and tier (\figref{fig:arena-map}).  The sum of the
 arenas on a node is that node's charge, and each charge must fit a budget.  The HBM budget of a
-rank is 56\,GiB on a node of 64\,GiB, which leaves room for the system, and seven eighths of the
+rank is seven eighths of its HBM node, which leaves room for the system: 56 of the 64\,GiB of a
 % src: E:src/model/loader.c@4339eb0 l.42-60 (56 GiB, or 7/8 of a node below 60 GB); tab:flat-numa-nodes (64 GiB per socket), job -, derived, tree 4339eb0
-node on a smaller one, so about 14\,GiB for one SNC4 domain with its 16\,GiB.  The DDR5 budget is
+socket, and about 14 of the 16\,GiB of one SNC4 domain.  The DDR5 budget is
 % src: derived, 7/8 x 16 GiB; E:docs/research/snc4-design.md@4339eb0 l.225-227; tab:snc4-topology (16 GiB per domain), job -, derived, tree 4339eb0
 the size of the node.  A plan that exceeds a budget is refused with a message that names the
 rank and the node, before anything is reserved; the engine never falls back to another placement
@@ -34,7 +33,7 @@ together with the result of the page check (\secref{sec:method-instrumentation})
 \begin{figure}[htbp]
   \centering
   \input{figures/engine/arena-map}
-  \caption[Arenas of one rank under a placement over both tiers]{Arenas of one rank when a model
+  \caption[Arenas of one rank under a placement over both tiers]{Arenas of one rank among several when a model
     larger than its HBM is placed over both tiers with the settings of the measurements, by role
     and by the node that holds them; sizes are not to scale.  The packed weights are divided
     between the tiers, and the share \(f\) of their rows lies in DDR5.  The dashed line is the HBM
@@ -47,9 +46,10 @@ together with the result of the page check (\secref{sec:method-instrumentation})
 a decision: Cache mode, in which the hardware decides, and the two placements in a single tier.
 The other three divide the weights.
 
-The engine's first strategy keeps \emph{whole layers} in one tier: the first layers and their KV
-state in HBM, the remaining ones in DDR5, as many as fit.  It is the default because it changes
-nothing in the kernels.  Its weakness follows from the order of a step
+The engine's first strategy keeps \emph{whole layers} in one tier: as many weight layers in HBM
+as fit, then the KV state of as many layers as fit in what remains, and the rest in DDR5.  It is
+the default because it changes nothing in the kernels.  Its consequence follows from the order of
+a step
 (\secref{sec:eng-execution}): the layers are read one after the other, so while a DDR5 layer is
 read, HBM delivers nothing.  This is the \emph{serial layer hybrid} of
 \chapref{chap:hybrid-placement}.
@@ -58,7 +58,11 @@ The second strategy divides \emph{every matrix} instead.  The last rows of each 
 % src: E:src/model/shards.c@4339eb0 l.345-364 (the seven layer matrices), job -, derived, tree 4339eb0
 large matrices of a layer lie in DDR5 and the rest in HBM.  Within the job of a projection a
 fixed part of the team reads the DDR5 rows while the other members read the HBM rows, so both
-tiers deliver at the same time in every product.  The split changes no bit of the result,
+tiers are read at the same time in every product.  This does not add the two read rates:
+in the read test of \secref{sec:measured-placement}, moving a quarter of a socket's readers from
+HBM to DDR5 raised the total rate by about 2\,\%.  What the split removes is the time in which
+% src: T:03c-hardware-measurements.tex l.182-187 (1,163 to 1,187 GB/s with 14 of 56 readers per socket on DDR), job -, measured, tree -
+one tier waits for the other.  The split changes no bit of the result,
 because each output row is computed by the same kernel wherever its weights lie.  The engine has
 this split in two forms.  The earlier one divides the original copies, in steps of 32 rows, and
 % src: E:docs/results/concurrent-tiers.md@5ddb243 section 3 and E:src/model/shards.c@4339eb0 l.345-364, job -, derived, tree 4339eb0
@@ -81,20 +85,22 @@ is the setting of the main measurements.
 
 \paragraph{The split of the packed copies.}
 When decode reads the packed copies (\secref{sec:eng-decode-kernels}), the original copies of
-the layer matrices are needed only while the model is loaded, and the plan moves them to DDR5.
-HBM then has to hold the packed copies, the classifier, the KV state of all layers and the
-working memory.  If this fits, nothing that decode reads lies in DDR5.  If it does not, the
+the layer matrices are needed only while the model is loaded.  In a plan over both tiers they
+move to DDR5, together with the input embedding; in a placement in HBM only, both copies stay in
+HBM.  In the plan over both tiers HBM then has to hold the packed copies, the classifier, the KV
+state of all layers and the working memory.  If this fits, decode reads nothing from DDR5 but one
+row of the embedding per token.  If it does not, the
 engine searches for the smallest share \(f\) of the rows of the packed copies that must move to
 DDR5 so that the rest fits in the budget of every rank.
 
-The number of cores that read the DDR5 rows follows the share, so that the two groups of cores
-finish a product together.  The engine uses a straight line for this: \(0.155 + 0.70f\) of the
+When a share lies in DDR5, the number of cores that read its rows follows the share, so that
+the two groups of cores finish a product together.  The engine uses a straight line for this: \(0.155 + 0.70f\) of the
 % src: E:src/model/tp.c@4339eb0 l.2649-2653 (155000 + 0.7 ppm for a socket rank), job -, derived, tree 4339eb0
 team for a rank that spans a socket and \(0.30 + 0.50f\) for a rank that spans one SNC4 domain.
 % src: E:src/model/tp.c@4339eb0 l.2649-2653 (300000 + 0.5 ppm for a domain rank), job -, derived, tree 4339eb0
 The lines were fitted to the fastest core counts found by hand for the 70B model on one socket,
-on one Quadrant and one SNC4 node.  They rest on one model and two nodes, and the second round of
-measurements varies the core count again (\secref{sec:method-questions}).
+on one Quadrant and one SNC4 node.  They rest on one model and two nodes.  The settings round of \secref{sec:method-protocol} changes
+the number of cores of a rank, not these lines.
 % recheck: C12
 
 \paragraph{The 70B model.}
@@ -102,22 +108,29 @@ The sizes decide which case applies.  The packed copies of the 70B model with Q8
 71.7\,GiB.  On two sockets each rank holds half of them, which fits in its 56\,GiB together with
 % src: derived, 68,451,041,280 layer weights x 1.125 B = 71.72 GiB (public model dimensions; 1 B value and 4 B scale per 32 weights); 56 GiB from E:src/model/loader.c@4339eb0 l.42-60, job -, derived, tree -
 % recheck: C11
-the classifier and the KV state: the share \(f\) is zero and decode reads HBM only.  The same
+the classifier and the KV state at the context lengths measured: the share \(f\) is zero and
+decode reads its weights from HBM only.  The same
 % recheck: C13
-holds for the eight ranks of two SNC4 sockets.  On one socket the copies exceed the budget, and
-about a quarter of their rows must move to DDR5 at a context of 8192 positions.
+holds for the eight ranks of two SNC4 sockets.  This placement is still a plan over both tiers,
+because the original copies lie in DDR5; the engine has no HBM-only run of this model.  On one
+socket the packed copies exceed the budget, and a little more than a quarter of their rows must
+move to DDR5 for a prompt of 8192 tokens.
 % src: derived, (71.7 + 1.1 classifier + 2.5 KV state at 8192 positions in BF16 - 56) / 71.7 = 0.27, working memory neglected; the exact share is in the plan of each run, job -, derived, tree -
-\phtodo[DATA]{replace ``about a quarter'' with the share that the plan of the 70B one-socket
-runs reports}
+\phtodo[DATA]{replace ``a little more than a quarter'' with the share that the plan of the 70B
+one-socket runs reports}
 The FP32 checkpoint of the 70B model fits in neither HBM configuration and runs in DDR5 on two
-sockets; the 1B and 8B models fit in HBM in every configuration
-(\tabref{tab:model-capacity}).
+sockets; the 1B and 8B models fit in HBM in every configuration.  The sizes here are those of
+the engine's checkpoint, which stores an FP32 scale for every 32 weights and is therefore slightly
+% src: K:tools/repack_q8.py@22d3aef l.3-6 (groups of 32, FP32 scale), job -, derived, tree -
+larger than the file of \tabref{tab:model-capacity}.
 
 \paragraph{KV state under the whole-layer strategy.}
 The earlier campaign of \chapref{chap:hybrid-placement} used whole layers and the default KV state
 in three parts (\secref{sec:eng-decode-kernels}), sized for the whole context.  Its weights filled
 most of HBM, so the planner admitted the KV state of the first layers only.
-For the 70B Q8\_0 model on two sockets with all 80 weight layers in HBM, the planner admitted
+For the 70B model on two sockets, in that campaign's 8-bit checkpoint with one scale for 64
+% src: E:docs/results/hybrid-memory.md@5ddb243 l.191 (weights arena of 36.9 GB per socket, 1.0625 B per weight), job 5962577, derived, tree 9496baf
+weights and with all 80 weight layers in HBM, the planner admitted
 % src: E:docs/results/hybrid-memory.md@5ddb243 section 4.2, job 5962577, derived, tree 9496baf
 56, 37 and 28 of the 80 KV layers to HBM in the campaign's cells d65536, d98304 and
 % src: E:docs/results/hybrid-memory.md@5ddb243 sections 4.2-4.3, job 5962577, derived, tree 9496baf

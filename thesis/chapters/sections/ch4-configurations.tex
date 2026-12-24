@@ -13,15 +13,15 @@
 The same engine runs in every configuration of the node, and the configurations differ in one
 point: who decides which memory a core reads.  In Cache mode the hardware decides.  In Flat mode
 the engine decides, with one rank per socket under Quadrant clustering and one rank per memory
-domain under SNC4.  \figref{fig:engine-memory-configurations} shows the six cases that the
-measurements use.
+domain under SNC4.  \figref{fig:engine-memory-configurations} shows six of the cases that the
+measurements use; Cache mode on two sockets adds a second rank to panel~(a).
 
 % F4.10
 % src (figure): see the header of figures/engine/memory-configurations.tex (ranks from E:src/model/tp.c@4339eb0 l.328-372; 32 KiB and 512 KiB derived for the 8B model from E:docs/research/snc4-design.md@4339eb0 section 4.4; capacities from Chapter 3).
 \begin{figure}[p]
   \centering
   \input{figures/engine/memory-configurations}
-  \caption{The six memory configurations of \enginename{} differ in which cores form a rank, which
+  \caption{Six memory configurations of \enginename{} differ in which cores form a rank, which
     memory the rank is bound to and what crosses a border.  One socket is drawn with its four
     tiles as in \figref{fig:quadrant-vs-snc4}; a second socket repeats the layout.  The Flat-mode
     panels show a placement in HBM; a placement in DDR5 binds the DDR5 memory of the same rank
@@ -34,7 +34,7 @@ measurements use.
 \paragraph{Cache mode: the baseline configuration.}
 In Cache mode the system shows one memory node per socket with the capacity of the DDR5 alone,
 and HBM is a cache in front of it that the hardware manages (\secref{sec:cache-mode}).  Every
-program gets HBM speed for the lines that the hardware currently keeps there, without any
+program reads from HBM the lines that the hardware currently keeps there, without any
 change: this is what Cache mode offers, and it is why it is the baseline of this thesis.  A
 software effort for Flat mode is justified only where it does better than the configuration that
 needs no effort.
@@ -43,14 +43,14 @@ needs no effort.
 no HBM node, refuses a request for one, forms one rank per socket and binds and verifies its
 regions on the socket's only memory node.  Everything in
 \secref{sec:eng-execution} to \secref{sec:eng-prefill} applies unchanged.  What the engine cannot
-do in Cache mode is everything in \secref{sec:eng-placement-planner}.  \tabref{tab:cache-flat-control}
+do in Cache mode is place data in HBM or divide it between the tiers.  \tabref{tab:cache-flat-control}
 lists the differences.  The cache is direct-mapped, so which line it keeps is decided by
 % recheck: C16
 addresses and by the order of use, not by the role of the data; when the model and the KV state
 together approach the size of HBM, lines displace each other (\secref{sec:measured-cache}).  The
-engine can neither reserve HBM for the KV state nor see what the cache holds, and a miss costs a
-read from DDR5 and a write to HBM in sequence, whereas a plan in Flat mode reads both tiers in
-parallel.
+engine can neither reserve HBM for the KV state nor see what the cache holds.  A miss costs a
+read from DDR5 and in addition a write to HBM, whereas a plan in Flat mode reads each byte from
+one tier only.
 
 % T4.3
 % src (table): T: sec:cache-mode and sec:measured-cache (Chapter 3: direct-mapped cache, one visible node, capacity of the DDR5 only); E:src/system/numa.c@4339eb0 l.696-711, 1491-1528; E:src/model/tp.c@4339eb0 l.2549-2656; K:docs/hardware.md@22d3aef l.36-40, job -, derived, tree 4339eb0
@@ -82,12 +82,12 @@ parallel.
 
     \tabrowsep
     \tabstripeRow
-    Priority of the KV state & None & Set by the plan \\[3pt]
+    Priority of the KV state & Not possible & Set by the plan \\[3pt]
 
     \tabrowsep
     \tabplainRow
     Check of the placement & The DDR5 node only; the content of HBM is not visible
-      & Every page of every region \\[3pt]
+      & Every page of every region; for the KV state, of the written positions \\[3pt]
 
     \tabrowsep
     \tabstripeRow
@@ -118,11 +118,11 @@ DDR5 channels of that tile as one memory node and its HBM of 16\,GiB as another.
 % src: tab:snc4-topology (Chapter 3), job -, derived, tree -
 the domain is faster than a read from another domain of the same socket
 (\tabref{tab:snc4-locality}), and Linux now places and binds memory per domain.  The engine
-follows this structure: a rank is a domain.  One socket gives four ranks of 14 cores (panel~d),
+follows this structure: a rank is a domain.  In the measurements one socket gives four ranks of 14 cores (panel~d),
 % src: tab:snc4-topology (Chapter 3), job -, derived, tree -
 two sockets give eight (panel~e).  Each rank holds a quarter or an eighth of every matrix, and
-with eight ranks exactly one KV head, bound to the memory of its own domain.  No weight and no KV
-byte is read from another domain.  The partial sums cross the domain borders, and with two
+with eight ranks exactly one KV head, bound to the memory of its own domain.  No layer weight and
+no KV byte is read from another domain.  The partial sums cross the domain borders, and with two
 sockets they are added in two levels so that only the two socket sums use the link
 (\secref{sec:eng-tensor-parallel}).  The smaller ranks have a smaller budget, about 14\,GiB of
 % src: derived, 7/8 x 16 GiB (E:src/model/loader.c@4339eb0 l.42-60), job -, derived, tree 4339eb0
@@ -133,7 +133,7 @@ HBM each, but they also hold a smaller part of the model, so the plans of
 % recheck: C14
 The engine can also ignore the domains and form one rank per socket on an SNC4 node (panel~f).
 The regions of such a rank are spread page by page over the four HBM nodes of the socket, in
-4\,KiB pages, which approximates what the hardware does under Quadrant.  A core then finds only
+4\,KiB pages.  A core then finds only
 one page in four in its own domain.  The configuration is not meant for use.  It separates two
 things that change together between the Quadrant node and the SNC4 node: the clustering mode and
 the division into ranks.  On the same SNC4 node, the comparison of panels (e) and (f) shows what
@@ -141,11 +141,10 @@ the domain ranks contribute (\secref{sec:method-questions}).
 
 \paragraph{What changes, and what does not.}
 % recheck: C24
-Between any two configurations only three things change: the number of ranks, the memory node
-each rank is bound to, and the path of the partial sums.  From one socket to two the ranks
-double and the sums cross UPI.  From HBM to DDR5 every rank binds the DDR5 memory of the same
-socket or domain instead, and nothing else moves.  From Quadrant to SNC4 a rank shrinks from a
-socket to a domain.  The kernels, the KV layout, the order of a step and the checks are the same
-in all of them, so a difference between two measured configurations can be traced to one of
-these three things.  The Quadrant and the SNC4 configuration run on two different nodes of the
-cluster, however, and \secref{sec:method-platform} states what that means for the comparison.
+Between two configurations three things change by design: the number of ranks, the memory node
+each rank is bound to, and the path of the partial sums.  Four settings follow from them: the
+page size of the control case, the HBM budget of a rank, the line for the DDR5 cores, and the
+prefill batch of an FP32 checkpoint, which is smaller on several ranks.  The kernels, the KV
+layout, the order of a step and the checks are the same in all configurations.  The Quadrant and
+the SNC4 configuration run on two different nodes of the cluster, however, and
+\secref{sec:method-questions} states what that means for the comparison.

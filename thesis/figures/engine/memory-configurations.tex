@@ -38,7 +38,7 @@
     \foreach \t/\o/\i in {a/90/90, b/90/90, c/-90/-90, d/-90/-90} {
       \draw[req, line width=0.7pt] (ad\t) to[out=\o, in=\i, looseness=1.15] (ah\t);
     }
-    \node[small note] at (0,-2.75) {on a miss: fetch from DDR5,\\keep a copy in HBM};
+    \node[small note] at (0,-2.92) {on a miss: fetch from DDR5,\\keep a copy in HBM};
     \paneltext{(a) Cache mode, one socket}{HBM: a hardware cache for DDR5}
       {\textbf{1 rank, 56 cores.} One memory node per socket. The hardware decides
        what sits in HBM.}
@@ -65,7 +65,7 @@
     \node[ranktag, anchor=north west] at ([shift={(2.2pt,-2.2pt)}]cta.north west) {rank 0};
     \foreach \t in {a,b,c,d} { \draw[pathlocal, shorten >=2pt] (cca) -- (cm\t); }
     \node[coredot] at (cca) {};
-    \othersocket{socket 1: rank 1, same layout}{32\,KiB per reduction}
+    \othersocket{socket 1: rank 1, same layout}{32\,KiB per sum}
     \paneltext{(c) Quadrant, two sockets}{Flat mode; one rank per socket}
       {\textbf{2 ranks of 56 cores.} Each holds half of every matrix in its own HBM node.
        Only partial sums cross UPI.}
@@ -104,7 +104,7 @@
     \draw[xremote] (etc.east) -- (etd.west);
     \draw[xremote] (eta.south) -- (etc.north);
     \draw[xremote] (etb.south) -- (etd.north);
-    \othersocket{socket 1: ranks 4 to 7}{32\,KiB per reduction}
+    \othersocket{socket 1: ranks 4 to 7}{32\,KiB per sum}
     \paneltext{(e) SNC4, two sockets}{Flat mode; one rank per domain}
       {\textbf{8 ranks of 14 cores.} Sums are formed inside each socket first: 32\,KiB
        cross UPI instead of 512\,KiB.}
