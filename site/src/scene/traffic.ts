@@ -4,10 +4,14 @@
  *  - timed reads: one request travels to memory and back in its measured latency,
  *    slowed so that 100 ns last one second.
  */
-import { Color, InstancedMesh, Matrix4, MeshBasicMaterial, SphereGeometry, Vector3 } from "three";
+import {
+  AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, Color, Group, InstancedMesh, Matrix4,
+  Mesh, MeshBasicMaterial, NormalBlending, Points, PointsMaterial, SphereGeometry, TubeGeometry, Vector3,
+} from "three";
 import { COLOURS } from "../palette";
+import { TONES } from "./deck";
 import { TILES } from "./layout";
-import { installRoute, pointOn, reversed, route, sumsRoute, type Device, type Path, type Tier } from "./routes";
+import { MEMORY, installRoute, legsOf, pointOn, reversed, route, sumsRoute, type Device, type Path, type Tier } from "./routes";
 
 export const GBS_PER_DOT = 5;
 export const NS_PER_SECOND = 100;
@@ -19,6 +23,8 @@ export interface Flow {
   from: { socket: number; tile: number }[];
   /** Cores that read, given the device that answers. */
   to: (from: { socket: number; tile: number }) => { socket: number; index: number };
+  /** The engine: these reads fetch the KV cache, not the weights. */
+  kv?: boolean;
   /** Cache mode: every missed line is also installed in HBM. */
   install?: boolean;
 }
@@ -29,17 +35,29 @@ export interface Exchange {
   pair: () => [{ socket: number; index: number }, { socket: number; index: number }];
 }
 
-export interface TimedRead { ns: number; device: Device; core: { socket: number; index: number } }
+export interface TimedRead { name: string; ns: number; device: Device; core: { socket: number; index: number } }
 
-interface Dot { path: Path; distance: number; colour: Color; stale: boolean }
+interface Dot { path: Path; distance: number; colour: Color; stale: boolean;
+  /** Where the data arrive; sums and installs only pass by. */
+  core?: { socket: number; index: number }; tier?: Tier }
+
+/** One read, slowed down and explained on the way. */
+interface Followed { path: Path; tier: Tier; title: string; legs: string[]; distance: number; rest: number }
 
 const MAX_DOTS = 900;
 const SPEED = 2.8;
 const TRAIL = 9;
+/** Spheres behind the head of a request, each smaller than the one before. */
+const TAIL = 5;
+const TAIL_STEP = 0.085;
+const HALOS = MAX_DOTS + 8;
+/** Seconds that a followed read takes, and rests at its core. */
+const FOLLOW_SECONDS = 5;
+const FOLLOW_REST = 1.6;
 const MAX_READS = 5;
 const TONE: Record<Tier, Color> = {
-  hbm: new Color(COLOURS.hbm).lerp(new Color("#ff8a1a"), 0.55),
-  ddr: new Color(COLOURS.ddr).lerp(new Color("#2f86f0"), 0.5),
+  hbm: new Color("#ff8a12"),
+  ddr: new Color("#2c82f5"),
 };
 
 const SUMS = new Color(COLOURS.sums);
@@ -49,8 +67,17 @@ const matrix = new Matrix4();
 const point = new Vector3();
 
 export class Traffic {
-  readonly dots: InstancedMesh;
-  readonly reads: InstancedMesh;
+  readonly group = new Group();
+  onArrive: (core: { socket: number; index: number }, tier: Tier) => void = () => {};
+  /** The followed read: where it is and what happens to it there. */
+  tale: { at: Vector3; title: string; detail: string; tier: Tier } | null = null;
+  private readonly dots: InstancedMesh;
+  private readonly reads: InstancedMesh;
+  private readonly halo: Points<BufferGeometry, PointsMaterial>;
+  private readonly wire = new Mesh(new BufferGeometry(), new MeshBasicMaterial({ transparent: true, opacity: 0.85, toneMapped: false }));
+  private readonly marker = new Mesh(new SphereGeometry(0.15, 20, 14), new MeshBasicMaterial({ toneMapped: false }));
+  private following = false;
+  private followed: Followed | null = null;
   private live: Dot[] = [];
   private flows: Flow[] = [];
   private due: number[] = [];
@@ -61,13 +88,51 @@ export class Traffic {
 
   constructor() {
     const material = new MeshBasicMaterial({ toneMapped: false });
-    this.dots = new InstancedMesh(new SphereGeometry(0.066, 10, 8), material, MAX_DOTS);
+    this.dots = new InstancedMesh(new SphereGeometry(0.066, 10, 8), material, MAX_DOTS * TAIL);
     this.reads = new InstancedMesh(new SphereGeometry(0.15, 16, 12), material.clone(), MAX_READS * TRAIL);
     for (const mesh of [this.dots, this.reads]) {
       mesh.frustumCulled = false;
       mesh.count = 0;
       mesh.setColorAt(0, TONE.hbm);
     }
+    const glow = new BufferGeometry();
+    glow.setAttribute("position", new BufferAttribute(new Float32Array(HALOS * 3), 3));
+    glow.setAttribute("color", new BufferAttribute(new Float32Array(HALOS * 3), 3));
+    this.halo = new Points(glow, new PointsMaterial({
+      size: 0.62, map: softDisc(), vertexColors: true, transparent: true, depthWrite: false, toneMapped: false,
+    }));
+    this.halo.frustumCulled = false;
+    glow.setDrawRange(0, 0);
+    this.group.add(this.dots, this.reads, this.halo, this.wire, this.marker);
+    this.wire.visible = this.marker.visible = false;
+  }
+
+  /** Light adds up in the dark; on a bright page it would vanish, so there the halo is a tint. */
+  set dark(dark: boolean) {
+    this.halo.material.blending = dark ? AdditiveBlending : NormalBlending;
+    this.halo.material.opacity = dark ? 0.6 : 0.34;
+    this.halo.material.needsUpdate = true;
+  }
+
+  /** Pick one read after another and show its whole way. */
+  follow(on: boolean) {
+    this.following = on;
+    this.drop();
+  }
+
+  private drop() {
+    this.followed = this.tale = null;
+    this.wire.visible = this.marker.visible = false;
+  }
+
+  /** How far the timed reads are: nanoseconds since they started. */
+  get elapsed() {
+    return (this.clock % this.round) * NS_PER_SECOND;
+  }
+
+  /** All reads start together; the next round waits for the slowest. */
+  private get round() {
+    return Math.max(0, ...this.timed.map((t) => t.ns)) / NS_PER_SECOND + 0.9;
   }
 
   get active() {
@@ -83,6 +148,7 @@ export class Traffic {
       return { ns: r.ns, out: reversed(back), back, tier: r.device.tier };
     });
     this.clock = 0;
+    this.drop();
   }
 
   /** New streams while the old requests finish at their own pace: the next stretch of the same token. */
@@ -113,8 +179,8 @@ export class Traffic {
         const spread = Math.random() * 2 - 1;
         const core = flow.to(from);
         const path = route({ ...from, tier: flow.tier }, core, spread, Math.random() < 0.5 ? 0 : 1);
-        this.launch(path, TONE[flow.tier]);
-        if (flow.install) this.launch(installRoute(from.socket, from.tile, spread), TONE[flow.tier]);
+        this.launch(path, flow.tier, core, flow.kv);
+        if (flow.install) this.launch(installRoute(from.socket, from.tile, spread), flow.tier);
       }
     });
     if (this.exchange) {
@@ -122,31 +188,78 @@ export class Traffic {
       while (this.dueSums >= 1) {
         this.dueSums -= 1;
         const [from, to] = this.exchange.pair();
-        this.launch(sumsRoute(from, to, Math.random() * 2 - 1), SUMS);
+        this.launch(sumsRoute(from, to, Math.random() * 2 - 1), null);
       }
     }
     for (const dot of this.live) dot.distance += dt * SPEED * (dot.stale ? 3 : 1);
-    this.live = this.live.filter((d) => d.distance < d.path.length);
+    this.live = this.live.filter((d) => {
+      if (d.distance < d.path.length) return true;
+      if (d.core && d.tier) this.onArrive(d.core, d.tier);
+      return false;
+    });
     this.clock += dt;
+    if (this.following) this.tell(dt);
   }
 
-  private launch(path: Path, colour: Color) {
-    if (this.live.length < MAX_DOTS) this.live.push({ path, distance: 0, colour, stale: false });
+  private launch(path: Path, tier: Tier | null, core?: Dot["core"], kv = false) {
+    if (this.live.length >= MAX_DOTS) return;
+    this.live.push({ path, distance: 0, colour: tier ? (kv ? TONES.kv : TONE)[tier] : SUMS, stale: false, core, tier: tier ?? undefined });
+  }
+
+  private tell(dt: number) {
+    if (!this.followed || this.followed.rest > FOLLOW_REST) {
+      if (!this.flows.length) return this.drop();
+      const flow = pick(this.flows);
+      const from = pick(flow.from);
+      const device = { ...from, tier: flow.tier };
+      const core = flow.to(from);
+      const path = route(device, core, Math.random() * 1.2 - 0.6, Math.random() < 0.5 ? 0 : 1);
+      this.followed = { path, tier: flow.tier, ...legsOf(device, core), distance: 0, rest: 0 };
+      if (flow.kv !== undefined) this.followed.title = `${flow.kv ? "KV cache" : "Weights"}, read from ${MEMORY[flow.tier]}`;
+      this.wire.geometry.dispose();
+      this.wire.geometry = new TubeGeometry(new CatmullRomCurve3(path.points, false, "centripetal"), 90, 0.028, 6);
+      for (const mesh of [this.wire, this.marker]) mesh.material.color.copy(TONE[flow.tier]);
+      this.wire.visible = this.marker.visible = true;
+    }
+    const f = this.followed;
+    const before = f.distance;
+    f.distance = Math.min(f.path.length, f.distance + (dt * f.path.length) / FOLLOW_SECONDS);
+    if (f.distance === f.path.length) f.rest += dt;
+    pointOn(f.path, f.distance, this.marker.position);
+    const leg = f.path.corners.findIndex((at, i) => i > 0 && f.distance < at);
+    const detail = leg < 0 ? f.legs[f.legs.length - 1] : f.legs[Math.min(leg - 1, f.legs.length - 2)];
+    if (!this.tale || before === 0 || this.tale.detail !== detail) this.tale = { at: this.marker.position, title: f.title, detail, tier: f.tier };
   }
 
   private draw() {
-    this.live.forEach((dot, i) => {
-      pointOn(dot.path, dot.distance, point);
-      this.dots.setMatrixAt(i, matrix.makeTranslation(point.x, point.y, point.z));
-      this.dots.setColorAt(i, dot.colour);
-    });
-    this.dots.count = this.live.length;
+    const place = this.halo.geometry.getAttribute("position");
+    const tint = this.halo.geometry.getAttribute("color");
+    let halos = 0;
+    const shine = (at: Vector3, colour: Color) => {
+      place.setXYZ(halos, at.x, at.y, at.z);
+      tint.setXYZ(halos++, colour.r, colour.g, colour.b);
+    };
+
+    // While one read is followed, the others step back.
+    const scale = this.followed ? 0.6 : 1;
+    let k = 0;
+    for (const dot of this.live) {
+      for (let tail = 0; tail < TAIL; tail++) {
+        const distance = dot.distance - tail * TAIL_STEP * (dot.stale ? 2 : 1);
+        if (distance < 0) break;
+        pointOn(dot.path, distance, point);
+        const size = scale * (1 - tail / TAIL);
+        this.dots.setMatrixAt(k, matrix.makeScale(size, size, size).setPosition(point));
+        this.dots.setColorAt(k++, dot.colour);
+        if (tail === 0 && !this.followed) shine(point, dot.colour);
+      }
+    }
+    this.dots.count = k;
     this.dots.instanceMatrix.needsUpdate = true;
     this.dots.instanceColor!.needsUpdate = true;
+    if (this.followed) shine(this.marker.position, TONE[this.followed.tier]);
 
-    // All reads start together; the next round waits for the slowest.
-    const slowest = Math.max(0, ...this.timed.map((t) => t.ns)) / NS_PER_SECOND;
-    const now = this.clock % (slowest + 0.9);
+    const now = this.clock % this.round;
     let n = 0;
     for (const read of this.timed) {
       const duration = read.ns / NS_PER_SECOND;
@@ -158,13 +271,29 @@ export class Traffic {
         matrix.makeScale(size, size, size).setPosition(point);
         this.reads.setMatrixAt(n, matrix);
         this.reads.setColorAt(n, TONE[read.tier]);
+        if (k === 0) shine(point, TONE[read.tier]);
         n++;
       }
     }
     this.reads.count = n;
     this.reads.instanceMatrix.needsUpdate = true;
     if (this.reads.instanceColor) this.reads.instanceColor.needsUpdate = true;
+    this.halo.geometry.setDrawRange(0, halos);
+    place.needsUpdate = tint.needsUpdate = true;
   }
+}
+
+function softDisc() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 64;
+  const g = canvas.getContext("2d")!;
+  const fade = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  fade.addColorStop(0, "rgb(255 255 255 / 1)");
+  fade.addColorStop(0.35, "rgb(255 255 255 / 0.45)");
+  fade.addColorStop(1, "rgb(255 255 255 / 0)");
+  g.fillStyle = fade;
+  g.fillRect(0, 0, 64, 64);
+  return new CanvasTexture(canvas);
 }
 
 export const allTiles = (socket: number) =>

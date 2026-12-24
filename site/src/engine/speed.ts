@@ -53,6 +53,8 @@ export interface Stretch {
   from: number; to: number;
   /** Seconds for these layers, and the mean GB/s one rank reads from each memory meanwhile. */
   seconds: number; hbm: number; ddr: number;
+  /** The part of each rate that fetches the KV cache. */
+  kvHbm: number; kvDdr: number;
 }
 export interface Speed {
   tokensPerSecond: number;
@@ -84,6 +86,7 @@ export function speed(s: Run, p: Plan, results: Record<string, Measured> = raw.c
     return {
       from, to, seconds: time * (to - from),
       hbm: (wh + kvHbm) / time / 1e9, ddr: (wd + kv - kvHbm) / time / 1e9,
+      kvHbm: kvHbm / time / 1e9, kvDdr: (kv - kvHbm) / time / 1e9,
     };
   });
   const bound = 1 / stretches.reduce((t, x) => t + x.seconds, 0);
@@ -93,6 +96,9 @@ export function speed(s: Run, p: Plan, results: Record<string, Measured> = raw.c
   const slower = bound / known.tokensPerSecond;
   return {
     tokensPerSecond: known.tokensPerSecond, source: known.src,
-    stretches: stretches.map((x) => ({ ...x, seconds: x.seconds * slower, hbm: x.hbm / slower, ddr: x.ddr / slower })),
+    stretches: stretches.map((x) => ({
+      ...x, seconds: x.seconds * slower,
+      hbm: x.hbm / slower, ddr: x.ddr / slower, kvHbm: x.kvHbm / slower, kvDdr: x.kvDdr / slower,
+    })),
   };
 }

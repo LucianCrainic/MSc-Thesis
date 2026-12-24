@@ -1,8 +1,12 @@
 import { describe as suite, expect, it } from "vitest";
 import raw from "./data/measurements.json";
+import { doing, kindOf, moved, ratesOf } from "./live";
 import { CORES, coreCentre, hbmCentre } from "./scene/layout";
-import { route } from "./scene/routes";
+import { legsOf, pointOn, route, type Device } from "./scene/routes";
+import { Vector3 } from "three";
 import { targetOf } from "./chapters/hardware";
+import { choose, clicked } from "./chapters/processor";
+import type { Hit } from "./scene/socket";
 import { CHAPTERS, CONTEXT_STOPS, CORE_STOPS, DDR_CORE_STOPS, GIB_STOPS, initial, isHardware, type State } from "./state";
 import type { View } from "./view";
 import { describe } from "./views";
@@ -11,7 +15,8 @@ import { describe } from "./views";
 function* states(): Generator<State> {
   const models = { model: ["8b", "70b"], context: [...new Set(Object.values(CONTEXT_STOPS).flat())] };
   const options: { [K in State["chapter"]]: Partial<Record<keyof State, readonly unknown[]>> } = {
-    processor: { open: [0, 40, 70, 100], part: ["all", "cores", "tiles", "hbm", "ddr", "bridges"] },
+    processor: { package: ["closed", "open", "layers"], part: ["all", "cores", "tiles", "hbm", "ddr", "bridges"],
+      zoom: ["all", "one"], piece: [0, 3, 7, 30, 55] },
     node: { place: ["local", "remote", "both", "interleaved"] },
     memory: { mode: ["flat", "cache"], metric: ["bandwidth", "latency"], tier: ["hbm", "ddr"],
       load: ["idle", "loaded"], cores: CORE_STOPS, gib: GIB_STOPS },
@@ -104,6 +109,45 @@ suite("the picture carries the measured rate", () => {
   });
 });
 
+suite("taking the processor apart", () => {
+  const start: State = { ...initial, chapter: "processor" };
+  const click = (s: State, hit: Hit | null): State => ({ ...s, ...clicked(s, hit) });
+  const core: Hit = { part: "cores", socket: 0, tile: 2, index: 33 };
+  const look = (s: State) => describe(s).scene.look(0);
+
+  it("opens by itself when a part is chosen, and lights only that part", () => {
+    expect(look(start).lid).toBe(true);
+    for (const part of ["cores", "tiles", "hbm", "ddr", "bridges"] as const) {
+      const now = look({ ...start, ...choose("part", part) });
+      expect(now.lid).toBe(false);
+      expect(now.lit(part, 0)).toBe(true);
+      expect(now.lit(part === "ddr" ? "hbm" : "ddr", 0)).toBe(false);
+    }
+  });
+
+  it("goes in with each click and out again", () => {
+    const opened = click(start, { part: "lid", socket: 0, tile: 0, index: 0 });
+    expect([opened.part, look(opened).lid]).toEqual(["all", false]);
+    const cores = click(opened, core);
+    expect([cores.part, cores.zoom]).toEqual(["cores", "all"]);
+    const inside = click(cores, core);
+    expect(look(inside).inside).toEqual({ part: "cores", index: 33 });
+    expect(describe(inside).trail!.steps.map((x) => x.label)).toEqual(["Processor", "Cores", "Core 33"]);
+    // From one piece straight to a piece of another kind.
+    expect(look(click(inside, { part: "hbm", socket: 0, tile: 1, index: 1 })).inside).toEqual({ part: "hbm", index: 1 });
+    expect(click(cores, { part: "tiles", socket: 0, tile: 2, index: 2 })).toEqual(cores);
+    const out = click(click(inside, null), null);
+    expect([out.part, out.zoom, look(out).lid]).toEqual(["all", "all", false]);
+    expect(click(out, null)).toEqual(out);
+  });
+
+  it("raises one piece and leaves its neighbours in place", () => {
+    const one = look({ ...start, part: "ddr", zoom: "one", piece: 5 });
+    expect(one.raise("ddr", 5, 0)).toBeGreaterThan(0);
+    expect(one.raise("ddr", 4, 0)).toBe(0);
+  });
+});
+
 suite("the engine part", () => {
   const engine = all.filter(([s]) => !isHardware(s.chapter));
 
@@ -139,6 +183,72 @@ suite("the engine part", () => {
       for (const f of x.flows) for (const from of f.from) for (let i = 0; i < 40; i++) {
         expect(cores(f.to(from).index)).toBe(f.tier);
       }
+    }
+  });
+});
+
+suite("weights and KV cache", () => {
+  const view = (change: Partial<State>) => describe({ ...initial, chapter: "placement", ...change });
+  const holds = (change: Partial<State>) => view(change).scene.look(0).holds!;
+
+  it("are shown in the memory that holds them", () => {
+    expect(holds({ use: "hbm" }).hbm.slice(0, 3)).toEqual(["weights", "kv", "rest"]);
+    expect(holds({ use: "hbm" }).ddr.every((x) => x === null)).toBe(true);
+    expect(holds({ use: "ddr" }).hbm.every((x) => x === null)).toBe(true);
+    // The 70B with a long text: its KV cache has left HBM.
+    const long = holds({ model: "70b", use: "layers", context: 65536 });
+    expect(long.hbm).not.toContain("kv");
+    expect(long.ddr).toContain("kv");
+  });
+
+  it("have their own traffic, in the proportion of the bytes read", () => {
+    const { flows } = view({ use: "hbm", context: 32768 }).scene.pass!.stretches[0];
+    const [weights, kv] = [false, true].map((k) => flows.find((f) => f.kv === k)!.gbs);
+    // 7.4 GiB of weights, 8 GiB of KV cache.
+    expect(kv / weights).toBeCloseTo(8 / 7.4, 1);
+  });
+
+  it("agree between the layers, the labels and the plan", () => {
+    const { scene } = view({ model: "70b", use: "layers" });
+    const inDdr = Array.from({ length: 80 }, (_, i) => scene.deck!.state(i)).filter((x) => x === 1).length;
+    expect(scene.labels.find((l) => l.id === "kv-ddr")!.detail).toBe(`${inDdr} of 80 layers`);
+  });
+});
+
+suite("live information", () => {
+  const none = { hbm: 0, ddr: 0 };
+  const stack = { part: "hbm", socket: 0, tile: 0, index: 0 } as const;
+
+  it("counts at the measured rate", () => {
+    const { scene } = describe({ ...initial, chapter: "clustering" });
+    expect(ratesOf(scene)).toEqual([{ tier: "hbm", gbs: raw.values["quad.hbm.read56"].value }]);
+    expect(moved(553, 1)).toBe("553 GB");
+    expect(moved(553, 4)).toBe("2.21 TB");
+  });
+
+  it("gives each stack its share, and says when a memory rests", () => {
+    const { scene } = describe({ ...initial, chapter: "clustering" });
+    const all = raw.values["quad.hbm.read56"].value;
+    expect(doing(scene, stack, none)).toBe(`Now: about ${Math.round(all / 4)} GB/s, an even share of ${Math.round(all)}`);
+    expect(doing(scene, { ...stack, part: "ddr" }, none)).toBe("Now: not read");
+  });
+
+  it("never states a rate while the engine's speeds are placeholders", () => {
+    for (const [, v] of all) {
+      if (kindOf(v.scene) !== "pass") continue;
+      for (const part of ["hbm", "ddr"] as const) expect(doing(v.scene, { ...stack, part }, none) ?? "").not.toMatch(/GB\/s/);
+    }
+  });
+
+  it("tells one step for every leg of a followed read", () => {
+    for (const tier of ["hbm", "ddr"] as const) for (const socket of [0, 1]) for (const tile of [0, 1, 2, 3]) {
+      const device: Device = { tier, socket, tile };
+      const core = { socket: 0, index: 20 };
+      const path = route(device, core);
+      expect(legsOf(device, core).legs).toHaveLength(path.corners.length);
+      expect(path.corners.every((at, i) => i === 0 || at > path.corners[i - 1])).toBe(true);
+      expect(path.corners.at(-1)).toBeCloseTo(path.length, 9);
+      expect(pointOn(path, path.length, new Vector3()).distanceTo(path.points.at(-1)!)).toBeLessThan(1e-9);
     }
   });
 });

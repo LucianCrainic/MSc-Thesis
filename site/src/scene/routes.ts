@@ -1,21 +1,42 @@
 /** Paths that requests follow through the machine, as polylines. */
 import { Vector3 } from "three";
 import {
-  DIMM, HBM, HBM_TOP, LANE, PACKAGE, TILE, coreCentre, dimmCentre, hbmCentre, sideX, sideZ, socketX,
+  CORES_PER_TILE, DIMM, HBM, HBM_TOP, LANE, PACKAGE, TILE, coreCentre, dimmCentre, hbmCentre, sideX, sideZ, socketX,
   tileCentre,
 } from "./layout";
 
 export type Tier = "hbm" | "ddr";
 export interface Device { tier: Tier; socket: number; tile: number }
 
-export interface Path { points: Vector3[]; at: number[]; length: number }
+export interface Path { points: Vector3[]; at: number[]; length: number;
+  /** Distance at which each corner of the original line is passed. */
+  corners: number[] }
 
-export function polyline(points: Vector3[]): Path {
+const BEND = 0.28;
+const BEND_STEPS = 5;
+
+/** A line through the points, with its corners rounded so that requests do not turn on the spot. */
+export function polyline(corners: Vector3[]): Path {
+  const points = [corners[0]];
+  const passed = [0];
+  corners.slice(1, -1).forEach((corner, i) => {
+    const before = corners[i];
+    const after = corners[i + 2];
+    const from = corner.clone().lerp(before, Math.min(0.5, BEND / (corner.distanceTo(before) || 1)));
+    const to = corner.clone().lerp(after, Math.min(0.5, BEND / (corner.distanceTo(after) || 1)));
+    for (let k = 0; k <= BEND_STEPS; k++) {
+      const t = k / BEND_STEPS;
+      points.push(from.clone().lerp(corner, t).lerp(corner.clone().lerp(to, t), t));
+    }
+    passed.push(points.length - 1 - Math.floor(BEND_STEPS / 2));
+  });
+  points.push(corners[corners.length - 1]);
+  passed.push(points.length - 1);
   const at = [0];
   for (let i = 1; i < points.length; i++) {
     at.push(at[i - 1] + points[i].distanceTo(points[i - 1]));
   }
-  return { points, at, length: at[at.length - 1] };
+  return { points, at, length: at[at.length - 1], corners: passed.map((i) => at[i]) };
 }
 
 export function pointOn(path: Path, distance: number, out: Vector3) {
@@ -63,6 +84,26 @@ export function route(from: Device, core: { socket: number; index: number }, spr
   }
   points.push(end);
   return polyline(points);
+}
+
+export const MEMORY = { hbm: "HBM", ddr: "DDR5" } as const;
+
+/**
+ * What happens on each leg of `route`, for a visitor who follows one read, and last
+ * what happens at its end.
+ */
+export function legsOf(from: Device, core: { socket: number; index: number }) {
+  const tile = Math.floor(core.index / CORES_PER_TILE);
+  const leaves = from.tier === "hbm" ? `Leaves the stack of tile ${from.tile}` : `Leaves a module of tile ${from.tile}`;
+  const arrives = `Reaches a core of tile ${tile}`;
+  const title = `One read from ${MEMORY[from.tier]}`;
+  if (core.socket !== from.socket) {
+    const inside = `Arrives in socket ${core.socket}`;
+    const over = `Crosses the UPI links to socket ${core.socket}`;
+    return { title, legs: [leaves, `Passes tile ${from.tile}`, "Heads for the edge of the package", over, inside, inside, arrives] };
+  }
+  const inside = tile === from.tile ? `Stays on tile ${tile}, the shortest way` : `Crosses the package to tile ${tile}`;
+  return { title, legs: [leaves, inside, inside, arrives] };
 }
 
 /** Partial sums from a core of one rank to a core of another, over the bridges or the UPI links. */

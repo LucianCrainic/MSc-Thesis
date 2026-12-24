@@ -58,7 +58,10 @@ export interface PanelView {
   sources: string[];
 }
 
-export interface View { scene: SceneView; panel: PanelView }
+/** The way back out of a piece, shown on the picture; the last entry is where the visitor is. */
+export interface Trail { steps: { label: string; go: Partial<State> }[]; hint: string }
+
+export interface View { scene: SceneView; panel: PanelView; trail?: Trail }
 
 export const V = (x: number, y: number, z: number) => new Vector3(x, y, z);
 export const S0 = socketX(0);
@@ -71,11 +74,8 @@ export const BOTH_SOCKETS = new Box3(V(-9.5, 0, -3.8), V(9.5, 1.2, 3.8));
 export const THREE_QUARTER = V(-0.42, 0.95, 1);
 export const MAP = V(-0.12, 1.7, 1);
 
-/** Lid off, layers closed: the working position of every chapter but the first. */
-export const WORKING = 0.4;
-
 export const idleLook = (change: Partial<SocketLook> = {}): SocketLook => ({
-  open: WORKING, focus: null, cores: () => null, hbm: () => true, ddr: () => true, cached: false, ...change,
+  lid: false, raise: () => 0, lit: () => true, glass: false, inside: null, cores: () => null, hbm: () => true, ddr: () => true, cached: false, ...change,
 });
 export const base = (): Omit<SceneView, "shot"> => ({
   box: ONE_SOCKET, direction: THREE_QUARTER, sockets: 1, look: () => idleLook(),

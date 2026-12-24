@@ -14,6 +14,12 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/LucianCrainic/TinyLlama.c"><img alt="Engine: TinyLlama.c" src="assets/badges/tinyllama.svg" height="30"></a>
+  <a href="https://github.com/struggling-student/hw-bench"><img alt="Hardware: HW Bench" src="assets/badges/hw-bench.svg" height="30"></a>
+  <a href="https://github.com/struggling-student/benchmark"><img alt="Inference: Benchmark" src="assets/badges/benchmark.svg" height="30"></a>
+</p>
+
+<p align="center">
   <a href="thesis/"><b>Thesis</b></a> ·
   <a href="slides/"><b>Slides</b></a> ·
   <a href="https://luciancrainic.github.io/MSc-Thesis/"><b>Interactive model</b></a> ·
@@ -21,22 +27,6 @@
 </p>
 
 ---
-
-## The two memory systems, in five minutes
-
-Each socket has two memories: a small, fast one inside the package (HBM) and a
-large, slower one on conventional DIMMs (DDR5). A five-minute documentary will
-explain how each of them works.
-
-<!-- VIDEO PLACEHOLDER: when the documentary is ready, replace the <p> block below.
-     Hosted on GitHub: drag the .mp4 into any issue or pull request comment, then paste
-       the https://github.com/user-attachments/assets/... URL here, alone on its own line.
-       A video committed to the repository does not play inline in a README.
-     Hosted elsewhere: wrap the <img> in <a href="VIDEO_URL">...</a>, and replace the
-       "coming soon" image and its alt text with a frame from the video. -->
-<p align="center">
-  <img src="assets/video-placeholder.svg" alt="Placeholder for the five-minute documentary on HBM and DDR5, coming soon" width="640">
-</p>
 
 ## What this thesis argues
 
