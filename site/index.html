@@ -5,7 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Inside the Xeon Max: two memories, and an engine that uses them</title>
     <meta name="description" content="Explore the Intel Xeon CPU Max 9480 in 3D, and see how a language model runs on its two memories. Companion to an MSc thesis." />
-    <meta name="theme-color" content="#eceff1" />
+    <meta name="theme-color" content="#ffffff" />
+    <script>
+      // Before the first paint, so that a dark page never flashes white. The rest is in src/theme.ts.
+      (() => {
+        let choice = null;
+        try { choice = localStorage.getItem("theme"); } catch {}
+        const dark = choice ? choice === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      })();
+    </script>
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   </head>
   <body>
@@ -13,7 +22,10 @@
     <header>
       <h1>Inside the Xeon Max</h1>
       <nav id="parts" aria-label="Parts"></nav>
-      <a href="https://github.com/LucianCrainic/MSc-Thesis">Thesis on GitHub</a>
+      <div id="site-tools">
+        <button id="theme" class="tool" type="button"></button>
+        <a id="github" class="tool" href="https://github.com/LucianCrainic/MSc-Thesis" aria-label="Thesis on GitHub" title="Thesis on GitHub"></a>
+      </div>
     </header>
     <nav id="chapters" aria-label="Chapters"></nav>
     <main>
@@ -27,17 +39,17 @@
           <span class="pass"><i class="key tone-hbm"></i>HBM <i class="key tone-ddr"></i>DDR5 <em id="pace"></em></span>
         </div>
         <div id="stage-tools">
-          <button id="play" type="button" data-on="true">Pause motion</button>
-          <button id="reset" type="button">Reset view</button>
+          <button id="play" class="tool" type="button" data-on="true"></button>
+          <button id="reset" class="tool" type="button" aria-label="Reset view" title="Reset view"></button>
         </div>
       </section>
       <section id="panel" aria-label="Explanation">
         <div id="panel-content"></div>
         <nav class="pager" aria-label="Previous and next chapter">
-          <a id="previous" href="#"><small>Back</small><b></b></a>
-          <a id="next" href="#"><small>Next</small><b></b></a>
+          <a id="previous" href="#"><span><small>Back</small><b></b></span></a>
+          <a id="next" href="#"><span><small>Next</small><b></b></span></a>
         </nav>
-        <footer>Companion to the MSc thesis of Lucian Dorin Crainic. Hardware measured on the Xeon Max nodes of CRESCO8 (ENEA). Not affiliated with Intel.</footer>
+        <footer>MSc thesis of Lucian Dorin Crainic. Hardware measured on CRESCO8 (ENEA). Not affiliated with Intel.</footer>
       </section>
     </main>
     <noscript>This page needs JavaScript to draw the 3D model.</noscript>

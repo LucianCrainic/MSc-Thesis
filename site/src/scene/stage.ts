@@ -7,7 +7,8 @@ import {
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { CSS2DObject, CSS2DRenderer } from "three/examples/jsm/renderers/CSS2DRenderer.js";
-import { COLOURS } from "../palette";
+import { COLOURS, ROOM } from "../palette";
+import type { Theme } from "../theme";
 import { Decks, type DeckView } from "./deck";
 import { Columns, Domains, type Clustering } from "./domains";
 import { PACKAGE, SOCKET_HALF } from "./layout";
@@ -46,8 +47,8 @@ export interface SceneView {
   exchange?: Exchange;
 }
 
-const DAY = new Color(COLOURS.stage);
-const DUSK = new Color(COLOURS.dusk);
+/** How far the lights go down: a dark page needs a dimmer model, the engine part more so. */
+const DIMMED = { light: { day: 0, dusk: 1 }, dark: { day: 0.62, dusk: 1.12 } } as const;
 const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
 export class Stage {
@@ -68,7 +69,8 @@ export class Stage {
   private readonly columns = new Columns();
   private readonly decks = new Decks();
   private readonly sun = new DirectionalLight("#fffaf2", 2.3);
-  private readonly sky = DAY.clone();
+  private readonly sky = new Color();
+  private readonly skyGoal = new Color();
   private dusk = 0;
   /** Seconds into the current token, and the stretch it is in. */
   private clock = 0;
@@ -86,7 +88,7 @@ export class Stage {
   /** The first view appears finished; only later changes animate. */
   private snap = true;
 
-  constructor(private readonly host: HTMLElement, private readonly calm: boolean) {
+  constructor(private readonly host: HTMLElement, private readonly calm: boolean, private theme: Theme) {
     this.renderer = new WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.toneMapping = NeutralToneMapping;
@@ -118,7 +120,7 @@ export class Stage {
   private buildScene() {
     const { scene } = this;
     scene.background = this.sky;
-    scene.fog = new Fog(COLOURS.stage, 45, 95);
+    scene.fog = new Fog(this.sky, 45, 95);
     const pmrem = new PMREMGenerator(this.renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environmentIntensity = 0.55;
@@ -171,6 +173,11 @@ export class Stage {
     this.dirty = true;
   }
 
+  setTheme(theme: Theme) {
+    this.theme = theme;
+    this.dirty = true;
+  }
+
   play(on: boolean) {
     this.playing = on;
     if (!on) this.traffic.settle();
@@ -200,12 +207,13 @@ export class Stage {
   private fit(view: SceneView) {
     const box = view.box.clone();
     // On a phone the text being written and the buttons share the top of the picture.
-    if (view.dusk && this.host.clientWidth < 600) box.max.y += 2.2;
+    const phone = this.host.clientWidth < 600;
+    if (view.dusk && phone) box.max.y += 2.2;
     const target = box.getCenter(new Vector3());
     const back = view.direction.clone().normalize();
     const right = new Vector3(0, 1, 0).cross(back).normalize();
     const up = back.clone().cross(right);
-    const tanV = Math.tan((this.camera.fov * Math.PI) / 360) * 0.93;
+    const tanV = Math.tan((this.camera.fov * Math.PI) / 360) * (phone ? 0.84 : 0.93);
     const tanH = tanV * this.camera.aspect;
     const { min, max } = box;
     const corners = [min.x, max.x].flatMap((x) => [min.y, max.y].flatMap((y) =>
@@ -296,10 +304,13 @@ export class Stage {
   }
 
   private dim(dt: number) {
-    const wanted = this.view!.dusk ? 1 : 0;
-    if (this.dusk === wanted) return false;
+    const hour = this.view!.dusk ? "dusk" : "day";
+    const wanted = DIMMED[this.theme][hour];
+    this.skyGoal.set(ROOM[this.theme][hour]);
+    if (this.dusk === wanted && this.sky.equals(this.skyGoal)) return false;
     this.dusk = approach(this.dusk, wanted, dt, 3.5);
-    this.sky.lerpColors(DAY, DUSK, this.dusk);
+    for (const c of ["r", "g", "b"] as const) this.sky[c] = approach(this.sky[c], this.skyGoal[c], dt, 3.5);
+    this.columns.ink(this.theme === "dark" ? "#dbe3e9" : COLOURS.ink);
     this.scene.fog!.color.copy(this.sky);
     this.scene.environmentIntensity = 0.55 - 0.27 * this.dusk;
     this.sun.intensity = 2.3 - 1.1 * this.dusk;

@@ -29,7 +29,8 @@ npm run build    # static site in dist/
 | `src/data/engine-results.json` | Measured engine speeds, by hand or by script. Empty for now |
 | `src/state.ts` | Parts, chapters and the choices a visitor can make |
 | `src/scene/` | The model: layout, sockets, NUMA domains, request paths, traffic, camera |
-| `src/ui/` | Panel, controls and charts |
+| `src/ui/` | Panel, controls, charts and icons |
+| `src/theme.ts` | Light or dark: the reader’s choice, else the system’s |
 
 ## Data
 
@@ -54,7 +55,14 @@ A placeholder is the bytes read per token over the read rates of part 1.
 ## Rules the site follows
 
 - A number that is not measured is marked as a placeholder wherever it appears.
-
+- The text stays short, and a test counts the words. Conditions of a number are chips (`facts`); the
+  full wording (`note`) is folded under “Method and sources”. A condition that changes how numbers
+  compare is a warning chip, always in sight.
+- Colours exist twice, light and dark: in `src/styles.css`, and for the room around the model in
+  `ROOM` in `src/palette.ts`.
+- Icons come from [Lucide](https://lucide.dev) (ISC); those of the machine are drawn in
+  `src/ui/icons.ts`. The GitHub mark is from [Octicons](https://github.com/primer/octicons) (MIT).
+  Their notices ship with the site in `public/icon-licences.txt`.
 - Orange is HBM and blue is DDR5, as in the thesis figures.
 - One dot per second is 5 GB/s. Timed reads run at 100 ns per second.
 - Quadrant and SNC4 were measured on different nodes; every comparison says so.

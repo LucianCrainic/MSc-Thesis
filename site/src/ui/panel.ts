@@ -1,8 +1,9 @@
 /** The text side.  Controls keep their DOM nodes while their options stay the same, so focus survives. */
 import type { State } from "../state";
-import type { Control, PanelView } from "../view";
+import type { Control, PanelView, Stat } from "../view";
 import { capacityBars, chartTable, dataTable, lineChart } from "./chart";
 import { h } from "./dom";
+import { icon } from "./icons";
 
 type Change = (key: keyof State, value: string | number) => void;
 interface Mounted { shape: string; node: HTMLElement; sync: (control: Control, state: State) => void }
@@ -13,15 +14,14 @@ export class Panel {
   private readonly controls = h("div", { class: "controls" });
   private readonly result = h("div", { class: "result", "aria-live": "polite" });
   private readonly evidence = h("div", { class: "evidence" });
-  private readonly placeholder = h("p", { class: "placeholder-note" });
-  private readonly note = h("p", { class: "note" });
-  private readonly details = h("details", {}, h("summary", {}, "Sources and data"));
+  private readonly facts = h("ul", { class: "facts", "aria-label": "Conditions" });
+  private readonly details = h("details", {}, h("summary", {}, icon("info"), "Method and sources"));
   private readonly sources = h("div");
   private mounted: Mounted[] = [];
 
   constructor(host: HTMLElement, private readonly change: Change) {
     this.details.append(this.sources);
-    host.append(this.title, this.body, this.controls, this.result, this.placeholder, this.evidence, this.note, this.details);
+    host.append(this.title, this.body, this.controls, this.result, this.facts, this.evidence, this.details);
   }
 
   focus() {
@@ -45,18 +45,22 @@ export class Panel {
 
     this.result.replaceChildren(
       ...(view.stats.length ? [h("dl", { class: "stats" }, ...view.stats.map((s) => h("div", {},
-        h("dt", {}, s.tone ? h("i", { class: `key tone-${s.tone}` }) : null, s.label, s.placeholder ? h("em", {}, "placeholder") : null),
+        h("dt", { class: s.tone ? `tone-${s.tone}` : undefined }, statIcon(s), s.label, s.placeholder ? h("em", {}, "placeholder") : null),
         h("dd", { class: s.placeholder ? "placeholder" : undefined }, s.value, s.unit ? h("small", {}, s.unit) : null))))] : []),
       ...(view.capacity ? [capacityBars(view.capacity)] : []),
-      h("p", { class: "finding" }, view.finding),
+      h("p", { class: "finding" }, icon("finding"), h("span", {}, view.finding)),
     );
     this.evidence.replaceChildren(
       ...(view.chart ? [lineChart(view.chart)] : []),
       ...(view.table ? [dataTable(view.table.head, view.table.rows)] : []),
     );
-    this.placeholder.textContent = view.placeholder ?? "";
-    this.note.textContent = view.note ?? "";
+    this.facts.replaceChildren(
+      ...(view.placeholder ? [h("li", { class: "placeholder" }, icon("placeholder"), "Speeds are placeholders")] : []),
+      ...view.facts.map((f) => h("li", { class: f.warn ? "warn" : undefined }, icon(f.icon), f.text)),
+    );
     this.sources.replaceChildren(
+      ...[view.placeholder, view.note].filter(Boolean).map((text) => h("p", {}, text)),
+      ...(view.reference ? [dataTable(view.reference.head, view.reference.rows)] : []),
       ...(view.chart ? [chartTable(view.chart)] : []),
       h("ul", {}, ...view.sources.map((s) => h("li", {}, s))),
     );
@@ -99,7 +103,7 @@ export class Panel {
       });
       const bar = h("i", { class: "bar" });
       const value = h("b");
-      const label = h("label", {}, input, h("span", {}, option.label),
+      const label = h("label", {}, input, "icon" in option && option.icon ? icon(option.icon) : null, h("span", {}, option.label),
         ...(first.kind === "bars" ? [h("span", { class: "track" }, bar), value] : []));
       return { input, bar, value, label };
     });
@@ -125,6 +129,11 @@ export class Panel {
     };
   }
 }
+
+const statIcon = (s: Stat) => {
+  const name = s.icon ?? s.tone;
+  return name ? icon(name) : null;
+};
 
 const shapeOf = (c: Control) =>
   `${c.kind}:${c.key}:${c.kind === "slider" ? c.stops.length : c.options.map((o) => o.value).join()}`;
