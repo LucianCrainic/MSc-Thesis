@@ -26,7 +26,7 @@ Generated with `python3 scripts/todo_register.py`; verified with `python3 script
 
 | id | file:line | tag | what is missing | plan block | blocker | data source |
 | --- | --- | --- | --- | --- | --- | --- |
-| TODO-4-1 | thesis/chapters/03-engine-design.tex:21 | RUN | the design-step effects (fig:decode-ladder, fig:prefill-ladder, tab:design-steps) wait for an ablation on one source tree | — | — | — |
+| TODO-4-1 | thesis/chapters/03-engine-design.tex:29 | RUN | the design-step effects (fig:decode-ladder, fig:prefill-ladder, tab:design-steps) wait for an ablation on one source tree | — | — | — |
 | F4.1 | thesis/chapters/sections/ch4-decode-kernels.tex:90 | FIG | Missing: an ablation on one source tree. The existing numbers come from several trees and nodes and are not shown. | K | one-tree ablation not run (the steps were measured on different trees) | E:docs/results/simd-kernels.md, numa-placement.md, tensor-parallel.md, gemv-stagger.md, decode-bf16-packed.md (earlier measurements, not comparable) |
 | tab:design-steps:K | thesis/chapters/sections/ch4-decode-kernels.tex:108 | DATA | 13 cells marked TBD in table tab:design-steps (lines 108-156) | K | — | — |
 | TODO-4-1 | thesis/chapters/sections/ch4-placement-planner.tex:119 | DATA | replace ``a little more than a quarter'' with the share that the plan of the 70B one-socket runs reports | — | — | — |
