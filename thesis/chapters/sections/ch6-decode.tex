@@ -9,20 +9,30 @@
 %   written on them (DECISIONS.md D20).
 
 \phtodo[DATA]{%
-  Prose on the decode of 8B W8A8 by tier, engine and socket count. Q8 is answered: the Quadrant
-  rows are the cross-engine tables, kept as interim values (dagger); the SNC4 rows come from the
-  committed baseline campaign of the benchmark repository (block S1) and go to
-  \secref{sec:tiers-snc4}.
-  The interim values are replaced only by a rerun of these cells on the current engine tree with
-  a current stock vLLM (V1), which needs a Flat node in Quadrant (Q3 unknown); without it they
-  stay interim.}
+  Prose on the decode of the 8B model by tier, engine and socket count.  Filled by the main
+  campaign: 128 prompt tokens and 128 output tokens, HBM and DDR5, one and two sockets, FP32 and
+  Q8\_0.  Not covered: vLLM and \lcpp{} in DDR5 for the 8B model (their DDR5 values exist only
+  in the interim rows).  The Cache columns keep the interim values until the Cache block has
+  run.}
 
-% ph: id=F6.1; block=Q8,V1; blocker=data set choice (Q8), pre-stagger tree, latest stock vLLM rerun; source=E:docs/results/xengine-8b.md:131-138,184 (jobs 5892201, 5892202, 5892196), K:explore-q8 (uncommitted)
+% ph: id=F6.1; block=MAIN,CACHE; blocker=main campaign running, Cache block not run; source=main campaign: 8B, decode of 128 tokens after 128, hbm and ddr placements, 1S and 2S (TinyLlama.c all, vLLM and llama.cpp HBM only); Cache: E:docs/results/xengine-8b.md:131-138 (jobs 5892196, interim) until the Cache block
 \phfigure{fig:decode-by-tier}{5.4cm}%
-  {Decode throughput of 8B W8A8 by memory tier, engine and socket count. Tiers are Flat HBM,
-   Flat DDR and Cache; engines are \enginename{}, llama.cpp and vLLM.}%
-  {Missing: final data set (Q8) and latest stock vLLM (V1). Rows of the cross-engine campaign
-   predate the stagger default.}
+  {Decode rate of the 8B model with Q8\_0 weights by placement, engine and socket count, on the
+   Quadrant node.  Placements are HBM and DDR5 in Flat mode and, on other nodes, Cache mode;
+   engines are \enginename{}, \lcpp{} and vLLM.  The baseline engines have no DDR5 cells.}%
+  {Missing: the cells of the main campaign (running) and of the Cache block (not run).}
+
+% ph: id=F6.6; block=CACHE,MAIN; blocker=Cache block not run, nodes not chosen; source=Cache block (58 cells, three passes) and its Flat counterparts in the main campaign; prepared: figures/tiers/cache-against-flat.tex, data/thesis/ch6/cache-against-flat.csv (x values derived, y empty)
+\phfigure{fig:cache-against-flat}{5.6cm}%
+  {Decode rate in Cache mode and with the best placement in Flat mode, each relative to Flat mode
+   with everything in DDR5, against the weight memory that one decode step of \enginename{}
+   reads per socket.  The vertical line marks the HBM of one socket.  One point per case, from
+   the 8B model in Q8\_0 on two sockets to the 70B model in FP32; Cache mode runs on other
+   nodes than Flat mode, and no case ties the nodes together.}%
+  {Missing: the Cache block (not run).  Axes, cases and data file are prepared; the figure holds
+   for any outcome.}
+\phtodo[DECIDE]{author: place of \figref{fig:cache-against-flat}: here, or at the end of
+  \chapref{chap:hybrid-placement} beside the 70B cases}
 
 % T6.1: interim values of the cross-engine campaign, E:docs/results/xengine-8b.md@6be6533,
 % Headline table (lines 131-138) and section 1 decode table (line 184: stock + membind control).
@@ -31,7 +41,7 @@
 % the patched row in the DDR and Cache columns (xengine-8b.md:429-430: the patch maps each rank's
 % memory to its socket's HBM node; DDR is unaffected, stock already binds DDR).
 % Markers: a = stock + membind control (xengine-8b.md:184,257); b = untuned layout (note a, line 127).
-% ph: id=T6.1; block=V1; blocker=pre-stagger tree, latest stock vLLM rerun, stock vLLM never ran on HBM with two sockets; source=E:docs/results/xengine-8b.md:131-138,184 (jobs 5892201, 5892202, 5892196)
+% ph: id=T6.1; block=MAIN,CACHE; blocker=interim values of the cross-engine campaign until the main campaign (Flat columns) and the Cache block (Cache columns) deliver the cells; the new cells have no vLLM or llama.cpp DDR5 value for 8B; source=E:docs/results/xengine-8b.md:131-138,184 (jobs 5892201, 5892202, 5892196)
 \begin{table}[htbp]
   \centering
   \small
@@ -88,7 +98,9 @@
     \lcpp{} (build b1b770d90) and vLLM 0.34.0, each in its own INT8 weight and KV format, by % src: E:docs/results/xengine-8b.md@6be6533 (status line and pins; format differences: line 77), jobs 5892201, 5892202, 5892196, derived, tree 4432ede
     memory tier and socket count; medians of 3 repetitions, engines compared within a column, % src: E:docs/results/xengine-8b.md@6be6533 (status line; Headline: engines compared within a column), jobs 5892201, 5892202, 5892196, derived, tree 4432ede
     and TTFT, which each engine defines differently, only within its row.\phtodo[DATA]{T6.1:
-    per-engine weight and KV formats belong in \secref{sec:method-workloads}.}
+    this caption describes the cross-engine campaign; for the new cells the formats are in
+    \secref{sec:method-platform} and one TTFT definition holds for all engines
+    (\secref{sec:method-workloads}).}
     % TTFT definitions: xengine-8b.md@6be6533 line 127, note (b): engine includes tokenisation; vLLM client-side over HTTP
     Every value is interim (\(\dagger\)): the engine's prefill and decode defaults changed after
     this tree, and no cell had a prewarm or a pause scan.\phtodo[CONSISTENCY]{items 11 and 31:

@@ -1,62 +1,59 @@
 \section{Concurrent reads and weight spill under SNC4}
 \label{sec:hybrid-snc4}
 
-% STATE: SKELETON
-% Evidence: none: blocks S3 and S4 are unmeasured.
-% Chapter 3: \secref{sec:measured-placement}.
-% Blockers: S3, S4; Q4; hw-bench fixes.
+% STATE: SKELETON (design known, no result).
+% Evidence: raw part: H:docs/SNC4_FINDINGS.md@60050ce9 (one-domain and whole-socket splits of HBM and DDR5
+%   readers on the SNC4 node) and Chapter 3 (sec:snc4-measurements); engine part: main campaign, 70B Q8_0 on
+%   one socket, both Flat nodes.
+% Blockers: main campaign running; the raw measurements have no Quadrant counterpart of the same protocol.
 
 \phtodo[SNC4]{%
-  Blocks S3 and S4 placed on the placement map: whether per-tile reading changes the tie of
-  \secref{sec:hybrid-bandwidth} or the weight-spill gain. Needs the hw-bench fixes, the SNC4
-  engine branch and Q4.}
+  Whether reading per memory domain changes the tie of \secref{sec:hybrid-bandwidth} or the gain
+  of \secref{sec:hybrid-weight-spill}.  Raw part: the concurrent HBM and DDR5 readers measured on
+  the SNC4 node (\secref{sec:snc4-measurements}).  Engine part: the 70B model on one socket with
+  the split of the packed copies on both Flat nodes (main campaign).}
 
-\phtodo[SNC4]{ref tab:quadrant-snc4-references}
-
-% ph: id=F7.6; block=S3; blocker=no SNC4 data; source=none
+% ph: id=F7.6; block=MAIN; blocker=main campaign running; raw panel: data exist in H, not yet selected; source=raw: H:docs/SNC4_FINDINGS.md@60050ce9 l.159-188; engine: main campaign, 70B Q8_0, hybrid placement, 1S, both Flat nodes
 \phfigure{fig:snc4-concurrent-tiers}{4.8cm}%
-  {Concurrent HBM and DDR reads under SNC4: raw bandwidth per tile and per socket in one panel,
-   engine decode rows for 8B on eight domain ranks in the other.}%
-  {No data: block S3 is not run. Needs the hw-bench fixes and, for the engine panel, the SNC4
-   branch.}
+  {Concurrent reads of HBM and DDR5 on the SNC4 node: raw read bandwidth of one domain and of
+   one socket for several divisions of the cores in one panel, decode of the 70B model on one
+   socket with the split of the packed copies on both Flat nodes in the other.}%
+  {Missing: the engine cells of the main campaign (running); the raw panel needs a selection
+   from the existing measurements.}
 
-% ph: id=T7.2; block=S4; blocker=no SNC4 data; source=Quadrant: E:docs/results/hybrid-memory.md section 5 (jobs 5962578, 5962626). SNC4: none
-% SNC4 cells report each layout, 1S-d4 and 1S-r1; DDR-core counts per rank are fixed after the
-% plan-only check
+% ph: id=T7.2; block=MAIN; blocker=main campaign running; source=main campaign: 70B Q8_0 on one socket: TinyLlama.c hybrid and ddr placements, llama.cpp and vLLM mixed placement; decode of 128 tokens after 128 and after 8192 (llama.cpp: after 128 only)
+% src (table): K:docs/workloads.md@22d3aef l.31-38 (prompt lengths in the header), job -, derived, tree -
 \begin{table}[htbp]
   \centering
   \small
   \tabsetup
-  \begin{tabularx}{\linewidth}{P{4.2cm}YYYY}
+  \begin{tabularx}{\linewidth}{P{4.6cm}YYYY}
     \headrow
-    \headcell{Placement} & \headcell{Quadrant d4096} & \headcell{SNC4 d4096} &
-      \headcell{Quadrant d32768} & \headcell{SNC4 d32768} \\[3pt]
+    \headcell{Placement} & \headcell{Quadrant node, prompt 128} & \headcell{SNC4 node, prompt 128} &
+      \headcell{Quadrant node, prompt 8192} & \headcell{SNC4 node, prompt 8192} \\[3pt]
     \tabheadrule
     \tabstripeRow
-    Serial & \leavevmode\tbd[S4] & \leavevmode\tbd[S4] & \leavevmode\tbd[S4] & \leavevmode\tbd[S4] \\[3pt]
+    \enginename{}, split of the packed copies & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
 
     \tabrowsep
     \tabplainRow
-    Serial-b & \leavevmode\tbd[S4] & \leavevmode\tbd[S4] & \leavevmode\tbd[S4] & \leavevmode\tbd[S4] \\[3pt]
+    \enginename{}, DDR5 & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
 
     \tabrowsep
     \tabstripeRow
-    Rows-kvmatch, c14 & \leavevmode\tbd[S4] & \leavevmode\tbd[S4] & \leavevmode\tbd[S4] & \leavevmode\tbd[S4] \\[3pt]
+    \lcpp{}, page interleave & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
 
     \tabrowsep
     \tabplainRow
-    Rows-kvmatch, c20 & \leavevmode\tbd[S4] & \leavevmode\tbd[S4] & \leavevmode\tbd[S4] & \leavevmode\tbd[S4] \\[3pt]
+    vLLM, page interleave & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
 
     \tabrowsep
     \tabstripeRow
-    DDR & \leavevmode\tbd[S4] & \leavevmode\tbd[S4] & \leavevmode\tbd[S4] & \leavevmode\tbd[S4] \\[3pt]
-
-    \tabrowsep
-    \tabplainRow
-    Gain of best split over serial & \leavevmode\tbd[S4] & \leavevmode\tbd[S4] & \leavevmode\tbd[S4] & \leavevmode\tbd[S4] \\[3pt]
+    Split relative to DDR5 & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
     \tabbottomrule
   \end{tabularx}
-  \caption[Weight spill, Quadrant against SNC4]{70B on one socket with weight spill: Quadrant
-    against SNC4 by placement and context length.}
+  \caption[The 70B model on one socket, Quadrant node against SNC4 node]{The 70B model with 8-bit
+    weights on one socket, where the weights exceed HBM: decode rate by placement on the two
+    Flat nodes, after a short and after a long prompt.}
   \label{tab:snc4-weight-spill}
 \end{table}

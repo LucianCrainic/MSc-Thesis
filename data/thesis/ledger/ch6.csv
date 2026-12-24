@@ -31,8 +31,6 @@ value,unit,file,source,job,kind,tree,note
 2048,prompt tokens of the TTFT rows,thesis/chapters/sections/ch6-decode.tex,experiment design; E:docs/results/xengine-8b.md@6be6533,5892201;5892202;5892196,derived,4432ede,Headline: TTFT in seconds (2048-token prompt); row labels and caption
 86,prompt tokens of decode workload D,thesis/chapters/sections/ch6-decode.tex,experiment design; E:docs/results/xengine-8b.md@6be6533,5892201;5892202;5892196,derived,4432ede,"Headline: workload D, 86-token prompt"
 128,generated tokens of decode workload D,thesis/chapters/sections/ch6-decode.tex,experiment design; E:docs/results/xengine-8b.md@6be6533,5892201;5892202;5892196,derived,4432ede,Headline: 128 generated tokens
-0.34,vLLM version 0.34.0 (major.minor part),thesis/chapters/sections/ch6-decode.tex,E:docs/results/xengine-8b.md@6be6533,5892201;5892202;5892196,derived,4432ede,status line pins: vLLM 0.34.0+cpu
-0,vLLM version 0.34.0 (patch part),thesis/chapters/sections/ch6-decode.tex,E:docs/results/xengine-8b.md@6be6533,5892201;5892202;5892196,derived,4432ede,status line pins: vLLM 0.34.0+cpu
 3,repetitions per cell,thesis/chapters/sections/ch6-decode.tex,experiment design; E:docs/results/xengine-8b.md@6be6533,5892201;5892202;5892196,derived,4432ede,status line: three repeats of every cell
 99.9,% of stock vLLM decode reads served by DDR when asked for HBM (1S),thesis/chapters/sections/ch6-decode.tex,E:docs/results/xengine-8b.md@6be6533,5892201,measured,4432ede,"section 3: stock + membind control, 196.8 GB/s DDR against 0.2 HBM"
 3,repetitions per 8B TTFT cell (cold),thesis/chapters/sections/ch6-prefill.tex,experiment design; E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,"section 1.3 heading: cold process, 3 runs"
@@ -91,3 +89,4 @@ value,unit,file,source,job,kind,tree,note
 62.5,"% of the counted HBM ceiling sustained, c1 d32768",thesis/chapters/sections/ch6-70b.tex,E:docs/results/hybrid-memory.md@5ddb243; T:03b tab:token-bounds,5950121,derived,5bdaa80,7.202 x 96.0 / 2 / 553 = 62.51%; consistency item 1
 86.8,"% of the counted DDR ceiling sustained, c2 d4096",thesis/chapters/sections/ch6-70b.tex,E:docs/results/hybrid-memory.md@5ddb243; T:03b tab:token-bounds,5950121,derived,5bdaa80,5.894 x 76.9 / 2 / 261 = 86.83%
 85.7,"% of the counted DDR ceiling sustained, c2 d32768",thesis/chapters/sections/ch6-70b.tex,E:docs/results/hybrid-memory.md@5ddb243; T:03b tab:token-bounds,5950121,derived,5bdaa80,4.655 x 96.1 / 2 / 261 = 85.70%
+2048,tokens,thesis/chapters/sections/ch6-snc4.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,prompt length of the TTFT cell named in the caption of the table shell

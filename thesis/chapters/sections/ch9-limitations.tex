@@ -9,8 +9,13 @@
 % - SMT is a TODO factor; Cache plus SNC4 is unknown (R15, R16).
 % - FP32 KV only; one model family; Cache node without counters; Flat node count unreconciled
 %   (item 11).
-% - Mixed trees in the ladders (R9); single-stream engine; SNC4 engine branch unmerged (R12).
+% - Mixed trees in the ladders (R9); single-stream engine.
 
-\phtodo[DECIDE]{Limitations list, written after Gate 2 and the outcome of the SNC4 blocks.}
+% - New campaigns: the two Flat nodes are different machines (mode against node); one start per cell in
+%   the main campaign; Cache nodes not tied to the Flat nodes; vLLM with another 8-bit checkpoint and a
+%   free core in its HBM cells; no concurrency, no one-tree ablation of the design steps.
+
+\phtodo[DECIDE]{Limitations list, written after the main campaign, the settings round and the
+  Cache block; the points fixed by the design are in \tabref{tab:threats}.}
 
 \phtodo[SNC4]{ref sec:snc4-measurements}

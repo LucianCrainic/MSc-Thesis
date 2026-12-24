@@ -1,0 +1,87 @@
+% fig:region-lifecycle -- life of one engine region (design diagram, no measured value).
+% Sources: E:src/system/numa.c@4339eb0 l.1160-1172 (anonymous mmap, no MAP_POPULATE, "the pages must not exist before the policy
+% does"), l.1081-1091 (mbind MPOL_BIND), l.1425-1434 (strict mode by default for the planned placements);
+% E:docs/architecture.md@4339eb0 section 5 (first touch by the rank's team, move_pages query, read-only weights).
+\begingroup
+\input{figures/engine/memory-styles}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[memfig]
+  \def\pitch{2.95}  % column pitch
+  \def\cw{0.29}     % page cell width
+  % column header (step number and name) and two-line note
+  \newcommand{\stephead}[2]{%
+    \node[ptitle, anchor=base] at (0,1.45) {#1\hspace{0.45em}#2};}
+  \newcommand{\stepnote}[1]{%
+    \node[note, align=flush center, anchor=north, text width=2.85cm] at (0,-0.65) {#1};}
+  % \pagecells{first}{last}{style}: cells of the address range, numbered 1 to 8
+  \newcommand{\pagecells}[3]{%
+    \foreach \i in {#1,...,#2} {
+      \draw[#3] ({(\i-5)*\cw},-0.22) rectangle ({(\i-4)*\cw},0.22);}}
+  \tikzset{
+    nopage/.style={line width=0.6pt, draw=socketink!45, fill=white,
+                   dash pattern=on 1.6pt off 1.1pt},
+    page/.style={line width=0.6pt, draw=socketaccent, fill=socketaccent!30},
+    pagetag/.style={hbm, font=\scriptsize\sffamily, rounded corners=2pt, inner sep=2.5pt},
+  }
+
+  % ---------------- 1 Reserve ----------------
+  \begin{scope}
+    \stephead{1}{Reserve}
+    \pagecells{1}{8}{nopage}
+    \stepnote{anonymous\\mapping; no\\page exists yet}
+  \end{scope}
+
+  % ---------------- 2 Bind ----------------
+  \begin{scope}[xshift=\pitch cm]
+    \stephead{2}{Bind}
+    \pagecells{1}{8}{nopage}
+    \node[pagetag] (policy) at (0,0.82) {policy: HBM node of this rank};
+    \draw[draw=socketaccent, line width=0.6pt] (policy.south) -- (0,0.22);
+    \stepnote{the policy is set\\before any write}
+  \end{scope}
+
+  % ---------------- 3 First touch ----------------
+  \begin{scope}[xshift=2*\pitch cm]
+    \stephead{3}{First touch}
+    \pagecells{1}{5}{page}
+    \pagecells{6}{8}{nopage}
+    % the writing core sits above cell 5
+    \node[coredot] (core) at ({0.5*\cw},0.82) {};
+    \node[small note, anchor=east] at (core.west) {core};
+    \draw[req, shorten <=1pt] (core) -- ({0.5*\cw},0.23);
+    \node[small note, anchor=west] at (core.east) {write};
+    \stepnote{the rank's own\\threads write\\the data; each\\new page lands\\on the bound node}
+  \end{scope}
+
+  % ---------------- 4 Verify ----------------
+  \begin{scope}[xshift=3*\pitch cm]
+    \stephead{4}{Verify}
+    \pagecells{1}{8}{page}
+    \foreach \i in {1,...,8} {
+      \draw[line width=0.8pt, draw=socketink, line cap=round, line join=round]
+        ({(\i-4.5)*\cw-0.075},0.0) -- ({(\i-4.5)*\cw-0.022},-0.065) -- ({(\i-4.5)*\cw+0.08},0.08);}
+    \stepnote{the system is asked where every page is; a page elsewhere stops the run}
+  \end{scope}
+
+  % ---------------- 5 Use ----------------
+  \begin{scope}[xshift=4*\pitch cm]
+    \stephead{5}{Use}
+    \pagecells{1}{8}{page}
+    \node[plain, font=\scriptsize\sffamily, rounded corners=2pt, inner sep=2.5pt] (ro) at (0,0.82)
+      {weights: read-only};
+    \draw[draw=socketink!55, line width=0.6pt] (ro.south) -- (0,0.22);
+    \stepnote{weights become read-only; the placement cannot drift}
+  \end{scope}
+
+  % arrows between the strips
+  \foreach \k in {0,1,2,3} {
+    \draw[req] ({\k*\pitch+4*\cw+0.08},0) -- ({(\k+1)*\pitch-4*\cw-0.08},0);}
+
+  % ---------------- contrast line ----------------
+  \draw[draw=socketborder, line width=0.65pt] (-1.35,-2.95) -- ({4*\pitch+1.35},-2.95);
+  \node[small note] at (2*\pitch,-3.45)
+    {Without step 2 the first touch decides: a page lands on the memory node of whichever
+     core writes it first,\\and on a Flat node that is always DDR5.};
+\end{tikzpicture}%
+}
+\endgroup

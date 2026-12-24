@@ -3,17 +3,28 @@
 
 This chapter presents \enginename{}, the inference engine built for this thesis and the
 instrument of its measurements; \figref{fig:inference-workflow} shows the workflow it
-implements.  When a placement is set, the engine itself, not a wrapper
-around it, decides which memory tier holds each large allocation, binds the allocation there
-before first use and verifies where its pages landed.  Only then can a throughput figure in
-\chapref{chap:tiers-and-modes} to \chapref{chap:prefill-context-concurrency} be attributed to a
-known placement rather than to wherever the operating system put the pages.%
-\phtodo[RUN]{draft status: sections 4.2--4.6 are placeholders; the design ladder awaits the
-one-tree ablation (block K) and the SNC4 branch is not merged}
+implements.  The engine itself, not a wrapper around it, decides which memory node holds each
+large allocation, binds the allocation there before first use and verifies where its pages
+landed.  Only then can a throughput figure in \chapref{chap:tiers-and-modes} to
+\chapref{chap:prefill-context-concurrency} be attributed to a known placement rather than to
+wherever the operating system put the pages.
 
-% Source keys in the evidence comments: E = TinyLlama.c develop; S = TinyLlama.c branch
-% feat/snc4-domains (unmerged); K = benchmark repository develop; B = llm-backend-analysis;
-% T/T3 = this thesis, develop / Chapter 3 branch. Job numbers are Slurm job ids.
+The chapter follows the memory.  It first shows what one decode step reads
+(\secref{sec:eng-execution}) and how the engine owns its memory (\secref{sec:eng-memory-ownership}).
+It then describes the decode path (\secref{sec:eng-decode-kernels}), the division of a model among
+several groups of cores (\secref{sec:eng-tensor-parallel}) and prefill (\secref{sec:eng-prefill}),
+and how a model larger than HBM is planned (\secref{sec:eng-placement-planner}).  The last section
+puts the parts together for the three ways the node can be configured: Cache mode, Flat mode with
+Quadrant clustering and Flat mode with SNC4 (\secref{sec:eng-configurations}).  The chapter
+describes mechanisms only.  How much each of them is worth is a question for the measurements, and
+the places where a measured effect belongs are marked.%
+\phtodo[RUN]{the design-step effects (\figref{fig:decode-ladder}, \figref{fig:prefill-ladder},
+\tabref{tab:design-steps}) wait for an ablation on one source tree}
+
+% Source keys in the evidence comments: E = TinyLlama.c develop@4339eb0 (the commit of the main
+% campaign); K = benchmark harness develop@22d3aef; K2 = its settings-round worktree@2284e35;
+% H = hw-bench develop@60050ce9; B = llm-backend-analysis; T = this thesis. Job numbers are Slurm
+% job ids and appear in comments only.
 
 \input{chapters/sections/ch4-requirements}
 \FloatBarrier
@@ -28,5 +39,7 @@ one-tree ablation (block K) and the SNC4 branch is not merged}
 \input{chapters/sections/ch4-prefill}
 \FloatBarrier
 \input{chapters/sections/ch4-placement-planner}
+\FloatBarrier
+\input{chapters/sections/ch4-configurations}
 
 \cleardoublepage

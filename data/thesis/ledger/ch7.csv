@@ -188,3 +188,5 @@ value,unit,file,source,job,kind,tree,note
 1.052,"ratio measured / prediction, same cell (T7.1)",thesis/chapters/sections/ch7-policy.tex,E:docs/results/hybrid-memory.md@5ddb243,5962626,derived,c26a7b9,section 5
 3.45,"tok/s calibrated prediction, 70B 1S d32768 serial (T7.1)",thesis/chapters/sections/ch7-policy.tex,E:docs/results/hybrid-memory.md@5ddb243,5962626,modelled,c26a7b9,section 5
 1.004,"ratio measured / prediction, same cell (T7.1)",thesis/chapters/sections/ch7-policy.tex,E:docs/results/hybrid-memory.md@5ddb243,5962626,derived,c26a7b9,section 5
+128,tokens,thesis/chapters/sections/ch7-snc4.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,prompt length of the short decode workload in the header of the table shell
+8192,tokens,thesis/chapters/sections/ch7-snc4.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,prompt length of the longest 70B depth workload in the header of the table shell

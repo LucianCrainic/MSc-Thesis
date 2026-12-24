@@ -1,63 +1,100 @@
-\section{Platform, nodes and software pins}
+\section{Platform, nodes and software}
 \label{sec:method-platform}
 
-% STATE: SKELETON
-% Evidence: E:docs/cluster.md node facts; E:docs/results/xengine-8b.md:13-15 pins.
-% Blockers: pins (Q8); node count (item 11); Q3.
+% STATE: DRAFT. Compiler and kernel versions are open (they are in the build records of the runs).
+% Sources read: K:docs/hardware.md@22d3aef l.19-40, 95-134, 194; K:configs/engines/tinyllama.yaml@22d3aef,
+%   llamacpp.yaml, vllm.yaml, vllm-hbm.yaml; K:docs/setup.md@22d3aef l.255-280; K:tools/repack_q8.py@22d3aef;
+%   K:docs/engines/vllm.md@22d3aef l.231-235; K:src/bench/engines/tinyllama.py@22d3aef l.40-62, 243-250;
+%   K:docs/refactor/DECISIONS.md@22d3aef (ADR-046, ADR-048, ADR-050); E:src/model/tp.c@4339eb0 l.326-372.
 
-\phtodo[DECIDE]{%
-  Models, kernel and THP settings, per-campaign pins. Waits for the pins (Q8), the number of Flat
-  nodes (consistency item 11) and Q3.}
+All measurements run on nodes of the kind that \chapref{chap:experimental-platform} characterises:
+two Xeon CPU Max 9480 processors with HBM and DDR5, with simultaneous multithreading off.  The
+nodes are named by their role.  The \emph{Flat Quadrant node} and the \emph{Flat SNC4 node} carry
+the main campaign and the settings round; each job has its node to itself.  The \emph{Cache
+nodes} are nodes of the same hardware in Cache mode, as the regular Xeon Max nodes of the cluster
+are.
+\phtodo[RUN]{the Cache block has not started. Last plan: two Cache nodes, all 8B runs on one and
+  all 70B runs on the other. Confirm the nodes when it runs}
 
-\subsection{SNC4 rank model}
+\paragraph{Engines.}
+\enginename{} is built from one commit for every cell, with the settings of
+\tabref{tab:feature-status}.  The baseline engines are \lcpp{} at release b12864, built from
+% src: K:configs/engines/llamacpp.yaml@22d3aef l.4-15, job -, derived, tree -
+unchanged source, and vLLM at release 0.34.0 in the project's CPU container image, pinned by its
+% src: K:configs/engines/vllm.yaml@22d3aef l.8-14, job -, derived, tree -
+digest.  \secref{sec:method-baselines} describes how the two are started on Flat nodes and the
+one file of vLLM that is changed there.
+\phtodo[DATA]{compiler and Linux kernel versions of the runs: take them from the build and
+  environment records of the campaign}
+
+\paragraph{Checkpoints.}
+The three models are the public instruction-tuned checkpoints of Llama~3.2 1B and Llama~3.1 8B
+and 70B.  In FP32 every engine loads the same weights in its own file format.  In 8-bit form,
+\lcpp{} loads its Q8\_0 file and \enginename{} a repacked copy of the same file with identical
+INT8 values (\secref{sec:eng-requirements}), so these two compute with the same weights.  vLLM
+cannot read this format and loads a published W8A8 checkpoint of the same model, which was
+quantised by another method.  Its 8-bit rows are therefore a comparison between engines with
+their best available 8-bit weights, not between kernels on equal weights.  The KV state is FP32
+in all FP32 cells; in the 8-bit cells it is BF16 for \enginename{} and vLLM and a 16-bit float
+% src: K:configs/engines/llamacpp.yaml@22d3aef l.19 (KV type f16 for Q8_0 cells); K:configs/engines/vllm.yaml@22d3aef l.21-25, job -, derived, tree -
+format for \lcpp{}.
+
+\subsection{Rank layouts}
 \label{sec:method-snc4-ranks}
 
-% STATE: SKELETON
-% Evidence: S:docs/research/snc4-design.md sections 4 and 5 (unmerged branch feat/snc4-domains).
-% Blockers: Q4; branch unmerged; nothing run on SNC4. Only what the branch implements is
-%   described, marked unmerged.
-% Open: SNC4 defaults differ between design section 5 and its status paragraph (consistency item
-%   30); verify in code.
+\tabref{tab:snc4-rank-layouts} lists the divisions into ranks that the measurements use
+(\figref{fig:engine-memory-configurations}).  \enginename{} runs one thread on every core of a
+rank.  On the SNC4 node the main campaign uses one rank per memory domain; one rank per socket
+on that node appears only in the settings round, as the control of
+\secref{sec:eng-configurations}.
 
-\phtodo[SNC4]{%
-  SNC4 rank model of the engine as implemented on the unmerged branch: domain, rank, 1S and 2S
-  layouts, per-rank budgets, refusals. Chapter 3 gives the node layout in
-  \tabref{tab:flat-numa-nodes}.}
-
-\phtodo[SNC4]{ref fig:quadrant-vs-snc4}
-
-% ph: id=T5.4; block=Q4; blocker=SNC4 engine branch unmerged; source=S:docs/research/snc4-design.md sections 4.3 and 5, deviation 2
+% T5.4
+% src (table): E:src/model/tp.c@4339eb0 l.326-372 (ranks); E:docs/research/snc4-design.md@4339eb0 l.158-169 (8 KV heads in all three models); tab:flat-numa-nodes and tab:snc4-topology (cores and HBM per socket and domain, Chapter 3); K:src/bench/engines/tinyllama.py@22d3aef l.40-62, job -, derived, tree 4339eb0
 \begin{table}[htbp]
   \centering
-  \footnotesize
+  \small
   \tabsetup
-  \begin{tabularx}{\linewidth}{P{2.3cm}YYYYYY}
+  \begin{tabularx}{\linewidth}{P{4.4cm}P{1.0cm}P{1.3cm}YP{1.4cm}}
     \headrow
-    \headcell{Layout} & \headcell{TP unit} & \headcell{Sockets} & \headcell{Domains} &
-      \headcell{Ranks} & \headcell{Cores per rank} & \headcell{HBM per rank} \\[3pt]
+    \headcell{Layout} & \headcell{Ranks} & \headcell{Cores per rank} & \headcell{HBM of a rank} &
+      \headcell{KV heads per rank} \\[3pt]
     \tabheadrule
     \tabstripeRow
-    Quadrant, two sockets (reference) & \leavevmode\tbd[Q4] & \leavevmode\tbd[Q4] & \leavevmode\tbd[Q4] & \leavevmode\tbd[Q4] & \leavevmode\tbd[Q4] &
-      \leavevmode\tbd[Q4] \\[3pt]
+    Cache, one socket & 1 & 56 & Not visible; the rank binds the socket's DDR5 & 8 \\[3pt]
 
     \tabrowsep
     \tabplainRow
-    1S-r1 & \leavevmode\tbd[Q4] & \leavevmode\tbd[Q4] & \leavevmode\tbd[Q4] & \leavevmode\tbd[Q4] & \leavevmode\tbd[Q4] & \leavevmode\tbd[Q4] \\[3pt]
+    Cache, two sockets & 2 & 56 & Not visible & 4 \\[3pt]
 
     \tabrowsep
     \tabstripeRow
-    1S-d4 & \leavevmode\tbd[Q4] & \leavevmode\tbd[Q4] & \leavevmode\tbd[Q4] & \leavevmode\tbd[Q4] & \leavevmode\tbd[Q4] & \leavevmode\tbd[Q4] \\[3pt]
+    Quadrant, one socket & 1 & 56 & One node of 64\,GiB & 8 \\[3pt]
 
     \tabrowsep
     \tabplainRow
-    2S-d8 & \leavevmode\tbd[Q4] & \leavevmode\tbd[Q4] & \leavevmode\tbd[Q4] & \leavevmode\tbd[Q4] & \leavevmode\tbd[Q4] & \leavevmode\tbd[Q4] \\[3pt]
+    Quadrant, two sockets & 2 & 56 & One node of 64\,GiB & 4 \\[3pt]
 
     \tabrowsep
     \tabstripeRow
-    2S-s2 & \leavevmode\tbd[Q4] & \leavevmode\tbd[Q4] & \leavevmode\tbd[Q4] & \leavevmode\tbd[Q4] & \leavevmode\tbd[Q4] & \leavevmode\tbd[Q4] \\[3pt]
+    SNC4, one socket, domain ranks & 4 & 14 & One node of 16\,GiB & 2 \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    SNC4, two sockets, domain ranks & 8 & 14 & One node of 16\,GiB & 1 \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    SNC4, socket ranks (control) & 1 or 2 & 56 & Four nodes of 16\,GiB, page by page & 8 or 4 \\[3pt]
     \tabbottomrule
   \end{tabularx}
-  \caption[SNC4 rank layouts]{SNC4 rank layouts of the engine: tensor-parallel unit, sockets,
-    domains, ranks, cores per rank and HBM per rank.}
+  \caption[Rank layouts of the measurements]{Rank layouts of \enginename{} in the measurements:
+    ranks, cores per rank, the HBM a rank can bind and the KV heads a rank holds.  All three
+    models have eight KV heads.}
   \label{tab:snc4-rank-layouts}
 \end{table}
+
+The baseline engines are divided differently.  \lcpp{} has no tensor parallelism on CPUs: it is
+one process with one thread per core, 56 on one socket and 112 on two, on either node.  vLLM
+% src: K:configs/engines/llamacpp.yaml@22d3aef l.23; K:docs/hardware.md@22d3aef l.129-134, job -, derived, tree -
+runs one worker process per rank, and the benchmark gives it the ranks of \enginename{}: one per
+socket on the Quadrant node, one per domain on the SNC4 node.

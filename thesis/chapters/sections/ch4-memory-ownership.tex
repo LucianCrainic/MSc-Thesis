@@ -1,10 +1,74 @@
 \section{Memory ownership and verification}
 \label{sec:eng-memory-ownership}
 
-% STATE: SKELETON
-% Evidence: E:src/system/numa.c; E:docs/results/numa-placement.md:34 (job 5713411, tree 9753611).
-% Blockers: numa.c rewritten (domains, explicit map per domain); A6 on an older tree; block K.
+% STATE: DRAFT (engine@4339eb0).
+% Sources read: E:src/system/numa.c@4339eb0 l.1081-1103 (bind, interleave), l.1140-1225 (reservation order:
+%   capacity check, mmap, mbind, madvise), l.1186-1199 (page size), l.1265-1272 (read-only), l.1288-1314 (check of
+%   interleaved regions), l.1425-1434 (strict mode), l.1491-1528 (page query); E:src/model/shards.c@4339eb0
+%   l.542-622 and E:src/model/tp.c@4339eb0 l.1777-1808, 1871-1876 (first touch by the rank's team), l.2336-2340
+%   (embedding region); E:docs/architecture.md@4339eb0 section 5; K:configs/engines/tinyllama.yaml@22d3aef l.27
+%   (strict mode in the measurements).
 
-\phtodo[SNC4]{%
-  Bound regions, first touch, page-move verification and strict mode. Waits for the SNC4 rewrite
-  of numa.c (domains, explicit map per domain), an A6 rerun on one tree and block K.}
+Every large allocation of the engine is a \textbf{region}: a range of memory whose node is fixed
+before its first page exists and checked after the last one has been written.
+\figref{fig:region-lifecycle} shows the five steps.
+
+The order matters because of how Linux places memory.  Without a policy a page is placed on the
+node of the core that first writes it (\tabref{tab:placement-policies}).  In Flat mode the HBM
+nodes have no cores (\figref{fig:quadrant-vs-snc4}), so no first write can ever land in HBM: a
+program that does nothing special keeps its whole model in DDR5 and leaves HBM empty.  A wrapper
+such as \texttt{numactl} can bind a whole process to one node or spread it over several, but it
+sets one policy for everything.  It cannot give each rank its own node, it cannot put the weights
+in one tier and the KV state in the other, and it reports nothing when pages end up elsewhere.
+
+% F4.5
+% src (figure): see the header of figures/engine/region-lifecycle.tex (E:src/system/numa.c@4339eb0 l.1081-1091, 1160-1172, 1425-1434; design diagram).
+\begin{figure}[htbp]
+  \centering
+  \input{figures/engine/region-lifecycle}
+  \caption{A region gets its memory node before it gets its pages.  The engine reserves an address
+    range, binds it to one node, lets the rank's own threads write the data, asks the operating system where
+    every page landed and only then uses the region.  The check stops the run in the strict mode
+    that all measurements use.  The KV state is checked at the end of a run, over the positions
+    that were written.}
+  \label{fig:region-lifecycle}
+\end{figure}
+
+\paragraph{Reserve, bind, touch.}
+A region starts as an anonymous mapping without pages.  Before anything is written, the engine
+sets the policy of the range to one memory node, the HBM node or the DDR5 node of the rank that
+will use the region, and it refuses the reservation if the node cannot hold it.  The data is
+then written by the threads that will later read it: each rank's team reads its part of the
+weights from the file, builds its packed copies and clears its KV state.  Each page therefore
+appears on the bound node.  The
+regions have fixed roles: weights, packed copies, input embedding, KV state, activations, exchange
+buffers, logits and the loader's scratch space, which is released after loading.
+
+\paragraph{Verify.}
+After loading, the engine makes the weights and the packed copies read-only and asks the operating
+system for the node of every page of every bound region except the KV state.  The KV state has
+no pages yet where nothing was written; it is checked at the end of the run, over the positions
+that were filled.  The query moves nothing.  In \textbf{strict mode} a single page on another node ends the run with a
+message that names the region and the node; without it the engine only warns.  Strict mode is the default whenever a placement is requested, and every measurement
+of this thesis runs with it.  The new campaigns query every page; the earlier campaign of
+\chapref{chap:hybrid-placement} queried a sample of the pages of each region
+(\secref{sec:method-instrumentation}).  A throughput value in the later chapters therefore
+belongs to a placement that was checked in the same process, not to one that was only requested.
+
+\paragraph{What the check does not cover.}
+Three limits should be stated.  A region that is spread over several nodes, which the engine uses
+only for the control case of \secref{sec:eng-configurations}, is checked for membership: every
+page must lie on one of the allowed nodes, but the engine does not check that the nodes hold
+equal shares.  The input embedding of the 8B and 70B models is one region on the first rank's
+node, and every rank reads one row of it per token; the logits are one shared buffer.  Both are
+small next to the weights, but they are reads that leave the rank.  Finally, in Cache mode there
+is nothing to choose: each socket has one memory node, and the engine can bind to it and verify
+it, but which bytes sit in HBM is decided by the hardware
+(\secref{sec:eng-configurations}).
+
+\paragraph{Page size.}
+% recheck: C26
+The nodes run with transparent huge pages enabled (\secref{sec:cresco8-observed}), so a bound
+region is normally backed by 2\,MiB pages.  For a region that is spread over several nodes the
+engine asks for 4\,KiB pages instead, because the policy alternates the nodes page by page and
+large pages would put long stretches of a matrix on one node.

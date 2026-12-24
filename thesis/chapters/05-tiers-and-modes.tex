@@ -6,17 +6,20 @@ prefill of \enginename{} on the Quadrant configuration, for a model that fits in
 socket (8B) and for one that does not (70B, which fits in the HBM of both sockets only when its
 packed prefill copy stays in DDR, and then only up to d32768; from d65536 part of its KV layers
 % E:docs/results/hybrid-memory.md@5ddb243 (section 2, Reading; Validation record section 1, plan gate job 5962575)
-go to DDR).\phtodo[RUN]{draft status: the cross-engine rows of \tabref{tab:cross-engine-8b} are
-interim and await the baseline campaign; the socket-scaling and efficiency sections
-(\secref{sec:tiers-sockets}, \secref{sec:tiers-efficiency}) follow from the same rows and remain
-placeholders; the SNC4 comparison (\secref{sec:tiers-snc4}) is unmeasured.}
+go to DDR).\phtodo[RUN]{draft status: the text of this chapter reports the earlier campaigns.
+The main campaign (\secref{sec:method-questions}) delivers every cell of this chapter again on
+the current engine, on the Quadrant node and on the SNC4 node; the cross-engine rows of
+\tabref{tab:cross-engine-8b} stay interim until then, and their Cache columns until the Cache
+block has run.}
 \phtodo[DECIDE]{chapter title: \secref{sec:tiers-70b} covers the 70B, which does not fit under
 \texttt{hbm-only}; candidates ``Memory Tiers and Modes'' or ``\ldots{} When the Weights Fit in
 HBM''.}
 
-% Source keys in the evidence comments: E = TinyLlama.c develop; S = TinyLlama.c branch
-% feat/snc4-domains (unmerged); K = benchmark repository develop; B = llm-backend-analysis;
-% T/T3 = this thesis, develop / Chapter 3 branch. Job numbers are Slurm job ids.
+% Source keys in the evidence comments: E = TinyLlama.c develop (new campaigns: 4339eb0);
+% K = benchmark harness develop@22d3aef; K2 = harness, settings-round configuration@2284e35;
+% B = llm-backend-analysis; H = hw-bench@60050ce9; T = this thesis. Job numbers are Slurm job ids.
+% Blocks in the "% ph:" lines: MAIN = main campaign (both Flat nodes); ROUND2 = settings round;
+% CACHE = Cache block (designed, not run); K = one-tree ablation (not planned); NONE = no run planned.
 
 \input{chapters/sections/ch6-decode}
 \FloatBarrier

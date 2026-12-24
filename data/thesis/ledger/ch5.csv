@@ -1,7 +1,4 @@
 value,unit,file,source,job,kind,tree,note
-1.004,ratio of decode tok/s (anchor cell; Flat node A over Flat node B),thesis/chapters/sections/ch5-questions.tex,E:docs/results/xengine-8b.md@6be6533,5892201;5892202,derived,4432ede,section 8 anchor: engine 1S HBM workload D (86-token prompt); 51.87 / 51.66; 3 repeats per node (perf groups MEM / COMPUTE / none)
-4,day of month (SNC4 on the HBM nodes since 4 December 2026; site's report),thesis/chapters/sections/ch5-questions.tex,T3:thesis/chapters/sections/02b-memory-subsystem.tex@68eb6d5,-,derived,-,author's information recorded in Chapter 3 branch; no site source; S:docs/cluster.md@80dd65f: no job has run on an SNC4 node yet
-64,weights per Q8_0 scale group (gs64),thesis/chapters/sections/ch5-questions.tex,E:docs/cluster.md@205524f,5892714,derived,-,checkpoint manifest: 8B and 70B int8-v3 gs64 used by scripts/hybrid-campaign.sbatch
 100,ms perf stat interval (-I 100),thesis/chapters/sections/ch5-instrumentation.tex,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,Validation record section 2 (setting of every hybrid-memory job; first job named)
 100,ms pause-scan sample,thesis/chapters/sections/ch5-instrumentation.tex,E:docs/results/hybrid-memory.md@5ddb243,-,derived,-,section 7 and Validation record section 3 (100 ms samples)
 3,sequential runs per cell over which the cross-engine counter groups are split,thesis/chapters/sections/ch5-instrumentation.tex,E:docs/results/xengine-8b.md@6be6533,5892201;5892202,derived,4432ede,experiment design: Plan section 6 (repeat 1 MEM; repeat 2 COMPUTE; repeat 3 no perf); Validation record Matrix
@@ -35,3 +32,41 @@ value,unit,file,source,job,kind,tree,note
 5,repetitions of the one-socket weight-spill comparison (disjoint ranges; one job),thesis/chapters/sections/ch5-protocol.tex,E:docs/results/hybrid-memory.md@5ddb243,5962626,measured,c26a7b9,section 5 C6b: kvmatch c14 5.483 [5.462-5.487] vs serial 4.969 [4.935-4.975]; one Flat node (LEDGER.md@5ddb243)
 3,repetitions per cell planned for the SNC4 blocks,thesis/chapters/sections/ch5-protocol.tex,DECISIONS.md D19 Q12,-,derived,-,experiment design: Gate 1 Q12
 131072,positions allocated by the longest cell d130816 (the model's limit),thesis/chapters/sections/ch5-questions.tex,E:scripts/hybrid-campaign.sbatch@e6359cb,-,derived,-,experiment design: line 73 (nominal 131072 warms 130816; context = warm + 256 capped at the model limit); hybrid-memory.md@5ddb243 section 2 warm 130816; DECISIONS D34
+99.9,%,thesis/chapters/sections/ch5-baselines.tex,"E:docs/results/xengine-8b.md@6be6533 l.129, 257-258",5892201,measured,4432ede,"earlier measurement that explains the decision to change the vLLM worker: share of decode reads from DDR for unchanged vLLM started with a binding to HBM (8B, one socket, Flat node; DDR 196.8 GB/s, HBM 0.2 GB/s; older one-line change and server mode in that study)"
+55,threads,thesis/chapters/sections/ch5-baselines.tex,K:docs/refactor/DECISIONS.md@22d3aef (ADR-048); K:configs/placements/hbm-1s-r1d.yaml@22d3aef,-,derived,-,vLLM with the changed worker: 56 cores per socket minus the one left free
+13,threads,thesis/chapters/sections/ch5-baselines.tex,"K:docs/refactor/DECISIONS.md@22d3aef (ADR-048, ADR-051)",-,derived,-,vLLM with the changed worker on the SNC4 node: 14 cores per domain minus one
+20,factor,thesis/chapters/sections/ch5-baselines.tex,K:docs/history/investigations/llamacpp-placement-instability.md@22d3aef l.14-17,-,measured,-,"earlier study, Cache mode, Llama 3.2 1B with 16-bit float weights, llama-bench: 11.9 to 244.3 tok/s between launches of one configuration"
+0.70,share,thesis/chapters/sections/ch5-baselines.tex,K:configs/campaigns/full.yaml@22d3aef l.19-21; K:docs/metrics.md@22d3aef l.340-347,-,derived,-,threshold of the benchmark's placement check: share of the engine's bytes on the requested tier
+10,%,thesis/chapters/sections/ch5-baselines.tex,K:src/bench/checks.py@22d3aef l.599-643,-,derived,-,alternating placement over both tiers: each tier must hold at least this share
+0.05,-,thesis/chapters/sections/ch5-instrumentation.tex,K:docs/metrics.md@22d3aef l.309-336,-,derived,-,"coefficient of variation above which a cell is marked (warning, not rejection)"
+1,ranks,thesis/chapters/sections/ch5-platform.tex,E:src/model/tp.c@4339eb0 l.326-372,-,derived,4339eb0,ranks on one socket without domain ranks; KV heads per rank with eight ranks
+2,ranks,thesis/chapters/sections/ch5-platform.tex,E:src/model/tp.c@4339eb0 l.326-372,-,derived,4339eb0,ranks on two sockets without domain ranks; KV heads per rank with four ranks
+4,ranks,thesis/chapters/sections/ch5-platform.tex,E:src/model/tp.c@4339eb0 l.326-372,-,derived,4339eb0,domain ranks of one SNC4 socket; KV heads per rank with two ranks
+8,ranks,thesis/chapters/sections/ch5-platform.tex,E:src/model/tp.c@4339eb0 l.326-372; E:docs/research/snc4-design.md@4339eb0 l.158-169,-,derived,4339eb0,domain ranks of two SNC4 sockets; KV heads of the three models
+14,cores,thesis/chapters/sections/ch5-platform.tex,T:tab:snc4-topology (Chapter 3),-,derived,-,cores of one SNC4 domain
+16,GiB,thesis/chapters/sections/ch5-platform.tex,T:tab:snc4-topology (Chapter 3),-,derived,-,HBM of one SNC4 domain
+56,cores,thesis/chapters/sections/ch5-platform.tex,T:tab:flat-numa-nodes (Chapter 3),-,derived,-,cores of one socket; threads of llama.cpp on one socket
+64,GiB,thesis/chapters/sections/ch5-platform.tex,T:tab:flat-numa-nodes (Chapter 3),-,derived,-,HBM of one socket
+112,threads,thesis/chapters/sections/ch5-platform.tex,K:configs/engines/llamacpp.yaml@22d3aef l.23; K:docs/hardware.md@22d3aef l.129-134,-,derived,-,"llama.cpp on two sockets: one process, one thread per core"
+1024,tokens,thesis/chapters/sections/ch5-protocol.tex,K:drivers/common/bench.c@22d3aef l.1257-1277,-,derived,-,"the warm phase repeats the prefill of the first min(prompt, 1024) tokens"
+6,requests,thesis/chapters/sections/ch5-protocol.tex,K:configs/campaigns/full.yaml@22d3aef l.12-17,-,derived,-,"measured requests per cell, after one discarded request; two per counter form"
+256,tokens,thesis/chapters/sections/ch5-protocol.tex,K2:configs/campaigns/config-study.yaml@2284e35,-,derived,4339eb0,smallest prefill batch of the settings round
+2048,tokens,thesis/chapters/sections/ch5-protocol.tex,K2:configs/campaigns/config-study.yaml@2284e35,-,derived,4339eb0,largest prefill batch of the settings round
+4,GiB,thesis/chapters/sections/ch5-protocol.tex,public model dimensions of Llama 3.1 8B,-,derived,-,"weights read per decode step and socket, 8B Q8_0 on two sockets: 8.44 GB = 7.9 GiB / 2"
+130,GiB,thesis/chapters/sections/ch5-protocol.tex,public model dimensions of Llama 3.1 70B,-,derived,-,"weights read per decode step and socket, 70B FP32 on two sockets: layers and classifier, 69.50e9 x 4 B = 258.9 GiB / 2 = 129.5 GiB"
+64,GiB,thesis/chapters/sections/ch5-protocol.tex,T:tab:flat-numa-nodes (Chapter 3),-,derived,-,"HBM of one socket, the size of the cache in Cache mode"
+2,%,thesis/chapters/sections/ch5-protocol.tex,"campaign plan of 24 December 2026; K2:docs/refactor/DECISIONS.md@2284e35 (ADR-052, proposed)",-,derived,-,smallest difference of medians that counts
+598,cells,thesis/chapters/sections/ch5-questions.tex,"campaign plan of 24 December 2026 (selected from K:configs/campaigns/full.yaml@22d3aef, which lists more)",-,derived,4339eb0,cells of the main campaign on each node
+477,cells,thesis/chapters/sections/ch5-questions.tex,campaign plan of 24 December 2026,-,derived,4339eb0,TinyLlama.c cells per node: 16 groups x 27 workloads + 5 x 9
+99,cells,thesis/chapters/sections/ch5-questions.tex,campaign plan of 24 December 2026,-,derived,-,vLLM cells per node: 90 with the changed worker + 9 unchanged
+22,cells,thesis/chapters/sections/ch5-questions.tex,campaign plan of 24 December 2026,-,derived,-,llama.cpp cells per node: 11 groups x 2 workloads
+27,workloads,thesis/chapters/sections/ch5-questions.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,workloads of the main campaign
+27,workloads,thesis/chapters/sections/ch5-workloads.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,workloads of the main campaign
+128,tokens,thesis/chapters/sections/ch5-workloads.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,shortest prompt of the prefill group; prompt of the decode group; output length of the decode and depth groups
+512,tokens,thesis/chapters/sections/ch5-workloads.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,output length of a decode workload
+2048,tokens,thesis/chapters/sections/ch5-workloads.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,output length of a decode workload; prompt of a depth workload and of the prefill workload that llama.cpp runs
+8192,tokens,thesis/chapters/sections/ch5-workloads.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,prompt of a depth workload; longest prompt of the nine workloads of the 70B model and vLLM
+32768,tokens,thesis/chapters/sections/ch5-workloads.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,longest prompt of the prefill and depth groups
+65536,tokens,thesis/chapters/sections/ch5-workloads.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,longest prompt of the long-prompt workloads
+58,cells,thesis/chapters/sections/ch5-protocol.tex,campaign plan of 24 December 2026 (Cache block),-,derived,-,cells of the Cache block: 24 + 20 + 14
+16384,tokens,thesis/chapters/sections/ch5-workloads.tex,K:configs/workloads/long-prompt.yaml@22d3aef,-,derived,-,shortest prompt of the long-prompt set

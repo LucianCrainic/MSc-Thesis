@@ -1,0 +1,58 @@
+% fig:prefill-decode-memory -- how many tokens one pass over the weights serves in prefill and in decode
+% (design diagram; the two volumes are derived, nothing is measured).
+% Sources: E:src/model/engine.c@4339eb0 l.123-129 (up to 1024 prompt tokens per pass for 8-bit weights and activations on
+% AMX-INT8: "each weight matrix streams from memory once per 1024 rows"); E:src/model/tp.c@4339eb0 l.856-913 (decode: every
+% layer matrix once per token).
+% Volumes, 8B model with 8-bit weights in groups of 32 (1.125 B per weight), derived from the public model dimensions:
+% layer matrices 6,979,321,856 weights = 7.85 GB, classifier 525,336,576 weights = 0.59 GB.
+% Decode: 7.85 + 0.59 = 8.44 GB per token. Prefill: 7.85 GB per pass / 1024 tokens = 7.67 MB per token at full batches.
+\begingroup
+\input{figures/engine/memory-styles}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[memfig,
+  act/.style={draw=socketink, line width=0.7pt, fill=socketink!12},
+  wblock/.style={draw=cWeights, line width=0.9pt, fill=cWeights!22, rounded corners=2pt},
+  op/.style={font=\normalsize\sffamily},
+  wread/.style={-{Stealth[length=5pt,width=4pt]}, line width=1.2pt, draw=cWeights},
+]
+  % \pdpanel{title}{rows of X: y0}{y1}{label of X}{three note lines}
+  % ================= prefill =================
+  \begin{scope}
+    \node[ptitle, anchor=west] at (0,3.6) {Prefill: one pass serves a batch of tokens};
+    \draw[act] (0.3,0.4) rectangle (1.9,2.8);
+    \foreach \y in {0.6,0.8,...,2.7} { \draw[socketink!45, line width=0.3pt] (0.3,\y) -- (1.9,\y); }
+    \node[small note, anchor=north] at (1.1,0.32) {up to 1024\\prompt tokens};
+    \node[op] at (2.3,1.6) {$\times$};
+    \draw[wblock] (2.7,0.4) rectangle (5.1,2.8);
+    \node[note] at (3.9,1.6) {one weight\\matrix};
+    \node[op] at (5.5,1.6) {$=$};
+    \draw[act] (5.9,0.4) rectangle (6.7,2.8);
+    \foreach \y in {0.6,0.8,...,2.7} { \draw[socketink!45, line width=0.3pt] (5.9,\y) -- (6.7,\y); }
+    \node[small note, anchor=north] at (6.3,0.32) {1024\\results};
+    \node[weights, minimum width=2.4cm, minimum height=0.5cm] (mem) at (3.9,-1.1) {memory};
+    \draw[wread] (mem.north) -- (3.9,0.4) node[small note, pos=0.45, anchor=west, text=cWeights, xshift=2pt]
+      {read once};
+    \node[note, anchor=north west, align=left] at (0,-1.6)
+      {Weights read per token: about \textbf{7.7\,MB}.\\Each byte read is used for many tokens:\\much arithmetic per byte.};
+  \end{scope}
+  % ================= decode =================
+  \begin{scope}[xshift=8.0cm]
+    \node[ptitle, anchor=west] at (0,3.6) {Decode: one pass serves one token};
+    \draw[act] (0.3,1.5) rectangle (1.9,1.7);
+    \node[small note, anchor=north] at (1.1,1.42) {one new\\token};
+    \node[op] at (2.3,1.6) {$\times$};
+    \draw[wblock] (2.7,0.4) rectangle (5.1,2.8);
+    \node[note] at (3.9,1.6) {one weight\\matrix};
+    \node[op] at (5.5,1.6) {$=$};
+    \draw[act] (5.9,1.5) rectangle (6.7,1.7);
+    \node[small note, anchor=north] at (6.3,1.42) {one\\result};
+    \node[weights, minimum width=2.4cm, minimum height=0.5cm] (mem) at (3.9,-1.1) {memory};
+    \draw[wread] (mem.north) -- (3.9,0.4) node[small note, pos=0.45, anchor=west, text=cWeights, xshift=2pt]
+      {read once};
+    \node[note, anchor=north west, align=left] at (0,-1.6)
+      {Weights read per token: about \textbf{8.4\,GB}.\\Each byte read is used once:\\little arithmetic per byte.};
+  \end{scope}
+  \draw[socketborder, line width=0.6pt] (7.45,-3.0) -- (7.45,3.8);
+\end{tikzpicture}%
+}
+\endgroup

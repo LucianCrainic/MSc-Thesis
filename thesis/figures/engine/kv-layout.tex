@@ -1,0 +1,81 @@
+% fig:kv-layout -- head-major KV state (design diagram, no measured value).
+% Sources: E:docs/architecture.md@4339eb0 l.149-153, 239-245 (layout [layer][kv_head][position][head_dim]);
+% E:src/kernels/attention.c@4339eb0 l.2080-2123 (store per head); E:docs/configuration.md@4339eb0 l.71-73 (three slices by default
+% for W8A8 with AMX attention, one BF16 slice with LLAMA_KV_DTYPE=bf16); heads per rank: E:src/model/tp.c@4339eb0 (KV heads split
+% over the ranks). Sizes derived for 8 KV heads of dimension 128.
+% Derivation of the two sizes (one position, one layer):
+%   FP32 keys and values: 2 (keys, values) x 8 KV heads x 128 x 4 bytes = 8 KiB
+%   BF16 copy of both:    2 x 8 x 128 x 2 bytes = 4 KiB
+%   engine default for 8-bit weights (all three slices): 8 KiB + 4 KiB = 12 KiB
+%   campaign setting (BF16 only): 4 KiB
+\begingroup
+\input{figures/engine/memory-styles}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[memfig]
+  \def\cw{0.58}   % cell pitch
+  \def\ch{0.36}   % cell height
+  \def\tpos{9}    % position of the new token
+  \def\xo{1.35}   % left edge of the lanes
+
+  \node[ptitle, anchor=west] at (0,1.25) {One layer of the KV state: [keys or values][KV head][position][head dimension]};
+
+  % ---- lanes: head h sits at y = -h*0.45, with a gap between the two ranks ----
+  \foreach \h in {0,...,7} {
+    \pgfmathsetmacro{\y}{-\h*0.44 - (\h>3 ? 0.22 : 0)}
+    \node[font=\footnotesize\sffamily, anchor=east] at (\xo-0.12,\y) {head \h};
+    \foreach \p in {0,...,15} {
+      \pgfmathsetmacro{\xa}{\xo+\p*\cw}
+      \ifnum\p<\tpos
+        \draw[draw=cKV, fill=cKV!30, line width=0.5pt] (\xa,\y-\ch/2) rectangle ++(\cw,\ch);
+      \else
+        \draw[draw=socketink!30, fill=white, line width=0.5pt] (\xa,\y-\ch/2) rectangle ++(\cw,\ch);
+      \fi
+    }
+    \draw[draw=socketink, line width=1.3pt] (\xo+\tpos*\cw,\y-\ch/2) rectangle ++(\cw,\ch);
+  }
+
+  % one forward read along lane 0
+  \draw[req] (\xo+0.08,0) -- (\xo+\tpos*\cw-0.04,0);
+
+  % labels above lane 0
+  \node[small note, anchor=south] (rd) at (\xo+3.6*\cw,0.3) {one forward read per head and step};
+  \node[small note, anchor=south] (nt) at (\xo+\tpos*\cw+0.5*\cw,0.58) {new token: write};
+  \draw[req, line width=0.7pt] (nt.south) -- (\xo+\tpos*\cw+0.5*\cw,\ch/2+0.02);
+
+  % position axis and the reserved tail, under the lanes
+  \def\ybase{-3.73}
+  \node[small note] at (\xo+0.5*\cw,\ybase) {0};
+  \node[small note] at (\xo+\tpos*\cw+0.5*\cw,\ybase) {$t$};
+  \node[small note] at (\xo+4.5*\cw,\ybase) {written positions};
+  \draw[socketink!55, line width=0.6pt]
+    (\xo+10*\cw+0.03,-3.55) -- ++(0,-0.08) -- (\xo+16*\cw-0.03,-3.63) -- ++(0,0.08);
+  \node[small note, anchor=north] at (\xo+13.4*\cw+0.12,-3.67) {reserved up to the context length};
+
+  % ---- rank brackets ----
+  \def\xb{10.83}
+  % brackets span lanes 0-3 and 4-7
+  \foreach \r/\ya/\yb in {0/0.18/-1.50, 1/-1.80/-3.48} {
+    \draw[socketink, line width=1.1pt] (\xb,\ya) -- (\xb+0.14,\ya) -- (\xb+0.14,\yb) -- (\xb,\yb);
+    \node[hbm, anchor=west, minimum width=3.0cm, minimum height=1.0cm] at (\xb+0.28,{(\ya+\yb)/2})
+      {\textbf{rank \r}\\its own memory node};
+  }
+
+  \node[note] at (\xo+8*\cw,-4.38)
+    {Two ranks, one per socket (Quadrant node); with eight ranks, one head per rank.};
+
+  % ---- what one position stores ----
+  \node[ptitle, anchor=west] at (0,-5.0) {What one position of one layer stores (8B and 70B models)};
+  \node[kv, minimum width=2.45cm, minimum height=0.8cm] (k) at (1.35,-5.85) {keys, FP32};
+  \node[kv, minimum width=2.45cm, minimum height=0.8cm] (v) at (4.0,-5.85) {values, FP32};
+  \node[kv, minimum width=2.9cm, minimum height=0.8cm] (c) at (6.875,-5.85) {BF16 copy of both};
+  \draw[socketink, line width=0.9pt]
+    ([yshift=-4pt]k.south west) -- ([yshift=-9pt]k.south west) --
+    ([yshift=-9pt]c.south east) -- ([yshift=-4pt]c.south east);
+  \node[note, anchor=north] at ([yshift=-11pt]$(k.south west)!0.5!(c.south east)$)
+    {engine default for 8-bit weights: \textbf{12\,KiB}};
+  \draw[socketborder, line width=0.8pt] (9.0,-5.4) -- (9.0,-6.85);
+  \node[kv, line width=1.2pt, minimum width=4.2cm, minimum height=0.8cm] (b) at (11.9,-5.85) {keys and values, BF16};
+  \node[note, anchor=north] at ([yshift=-11pt]b.south) {setting of the measurements: \textbf{4\,KiB}};
+\end{tikzpicture}%
+}
+\endgroup

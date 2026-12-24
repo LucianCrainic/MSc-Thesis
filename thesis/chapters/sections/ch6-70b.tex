@@ -22,6 +22,7 @@ The HBM-resident layout of this chapter is therefore the hybrid placement with a
 80 weight layers and all 80 KV layers in HBM and the packed copy in DDR
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 2, c1), job 5950121, derived, tree 5bdaa80
 (\texttt{LLAMA\_HYBRID\_PACKED=ddr}).
+% recheck: C15
 Decode does not read the packed copy (\secref{sec:eng-placement-planner}), and in its decode
 window this layout reads 0.1\,\% of its counted bytes from DDR.
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 2, c1 DDR share of CAS bytes), job 5950121, measured, tree 5bdaa80
@@ -93,33 +94,39 @@ of the medians, derived), with disjoint ranges over 5 and 3 repetitions.
 Whether a row split does better than the planner's layout there is the question of
 \secref{sec:hybrid-kv-spill}.
 
-\phtodo[DECIDE]{%
-  T6.2 (engine against llama.cpp Q8\_0 on 70B): two competing data sets, the committed 70B set of
-  the cross-engine campaign and the exploratory benchmark-repository set (Q8).}
+\phtodo[DATA]{%
+  T6.2 is filled by the main campaign: 70B in Q8\_0 on two sockets, \enginename{} with its plan
+  over both tiers (decode reads HBM only, \secref{sec:eng-placement-planner}) and in DDR5,
+  \lcpp{} and vLLM in HBM, nine workloads (\lcpp{}: two).  The text above describes the earlier
+  campaign with whole layers, where decode read the original copies.}
 
-% ph: id=T6.2; block=Q8,L2; blocker=two competing data sets; source=E:docs/results/xengine-70b.md:44-59, K: 70B set (uncommitted)
+% ph: id=T6.2; block=MAIN; blocker=main campaign running; source=main campaign: 70B Q8_0, 2S, TinyLlama.c hybrid and ddr placements, llama.cpp and vLLM hbm placement; both Flat nodes
 \begin{table}[htbp]
   \centering
   \small
   \tabsetup
   \begin{tabularx}{\linewidth}{P{4.6cm}YYYY}
     \headrow
-    \headcell{Configuration} & \headcell{Weights} & \headcell{Decode (tok/s)} &
-      \headcell{TTFT (s)} & \headcell{Tree and node} \\[3pt]
+    \headcell{Configuration} & \headcell{Decode, Quadrant node} & \headcell{Decode, SNC4 node} &
+      \headcell{TTFT, Quadrant node} & \headcell{TTFT, SNC4 node} \\[3pt]
     \tabheadrule
     \tabstripeRow
-    \enginename{}, HBM-resident hybrid & \leavevmode\tbd[Q8] & \leavevmode\tbd[Q8] & \leavevmode\tbd[Q8] & \leavevmode\tbd[Q8] \\[3pt]
+    \enginename{}, plan over both tiers & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
 
     \tabrowsep
     \tabplainRow
-    \enginename{}, DDR & \leavevmode\tbd[Q8] & \leavevmode\tbd[Q8] & \leavevmode\tbd[Q8] & \leavevmode\tbd[Q8] \\[3pt]
+    \enginename{}, DDR5 & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
 
     \tabrowsep
     \tabstripeRow
-    llama.cpp, HBM & \leavevmode\tbd[Q8] & \leavevmode\tbd[Q8] & \leavevmode\tbd[Q8] & \leavevmode\tbd[Q8] \\[3pt]
+    \lcpp{}, HBM & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    vLLM with the changed worker, HBM & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
     \tabbottomrule
   \end{tabularx}
-  \caption{70B on two sockets: engine against llama.cpp Q8\_0 by configuration, with decode, time
-    to first token and the tree.}
+  \caption{The 70B model with 8-bit weights on two sockets: decode rate (tokens/s) and time to
+    first token (s) of \enginename{} and the baseline engines on the two Flat nodes.}
   \label{tab:70b-engines}
 \end{table}

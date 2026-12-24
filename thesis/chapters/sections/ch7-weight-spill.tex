@@ -78,15 +78,19 @@ loses 2.6\,\% at d4096 and 14.1\,\% at d32768, so when the weights do not fit, w
 first.
 
 \phtodo[RUN]{%
-  Grid of DDR cores and DDR fraction at one socket (F7.4; only 14 and 20 cores at the planner's
-  fraction exist) and a second-node replication of step C6b: not run. Block E grid, Q3.}
+  New result enters here: the main campaign runs the 70B model in Q8\_0 on one socket with the
+  split of the packed copies (nine workloads, both Flat nodes), against DDR5 alone and against
+  the page interleave of the baseline engines.  It contains no cell with whole layers or with
+  the split of the original copies, so the strategies of this section and the new one are not
+  compared in one run.}
 
 \phtodo[RUN]{%
-  Cache-mode comparator for 70B on one socket (block G): not run.}
+  Cache-mode comparison for the 70B model on one socket: Cache block, all three engines, three
+  workloads; not run (\figref{fig:cache-against-flat}).}
 
-% ph: id=F7.4; block=E,Q3; blocker=grid not run, node availability unknown; source=none
+% ph: id=F7.4; block=ROUND2; blocker=no grid over DDR5 cores and DDR5 share is planned; the settings round varies only the total cores of a rank (56, 48, 40), which moves the DDR5 cores with it; source=earlier sweep: E:docs/results/packed-split.md@4339eb0; settings round (K2:configs/campaigns/config-study.yaml@2284e35)
 \phfigure{fig:ddr-cores-fraction}{4.8cm}%
-  {Decode throughput of 70B on one socket relative to serial placement, over the number of DDR
-   cores and the DDR byte fraction.}%
-  {Missing: the grid at one socket; only two core counts at the automatic fraction exist. Block
-   E grid (Q3).}
+  {Decode rate of the 70B model on one socket against the number of cores that read the DDR5
+   rows, for the share of rows that the plan places in DDR5.}%
+  {Missing: a sweep on the engine of the main campaign.  An earlier sweep exists on an older
+   engine; the settings round varies only the total number of cores.}
