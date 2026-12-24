@@ -16,6 +16,7 @@
 <p align="center">
   <a href="thesis/"><b>Thesis</b></a> ·
   <a href="slides/"><b>Slides</b></a> ·
+  <a href="https://luciancrainic.github.io/MSc-Thesis/"><b>Interactive model</b></a> ·
   <a href="bibliography/references.bib"><b>Bibliography</b></a>
 </p>
 
