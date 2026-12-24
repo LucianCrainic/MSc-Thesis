@@ -1,10 +1,59 @@
 \section{Workloads and metrics}
 \label{sec:method-workloads}
 
-% STATE: SKELETON
-% Evidence: E:docs/results/hybrid-memory.md section 0.1; xengine-8b.md section 1.
-% Blockers: baseline metric set (Q8).
+% STATE: DRAFT.
+% Sources read: K:docs/workloads.md@22d3aef l.12-42, 52-118, 192-240, 278-281; K:docs/metrics.md@22d3aef
+%   l.34-57, 82-88, 98-117, 180-206, 219-256; K:configs/campaigns/full.yaml@22d3aef l.12-17, 140-144;
+%   campaign plan of 24 December 2026 (workloads per engine).
 
-\phtodo[DECIDE]{%
-  Prompts and contexts, TTFT and decode definitions, bytes per token, achieved bandwidth, energy.
-  Waits for the baseline metric set (Q8).}
+A workload is a pair: the number of prompt tokens and the number of output tokens.  Every
+engine receives the same token ids, generates exactly the requested number of tokens with greedy
+selection, and serves one request at a time.
+
+\paragraph{Workloads.}
+The 27 workloads fall into four groups.  The \emph{prefill} group asks for one output token
+% src: K:docs/workloads.md@22d3aef l.31-38, job -, derived, tree -
+after prompts of 128 to 32768 tokens, in steps of a factor of two or four, and measures the time
+% src: K:docs/workloads.md@22d3aef l.31-38 (128, 512, 1024, 2048, 4096, 8192, 16384, 32768), job -, derived, tree -
+to first token.  The \emph{decode} group generates 128, 512 or 2048 tokens after a short prompt
+% src: K:docs/workloads.md@22d3aef l.31-38, job -, derived, tree -
+of 128 tokens, so the KV state stays small and the weights dominate the memory traffic.  The
+% src: K:docs/workloads.md@22d3aef l.31-38, job -, derived, tree -
+\emph{depth} group generates 128 tokens after prompts of 2048, 8192 and 32768 tokens, and long
+% src: K:docs/workloads.md@22d3aef l.31-38, job -, derived, tree -
+prompts up to 65536 tokens, which shows decode with a large KV state.  A last group mixes prompt
+% src: K:docs/workloads.md@22d3aef l.31-38 (long prompts of 16384, 32768 and 65536 tokens), job -, derived, tree -
+and output lengths.  \enginename{} runs all of them with the 1B and 8B models.  The 70B model
+and vLLM run nine that cover the first three groups up to prompts of 8192 tokens; \lcpp{} runs
+% src: K:configs/campaigns/full.yaml@22d3aef l.140-144; campaign plan of 24 December 2026, job -, derived, tree -
+two, the decode of 128 tokens after 128 and the prompt of 2048 tokens.
+% src: campaign plan of 24 December 2026, job -, derived, tree -
+
+The prompts are fixed.  A prompt of \(n\) tokens is the first \(n\) tokens of a public-domain
+novel, so shorter prompts are prefixes of longer ones, and no chat template is added.  The three
+models share one tokenizer and therefore receive identical ids.  The long prompts are built
+from repeated filler sentences with one hidden statement and a question; the answer is not
+scored.  The end-of-sequence token is ignored, so a request never stops early.
+
+\paragraph{Timing.}
+Every request records three instants on the same clock: \(t_{\mathrm{s}}\), just before the
+prompt is handed to the engine; \(t_{\mathrm{f}}\), when the first output token is available; and
+\(t_{\mathrm{d}}\), when the last one is.  For a prompt of \(P\) tokens and \(N\) output tokens,
+\begin{equation}
+  \mathrm{TTFT} = t_{\mathrm{f}} - t_{\mathrm{s}}, \qquad
+  r_{\mathrm{prefill}} = \frac{P}{\mathrm{TTFT}}, \qquad
+  r_{\mathrm{decode}} = \frac{N-1}{t_{\mathrm{d}} - t_{\mathrm{f}}} .
+  \label{eq:method-metrics}
+\end{equation}
+The time to first token thus contains the whole prefill and the selection of the first token,
+and the decode rate excludes the first token.  The value of a cell is the median over its
+measured requests, reported with the smallest and the largest (\secref{sec:method-protocol}).
+
+\paragraph{Memory traffic and energy.}
+For the requests that run with memory counters (\secref{sec:method-instrumentation}), the bytes
+read from HBM and from DDR5 are cut to the prefill and decode windows.  Divided by the time
+they give the achieved bandwidth of each tier, and divided by the tokens the bytes read per
+token, which can be set against the derived sizes of \chapref{chap:engine-design}.  Energy is
+the sum of the processor's package and DRAM counters over the same windows, divided by the
+tokens of the phase.  The DRAM counter covers the DDR5 modules only; the energy of HBM is not
+visible as a separate value and is not estimated.
