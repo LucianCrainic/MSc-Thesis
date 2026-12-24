@@ -1,0 +1,121 @@
+% fig:flat-baselines -- where the memory of the baseline engines lands in Cache and in Flat mode
+% (design diagram of the mechanism, no measured value).
+% Sources: stock vLLM binds each worker to the memory node of its first allowed core:
+%   K:patches/vendor/v0.34.0/vllm/v1/worker/cpu_worker.py@22d3aef l.47-72 (vLLM v0.34.0);
+%   the binding moves the pages already allocated and replaces an inherited policy:
+%   K:docs/refactor/phase0/engine-facts.md@22d3aef l.328-334 (reading of vLLM csrc/cpu/utils.cpp);
+% patched worker: one node list per rank replaces the first-core rule: K:patches/vllm-cpu-worker-hbm.patch@22d3aef;
+% llama.cpp: unchanged, bound from outside with numactl, one process without ranks:
+%   K:src/bench/placement.py@22d3aef l.473-485 (membind for one node, interleave for several),
+%   K:src/bench/engines/llamacpp.py@22d3aef l.104-112 (no domain ranks).
+% HBM nodes have no cores in Flat mode: tab:snc4-topology, fig:quadrant-vs-snc4 (Chapter 3).
+\begingroup
+\input{figures/engine/memory-styles}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[memfig,
+  nodebox/.style={line width=0.8pt, rounded corners=5pt},
+  cores/.style={card, draw=socketink!60, fill=socketink!7, minimum width=1.7cm, minimum height=0.6cm,
+                font=\footnotesize\sffamily},
+  membar/.style={draw=socketborder, line width=0.6pt, fill=white},
+  pages/.style={draw=cWeights, line width=0.7pt, fill=cWeights!25},
+  proc/.style={ranktag, font=\scriptsize\sffamily\bfseries},
+  seg/.style={font=\scriptsize\sffamily, inner sep=0pt},
+  bindto/.style={-{Stealth[length=4.5pt,width=3.6pt]}, line width=0.9pt, draw=socketink},
+]
+  \def\px{7.9}
+  \def\py{-6.1}
+  % A Flat socket: DDR5 node with the cores (left), HBM node without cores (right).
+  % \flatsocket{prefix}{x offset}
+  \newcommand{\flatsocket}[2]{%
+    \draw[nodebox, draw=socketblue] (#2+0.0,0.0) rectangle (#2+3.3,2.9);
+    \node[small note, anchor=north west, text=socketblue] at (#2+0.05,2.88) {DDR5 node};
+    \node[cores] (#1c) at (#2+1.65,1.45) {56 cores};
+    \draw[membar] (#2+0.25,0.2) rectangle (#2+3.05,0.65);
+    \draw[nodebox, draw=socketaccent] (#2+3.6,0.0) rectangle (#2+6.9,2.9);
+    \node[small note, anchor=north west, text=socketaccent] at (#2+3.65,2.88) {HBM node};
+    \node[small note, text=socketink!55] at (#2+4.6,1.0) {no cores};
+    \draw[membar] (#2+3.85,0.2) rectangle (#2+6.65,0.65);
+  }
+  \newcommand{\ddrpages}[2]{\draw[pages] (#1+0.25,0.2) rectangle (#1+3.05,0.65); \node[seg] at (#1+1.65,0.425) {#2};}
+  \newcommand{\hbmpages}[2]{\draw[pages] (#1+3.85,0.2) rectangle (#1+6.65,0.65); \node[seg] at (#1+5.25,0.425) {#2};}
+  \newcommand{\ptext}[2]{%
+    \node[ptitle, anchor=west] at (0,3.45) {#1};
+    \node[note, anchor=north west, align=left] at (0,-0.25) {#2};}
+
+  % ---------------- (a) Cache mode, unchanged vLLM ----------------
+  \begin{scope}
+    \ptext{(a) Cache mode, vLLM unchanged}
+      {The worker binds to the node of its first core.\\There is only that node, and the hardware puts\\HBM in front of it.}
+    \draw[nodebox, draw=socketblue] (0.0,0.0) rectangle (6.9,2.9);
+    \node[small note, anchor=north west, text=socketblue] at (0.05,2.88) {the only memory node of the socket};
+    \node[cores] (ac) at (1.65,1.45) {56 cores};
+    \node[proc, anchor=south] at ([yshift=1pt]ac.north) {vLLM worker};
+    \draw[pages] (0.25,0.2) rectangle (3.05,0.65);
+    \node[seg] at (1.65,0.425) {model and KV state};
+    \draw[membar, dash pattern=on 2.2pt off 1.4pt, draw=socketaccent] (3.85,0.2) rectangle (6.65,0.65);
+    \node[seg] at (5.25,0.425) {HBM as a cache};
+    \draw[bindto] (ac.south) -- (1.65,0.65);
+    \draw[xlocal, line width=0.7pt] (3.05,0.425) -- (3.85,0.425);
+  \end{scope}
+  % ---------------- (b) Flat mode, unchanged vLLM ----------------
+  \begin{scope}[xshift=\px cm]
+    \ptext{(b) Flat mode, vLLM unchanged}
+      {The same rule picks the DDR5 node, because the HBM\\node has no cores. A binding set from outside is\\replaced: HBM stays empty.}
+    \flatsocket{b}{0}
+    \node[proc, anchor=south] at ([yshift=1pt]bc.north) {vLLM worker};
+    \ddrpages{0}{model and KV state}
+    \node[seg, text=socketink!55] at (5.25,0.425) {empty};
+    \draw[bindto] (bc.south) -- (1.65,0.65);
+    \draw[bindto, dash pattern=on 4pt off 2.2pt, draw=socketink!60] (5.9,1.95) -- (5.9,0.68);
+    \node[small note, anchor=south, text=socketink!80] at (5.25,1.97) {binding set from outside};
+    \node[font=\normalsize\sffamily\bfseries, text=socketink] at (5.9,1.35) {$\times$};
+    \node[small note, anchor=west] at (6.02,1.35) {replaced};
+  \end{scope}
+  % ---------------- (c) Flat mode, vLLM with the worker changed ----------------
+  \begin{scope}[yshift=\py cm]
+    \ptext{(c) Flat mode, vLLM with the changed worker}
+      {Each rank is given its memory nodes by name.\\Nothing else in vLLM is changed.}
+    \flatsocket{c}{0}
+    \node[proc, anchor=south] at ([yshift=1pt]cc.north) {vLLM worker};
+    \hbmpages{0}{model and KV state}
+    \node[seg, text=socketink!55] at (1.65,0.425) {empty};
+    \draw[bindto] (cc.east) -- (5.9,1.45) -- (5.9,0.68);
+    \node[small note, anchor=south west] at (3.7,1.47) {node list of the rank};
+  \end{scope}
+  % ---------------- (d) Flat mode, llama.cpp unchanged, two sockets ----------------
+  \begin{scope}[xshift=\px cm, yshift=\py cm]
+    \ptext{(d) Flat mode, llama.cpp unchanged, two sockets}
+      {One process, bound from outside. With several HBM\\nodes the pages alternate between them, so half of\\the reads of a core go to the other socket.}
+    % two sockets, compact: cores of both, HBM nodes of both
+    \draw[nodebox, draw=socketblue] (0.0,1.5) rectangle (3.3,2.7);
+    \node[small note, anchor=north west, text=socketblue] at (0.05,2.68) {DDR5 node 0};
+    \node[cores, minimum width=1.5cm, minimum height=0.5cm] (d0) at (1.65,1.9) {56 cores};
+    \draw[nodebox, draw=socketblue] (3.6,1.5) rectangle (6.9,2.7);
+    \node[small note, anchor=north west, text=socketblue] at (3.65,2.68) {DDR5 node 1};
+    \node[cores, minimum width=1.5cm, minimum height=0.5cm] (d1) at (5.25,1.9) {56 cores};
+    \node[proc] at (3.45,2.95) {one llama.cpp process on all cores};
+    \draw[nodebox, draw=socketaccent] (0.0,0.0) rectangle (3.3,1.2);
+    \node[small note, anchor=south west, text=socketaccent] at (0.05,0.02) {HBM node 0};
+    \draw[nodebox, draw=socketaccent] (3.6,0.0) rectangle (6.9,1.2);
+    \node[small note, anchor=south west, text=socketaccent] at (3.65,0.02) {HBM node 1};
+    \foreach \i in {0,...,5} {
+      \draw[pages] ({0.3+0.46*\i},0.55) rectangle ({0.53+0.46*\i},0.93);
+      \draw[pages] ({3.9+0.46*\i},0.55) rectangle ({4.13+0.46*\i},0.93);
+    }
+    \draw[pathlocal] (d0.south) -- (1.35,0.95);
+    \draw[pathupi] (d0.south) -- (5.4,0.95);
+  \end{scope}
+  % ---------------- legend ----------------
+  \begin{scope}[yshift=-8.2cm]
+    \draw[pages] (0.0,-0.18) rectangle (0.7,0.18);
+    \node[note, anchor=west] at (0.8,0) {pages of the engine};
+    \draw[bindto] (4.6,0) -- (5.4,0);
+    \node[note, anchor=west] at (5.5,0) {memory binding};
+    \draw[pathlocal] (8.9,0) -- (9.7,0);
+    \node[note, anchor=west] at (9.8,0) {read, own socket};
+    \draw[pathupi] (12.6,0) -- (13.4,0);
+    \node[note, anchor=west] at (13.5,0) {read via UPI};
+  \end{scope}
+\end{tikzpicture}%
+}
+\endgroup

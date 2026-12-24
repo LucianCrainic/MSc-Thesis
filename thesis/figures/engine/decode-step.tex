@@ -1,0 +1,70 @@
+% fig:decode-step -- one decode step of one rank: order of the jobs and the memory each one reads
+% (order only, no time axis, no measured value).
+% Sources: E:src/model/tp.c@4339eb0 l.856-913 (forward pass of one token: fused Q,K,V product, KV store, attention,
+% Wo with the reduction, fused gate/up product with SwiGLU, down projection with the reduction; classifier after the
+% last layer); l.576-617, 719-744 (the reduction is part of the projection's job); E:src/kernels/gemv.c@4339eb0
+% l.822-826 and E:src/kernels/attention.c@4339eb0 l.837 (one team job each); E:docs/architecture.md@4339eb0 l.231-232.
+% Five team jobs per layer and one for the classifier: 5 x 32 + 1 = 161 for the 8B model (derived from the code).
+% One partial sum of the 8B model: 4096 x 4 B = 16 KiB (derived; E:docs/research/snc4-design.md@4339eb0 section 4.4).
+\begingroup
+\input{figures/engine/memory-styles}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[memfig,
+  job/.style={card, draw=socketink, line width=1.15pt, fill=socketink!5, minimum width=1.62cm,
+              minimum height=1.05cm, font=\footnotesize\sffamily},
+  serial/.style={card, draw=socketink!50, line width=0.6pt, fill=white, minimum width=1.0cm,
+                 minimum height=0.7cm, font=\scriptsize\sffamily},
+  flow/.style={-{Stealth[length=4.5pt,width=3.6pt]}, line width=0.9pt, draw=socketink},
+  wread/.style={-{Stealth[length=4.5pt,width=3.6pt]}, line width=1.0pt, draw=cWeights},
+  kvio/.style={-{Stealth[length=4.5pt,width=3.6pt]}, line width=1.0pt, draw=cKV},
+]
+  % ---- the chain of one layer ----
+  \node[serial] (emb) at (-2.25,0) {token\\row};
+  \node[job] (qkv) at (0,0) {\textbf{Q, K, V}\\projections};
+  \node[serial] (st) at (1.72,0) {store\\K, V};
+  \node[job] (att) at (3.44,0) {\textbf{attention}\\over the past};
+  \node[job] (wo) at (5.5,0) {\textbf{output}\\projection};
+  \node[job] (ff) at (7.56,0) {\textbf{gate, up}\\+ SwiGLU};
+  \node[job] (dn) at (9.62,0) {\textbf{down}\\projection};
+  \node[job] (cls) at (12.3,0) {\textbf{classifier}\\slice};
+  \draw[flow] (emb) -- (qkv);
+  \draw[flow] (qkv) -- (st);
+  \draw[flow] (st) -- (att);
+  \draw[flow] (att) -- (wo);
+  \draw[flow] (wo) -- (ff);
+  \draw[flow] (ff) -- (dn);
+  \draw[flow] (dn) -- (cls);
+  \draw[flow] (cls.east) -- ++(0.75,0) node[note, anchor=west] {next\\token};
+  % layer frame and loop
+  \node[draw=socketink!55, line width=0.6pt, rounded corners=6pt, inner xsep=7pt, inner ysep=9pt,
+        fit=(qkv)(dn)] (layer) {};
+  \node[note, anchor=south west] at ([xshift=2pt]layer.north west)
+    {\textbf{one layer}};
+  \node[small note, anchor=south] at ([yshift=2pt]cls.north) {after the\\last layer};
+  % ---- memory lanes ----
+  \node[kv, minimum width=4.9cm, minimum height=0.62cm] (kvlane) at (2.58,2.75)
+    {\textbf{KV state of this rank}};
+  \node[plain, minimum width=5.0cm, minimum height=0.62cm, dash pattern=on 4pt off 2.2pt] (others)
+    at (7.56,2.75) {\textbf{the other ranks}};
+  \node[weights, minimum width=15.4cm, minimum height=0.62cm] (wlane) at (5.05,-2.3)
+    {\textbf{weights of this rank} (read-only): every matrix is read once per token};
+  % weights -> jobs
+  \foreach \n in {qkv,wo,ff,dn,cls} { \draw[wread] (\n |- wlane.north) -- (\n.south); }
+  \draw[wread, line width=0.6pt] (emb |- wlane.north) -- (emb.south);
+  \node[small note, anchor=west, text=cWeights] at ([xshift=2pt,yshift=-8mm]qkv.south) {whole matrices};
+  \node[small note, anchor=west, text=cWeights] at ([xshift=2pt,yshift=-8mm]emb.south) {one row};
+  % KV state
+  \draw[kvio] (st.north) -- (st |- kvlane.south) node[small note, pos=0.62, anchor=east, text=cKV, xshift=-1pt] {write one\\position};
+  \draw[kvio] (att |- kvlane.south) -- (att.north) node[small note, pos=0.38, anchor=west, text=cKV, xshift=1pt] {read all past\\positions};
+  % exchange
+  \draw[xremote] (wo.north) -- (wo |- others.south);
+  \draw[xremote] (dn.north) -- (dn |- others.south);
+  \node[small note] at (7.56,1.65) {partial sums:\\16\,KiB each (8B)};
+  % ---- legend ----
+  \node[job, minimum width=0.8cm, minimum height=0.42cm] at (-2.3,-3.35) {};
+  \node[note, anchor=west] at (-1.75,-3.35) {one job for all cores of the rank: 5 per layer, about 160 per token (8B)};
+  \node[serial, minimum width=0.8cm, minimum height=0.42cm] at (10.3,-3.35) {};
+  \node[note, anchor=west] at (10.85,-3.35) {one thread only};
+\end{tikzpicture}%
+}
+\endgroup

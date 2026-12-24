@@ -1,0 +1,113 @@
+% fig:placement-strategies -- where the weights and the KV state sit, and which tier the cores read during one
+% matrix product, in Cache mode and under five Flat-mode placements (design diagram, no measured value; the
+% bar lengths are schematic, not sizes).
+% Sources: Cache mode: the engine sees one node per socket and places nothing (E:src/system/numa.c@4339eb0);
+% HBM only, DDR5 only, whole layers, rows of every matrix: E:docs/configuration.md@4339eb0 l.106, 204-233
+% (LLAMA_PLACEMENT, LLAMA_HYBRID_SPLIT, LLAMA_HYBRID_PACKED); whole layers: the first layers go to HBM
+% (E:src/model/shards.c@4339eb0 l.377-380) and the layers are read one after the other (E:src/model/tp.c@4339eb0
+% l.856-904); split of every matrix: the last rows in DDR5, read by a fixed share of the cores in the same job
+% (E:src/kernels/gemv.c@4339eb0 l.676-695; E:docs/results/packed-split.md@4339eb0 l.26-32);
+% page interleave of the baseline engines: K:configs/placements/mixed-1s.yaml@22d3aef, K:src/bench/placement.py@22d3aef
+% l.368-374 (pages in turn over the HBM and DDR5 nodes of the rank).
+\begingroup
+\input{figures/engine/memory-styles}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[memfig,
+  slot/.style={draw=socketborder, line width=0.6pt, fill=white},
+  wseg/.style={draw=cWeights, line width=0.7pt, fill=cWeights!25},
+  kseg/.style={draw=cKV, line width=0.7pt, fill=cKV!25},
+  hcore/.style={draw=socketaccent, line width=0.7pt, fill=socketaccent!30},
+  dcore/.style={draw=socketblue, line width=0.7pt, fill=socketblue!28},
+  seg/.style={font=\scriptsize\sffamily, inner sep=0pt},
+]
+  \def\px{5.3}
+  \def\py{-5.5}
+  % frame of one cell: title, the two tier slots and the core bar
+  \newcommand{\cellframe}[2]{%
+    \node[ptitle, anchor=west] at (0,2.55) {#1};
+    \node[small note, anchor=east] at (0.72,1.75) {HBM};
+    \node[small note, anchor=east] at (0.72,1.05) {DDR5};
+    \draw[slot] (0.8,1.5) rectangle (4.8,2.0);
+    \draw[slot] (0.8,0.8) rectangle (4.8,1.3);
+    \node[small note, anchor=west] at (0.0,0.28) {cores during one matrix product:};
+    \node[note, anchor=north west, align=left] at (0,-1.25) {#2};}
+  \newcommand{\wsegm}[4]{\draw[wseg] (#1,#3) rectangle (#2,#3+0.5); \node[seg] at ({(#1+#2)/2},#3+0.25) {#4};}
+  \newcommand{\ksegm}[4]{\draw[kseg] (#1,#3) rectangle (#2,#3+0.5); \node[seg] at ({(#1+#2)/2},#3+0.25) {#4};}
+  \newcommand{\hcores}[3]{\draw[hcore] (#1,-0.5) rectangle (#2,-0.1); \node[seg] at ({(#1+#2)/2},-0.3) {#3};}
+  \newcommand{\dcores}[3]{\draw[dcore] (#1,-0.5) rectangle (#2,-0.1); \node[seg] at ({(#1+#2)/2},-0.3) {#3};}
+
+  % ---------------- (a) Cache mode ----------------
+  \begin{scope}
+    \cellframe{(a) Cache mode: the baseline}{The hardware decides, line by line.\\The engine sees one memory only.}
+    \draw[slot, dash pattern=on 2.2pt off 1.4pt, draw=socketaccent] (0.8,1.5) rectangle (4.8,2.0);
+    \node[seg] at (2.8,1.75) {copies of recently used lines};
+    \wsegm{0.8}{3.8}{0.8}{weights}
+    \ksegm{3.8}{4.8}{0.8}{KV}
+    \draw[hcore] (0.8,-0.5) rectangle (4.8,-0.1);
+    \draw[dcore] (3.3,-0.5) rectangle (4.8,-0.1);
+    \node[seg] at (2.05,-0.3) {HBM on a hit};
+    \node[seg] at (4.05,-0.3) {else DDR5};
+  \end{scope}
+  % ---------------- (b) HBM only ----------------
+  \begin{scope}[xshift=\px cm]
+    \cellframe{(b) HBM only}{For a model that fits in HBM\\together with its KV state.}
+    \wsegm{0.8}{3.8}{1.5}{weights}
+    \ksegm{3.8}{4.8}{1.5}{KV}
+    \hcores{0.8}{4.8}{all cores read HBM}
+  \end{scope}
+  % ---------------- (c) DDR5 only ----------------
+  \begin{scope}[xshift=2*\px cm]
+    \cellframe{(c) DDR5 only}{The comparison without HBM,\\on the same node.}
+    \wsegm{0.8}{3.8}{0.8}{weights}
+    \ksegm{3.8}{4.8}{0.8}{KV}
+    \dcores{0.8}{4.8}{all cores read DDR5}
+  \end{scope}
+  % ---------------- (d) whole layers ----------------
+  \begin{scope}[yshift=\py cm]
+    \cellframe{(d) Whole layers}{One tier works at a time:\\the other one waits.}
+    \wsegm{0.8}{3.3}{1.5}{first layers}
+    \ksegm{3.3}{4.8}{1.5}{KV}
+    \wsegm{0.8}{2.6}{0.8}{last layers}
+    \hcores{0.8}{4.8}{first layers: all cores, HBM}
+    \draw[dcore] (0.8,-1.0) rectangle (4.8,-0.6);
+    \node[seg] at (2.8,-0.8) {last layers: all cores, DDR5};
+  \end{scope}
+  % ---------------- (e) split of every matrix ----------------
+  \begin{scope}[xshift=\px cm, yshift=\py cm]
+    \cellframe{(e) Rows of every matrix}{Both tiers work at the same time,\\in every product.}
+    \wsegm{0.8}{3.3}{1.5}{first rows}
+    \ksegm{3.3}{4.8}{1.5}{KV}
+    \wsegm{0.8}{2.0}{0.8}{last rows}
+    \hcores{0.8}{3.6}{most cores: HBM}
+    \dcores{3.6}{4.8}{DDR5}
+  \end{scope}
+  % ---------------- (f) page interleave ----------------
+  \begin{scope}[xshift=2*\px cm, yshift=\py cm]
+    \cellframe{(f) Page interleave}{The system alternates the pages.\\Used by the baseline engines.}
+    \foreach \i in {0,...,9} {
+      \draw[wseg] ({0.8+0.3*\i},1.5) rectangle ({1.1+0.3*\i},2.0);
+      \draw[wseg] ({0.8+0.3*\i},0.8) rectangle ({1.1+0.3*\i},1.3);
+    }
+    \draw[kseg] (3.8,1.5) rectangle (4.3,2.0);
+    \draw[kseg] (3.8,0.8) rectangle (4.3,1.3);
+    \node[seg] at (2.3,2.14) {};
+    \foreach \i in {0,...,7} {
+      \draw[hcore] ({0.8+0.5*\i},-0.5) rectangle ({1.05+0.5*\i},-0.1);
+      \draw[dcore] ({1.05+0.5*\i},-0.5) rectangle ({1.3+0.5*\i},-0.1);
+    }
+    \node[small note, anchor=west] at (0.8,-0.8) {every core: pages of both tiers in turn};
+  \end{scope}
+  % ---------------- legend ----------------
+  \begin{scope}[yshift=-8.3cm]
+    \draw[wseg] (0.0,-0.18) rectangle (0.7,0.18);
+    \node[note, anchor=west] at (0.8,0) {weights};
+    \draw[kseg] (2.6,-0.18) rectangle (3.3,0.18);
+    \node[note, anchor=west] at (3.4,0) {KV state};
+    \draw[hcore] (5.6,-0.18) rectangle (6.3,0.18);
+    \node[note, anchor=west] at (6.4,0) {cores reading HBM};
+    \draw[dcore] (9.9,-0.18) rectangle (10.6,0.18);
+    \node[note, anchor=west] at (10.7,0) {cores reading DDR5};
+  \end{scope}
+\end{tikzpicture}%
+}
+\endgroup

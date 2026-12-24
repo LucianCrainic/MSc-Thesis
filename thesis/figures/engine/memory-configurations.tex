@@ -1,0 +1,145 @@
+% fig:engine-memory-configurations -- the six memory configurations of the engine
+% (conceptual, not a floorplan; one socket drawn, the second one as a stub).
+% Sources (all design or derived, no measured value):
+%  rank = socket on Quadrant, memory domain on SNC4, or socket by request:
+%    E:src/model/tp.c@4339eb0 l.328-372 (rank layout), E:docs/configuration.md@4339eb0 (ranks table)
+%  one bound node per rank, interleave over the socket's nodes for a socket rank on SNC4:
+%    E:src/system/numa.c@4339eb0 l.1081-1103 (MPOL_BIND, MPOL_INTERLEAVE), tp.c l.366-368
+%  Cache mode: no memory-only node, the engine cannot choose: E:src/system/numa.c@4339eb0 (classification ddr-only)
+%  exchange volumes for the 8B model (derived: one partial = 4096 x 4 B = 16 KiB):
+%    E:docs/research/snc4-design.md@4339eb0 section 4.4 (32 KiB two sockets; 512 KiB flat and 32 KiB two-level
+%    for eight ranks, counted across UPI per reduction)
+%  three of four reads leave the domain for a socket rank on SNC4: derived (pages interleaved over four nodes)
+%  HBM 16 GiB per tile, 64 GiB per socket, 14 cores per tile: tab:cresco8-node, tab:snc4-topology (Chapter 3)
+\begingroup
+\input{figures/engine/memory-styles}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[memfig]
+  \def\px{5.35}   % panel pitch, x
+  \def\py{-8.7}  % panel pitch, y
+  \newcommand{\paneltext}[3]{%
+    \node[ptitle] at (0,3.3) {#1};
+    \node[note] at (0,2.84) {#2};
+    \node[note, align=flush center, anchor=north, text width=5.05cm] at (0,-3.4) {#3};}
+  \newcommand{\othersocket}[2]{%
+    \node[card, draw=socketborder, fill=socketink!4, minimum width=4.3cm, minimum height=0.5cm,
+          font=\footnotesize\sffamily] (stub) at (0,-2.98) {#1};
+    \draw[xupi] (0,-1.5) -- (stub.north);
+    \node[small note, anchor=west] at (0.1,-2.42) {#2};}
+
+  % ---------------- (a) Cache mode, one socket ----------------
+  \begin{scope}
+    \memsocket{a}{hbm cache}{ddr on}{wire, draw=socketaccent}{wire, draw=socketblue}
+    \membridges{a}
+    \node[rank, fit=(ata)(atd)] {};
+    \node[ranktag, anchor=north west] at ([shift={(2.2pt,-2.2pt)}]ata.north west) {rank 0};
+    \foreach \t in {a,b,c,d} { \draw[pathlocal, shorten >=2pt] (aca) -- (am\t); }
+    \node[coredot] at (aca) {};
+    \foreach \t/\o/\i in {a/90/90, b/90/90, c/-90/-90, d/-90/-90} {
+      \draw[req, line width=0.7pt] (ad\t) to[out=\o, in=\i, looseness=1.15] (ah\t);
+    }
+    \node[small note] at (0,-2.75) {on a miss: fetch from DDR5,\\keep a copy in HBM};
+    \paneltext{(a) Cache mode, one socket}{HBM: a hardware cache for DDR5}
+      {\textbf{1 rank, 56 cores.} One memory node per socket. The hardware decides
+       what sits in HBM.}
+  \end{scope}
+
+  % ---------------- (b) Flat, Quadrant, one socket ----------------
+  \begin{scope}[xshift=\px cm]
+    \memsocket{b}{hbm on}{tier off}{wire, draw=socketaccent, line width=1.2pt}{wire off}
+    \membridges{b}
+    \node[rank, fit=(bta)(btd)] {};
+    \node[ranktag, anchor=north west] at ([shift={(2.2pt,-2.2pt)}]bta.north west) {rank 0};
+    \foreach \t in {a,b,c,d} { \draw[pathlocal, shorten >=2pt] (bca) -- (bm\t); }
+    \node[coredot] at (bca) {};
+    \paneltext{(b) Quadrant, one socket}{Flat mode; one domain: the socket}
+      {\textbf{1 rank, 56 cores.} All regions are bound to the socket's HBM node (64\,GiB).
+       Nothing is exchanged.}
+  \end{scope}
+
+  % ---------------- (c) Flat, Quadrant, two sockets ----------------
+  \begin{scope}[xshift=2*\px cm]
+    \memsocket{c}{hbm on}{tier off}{wire, draw=socketaccent, line width=1.2pt}{wire off}
+    \membridges{c}
+    \node[rank, fit=(cta)(ctd)] {};
+    \node[ranktag, anchor=north west] at ([shift={(2.2pt,-2.2pt)}]cta.north west) {rank 0};
+    \foreach \t in {a,b,c,d} { \draw[pathlocal, shorten >=2pt] (cca) -- (cm\t); }
+    \node[coredot] at (cca) {};
+    \othersocket{socket 1: rank 1, same layout}{32\,KiB per reduction}
+    \paneltext{(c) Quadrant, two sockets}{Flat mode; one rank per socket}
+      {\textbf{2 ranks of 56 cores.} Each holds half of every matrix in its own HBM node.
+       Only partial sums cross UPI.}
+  \end{scope}
+
+  % ---------------- (d) Flat, SNC4, one socket, domain ranks ----------------
+  \begin{scope}[yshift=\py cm]
+    \memsocket{d}{hbm on}{tier off}{wire, draw=socketaccent, line width=1.2pt}{wire off}
+    \foreach \t/\n in {a/0,b/1,c/2,d/3} {
+      \node[sncdomain, fit=(dt\t)(dh\t)(dd\t)] {};
+      \node[rank, fit=(dt\t)] {};
+      \node[ranktag, anchor=north west] at ([shift={(2.2pt,-2.2pt)}]dt\t.north west) {rank \n};
+      \draw[pathlocal, shorten >=2pt] (dc\t) -- (dm\t);
+      \node[coredot] at (dc\t) {};
+    }
+    \draw[xremote] (dta.east) -- (dtb.west);
+    \draw[xremote] (dtc.east) -- (dtd.west);
+    \draw[xremote] (dta.south) -- (dtc.north);
+    \draw[xremote] (dtb.south) -- (dtd.north);
+    \paneltext{(d) SNC4, one socket}{Flat mode; one rank per domain}
+      {\textbf{4 ranks of 14 cores.} Each holds a quarter of every matrix in its domain's
+       HBM node (16\,GiB).}
+  \end{scope}
+
+  % ---------------- (e) Flat, SNC4, two sockets, domain ranks ----------------
+  \begin{scope}[xshift=\px cm, yshift=\py cm]
+    \memsocket{e}{hbm on}{tier off}{wire, draw=socketaccent, line width=1.2pt}{wire off}
+    \foreach \t/\n in {a/0,b/1,c/2,d/3} {
+      \node[sncdomain, fit=(et\t)(eh\t)(ed\t)] {};
+      \node[rank, fit=(et\t)] {};
+      \node[ranktag, anchor=north west] at ([shift={(2.2pt,-2.2pt)}]et\t.north west) {rank \n};
+      \draw[pathlocal, shorten >=2pt] (ec\t) -- (em\t);
+      \node[coredot] at (ec\t) {};
+    }
+    \draw[xremote] (eta.east) -- (etb.west);
+    \draw[xremote] (etc.east) -- (etd.west);
+    \draw[xremote] (eta.south) -- (etc.north);
+    \draw[xremote] (etb.south) -- (etd.north);
+    \othersocket{socket 1: ranks 4 to 7}{32\,KiB per reduction}
+    \paneltext{(e) SNC4, two sockets}{Flat mode; one rank per domain}
+      {\textbf{8 ranks of 14 cores.} Sums are formed inside each socket first: 32\,KiB
+       cross UPI instead of 512\,KiB.}
+  \end{scope}
+
+  % ---------------- (f) Flat, SNC4, socket rank (control) ----------------
+  \begin{scope}[xshift=2*\px cm, yshift=\py cm]
+    \memsocket{f}{hbm on}{tier off}{wire, draw=socketaccent, line width=1.2pt}{wire off}
+    \membridges{f}
+    \foreach \t in {a,b,c,d} { \node[sncdomain, fit=(ft\t)(fh\t)(fd\t)] {}; }
+    \node[rank, fit=(fta)(ftd)] {};
+    \node[ranktag, anchor=north west] at ([shift={(2.2pt,-2.2pt)}]fta.north west) {rank 0};
+    \draw[pathlocal, shorten >=2pt] (fca) -- (fma);
+    \foreach \t in {b,c,d} { \draw[pathremote, shorten >=2pt] (fca) -- (fm\t); }
+    \node[coredot] at (fca) {};
+    \node[small note] at (0,-2.75) {pages interleaved over four HBM nodes};
+    \paneltext{(f) SNC4, one rank per socket}{Flat mode; the control case}
+      {\textbf{1 rank of 56 cores.} Three of four reads leave the core's domain.}
+  \end{scope}
+
+  % ---------------- legend ----------------
+  \begin{scope}[yshift=-14.05cm, xshift=-2.2cm]
+    \draw[pathlocal] (0,0) -- (0.8,0);
+    \node[note, anchor=west] at (0.9,0) {read in the core's own domain};
+    \draw[pathremote] (5.6,0) -- (6.4,0);
+    \node[note, anchor=west] at (6.5,0) {other domain, same socket};
+    \draw[pathupi] (11.1,0) -- (11.9,0);
+    \node[note, anchor=west] at (12.0,0) {other socket, via UPI};
+    \node[rank, minimum width=0.8cm, minimum height=0.36cm, inner sep=0pt] at (0.4,-0.62) {};
+    \node[note, anchor=west] at (0.9,-0.62) {cores of one rank};
+    \node[hbm on, minimum width=0.8cm, minimum height=0.36cm] at (6.0,-0.62) {};
+    \node[note, anchor=west] at (6.5,-0.62) {memory the rank is bound to};
+    \node[tier off, minimum width=0.8cm, minimum height=0.36cm] at (11.5,-0.62) {};
+    \node[note, anchor=west] at (12.0,-0.62) {not used in this example};
+  \end{scope}
+\end{tikzpicture}%
+}
+\endgroup

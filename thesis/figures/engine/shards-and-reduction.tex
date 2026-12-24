@@ -1,0 +1,112 @@
+% fig:shards-and-reduction -- what one rank owns of a weight matrix, and how the partial sums are added
+% (design diagram; the two volumes are derived, nothing is measured).
+% Sources: E:docs/architecture.md@4339eb0 section 8 and E:src/model/shards.c@4339eb0 (row shards for the query, key, value,
+% gate and up projections; column shards for the output and down projections; the classifier is split by vocabulary rows);
+% E:src/model/tp.c@4339eb0 l.528-537 (direct form on two ranks or one rank per socket, two-level form above two ranks with
+% several per socket), l.576-617 (partial sums added as they arrive);
+% E:docs/research/snc4-design.md@4339eb0 section 4.4: one partial sum of the 8B model is 4096 x 4 B = 16 KiB; eight ranks,
+% direct: each rank reads 7 partial sums, 4 across UPI, 8 x 4 x 16 KiB = 512 KiB per reduction; two-level: 2 x 16 KiB =
+% 32 KiB; the fixed order s_k = ((p_k0 + p_k1) + p_k2) + p_k3, residual += s_0 + s_1 (derived volumes, design order).
+\begingroup
+\input{figures/engine/memory-styles}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[memfig,
+  band/.style={draw=cWeights!70, line width=0.5pt, fill=cWeights!6},
+  band on/.style={draw=cWeights, line width=0.9pt, fill=cWeights!35},
+  vec/.style={draw=socketink!55, line width=0.5pt, fill=white},
+  vec on/.style={draw=socketink, line width=0.9pt, fill=socketink!30},
+  rk/.style={circle, draw=socketink, line width=0.8pt, fill=socketink!8, inner sep=0pt, minimum size=11pt,
+             font=\scriptsize\sffamily},
+  rk on/.style={rk, fill=socketink, text=white},
+  sock/.style={draw=socketborder, line width=0.65pt, rounded corners=6pt, fill=socketink!3},
+]
+  % ================= top left: split by rows =================
+  \begin{scope}
+    \node[ptitle, anchor=west] at (0,3.75) {Split by rows};
+    \node[note, anchor=west] at (0,3.3) {query, key, value, gate and up projections};
+    \foreach \k/\st in {0/band,1/band on,2/band,3/band} {
+      \draw[\st] (1.0,{2.4-0.6*\k-0.6}) rectangle (3.4,{2.4-0.6*\k});
+      \node[small note] at (2.2,{2.4-0.6*\k-0.3}) {rank \k};
+    }
+    \draw[vec on] (1.0,2.62) rectangle (3.4,2.84);
+    \node[small note, anchor=east] at (0.92,2.73) {whole input};
+    \foreach \k/\st in {0/vec,1/vec on,2/vec,3/vec} {
+      \draw[\st] (3.62,{2.4-0.6*\k-0.6}) rectangle (3.84,{2.4-0.6*\k});
+    }
+    \node[small note, anchor=west] at (3.95,1.5) {rank 1 writes\\its own part\\of the result};
+    \node[note, anchor=north west, align=left] at (0,-0.2)
+      {The parts do not overlap:\\nothing is added across ranks.};
+  \end{scope}
+  % ================= top right: split by columns =================
+  \begin{scope}[xshift=8.1cm]
+    \node[ptitle, anchor=west] at (0,3.75) {Split by columns};
+    \node[note, anchor=west] at (0,3.3) {output and down projections};
+    \foreach \k/\st in {0/band,1/band on,2/band,3/band} {
+      \draw[\st] ({1.0+0.6*\k},0) rectangle ({1.6+0.6*\k},2.4);
+      \node[small note, rotate=90] at ({1.3+0.6*\k},1.2) {rank \k};
+    }
+    \foreach \k/\st in {0/vec,1/vec on,2/vec,3/vec} {
+      \draw[\st] ({1.0+0.6*\k},2.62) rectangle ({1.6+0.6*\k},2.84);
+    }
+    \node[small note, anchor=east] at (0.92,2.73) {its part};
+    \draw[vec on, fill=socketink!14, dash pattern=on 2.2pt off 1.4pt] (3.62,0) rectangle (3.84,2.4);
+    \node[small note, anchor=west] at (3.95,1.2) {rank 1 writes a\\partial sum of\\full length};
+    \node[note, anchor=north west, align=left] at (0,-0.2)
+      {The partial sums of all ranks are added:\\the only data that leaves a rank.};
+  \end{scope}
+  \draw[socketborder, line width=0.6pt] (-0.3,-1.35) -- (15.2,-1.35);
+
+  % ================= bottom: adding the partial sums over eight ranks =================
+  \node[ptitle, anchor=west] at (0,-1.85) {Adding the partial sums of eight ranks (two SNC4 sockets)};
+  % --- direct ---
+  \begin{scope}[yshift=-4.1cm]
+    \draw[sock] (0.0,-0.8) rectangle (2.9,1.3);
+    \draw[sock] (4.1,-0.8) rectangle (7.0,1.3);
+    \node[small note] at (1.45,-0.55) {socket 0};
+    \node[small note] at (5.55,-0.55) {socket 1};
+    \node[rk on] (a0) at (0.6,0.85) {0};
+    \node[rk] (a1) at (2.2,0.85) {1};
+    \node[rk] (a2) at (0.6,0.0) {2};
+    \node[rk] (a3) at (2.2,0.0) {3};
+    \node[rk] (a4) at (4.8,0.85) {4};
+    \node[rk] (a5) at (6.4,0.85) {5};
+    \node[rk] (a6) at (4.8,0.0) {6};
+    \node[rk] (a7) at (6.4,0.0) {7};
+    \foreach \n in {a1,a2,a3} { \draw[pathremote, line width=0.7pt] (\n) -- (a0); }
+    \draw[pathupi] (a4) to[bend right=10] (a0);
+    \draw[pathupi] (a5) to[bend right=22] (a0);
+    \draw[pathupi] (a6) to[bend left=8] (a0);
+    \draw[pathupi] (a7) to[bend left=20] (a0);
+    \node[note, anchor=north west, align=left] at (0,-1.0)
+      {\textbf{Direct:} every rank fetches the seven other\\partial sums, four of them over UPI\\(drawn for rank 0).
+       Over UPI: \textbf{512\,KiB} per addition.};
+  \end{scope}
+  % --- two-level ---
+  \begin{scope}[xshift=8.1cm, yshift=-4.1cm]
+    \draw[sock] (0.0,-0.8) rectangle (2.9,1.3);
+    \draw[sock] (4.1,-0.8) rectangle (7.0,1.3);
+    \node[small note] at (1.45,-0.55) {socket 0};
+    \node[small note] at (5.55,-0.55) {socket 1};
+    \node[rk] (b0) at (0.6,0.85) {0};
+    \node[rk] (b1) at (2.2,0.85) {1};
+    \node[rk] (b2) at (0.6,0.0) {2};
+    \node[rk] (b3) at (2.2,0.0) {3};
+    \node[rk] (b4) at (4.8,0.85) {4};
+    \node[rk] (b5) at (6.4,0.85) {5};
+    \node[rk] (b6) at (4.8,0.0) {6};
+    \node[rk] (b7) at (6.4,0.0) {7};
+    \node[plain, draw=socketink, minimum width=0.5cm, minimum height=0.42cm, inner sep=1pt] (s0) at (1.4,0.425) {$s_0$};
+    \node[plain, draw=socketink, minimum width=0.5cm, minimum height=0.42cm, inner sep=1pt] (s1) at (5.6,0.425) {$s_1$};
+    \foreach \n in {b0,b1,b2,b3} { \draw[xremote, line width=0.7pt] (\n) -- (s0); }
+    \foreach \n in {b4,b5,b6,b7} { \draw[xremote, line width=0.7pt] (\n) -- (s1); }
+    \draw[xupi] (s0) -- (s1);
+    \node[note, anchor=north west, align=left] at (0,-1.0)
+      {\textbf{Two-level:} the ranks of a socket form the socket\\sum first; only the two socket sums cross.\\
+       Over UPI: \textbf{32\,KiB} per addition.};
+  \end{scope}
+  \node[note, anchor=north west, align=left, text width=15.2cm] at (0,-6.85)
+    {Both forms add in one fixed order, $s_k = ((p_{k,0} + p_{k,1}) + p_{k,2}) + p_{k,3}$ inside socket $k$ and then
+     $s_0 + s_1$, so every rank holds the same bits. Volumes for the 8B model, where one partial sum is 16\,KiB.};
+\end{tikzpicture}%
+}
+\endgroup
