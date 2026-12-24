@@ -17,7 +17,7 @@
     lab/.style={note, anchor=west, align=left}]
 
   % ---------------- band A ----------------
-  \node[ptitle, anchor=west] at (0,1.45) {One configuration = one process};
+  \node[ptitle, anchor=west] at (0,1.45) {One cell = one process};
 
   \node[pstep, anchor=west, text width=1.3cm] (load) at (0,0) {load and\\place};
   \node[pstep, anchor=west, text width=1.4cm] (chk) at ([xshift=2.6mm]load.east) {check\\placement};
@@ -63,7 +63,7 @@
 
   % ---------------- band B ----------------
   \draw[draw=socketborder, line width=0.6pt] ([yshift=-6mm]tl) -- ([yshift=-6mm]tr);
-  \node[ptitle, anchor=west] at ([yshift=-10mm]tl) {Order of the configurations};
+  \node[ptitle, anchor=west] at ([yshift=-10mm]tl) {Order of the cells};
 
   % cells: style, x of first cell, y, list
   \newcommand{\strip}[4]{%
