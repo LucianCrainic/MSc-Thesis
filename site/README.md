@@ -1,0 +1,62 @@
+# Inside the Xeon Max
+
+An interactive 3D companion to the thesis, in two parts on the same model:
+
+1. **The hardware** (Chapter 3): the processor, the two-socket node, Flat and Cache mode, Quadrant
+   and SNC4, with the measured bandwidth and response times drawn as traffic.
+2. **The engine** (Chapters 4 to 9): how TinyLlama.c places a language model in HBM and DDR5, reads
+   them one after the other or together, and splits the work over sockets and SNC4 domains.
+   Its speeds are placeholders for now.
+
+```bash
+npm ci
+npm run dev      # local server
+npm test         # checks every state a visitor can reach
+npm run build    # static site in dist/
+```
+
+`.github/workflows/site.yml` tests and builds the site, and deploys it to GitHub Pages from
+`develop`.
+
+## Where things are
+
+| File | Role |
+|---|---|
+| `src/data/measurements.json` | Every measured number. Generated, never edited |
+| `src/chapters/` | What each state shows and says, one file per part: one pure function for the 3D view and the text |
+| `src/engine/plan.ts` | What fits where: the engine's planner arithmetic, tested against the plans in the thesis |
+| `src/engine/speed.ts` | Tokens per second: a measured value if there is one, else a placeholder |
+| `src/data/engine-results.json` | Measured engine speeds, by hand or by script. Empty for now |
+| `src/state.ts` | Parts, chapters and the choices a visitor can make |
+| `src/scene/` | The model: layout, sockets, NUMA domains, request paths, traffic, camera |
+| `src/ui/` | Panel, controls and charts |
+
+## Data
+
+`python3 scripts/build_data.py` rebuilds the data from the hw-bench tables at the revisions the
+thesis cites (a clone next to this repository, or `$HW_BENCH`) and from the figures in
+`thesis/figures/hw-characterisation`. It stops if a value differs from the one printed in the
+thesis. `--check` reports whether the committed file is out of date.
+
+## Replacing the placeholders
+
+Add a measured decode rate to `cells` in `src/data/engine-results.json`:
+
+```json
+"70b-1s-quad-rows-c14-d4096": { "tokensPerSecond": 0.0, "src": "job, engine revision, node role" }
+```
+
+The key names model, sockets, clustering (`quad`, `snc4-domain`, `snc4-socket`), use of memory (`hbm`,
+`ddr`, `layers`, `rows-c` and the DDR5 cores of a socket) and filled context. The page then shows the
+value as measured, drops the placeholder marks for that configuration and paces the animation by it.
+A placeholder is the bytes read per token over the read rates of part 1.
+
+## Rules the site follows
+
+- A number that is not measured is marked as a placeholder wherever it appears.
+
+- Orange is HBM and blue is DDR5, as in the thesis figures.
+- One dot per second is 5 GB/s. Timed reads run at 100 ns per second.
+- Quadrant and SNC4 were measured on different nodes; every comparison says so.
+- Nodes are named by role, never by host name.
+- The model is schematic: ownership and paths are accurate, sizes and positions are not.

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Inside the Xeon Max: two memories, and an engine that uses them</title>
+    <meta name="description" content="Explore the Intel Xeon CPU Max 9480 in 3D, and see how a language model runs on its two memories. Companion to an MSc thesis." />
+    <meta name="theme-color" content="#eceff1" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#panel">Skip to the explanation</a>
+    <header>
+      <h1>Inside the Xeon Max</h1>
+      <nav id="parts" aria-label="Parts"></nav>
+      <a href="https://github.com/LucianCrainic/MSc-Thesis">Thesis on GitHub</a>
+    </header>
+    <nav id="chapters" aria-label="Chapters"></nav>
+    <main>
+      <section id="stage" aria-label="3D model">
+        <p id="stage-error" hidden>This browser cannot show the 3D model, because WebGL is not available. All explanations and numbers are still here.</p>
+        <div id="tip" hidden></div>
+        <p id="answer" aria-hidden="true" hidden></p>
+        <div id="legend" data-kind="none">
+          <span class="flows"><i class="key tone-hbm"></i>HBM <i class="key tone-ddr"></i>DDR5 <em>One dot per second is 5 GB/s</em></span>
+          <span class="reads">One second is 100 ns</span>
+          <span class="pass"><i class="key tone-hbm"></i>HBM <i class="key tone-ddr"></i>DDR5 <em id="pace"></em></span>
+        </div>
+        <div id="stage-tools">
+          <button id="play" type="button" data-on="true">Pause motion</button>
+          <button id="reset" type="button">Reset view</button>
+        </div>
+      </section>
+      <section id="panel" aria-label="Explanation">
+        <div id="panel-content"></div>
+        <nav class="pager" aria-label="Previous and next chapter">
+          <a id="previous" href="#"><small>Back</small><b></b></a>
+          <a id="next" href="#"><small>Next</small><b></b></a>
+        </nav>
+        <footer>Companion to the MSc thesis of Lucian Dorin Crainic. Hardware measured on the Xeon Max nodes of CRESCO8 (ENEA). Not affiliated with Intel.</footer>
+      </section>
+    </main>
+    <noscript>This page needs JavaScript to draw the 3D model.</noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

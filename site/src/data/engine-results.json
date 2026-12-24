@@ -1,0 +1,4 @@
+{
+  "about": "Measured decode rates of the engine. A cell that is missing here is shown as a placeholder. Keys come from cellOf() in src/engine/speed.ts, for example 70b-1s-quad-rows-c14-d4096.",
+  "cells": {}
+}

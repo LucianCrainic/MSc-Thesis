@@ -1,0 +1,107 @@
+export const PARTS = [
+  { id: "hardware", name: "The hardware" },
+  { id: "engine", name: "The engine" },
+] as const;
+export type PartId = (typeof PARTS)[number]["id"];
+
+export const CHAPTERS = [
+  { id: "processor", part: "hardware", name: "Processor" },
+  { id: "node", part: "hardware", name: "Two sockets" },
+  { id: "memory", part: "hardware", name: "Flat or Cache" },
+  { id: "clustering", part: "hardware", name: "Quadrant or SNC4" },
+  { id: "distance", part: "hardware", name: "Distance" },
+  { id: "compare", part: "hardware", name: "Side by side" },
+  { id: "token", part: "engine", name: "One token" },
+  { id: "placement", part: "engine", name: "Placement" },
+  { id: "together", part: "engine", name: "Both memories" },
+  { id: "exchange", part: "engine", name: "Two sockets" },
+  { id: "ranks", part: "engine", name: "Ranks and domains" },
+  { id: "results", part: "engine", name: "Try it" },
+] as const;
+type Chapter = (typeof CHAPTERS)[number];
+export type ChapterId = Chapter["id"];
+export type HardwareId = Extract<Chapter, { part: "hardware" }>["id"];
+export type EngineId = Extract<Chapter, { part: "engine" }>["id"];
+
+export const chapterOf = (id: ChapterId): Chapter => CHAPTERS.find((c) => c.id === id)!;
+export const isHardware = (id: ChapterId): id is HardwareId => chapterOf(id).part === "hardware";
+
+export const CORE_STOPS = [1, 2, 4, 8, 14, 28, 56];
+export const GIB_STOPS = [8, 16, 24, 32, 40, 48, 56, 64, 96, 128];
+/** Positions already in the context when a token is written; the cells of the thesis's campaign. */
+export const CONTEXT_STOPS = {
+  "8b": [4096, 8192, 16384, 32768],
+  "70b": [4096, 32768, 65536, 98304, 130816],
+};
+/** Cores of a socket that read DDR5 in the row split. */
+export const DDR_CORE_STOPS = [4, 8, 14, 20, 28];
+
+export interface State {
+  chapter: ChapterId;
+  /** Processor: how far the package is open, in percent. */
+  open: number;
+  part: "all" | "cores" | "tiles" | "hbm" | "ddr" | "bridges";
+  /** Two sockets: where the data are. */
+  place: "local" | "remote" | "both" | "interleaved";
+  mode: "flat" | "cache";
+  tier: "hbm" | "ddr";
+  cores: number;
+  gib: number;
+  metric: "bandwidth" | "latency";
+  load: "idle" | "loaded";
+  cluster: "quad" | "snc4";
+  readers: "56" | "14";
+  target: "own" | "d1" | "d2" | "d3" | "remote";
+  config: "quad" | "snc4" | "cache";
+  /** Engine: reading the prompt or writing the answer. */
+  phase: "prompt" | "answer";
+  model: "8b" | "70b";
+  context: number;
+  /** HBM only, DDR5 only, or both: whole layers in turn, or rows of every layer at once. */
+  use: "hbm" | "ddr" | "layers" | "rows";
+  ddrCores: number;
+  sockets: "1" | "2";
+  /** SNC4: a rank is one domain or a whole socket. */
+  unit: "domain" | "socket";
+}
+
+export const initial: State = {
+  chapter: "processor",
+  open: 0,
+  part: "all",
+  place: "local",
+  mode: "flat",
+  tier: "hbm",
+  cores: 56,
+  gib: 8,
+  metric: "bandwidth",
+  load: "idle",
+  cluster: "quad",
+  readers: "56",
+  target: "own",
+  config: "quad",
+  phase: "answer",
+  model: "8b",
+  context: 4096,
+  use: "hbm",
+  ddrCores: 14,
+  sockets: "1",
+  unit: "domain",
+};
+
+/** Settings a chapter opens with, so that it starts on the case it explains. */
+export const OPENING: Partial<Record<ChapterId, Partial<State>>> = {
+  token: { phase: "answer", model: "8b", context: 4096 },
+  placement: { model: "8b", use: "hbm", context: 4096 },
+  together: { model: "70b", use: "layers", context: 4096, cluster: "quad" },
+  exchange: { sockets: "2" },
+  ranks: { model: "8b", use: "hbm", context: 4096, cluster: "snc4", unit: "domain", sockets: "1" },
+  results: { model: "70b", sockets: "1", use: "layers", context: 4096, cluster: "quad", unit: "domain" },
+};
+
+/** A longer context than the model offers falls back to the longest one below it. */
+export function settle(state: State): State {
+  const stops = CONTEXT_STOPS[state.model];
+  if (stops.includes(state.context)) return state;
+  return { ...state, context: stops.filter((c) => c <= state.context).at(-1) ?? stops[0] };
+}
