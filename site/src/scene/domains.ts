@@ -1,6 +1,6 @@
 /** NUMA domains drawn on the board, and measured bandwidth drawn as columns. */
 import {
-  BoxGeometry, EdgesGeometry, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial,
+  BoxGeometry, type Color, EdgesGeometry, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial,
   MeshStandardMaterial,
 } from "three";
 import { COLOURS } from "../palette";
@@ -19,10 +19,8 @@ const GAP = 0.035;
 
 class Outline {
   readonly group = new Group();
-  private readonly line = new MeshBasicMaterial({ color: COLOURS.ink, transparent: true, opacity: 0 });
-  private readonly floor = new MeshBasicMaterial({
-    color: COLOURS.ink, transparent: true, opacity: 0, depthWrite: false,
-  });
+  private readonly line = new MeshBasicMaterial({ transparent: true, opacity: 0 });
+  private readonly floor = new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
   private opacity = 0;
   goal = 0;
 
@@ -42,6 +40,11 @@ class Outline {
     this.group.add(floor);
     this.group.position.set(cx, 0, cz);
     this.group.visible = false;
+  }
+
+  ink(colour: Color) {
+    this.line.color.copy(colour);
+    this.floor.color.copy(colour);
   }
 
   update(dt: number) {
@@ -81,6 +84,10 @@ export class Domains {
     this.quarter.forEach((o, i) => { o.goal = clustering === "snc4" && i < sockets * 4 ? 1 : 0; });
   }
 
+  ink(colour: Color) {
+    for (const o of [...this.whole, ...this.quarter]) o.ink(colour);
+  }
+
   update(dt: number) {
     let moving = false;
     for (const o of [...this.whole, ...this.quarter]) moving = o.update(dt) || moving;
@@ -106,17 +113,21 @@ class Column {
     const box = new BoxGeometry(1, 1, 1);
     box.translate(0, 0.5, 0);
     this.solid = new Mesh(box, new MeshStandardMaterial({
-      color: tier === "hbm" ? COLOURS.hbm : COLOURS.ddr, roughness: 0.6,
+      color: tier === "hbm" ? COLOURS.hbm : COLOURS.ddr, roughness: 0.35,
     }));
     this.solid.castShadow = true;
     this.solid.scale.set(w, 0.001, w);
     this.frame = new LineSegments(
-      new EdgesGeometry(box), new LineBasicMaterial({ color: COLOURS.ink, transparent: true }),
+      new EdgesGeometry(box), new LineBasicMaterial({ transparent: true }),
     );
     this.frame.scale.set(w + 0.06, peak * COLUMN_SCALE, w + 0.06);
     this.group.add(this.solid, this.frame);
     this.group.position.set(columnX(tier), COLUMN_BASE[tier], 0);
     this.group.visible = false;
+  }
+
+  ink(colour: Color) {
+    (this.frame.material as LineBasicMaterial).color.copy(colour);
   }
 
   update(dt: number) {
@@ -144,6 +155,12 @@ export class Columns {
   set(rates: { hbm: number; ddr: number } | null) {
     this.hbm.goal = rates?.hbm ?? 0;
     this.ddr.goal = rates?.ddr ?? 0;
+  }
+
+  /** The frame stands against the background, so it changes with it. */
+  ink(colour: Color) {
+    this.hbm.ink(colour);
+    this.ddr.ink(colour);
   }
 
   update(dt: number) {

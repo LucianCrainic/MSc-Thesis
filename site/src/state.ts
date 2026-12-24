@@ -1,23 +1,25 @@
+import type { IconName } from "./ui/icons";
+
 export const PARTS = [
-  { id: "hardware", name: "The hardware" },
-  { id: "engine", name: "The engine" },
-] as const;
+  { id: "hardware", name: "The hardware", icon: "processor" },
+  { id: "engine", name: "The engine", icon: "engine" },
+] as const satisfies readonly { id: string; part?: string; name: string; icon: IconName }[];
 export type PartId = (typeof PARTS)[number]["id"];
 
 export const CHAPTERS = [
-  { id: "processor", part: "hardware", name: "Processor" },
-  { id: "node", part: "hardware", name: "Two sockets" },
-  { id: "memory", part: "hardware", name: "Flat or Cache" },
-  { id: "clustering", part: "hardware", name: "Quadrant or SNC4" },
-  { id: "distance", part: "hardware", name: "Distance" },
-  { id: "compare", part: "hardware", name: "Side by side" },
-  { id: "token", part: "engine", name: "One token" },
-  { id: "placement", part: "engine", name: "Placement" },
-  { id: "together", part: "engine", name: "Both memories" },
-  { id: "exchange", part: "engine", name: "Two sockets" },
-  { id: "ranks", part: "engine", name: "Ranks and domains" },
-  { id: "results", part: "engine", name: "Try it" },
-] as const;
+  { id: "processor", part: "hardware", name: "Processor", icon: "processor" },
+  { id: "node", part: "hardware", name: "Two sockets", icon: "twoSockets" },
+  { id: "memory", part: "hardware", name: "Flat or Cache", icon: "flat" },
+  { id: "clustering", part: "hardware", name: "Quadrant or SNC4", icon: "quadrant" },
+  { id: "distance", part: "hardware", name: "Distance", icon: "distance" },
+  { id: "compare", part: "hardware", name: "Side by side", icon: "compare" },
+  { id: "token", part: "engine", name: "One token", icon: "write" },
+  { id: "placement", part: "engine", name: "Placement", icon: "placement" },
+  { id: "together", part: "engine", name: "Both memories", icon: "together" },
+  { id: "exchange", part: "engine", name: "Two sockets", icon: "twoSockets" },
+  { id: "ranks", part: "engine", name: "Ranks and domains", icon: "snc4" },
+  { id: "results", part: "engine", name: "Try it", icon: "choose" },
+] as const satisfies readonly { id: string; part?: string; name: string; icon: IconName }[];
 type Chapter = (typeof CHAPTERS)[number];
 export type ChapterId = Chapter["id"];
 export type HardwareId = Extract<Chapter, { part: "hardware" }>["id"];
@@ -38,8 +40,10 @@ export const DDR_CORE_STOPS = [4, 8, 14, 20, 28];
 
 export interface State {
   chapter: ChapterId;
-  /** Processor: how far the package is open, in percent. */
-  open: number;
+  /** Processor: the package as a whole, a kind of part, or one piece of that kind. */
+  package: "closed" | "open" | "layers";
+  zoom: "all" | "one";
+  piece: number;
   part: "all" | "cores" | "tiles" | "hbm" | "ddr" | "bridges";
   /** Two sockets: where the data are. */
   place: "local" | "remote" | "both" | "interleaved";
@@ -67,7 +71,9 @@ export interface State {
 
 export const initial: State = {
   chapter: "processor",
-  open: 0,
+  package: "closed",
+  zoom: "all",
+  piece: 0,
   part: "all",
   place: "local",
   mode: "flat",

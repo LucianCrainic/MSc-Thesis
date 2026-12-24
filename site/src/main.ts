@@ -1,12 +1,20 @@
 import "@fontsource-variable/ibm-plex-sans/wght.css";
 import "./styles.css";
-import { Stage } from "./scene/stage";
-import type { Hit, PartId as Piece } from "./scene/socket";
+import { Stage, type Moment, type SceneView } from "./scene/stage";
+import type { Hit } from "./scene/socket";
+import { choose, clicked, zoomIn } from "./chapters/processor";
 import { targetOf } from "./chapters/hardware";
 import { CHAPTERS, OPENING, PARTS, chapterOf, initial, settle, type ChapterId, type State } from "./state";
+import { LINKS } from "./links";
+import { doing, kindOf } from "./live";
+import { Live } from "./ui/live";
 import { Panel } from "./ui/panel";
+import { Tokens } from "./ui/tokens";
+import { theme, watchTheme } from "./theme";
 import { h } from "./ui/dom";
+import { icon, type IconName } from "./ui/icons";
 import { describe } from "./views";
+import type { Trail } from "./view";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -14,16 +22,42 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const first = fromHash() ?? initial.chapter;
 let state: State = settle({ ...initial, ...OPENING[first], chapter: first });
 let stage: Stage | null = null;
+let scene: SceneView;
 
-const panel = new Panel($("panel-content"), (key, value) => update({ [key]: value }));
-const tabs = CHAPTERS.map((c) => {
-  const place = CHAPTERS.filter((o) => o.part === c.part).findIndex((o) => o.id === c.id) + 1;
-  return h("a", { href: `#${c.id}` }, h("small", {}, String(place)), c.name);
-});
+const panel = new Panel($("panel-content"), (key, value) =>
+  update(key === "zoom" && value === "one" ? zoomIn(state) : choose(key, value)));
+const live = new Live($("live"));
+const tokens = new Tokens($("tokens"));
+const tick = (now: Moment) => {
+  live.tick(now);
+  tokens.tick(now.layer);
+};
+const tabs = CHAPTERS.map((c) => h("a", { href: `#${c.id}` }, icon(c.icon), c.name));
 $("chapters").append(...tabs);
 const parts = PARTS.map((p, i) => h("a", { href: `#${CHAPTERS.find((c) => c.part === p.id)!.id}` },
-  h("small", {}, `Part ${i + 1}`), p.name));
+  icon(p.icon), h("small", {}, `Part ${i + 1}`), p.name));
 $("parts").append(...parts);
+$("previous").prepend(icon("back"));
+$("next").append(icon("next"));
+$("links").append(icon("github"), ...LINKS.map((l) => h("a", { href: l.href, title: l.what }, l.name)));
+// Where the bar has no room for the links, a button opens the same ones.
+$("more").append(icon("github"));
+$("menu").append(...LINKS.map((l) => h("a", { href: l.href }, icon(l.icon), h("b", {}, l.name), h("span", {}, l.what))));
+$("follow").prepend(icon("follow"));
+$("reset").append(icon("reset"));
+
+/** A button that shows only an icon still has a name, for screen readers and on hover. */
+function face(button: HTMLElement, name: IconName, label: string) {
+  button.replaceChildren(icon(name));
+  button.setAttribute("aria-label", label);
+  button.title = label;
+}
+
+const switchTheme = watchTheme((now) => {
+  face($("theme"), now === "dark" ? "sun" : "moon", now === "dark" ? "Switch to light mode" : "Switch to dark mode");
+  stage?.setTheme(now);
+});
+$("theme").addEventListener("click", switchTheme);
 
 function fromHash(): ChapterId | null {
   return CHAPTERS.find((c) => c.id === location.hash.slice(1))?.id ?? null;
@@ -38,6 +72,7 @@ function render() {
   const view = describe(state);
   stage?.show(view.scene);
   panel.show(view.panel, state);
+  showTrail(view.trail);
 
   const { part } = chapterOf(state.chapter);
   const at = CHAPTERS.findIndex((c) => c.id === state.chapter);
@@ -64,39 +99,28 @@ function render() {
   };
   link("previous", at - 1, "Back");
   link("next", at + 1, "Next");
-  const { reads, flows, pass } = view.scene;
-  $("legend").dataset.kind = pass ? "pass" : reads.length ? "reads" : flows.length ? "flows" : "none";
+  const { pass } = view.scene;
+  scene = view.scene;
   const scale = `one second is ${pass?.msPerSecond} ms`;
-  $("pace").textContent = !pass?.msPerSecond ? "Motion is an illustration"
-    : view.panel.placeholder ? `Placeholder speed, ${scale}` : `Drawn slowly: ${scale}`;
-  answer.show(Boolean(pass), pass?.msPerSecond === null);
+  live.show(scene, !pass?.msPerSecond ? "Motion is an illustration"
+    : view.panel.placeholder ? `Placeholder speed, ${scale}` : `Drawn slowly: ${scale}`);
+  $("play").hidden = kindOf(scene) === "none";
+  $("follow").hidden = !stage || !["flows", "pass"].includes(kindOf(scene));
+  tokens.show(pass);
+  if (stage) tick(stage.moment);
 }
 
-/** The text that the model writes: one word appears for every pass over its layers. */
-const answer = {
-  words: "Every word you see here cost one full walk through the weights of the model.".split(" "),
-  /** Starts mid-sentence, so that there is something to read before the first pass ends. */
-  shown: 5,
-  on: false,
-  prompt: false,
-  show(on: boolean, prompt: boolean) {
-    if (on !== this.on || prompt !== this.prompt) this.shown = 5;
-    this.on = on;
-    this.prompt = prompt;
-    this.draw();
-  },
-  next() {
-    this.shown = this.shown >= this.words.length + 3 ? 0 : this.shown + 1;
-    this.draw();
-  },
-  draw() {
-    $("answer").hidden = !this.on;
-    $("answer").dataset.kind = this.prompt ? "prompt" : "answer";
-    $("answer").replaceChildren(...(this.prompt
-      ? [h("span", {}, "What does it cost to write a single word?")]
-      : [this.words.slice(0, this.shown).join(" "), h("i", {})]));
-  },
-};
+/** Where the visitor is inside the processor, with a way back to every level above. */
+function showTrail(trail: Trail | undefined) {
+  $("trail").hidden = !trail;
+  if (!trail) return;
+  const last = trail.steps.length - 1;
+  $("trail").replaceChildren(
+    h("ol", {}, ...trail.steps.map((step, i) => h("li", {}, i === last
+      ? h("b", { "aria-current": "true" }, step.label)
+      : h("button", { type: "button", onclick: () => { update(step.go); panel.focus(); } }, step.label)))),
+    h("p", {}, trail.hint));
+}
 
 function showTab() {
   tabs[CHAPTERS.findIndex((c) => c.id === state.chapter)].scrollIntoView({ block: "nearest", inline: "center" });
@@ -111,7 +135,8 @@ addEventListener("hashchange", () => {
   panel.focus();
 });
 
-const NAMES: Record<Piece, [string, string]> = {
+const NAMES: Record<Hit["part"], [string, string]> = {
+  lid: ["Lid", "click to open the package"],
   cores: ["Cores", "14 on each tile"],
   tiles: ["Compute tile", "14 cores, one HBM stack, two DDR5 channels"],
   hbm: ["HBM stack", "16 GiB, inside the package"],
@@ -124,21 +149,34 @@ function hover(hit: Hit | null, x: number, y: number) {
   tip.hidden = !hit;
   if (!hit) return;
   const [name, detail] = NAMES[hit.part];
-  const where = hit.part === "bridges" ? "" : `, tile ${hit.tile}`;
-  tip.replaceChildren(h("b", {}, `${name}${where}`), h("span", {}, detail));
-  tip.style.translate = `${x + 14}px ${y + 14}px`;
+  const where = hit.part === "bridges" || hit.part === "lid" ? "" : `, tile ${hit.tile}`;
+  const now = doing(scene, hit, stage!.readingOn(hit));
+  tip.replaceChildren(h("b", {}, `${name}${where}`), h("span", {}, detail), now ? h("em", {}, now) : "");
+  // Always inside the picture, also next to its right and lower edge.
+  const room = $("stage");
+  const left = Math.max(8, Math.min(x + 14, room.clientWidth - tip.offsetWidth - 8));
+  const top = y + 14 + tip.offsetHeight > room.clientHeight - 8 ? y - tip.offsetHeight - 14 : y + 14;
+  tip.style.translate = `${left}px ${top}px`;
 }
 
-function pick(hit: Hit) {
-  if (state.chapter === "processor") update({ part: state.part === hit.part ? "all" : hit.part });
-  if (state.chapter === "distance" && hit.part === "hbm") update({ target: targetOf(hit.socket, hit.tile) });
+addEventListener("keydown", (e) => {
+  // With the menu open, Escape closes that instead.
+  if (e.key === "Escape" && state.chapter === "processor" && !$("menu").matches(":popover-open")) update(clicked(state, null));
+});
+
+function pick(hit: Hit | null) {
+  if (state.chapter === "processor") {
+    hover(null, 0, 0);
+    update(clicked(state, hit));
+  }
+  if (state.chapter === "distance" && hit?.part === "hbm") update({ target: targetOf(hit.socket, hit.tile) });
 }
 
 async function start() {
   render();
   await document.fonts.load("300 40px 'IBM Plex Sans Variable'").catch(() => undefined);
   try {
-    stage = new Stage($("stage"), calm);
+    stage = new Stage($("stage"), calm, theme());
   } catch {
     $("stage").classList.add("unavailable");
     $("stage-error").hidden = false;
@@ -146,16 +184,23 @@ async function start() {
   }
   stage.onHover = hover;
   stage.onPick = pick;
-  stage.onToken = () => answer.next();
+  stage.onToken = () => tokens.next();
+  stage.onMoment = tick;
 
   const toggle = $<HTMLButtonElement>("play");
   const setPlaying = (on: boolean) => {
     stage!.play(on);
     toggle.dataset.on = String(on);
-    toggle.textContent = on ? "Pause motion" : "Play motion";
+    face(toggle, on ? "pause" : "play", on ? "Pause motion" : "Play motion");
   };
   toggle.addEventListener("click", () => setPlaying(toggle.dataset.on !== "true"));
   $("reset").addEventListener("click", () => stage!.fly());
+  $("follow").addEventListener("click", () => {
+    const on = $("follow").getAttribute("aria-pressed") !== "true";
+    $("follow").setAttribute("aria-pressed", String(on));
+    stage!.follow(on);
+    if (on) setPlaying(true);
+  });
   setPlaying(!calm);
   render();
   showTab();

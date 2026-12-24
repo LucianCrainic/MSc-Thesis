@@ -1,18 +1,21 @@
 /** Renderer, light, camera and the frame loop.  Draws a SceneView; decides nothing. */
 import {
-  Box3, BoxGeometry, Color, DirectionalLight, Fog, Group, Mesh, MeshStandardMaterial, NeutralToneMapping,
+  Box3, BoxGeometry, Color, DirectionalLight, Group, Mesh, MeshStandardMaterial, NeutralToneMapping,
   PCFShadowMap, PMREMGenerator, PerspectiveCamera, PlaneGeometry, Raycaster, Scene, ShadowMaterial,
   Vector2, Vector3, WebGLRenderer,
 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { CSS2DObject, CSS2DRenderer } from "three/examples/jsm/renderers/CSS2DRenderer.js";
-import { COLOURS } from "../palette";
+import { COLOURS, MOODS } from "../palette";
+import type { Theme } from "../theme";
 import { Decks, type DeckView } from "./deck";
 import { Columns, Domains, type Clustering } from "./domains";
 import { PACKAGE, SOCKET_HALF } from "./layout";
+import { Homes } from "./homes";
 import { approach } from "./parts";
-import { Socket, type Hit, type SocketLook } from "./socket";
+import type { Tier } from "./routes";
+import { Socket, setDim, type Hit, type SocketLook } from "./socket";
 import { Traffic, type Exchange, type Flow, type TimedRead } from "./traffic";
 
 export interface Label { id: string; at: Vector3; title: string; detail?: string; tone?: "hbm" | "ddr"; below?: boolean;
@@ -23,6 +26,10 @@ export interface Label { id: string; at: Vector3; title: string; detail?: string
 export interface Pass {
   /** What the clock means: milliseconds of the engine in one second on screen, or null for a mere illustration. */
   msPerSecond: number | null;
+  /** Tokens of text before the first one that is written. */
+  context: number;
+  /** Reading a prompt: fills the KV cache with all tokens at once. */
+  fills?: boolean;
   stretches: { from: number; to: number; seconds: number; flows: Flow[]; cores: (socket: number) => SocketLook["cores"] }[];
 }
 
@@ -39,22 +46,45 @@ export interface SceneView {
   flows: Flow[];
   reads: TimedRead[];
   labels: Label[];
+  /** The pointer picks single pieces, not all of a kind on one tile. */
+  pieces?: boolean;
   /** The engine part: dimmed lights, the model's layers, and a token under way. */
   dusk?: boolean;
   deck?: DeckView;
   pass?: Pass;
   exchange?: Exchange;
+  /** The engine part: what each memory of a socket holds, in words. */
+  holds?: Record<Tier, string>;
 }
 
-const DAY = new Color(COLOURS.stage);
-const DUSK = new Color(COLOURS.dusk);
+/** What the moving picture shows at this moment, for the live card. */
+export interface Moment {
+  /** Seconds that the present streams have been running. */
+  seconds: number;
+  /** Nanoseconds since the timed reads started. */
+  ns: number;
+  /** Layers of the model that the present token has passed. */
+  layer: number | null;
+  stretch: number;
+}
+
+const TICK = 0.1;
+
+/** Pixels above and below the model that belong to the text, the buttons and the live card. */
+const MARGIN = { wide: { top: 44, bottom: 92 }, small: { top: 46, bottom: 34 } };
+/** The text of the engine part needs more. */
+const TEXT = { wide: 88, small: 48 };
+const SMALL = { width: 600, height: 420 };
 const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
 export class Stage {
   onHover: (hit: Hit | null, x: number, y: number) => void = () => {};
-  onPick: (hit: Hit) => void = () => {};
+  /** A click on a part, or null beside the model. */
+  onPick: (hit: Hit | null) => void = () => {};
   /** A pass over all layers is complete. */
   onToken: () => void = () => {};
+  /** Ten times a second while the picture moves. */
+  onMoment: (moment: Moment) => void = () => {};
 
   private readonly renderer: WebGLRenderer;
   private readonly labelLayer = new CSS2DRenderer();
@@ -67,9 +97,19 @@ export class Stage {
   private readonly domains = new Domains();
   private readonly columns = new Columns();
   private readonly decks = new Decks();
+  private readonly homes = new Homes();
   private readonly sun = new DirectionalLight("#fffaf2", 2.3);
-  private readonly sky = DAY.clone();
-  private dusk = 0;
+  /** The backdrop's own colours: warm from behind, cool from the front. */
+  private readonly warm = new DirectionalLight("#ffa04a", 1.1);
+  private readonly cool = new DirectionalLight("#6f9dff", 0.9);
+  private readonly board = new Color(MOODS.light.day.board);
+  private readonly boardGoal = new Color();
+  private readonly tale: CSS2DObject;
+  private dark = -1;
+  private mood = "";
+  private watched = 0;
+  private due = 0;
+  private hovered: Hit | null = null;
   /** Seconds into the current token, and the stretch it is in. */
   private clock = 0;
   private stretch = 0;
@@ -86,8 +126,8 @@ export class Stage {
   /** The first view appears finished; only later changes animate. */
   private snap = true;
 
-  constructor(private readonly host: HTMLElement, private readonly calm: boolean) {
-    this.renderer = new WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  constructor(private readonly host: HTMLElement, private readonly calm: boolean, private theme: Theme) {
+    this.renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.toneMapping = NeutralToneMapping;
     this.renderer.shadowMap.enabled = true;
@@ -97,12 +137,17 @@ export class Stage {
     this.labelLayer.domElement.className = "labels";
     this.labelLayer.domElement.setAttribute("aria-hidden", "true");
     host.append(canvas, this.labelLayer.domElement);
+    const tale = document.createElement("div");
+    tale.append(document.createElement("b"), document.createElement("span"));
+    this.tale = new CSS2DObject(tale);
+    this.tale.center.set(0.5, 1.5);
+    this.tale.renderOrder = 1;
 
     this.buildScene();
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enablePan = false;
     this.controls.enableDamping = !calm;
-    this.controls.minDistance = 5;
+    this.controls.minDistance = 2.5;
     this.controls.maxDistance = 60;
     this.controls.maxPolarAngle = 1.45;
     this.controls.addEventListener("start", () => { this.flight = null; this.free = true; });
@@ -117,8 +162,6 @@ export class Stage {
 
   private buildScene() {
     const { scene } = this;
-    scene.background = this.sky;
-    scene.fog = new Fog(COLOURS.stage, 45, 95);
     const pmrem = new PMREMGenerator(this.renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environmentIntensity = 0.55;
@@ -131,15 +174,17 @@ export class Stage {
     sun.shadow.radius = 5;
     sun.shadow.normalBias = 0.03;
     Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 10, bottom: -10, near: 1, far: 45 });
-    scene.add(sun);
+    this.warm.position.set(8, 7, -10);
+    this.cool.position.set(-11, 5, 7);
+    scene.add(sun, this.warm, this.cool);
 
-    const floor = new Mesh(new PlaneGeometry(200, 200), new ShadowMaterial({ opacity: 0.16 }));
+    const floor = new Mesh(new PlaneGeometry(200, 200), new ShadowMaterial({ color: "#3d0a1c", opacity: 0.24 }));
     floor.rotation.x = -Math.PI / 2;
-    floor.position.y = -0.125;
+    floor.position.y = -0.165;
     floor.receiveShadow = true;
     scene.add(floor);
 
-    const linkMaterial = new MeshStandardMaterial({ color: COLOURS.link, roughness: 0.5, metalness: 0.3 });
+    const linkMaterial = new MeshStandardMaterial({ color: COLOURS.metal, roughness: 0.3, metalness: 0.7 });
     for (const z of [-0.18, -0.06, 0.06, 0.18]) {
       const link = new Mesh(new BoxGeometry(2 * SOCKET_HALF - PACKAGE.w, 0.05, 0.07), linkMaterial);
       link.position.set(0, 0.12, z);
@@ -149,26 +194,53 @@ export class Stage {
     this.sockets[1].group.add(this.links);
     scene.add(
       this.sockets[0].group, this.sockets[1].group, this.domains.group, this.columns.group,
-      this.decks.group, this.traffic.dots, this.traffic.reads,
+      this.decks.group, this.homes.mesh, this.traffic.group, this.tale,
     );
+    this.tale.visible = false;
+    this.traffic.onArrive = (core, tier) => this.sockets[core.socket].arrive(core.index, tier);
   }
 
   show(view: SceneView) {
     const moved = this.view?.shot !== view.shot;
+    const room = Boolean(this.view?.pass) !== Boolean(view.pass);
     this.view = view;
+    if (room) this.frameModel(false);
+    this.light();
     this.sockets.forEach((s, i) => s.set(view.look(i)));
+    this.watched = this.due = 0;
     this.domains.set(view.clustering, view.sockets);
     this.columns.set(view.columns);
     this.decks.set(view.deck ?? null);
-    this.clock = 0;
-    this.stretch = 0;
+    this.homes.set(view.deck ?? null);
     const first = view.pass?.stretches[0];
+    // A still picture shows a layer at work, not the moment before the first one.
+    this.clock = this.playing || !first ? 0 : first.seconds * 0.4;
+    this.stretch = 0;
     if (first) this.sockets.forEach((s, i) => s.light(first.cores(i)));
     this.traffic.set(first?.flows ?? view.flows, view.reads, view.exchange);
     if (!this.playing) this.traffic.settle();
     this.setLabels(view.labels);
-    if (moved) this.fly();
+    if (moved || (room && !this.free)) this.fly();
     this.dirty = true;
+  }
+
+  setTheme(theme: Theme) {
+    this.theme = theme;
+    if (!this.view) return;
+    this.light();
+    this.sockets.forEach((s, i) => s.set(this.view!.look(i)));
+    this.dirty = true;
+  }
+
+  /** Follow single reads through the machine, or stop doing so. */
+  follow(on: boolean) {
+    this.traffic.follow(on);
+    this.dirty = true;
+  }
+
+  /** Cores of a tile that read each memory, as drawn now. */
+  readingOn(hit: Hit) {
+    return this.sockets[hit.socket].readingOn(hit.tile);
   }
 
   play(on: boolean) {
@@ -198,14 +270,12 @@ export class Stage {
 
   /** The closest position in the wanted direction from which the whole box is visible. */
   private fit(view: SceneView) {
-    const box = view.box.clone();
-    // On a phone the text being written and the buttons share the top of the picture.
-    if (view.dusk && this.host.clientWidth < 600) box.max.y += 2.2;
+    const { box } = view;
     const target = box.getCenter(new Vector3());
     const back = view.direction.clone().normalize();
     const right = new Vector3(0, 1, 0).cross(back).normalize();
     const up = back.clone().cross(right);
-    const tanV = Math.tan((this.camera.fov * Math.PI) / 360) * 0.93;
+    const tanV = Math.tan((this.camera.fov * Math.PI) / 360) * 0.95;
     const tanH = tanV * this.camera.aspect;
     const { min, max } = box;
     const corners = [min.x, max.x].flatMap((x) => [min.y, max.y].flatMap((y) =>
@@ -257,14 +327,19 @@ export class Stage {
     let down: { x: number; y: number } | null = null;
     canvas.addEventListener("pointermove", (e) => {
       this.pointer = e.buttons || e.pointerType === "touch" ? null : { x: e.offsetX, y: e.offsetY };
-      if (!this.pointer) this.onHover(null, 0, 0);
+      if (!this.pointer) {
+        this.hovered = null;
+        this.onHover(null, 0, 0);
+      }
     });
-    canvas.addEventListener("pointerleave", () => { this.pointer = null; this.onHover(null, 0, 0); });
+    canvas.addEventListener("pointerleave", () => { this.pointer = this.hovered = null; this.onHover(null, 0, 0); });
     canvas.addEventListener("pointerdown", (e) => { down = { x: e.offsetX, y: e.offsetY }; });
     canvas.addEventListener("pointerup", (e) => {
       if (down && Math.hypot(e.offsetX - down.x, e.offsetY - down.y) < 6) {
         const hit = this.hitAt(e.offsetX, e.offsetY);
-        if (hit) this.onPick(hit);
+        if (hit !== null) this.onPick(hit ?? null);
+        // A finger cannot hover, so a tap shows the same information.
+        if (e.pointerType === "touch") this.onHover(hit ?? null, e.offsetX, e.offsetY);
       }
       down = null;
     });
@@ -272,21 +347,35 @@ export class Stage {
     canvas.addEventListener("webglcontextrestored", () => { this.dirty = true; });
   }
 
-  private hitAt(x: number, y: number): Hit | null {
+  /** The part at a point; null for the bare board, undefined beside the model. */
+  private hitAt(x: number, y: number): Hit | null | undefined {
     const size = this.renderer.getSize(new Vector2());
     this.raycaster.setFromCamera(new Vector2((x / size.x) * 2 - 1, 1 - (y / size.y) * 2), this.camera);
-    const targets = this.sockets.slice(0, this.view?.sockets ?? 1).flatMap((s) => s.pickable);
+    const targets = this.sockets.slice(0, this.view?.sockets ?? 1).flatMap((s) => [...s.pickable, ...s.inert])
+      // A ray also meets what is hidden.
+      .filter((o) => o.visible && o.parent!.visible && o.parent!.parent!.visible);
     const [first] = this.raycaster.intersectObjects(targets, false);
-    return first?.instanceId === undefined ? null : first.object.userData.hit(first.instanceId);
+    return first && (first.object.userData.hit?.(first.instanceId ?? 0) ?? null);
   }
 
   private resize(width: number, height: number) {
     if (!width || !height) return;
     this.renderer.setSize(width, height);
     this.labelLayer.setSize(width, height);
-    this.camera.aspect = width / height;
-    this.camera.updateProjectionMatrix();
-    if (!this.free && this.view) {
+    this.frameModel(true);
+  }
+
+  private frameModel(jump: boolean) {
+    const { x: width, y: height } = this.renderer.getSize(new Vector2());
+    if (!this.host.clientWidth) return;
+    // The camera frames the part between the margins, and the picture simply goes on beyond it.
+    const size = width < SMALL.width || height < SMALL.height ? "small" : "wide";
+    const bottom = MARGIN[size].bottom + (this.view?.pass && size === "small" ? 18 : 0);
+    const top = MARGIN[size].top + (this.view?.pass ? TEXT[size] : 0);
+    const clear = Math.max(80, height - top - bottom);
+    this.camera.aspect = width / clear;
+    this.camera.setViewOffset(width, clear, 0, -top, width, height);
+    if (jump && !this.free && this.view) {
       const { position, target } = this.fit(this.view);
       this.flight = null;
       this.camera.position.copy(position);
@@ -295,15 +384,48 @@ export class Stage {
     this.dirty = true;
   }
 
+  private get wanted() {
+    return MOODS[this.theme][this.view?.dusk ? "dusk" : "day"];
+  }
+
+  /** Colours that change at once with the theme or the part. */
+  private light() {
+    const mood = this.wanted;
+    const name = `${this.theme} ${Boolean(this.view?.dusk)}`;
+    if (name === this.mood) return;
+    this.mood = name;
+    setDim(mood.dim);
+    const ink = new Color(mood.ink);
+    this.domains.ink(ink);
+    this.columns.ink(ink);
+    this.boardGoal.set(mood.board);
+    this.traffic.dark = mood.dark > 0;
+  }
+
+  /** The light itself changes gradually. */
   private dim(dt: number) {
-    const wanted = this.view!.dusk ? 1 : 0;
-    if (this.dusk === wanted) return false;
-    this.dusk = approach(this.dusk, wanted, dt, 3.5);
-    this.sky.lerpColors(DAY, DUSK, this.dusk);
-    this.scene.fog!.color.copy(this.sky);
-    this.scene.environmentIntensity = 0.55 - 0.27 * this.dusk;
-    this.sun.intensity = 2.3 - 1.1 * this.dusk;
+    const { dark } = this.wanted;
+    if (this.dark === dark && this.board.equals(this.boardGoal)) return false;
+    this.dark = approach(this.dark, dark, dt, 3.5);
+    for (const c of ["r", "g", "b"] as const) this.board[c] = approach(this.board[c], this.boardGoal[c], dt, 3.5);
+    for (const s of this.sockets) s.board = this.board;
+    this.scene.environmentIntensity = 0.55 - 0.25 * this.dark;
+    this.sun.intensity = 2.3 - 0.9 * this.dark;
+    this.warm.intensity = 1.1 + 1.3 * this.dark;
+    this.cool.intensity = 0.9 + 0.9 * this.dark;
     return true;
+  }
+
+  /** The card that travels with the followed read. */
+  private tell() {
+    const { tale } = this.traffic;
+    this.tale.visible = tale !== null;
+    if (!tale) return;
+    const { element } = this.tale;
+    element.className = `label tale label--${tale.tier}`;
+    element.children[0].textContent = tale.title;
+    element.children[1].textContent = tale.detail;
+    this.tale.position.copy(tale.at);
   }
 
   /** Move through the current token; its next stretch may read from another memory. */
@@ -323,6 +445,10 @@ export class Stage {
     this.stretch = next;
     this.sockets.forEach((s, i) => s.light(stretches[next].cores(i)));
     this.traffic.stream(stretches[next].flows);
+  }
+
+  get moment(): Moment {
+    return { seconds: this.watched, ns: this.traffic.elapsed, layer: this.layerNow(), stretch: this.stretch };
   }
 
   private layerNow() {
@@ -362,18 +488,34 @@ export class Stage {
     moving = this.domains.update(step) || moving;
     moving = this.columns.update(step) || moving;
     moving = this.dim(step) || moving;
-    if (this.playing) this.advance(dt);
-    moving = this.decks.update(step, this.playing ? this.layerNow() : null) || moving;
+    if (this.playing) {
+      this.advance(dt);
+      this.watched += dt;
+      this.due -= dt;
+    }
+    if (this.decks.update(step, this.layerNow())) {
+      this.homes.update(this.layerNow());
+      moving = true;
+    }
     if (this.playing && this.traffic.active) {
       this.traffic.update(dt);
       moving = true;
     }
 
     if (this.pointer) {
-      this.onHover(this.hitAt(this.pointer.x, this.pointer.y), this.pointer.x, this.pointer.y);
+      this.hovered = this.hitAt(this.pointer.x, this.pointer.y) ?? null;
+      this.onHover(this.hovered, this.pointer.x, this.pointer.y);
+      this.renderer.domElement.classList.toggle("on-part", this.hovered !== null);
       this.pointer = null;
+      this.dirty = true;
+    }
+    if (this.hovered) this.sockets[this.hovered.socket].glow(this.hovered, Boolean(this.view.pieces));
+    if (this.playing && this.due <= 0) {
+      this.due = TICK;
+      this.onMoment(this.moment);
     }
     if (!moving) return;
+    this.tell();
     this.renderer.render(this.scene, this.camera);
     this.labelLayer.render(this.scene, this.camera);
   }

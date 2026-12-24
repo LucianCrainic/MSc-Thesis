@@ -88,7 +88,7 @@ export interface Plan {
   context: number;
   /** False when the engine refuses to start: the HBM charge exceeds the budget. */
   fits: boolean;
-  /** Layers, counted from the first, whose weights and KV state are in HBM. */
+  /** Layers, counted from the first, whose weights and KV cache are in HBM. */
   weightLayers: number;
   kvLayers: number;
   /** Row split: share of every layer's rows in DDR5. */

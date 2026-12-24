@@ -6,15 +6,21 @@ import type { Tier } from "./scene/routes";
 import type { SocketLook } from "./scene/socket";
 import type { SceneView } from "./scene/stage";
 import type { State } from "./state";
+import type { IconName } from "./ui/icons";
 
 export type Control =
-  | { kind: "choice"; key: keyof State; label: string; options: { value: string; label: string }[] }
+  | { kind: "choice"; key: keyof State; label: string; options: { value: string; label: string; icon?: IconName }[] }
   | { kind: "slider"; key: keyof State; label: string; stops: number[]; text: string; ends?: [string, string] }
   | { kind: "bars"; key: keyof State; label: string; unit: string;
       options: { value: string; label: string; amount: number; text: string; tone: Tier;
         placeholder?: boolean }[] };
 
-export interface Stat { label: string; value: string; unit: string; tone?: Tier; placeholder?: boolean }
+export interface Stat { label: string; value: string; unit: string; tone?: Tier; placeholder?: boolean;
+  /** Left out, a memory shows its own icon. */
+  icon?: IconName }
+
+/** A condition of the numbers, short enough to read at a glance; a warning changes how they compare. */
+export interface Fact { icon: IconName; text: string; warn?: boolean }
 
 /** One memory of a socket, filled up to its limit. */
 export interface Capacity {
@@ -39,16 +45,23 @@ export interface PanelView {
   stats: Stat[];
   finding: string;
   capacity?: Capacity[];
-  /** Set while any speed on the panel is not a measurement. */
+  /** Set while any speed on the panel is not a measurement: shows a mark, and this text with the sources. */
   placeholder?: string;
   chart?: Chart;
   table?: Table;
-  /** Always visible: what the reader must know to read the numbers correctly. */
+  /** Background, folded away with the sources. */
+  reference?: Table;
+  /** Always visible. */
+  facts: Fact[];
+  /** The same conditions in full, folded away with the sources. */
   note?: string;
   sources: string[];
 }
 
-export interface View { scene: SceneView; panel: PanelView }
+/** The way back out of a piece, shown on the picture; the last entry is where the visitor is. */
+export interface Trail { steps: { label: string; go: Partial<State> }[]; hint: string }
+
+export interface View { scene: SceneView; panel: PanelView; trail?: Trail }
 
 export const V = (x: number, y: number, z: number) => new Vector3(x, y, z);
 export const S0 = socketX(0);
@@ -61,11 +74,8 @@ export const BOTH_SOCKETS = new Box3(V(-9.5, 0, -3.8), V(9.5, 1.2, 3.8));
 export const THREE_QUARTER = V(-0.42, 0.95, 1);
 export const MAP = V(-0.12, 1.7, 1);
 
-/** Lid off, layers closed: the working position of every chapter but the first. */
-export const WORKING = 0.4;
-
 export const idleLook = (change: Partial<SocketLook> = {}): SocketLook => ({
-  open: WORKING, focus: null, cores: () => null, hbm: () => true, ddr: () => true, cached: false, ...change,
+  lid: false, raise: () => 0, lit: () => true, glass: false, inside: null, cores: () => null, hbm: () => true, ddr: () => true, cached: false, ...change,
 });
 export const base = (): Omit<SceneView, "shot"> => ({
   box: ONE_SOCKET, direction: THREE_QUARTER, sockets: 1, look: () => idleLook(),
@@ -75,3 +85,7 @@ export const base = (): Omit<SceneView, "shot"> => ({
 /** Evenly over the first `n` cores of a socket. */
 export const anyOf = (socket: number, n: number) => () => ({ socket, index: pick(n) });
 export const reading = (n: number, tier: Tier) => (i: number) => (i < n ? tier : null);
+
+export const QUADRANT: Fact = { icon: "quadrant", text: "Quadrant" };
+export const FLAT: Fact = { icon: "flat", text: "Flat mode" };
+export const ONE: Fact = { icon: "oneSocket", text: "One socket" };

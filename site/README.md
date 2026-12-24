@@ -1,6 +1,7 @@
-# Inside the Xeon Max
+# Interactive companion to the thesis
 
-An interactive 3D companion to the thesis, in two parts on the same model:
+*Memory-Tier-Aware LLM Inference on HBM-Equipped CPUs: Characterisation, Placement and a Purpose-Built
+Engine*, in 3D and in two parts on the same model:
 
 1. **The hardware** (Chapter 3): the processor, the two-socket node, Flat and Cache mode, Quadrant
    and SNC4, with the measured bandwidth and response times drawn as traffic.
@@ -29,7 +30,11 @@ npm run build    # static site in dist/
 | `src/data/engine-results.json` | Measured engine speeds, by hand or by script. Empty for now |
 | `src/state.ts` | Parts, chapters and the choices a visitor can make |
 | `src/scene/` | The model: layout, sockets, NUMA domains, request paths, traffic, camera |
-| `src/ui/` | Panel, controls and charts |
+| `src/ui/tokens.ts` | The text above the engine, one chip per token |
+| `src/live.ts` | What the moving picture says: rates, totals and what the part under the pointer does |
+| `src/links.ts` | The four repositories in the header; a menu on narrow windows |
+| `src/ui/` | Panel, controls, charts and icons |
+| `src/theme.ts` | Light or dark: the reader’s choice, else the system’s |
 
 ## Data
 
@@ -54,7 +59,20 @@ A placeholder is the bytes read per token over the read rates of part 1.
 ## Rules the site follows
 
 - A number that is not measured is marked as a placeholder wherever it appears.
-
+- The text stays short, and a test counts the words. Conditions of a number are chips (`facts`); the
+  full wording (`note`) is folded under “Method and sources”. A condition that changes how numbers
+  compare is a warning chip, always in sight.
+- The colours are those of the banner in the README. They exist twice, light and dark: in
+  `src/styles.css`, also for the backdrop of the model, and in `MOODS` in `src/palette.ts`.
+- Every part of the processor opens on a choice or a click (`src/chapters/processor.ts`): package, kind of
+  part, single piece. The inside of a core and of an HBM stack is drawn in `src/scene/anatomy.ts`.
+- The live card counts at the measured rate. Where speeds are placeholders it shows layers, never GB/s.
+- In the engine part, solid is weights and pale is KV cache: in the layers (`src/scene/deck.ts`), in the traffic and
+  inside the memories. Dotted lines (`src/scene/homes.ts`) join the current layer to the memory that holds it.
+- The logo and the browser icon in `public/` are copies of those in [`assets/brand`](../assets/brand).
+- Icons come from [Lucide](https://lucide.dev) (ISC); those of the machine are drawn in
+  `src/ui/icons.ts`. The GitHub mark is from [Octicons](https://github.com/primer/octicons) (MIT).
+  Their notices ship with the site in `public/icon-licences.txt`.
 - Orange is HBM and blue is DDR5, as in the thesis figures.
 - One dot per second is 5 GB/s. Timed reads run at 100 ns per second.
 - Quadrant and SNC4 were measured on different nodes; every comparison says so.
