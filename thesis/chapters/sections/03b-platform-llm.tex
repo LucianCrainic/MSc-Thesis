@@ -16,6 +16,7 @@ Llama~3.1 models used in this thesis~\cite{grattafiori2024llama3}.
 \small
 \tabsetup
 \begin{tabularx}{.9\textwidth}{Ylrr}
+\tabtoprule
 \headrow
 \headcell{Dimension} & \headcell{Symbol} & \headcell{8B} &
 \headcell{70B} \\[3pt]
@@ -76,12 +77,15 @@ one node (128\,GiB), with the decode bounds derived in
 \centering
 \small
 \tabsetup
-\begin{tabularx}{\textwidth}{P{2.3cm}rYrrrr}
+\begin{tabularx}{\textwidth}{P{2.6cm}rYrrrr}
+\tabtoprule
 \headrow
  & & & \multicolumn{4}{c}{\headcell{Decode bound (tokens/s)}} \\
+\tabgrouprule{\cmidrule(lr){4-7}}
 \headrow
  & \headcell{Weights} & & \multicolumn{2}{c}{\headcell{HBM}} &
  \multicolumn{2}{c}{\headcell{DDR5}} \\
+\tabgrouprule{\cmidrule(lr){4-5}\cmidrule(lr){6-7}}
 \headrow
 \headcell{Model, format} & \headcell{(GiB)} &
 \headcell{Smallest HBM that holds them} & \headcell{Read} &
@@ -226,8 +230,10 @@ configuration (\chapref{chap:hybrid-placement}).
 \small
 \tabsetup
 \begin{tabularx}{\textwidth}{Yrrrrr}
+\tabtoprule
 \headrow
  & & \multicolumn{4}{c}{\headcell{Held in HBM, the rest in DDR5}} \\
+\tabgrouprule{\cmidrule(lr){3-6}}
 \headrow
 \headcell{Model, contexts} & \headcell{KV share} &
 \headcell{Both} & \headcell{Weights} &
@@ -309,6 +315,7 @@ chapters use.
 \small
 \tabsetup
 \begin{tabularx}{\textwidth}{Yrrl}
+\tabtoprule
 \headrow
 \headcell{Limit, per socket unless stated} & \headcell{Quadrant} &
 \headcell{SNC4 node} & \headcell{Source} \\[3pt]

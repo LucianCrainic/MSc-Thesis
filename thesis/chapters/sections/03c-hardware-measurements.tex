@@ -22,6 +22,7 @@ work over the shared window.
   \small
   \tabsetup
   \begin{tabularx}{\linewidth}{P{2.6cm}YP{3.1cm}}
+    \tabtoprule
     \headrow
     \headcell{Benchmark} & \headcell{What it does} &
     \headcell{Reported as} \\[3pt]
@@ -198,6 +199,7 @@ at 1{,}015\,GB/s.
   \small
   \tabsetup
   \begin{tabularx}{\linewidth}{Yrrr}
+    \tabtoprule
     \headrow
     \headcell{Placement, 56 readers per socket} &
     \headcell{Pool (GiB)} & \headcell{Rate (GB/s)} &
@@ -310,9 +312,11 @@ differ by up to 3.4\%.
   \small
   \tabsetup
   \begin{tabularx}{\linewidth}{Yrrrr}
+    \tabtoprule
     \headrow
     & \multicolumn{2}{c}{\headcell{Quadrant}} &
       \multicolumn{2}{c}{\headcell{SNC4}} \\
+    \tabgrouprule{\cmidrule(lr){2-3}\cmidrule(lr){4-5}}
     \headrow
     \headcell{Per tier, socket 0} & \headcell{HBM} & \headcell{DDR} &
       \headcell{HBM} & \headcell{DDR} \\[3pt]
@@ -331,7 +335,7 @@ differ by up to 3.4\%.
     \tabrowsep
     \tabstripeRow
     Latency beside 55 streaming cores (ns) & 209 & 373 & 180 & 407 \\[3pt]
-    \tabrowsep
+    \tabheadrule
     \headrow
     \headcell{HBM reads, useful rate} &
       \multicolumn{2}{r}{\headcell{Quadrant}} &
@@ -488,6 +492,7 @@ must be local to the socket that reads them.
   \small
   \tabsetup
   \begin{tabularx}{\linewidth}{Yrrr}
+    \tabtoprule
     \headrow
     \headcell{Domain 0 reads} & \headcell{Distance} &
     \headcell{HBM read} & \headcell{Idle latency} \\[3pt]

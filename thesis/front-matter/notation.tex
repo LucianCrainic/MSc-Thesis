@@ -10,11 +10,13 @@
 \small
 \tabsetup
 \renewcommand{\arraystretch}{1.02}
-\setlength{\extrarowheight}{1pt}
+\setlength{\extrarowheight}{2pt}
+\setlength{\tabcellpad}{0pt}
 \noindent
 \begin{tabularx}{\textwidth}{@{}l Y @{\hspace{14pt}} l Y@{}}
+\tabtoprule
 \headrow
-\multicolumn{4}{l}{\headcell{Acronyms and units}} \\
+\multicolumn{4}{@{}l}{\headcell{Acronyms and units}} \\[2pt]
 \tabheadrule
 AMX & Advanced Matrix Extensions & KV & key--value (attention state) \\
 AVX-512 & 512-bit Advanced Vector Extensions & LLC & last-level cache \\
@@ -30,11 +32,12 @@ INT8 & 8-bit integer & UPI & Ultra Path Interconnect \\
 \tabbottomrule
 \end{tabularx}
 
-\vspace{6pt}
+\vspace{18pt}
 \noindent
 \begin{tabularx}{\textwidth}{@{}l Y l@{}}
+\tabtoprule
 \headrow
-\headcell{Symbol} & \headcell{Meaning} & \headcell{Defined in} \\
+\headcell{Symbol} & \headcell{Meaning} & \headcell{Defined in} \\[2pt]
 \tabheadrule
 \(m\) & Input rows of one matrix product & \eqnref{eq:weights-activations} \\
 \(d_{\mathrm{in}}, d_{\mathrm{out}}\) & Input and output width of a projection &
