@@ -1,126 +1,124 @@
 \section{Questions, contrasts and evidence levels}
 \label{sec:method-questions}
 
-% STATE: MIXED. Measured part written; the SNC4 contrast is planned only (blocks S1-S4).
-% Evidence: E:docs/results/hybrid-memory.md (sections 0.1, 2, Validation record);
-%   E:docs/results/xengine-8b.md (sections 7, 8, Validation record Provenance);
-%   E:docs/campaign/hybrid-memory/LEDGER.md@5ddb243 (node of every P4 job); salvage of
-%   T:thesis/chapters/sections/07-thesis-methodology.tex:80-115 (unused file).
-% Gate 1 (DECISIONS.md D19): engine single-stream, concurrency with baselines only (Q1); patched
-%   vLLM as a labelled diagnostic row (Q5, in tab:threats); S-blocks with 3 repetitions (Q12).
+% STATE: DRAFT (design of the campaigns; no result).
+% Sources read: K:configs/campaigns/full.yaml@22d3aef and full-snc4.yaml (matrix, protocol);
+%   K:docs/hardware.md@22d3aef l.95-176 (placements); K:docs/workloads.md@22d3aef l.31-38;
+%   K2:configs/campaigns/config-study.yaml@2284e35 and config-study-snc4.yaml (settings round);
+%   campaign plan of 24 December 2026 (cells per engine, Cache block);
+%   E:docs/results/hybrid-memory.md@5ddb243 and E:docs/results/xengine-8b.md@6be6533 (earlier campaigns).
 
-The research questions are answered by contrasts that change one factor of \tabref{tab:factors}
-and hold the others fixed.
-The \emph{hybrid-memory campaign} ran the engine alone on the 8B and 70B, one Flat node per job;
-the \emph{cross-engine campaign} ran the engine, \lcpp{} and vLLM on the 8B in one job on
-each of two Flat nodes (HBM rows on one, DDR rows on the other) and one on the Cache node.
-% E:docs/results/hybrid-memory.md@5ddb243 (Validation record); E:docs/results/xengine-8b.md@6be6533 (Validation record, Provenance: jobs 5892201, 5892202, 5892196)
-A \emph{cell} is one setting at one context or prompt (other run terms:
-\secref{sec:method-protocol}).
-\enginename{} binds every arena to a named NUMA node and verifies the binding by querying its
-pages (\chapref{chap:engine-design}), in the hybrid-memory campaign a sample of them; \lcpp{}
-and vLLM, the baselines, show whether an effect belongs to the platform or to one engine, and as
-the engine serves one request at a time, concurrency is examined with the baselines only
-(\secref{sec:ctx-concurrency}).
-% E:docs/architecture.md@d4c7071 section 1; DECISIONS.md D19 Q1
+Every question of this thesis is answered by a contrast that changes one factor and holds the
+others fixed.  There are five such contrasts.
+\phtodo[DECIDE]{author: the five contrasts are working questions; align them with the research
+  questions once \secref{sec:intro-objective} states them}
 
-% T5.1. Rows from plan v2 section 5, each support cell checked against the source above its row.
+\begin{enumerate}
+  \item \emph{Tier.}  The same engine, model, socket count and workload run with all memory bound
+    to HBM and with all memory bound to DDR5, on the same Flat node.  Only the bound node
+    changes.
+  \item \emph{Mode.}  Three configurations form a ladder.  Flat mode with everything in DDR5 is
+    the reference without HBM.  Cache mode shows what HBM gives to software that knows nothing
+    about it.  Flat mode with a placement in HBM, or in both tiers, shows what explicit placement
+    adds and what it demands.
+  \item \emph{Clustering.}  The same matrix runs on the Quadrant node and on the SNC4 node.  On
+    the SNC4 node, ranks per memory domain are also set against ranks per socket.
+  \item \emph{Capacity.}  For a model that exceeds the HBM of its sockets, the engine's split
+    over both tiers is set against DDR5 alone, against the page interleave of the baseline
+    engines and against Cache mode.
+  \item \emph{Engine.}  \enginename{} is set against the baseline engines \lcpp{} and vLLM on the
+    same node and workload, to see whether an effect belongs to the platform or to one engine.
+\end{enumerate}
+
+\tabref{tab:factors} lists the factors and how far each is covered.  A \textbf{cell} is one
+combination of engine, model, weight format, placement, socket count and workload on one node.
+The main campaign has 598 cells on each of its two nodes: 477 for \enginename{}, 99 for vLLM and
+% src: campaign plan of 24 December 2026 (cells selected from K:configs/campaigns/full.yaml@22d3aef, which lists more), job -, derived, tree 4339eb0
+22 for \lcpp{}.  The baseline engines run fewer workloads, and they run in DDR5 only where a
+% src: campaign plan of 24 December 2026, job -, derived, tree -
+model fits nowhere else, so the tier contrast is complete for \enginename{} alone.  Every engine
+serves one request at a time; concurrency is not measured (\secref{sec:ctx-concurrency}).
+
+% T5.1
+% src (table): K:configs/campaigns/full.yaml@22d3aef l.26-158; K:configs/campaigns/full-snc4.yaml@22d3aef; K:docs/workloads.md@22d3aef l.31-38; K2:configs/campaigns/config-study.yaml@2284e35; campaign plan of 24 December 2026 (coverage per engine), job -, derived, tree 4339eb0
 \begin{table}[htbp]
   \centering
-  \footnotesize
+  \small
   \tabsetup
-  \begin{tabularx}{\linewidth}{P{2.2cm}YYY}
+  \begin{tabularx}{\linewidth}{P{2.1cm}P{4.6cm}Y}
     \headrow
-    \headcell{Factor} & \headcell{Levels} & \headcell{Support today} & \headcell{Decision} \\[3pt]
+    \headcell{Factor} & \headcell{Levels} & \headcell{Coverage} \\[3pt]
     \tabheadrule
-    % E:README.md@6647545 (Supported models); E:docs/architecture.md@d4c7071 section 1
-    % Item 18: README 1B/8B/70B against architecture.md 1B/3B/8B/70B.
     \tabstripeRow
-    Model & Llama~3.1 8B, 70B Instruct & 1B, 8B, 70B
-      checkpoints\phtodo[CONSISTENCY]{item 18} & Measure 8B (fits in HBM) and 70B (exceeds one
-      socket's HBM) \\[3pt]
+    Engine & \enginename{}; \lcpp{}; vLLM, unchanged and with a changed worker
+      (\secref{sec:method-baselines}) & All three in the main campaign and the Cache block \\[3pt]
 
     \tabrowsep
-    % E:docs/architecture.md@d4c7071 section 1; E:docs/configuration.md@b227bf5 (LLAMA_PRECISION)
     \tabplainRow
-    % src: E:docs/cluster.md@205524f (checkpoint manifest, int8-v3 gs64), job 5892714, derived, tree -
-    Weight precision & W8A8 (Q8\_0, groups of 64) & Q8\_0 with INT8 or FP32 activations; FP32 &
-      W8A8 only \\[3pt]
+    Model & Llama~3.2 1B; Llama~3.1 8B and 70B & The 1B model is not part of the Cache block \\[3pt]
 
     \tabrowsep
-    % E:docs/configuration.md@b227bf5 (Kernels and precision, LLAMA_KERNELS)
     \tabstripeRow
-    Kernels & AMX, AVX-512 & AMX in batched prefill only & Prefill contrast; decode AVX-512
-      \\[3pt]
+    Weight format & FP32; 8-bit integer (Q8\_0) & Both for every model; vLLM reads another
+      8-bit checkpoint (\secref{sec:method-platform}) \\[3pt]
 
     \tabrowsep
-    % E:docs/configuration.md@b227bf5 (LLAMA_ATTN=amx); E:docs/results/hybrid-memory.md@5ddb243 section 8 (C5)
-    % Item 14: FP32 KV plus BF16 copy here; Chapter 3 sizes KV in BF16.
     \tabplainRow
-    KV precision & FP32, BF16 copy for AMX attention\phtodo[CONSISTENCY]{item 14} & No BF16-only
-      or INT8 KV & Fixed;
-      limitation (\secref{sec:concl-limitations}) \\[3pt]
+    Placement & HBM; DDR5; both tiers & DDR5 for every \enginename{} case, for the baseline
+      engines only for 70B in FP32; both tiers for 70B in Q8\_0 \\[3pt]
 
     \tabrowsep
-    % E:docs/configuration.md@b227bf5 (Planned placement, LLAMA_PLACEMENT, LLAMA_HYBRID_SPLIT, LLAMA_SOCKETS); E:docs/architecture.md@d4c7071 section 2
     \tabstripeRow
-    Placement and sockets & \texttt{hbm-only}, \texttt{ddr}, \texttt{hybrid} (layer-serial, row
-      split); one or two sockets & Verified per arena; two sockets: tensor parallel, one shard
-      each & All on Quadrant with both socket counts; a subset per SNC4 block \\[3pt]
+    Sockets & One; two & Both, where the model fits \\[3pt]
 
     \tabrowsep
-    % T:02b-memory-subsystem.tex (sec:hbm-clustering); S:docs/cluster.md@80dd65f (Flat/SNC4 nodes); S:docs/configuration.md@80dd65f (LLAMA_TP_UNIT); S:docs/research/snc4-design.md@80dd65f section 5
     \tabplainRow
-    Clustering & Quadrant; SNC4 with a domain or a socket as tensor-parallel unit & SNC4 support
-      unmerged & SNC4 in S1--S4 only, domain unit with socket as control \\[3pt]
+    Configuration & Flat Quadrant; Flat SNC4; Cache & One node each for the Flat
+      configurations; Cache mode designed, not yet run \\[3pt]
 
     \tabrowsep
-    % E:docs/configuration.md@b227bf5 (--warm-context, LLAMA_SYNTHETIC_KV); plan v2 section 6.2
-    % Last 70B cell fills 130816 positions (allocated 131072): E:scripts/hybrid-campaign.sbatch@e6359cb:73; E:docs/results/hybrid-memory.md@5ddb243 section 2 (DECISIONS D34)
     \tabstripeRow
-    Context & d4096 to d130816 & \texttt{-{}-warm-context}; synthetic KV fill & Quadrant: 8B to
-      d32768, 70B to d130816; SNC4: d4096, d32768 \\[3pt]
+    Workload & 27 pairs of prompt length and output length (\secref{sec:method-workloads})
+      & \enginename{} with 1B and 8B: all; 70B and vLLM: nine; \lcpp{}: two \\[3pt]
 
     \tabrowsep
-    % E:docs/results/xengine-8b.md@6be6533 (job 5892196); E:docs/results/hybrid-memory.md@5ddb243 section 8
     \tabplainRow
-    Memory mode & Flat, Cache & Cache: cross-engine rows only & Flat; Cache as existing
-      comparison \\[3pt]
+    Engine settings & Cores per rank; prefill batch; rank unit on SNC4; BF16 prefill for FP32
+      & Settings round, \enginename{} only, 8B and 70B \\[3pt]
     \tabbottomrule
   \end{tabularx}
-  \caption{Experimental factors, their levels, what the repositories support today and the
-    decision for the matrix.
-    The SNC4 entries describe an unmerged engine branch.}
+  \caption{Experimental factors, their levels and how far the measurements cover them.}
   \label{tab:factors}
 \end{table}
 
-The primary contrast is verified local HBM against verified local DDR with the same binary,
-model, socket count, cores and workload.
-Each hybrid-memory job ran exclusively on one Flat node with the cells it compares interleaved;
-% E:docs/results/hybrid-memory.md@5ddb243 (section 0.1; Validation record, exclusive Flat node)
-for the 70B the HBM side is the hybrid with all layers in HBM and the packed prefill copy in DDR,
-so its TTFT contrast is not HBM against DDR.
-% E:docs/results/hybrid-memory.md@5ddb243 section 2 (C1: hybrid 80/80, LLAMA_HYBRID_PACKED=ddr)
-The cross-engine HBM and DDR rows ran on two Flat nodes, whose anchor cell (8B, one socket, HBM,
-short prompt; three runs with different counter groups on each) differs by a decode ratio of
-1.004; it does not bound DDR-bound, two-socket or long-context cells.
-% src: E:docs/results/xengine-8b.md@6be6533 (section 8, anchor), jobs 5892201 and 5892202, derived, tree 4432ede
-\phtodo[CONSISTENCY]{items 11 and 31: one Flat node in Chapter 3, two here.}
-Flat against Cache compares two ways of managing HBM (\secref{sec:cache-mode}) on different
-nodes, with no anchor cell for the Cache node.
+Three limits of the contrasts are fixed by the design and hold for every result.  First, the
+Quadrant and the SNC4 configuration run on two different machines, so their difference mixes the
+clustering mode with the node; the text therefore says ``on the SNC4 node'', not ``under SNC4''.
+\phtodo[DECIDE]{author: attribute Quadrant against SNC4 to the node (default used here) or to the
+  mode; Chapter 3 is not touched}
+Second, a Cache node can run neither an HBM-only nor a DDR5-only case, so no run ties a Cache
+node directly to the Flat nodes; comparisons with Cache mode are comparisons of rates across
+machines.  Third, the main campaign starts every cell once, so it does not show how much a value
+changes from one start to the next (\secref{sec:method-protocol}).
 
-Every result is Quadrant; Quadrant against SNC4 (\secref{sec:hbm-clustering}) is planned as
-blocks S1 to S4, a second configuration rather than a replication, on HBM nodes the site reports
-as SNC4 since 4 December 2026 but no job has used, with the engine's SNC4 support unmerged
-% src: T3:thesis/chapters/sections/02b-memory-subsystem.tex@68eb6d5 (author's information); S:docs/cluster.md@80dd65f (Flat/SNC4 nodes: no job has run yet), job -, derived, tree -
-(\secref{sec:method-snc4-ranks}).
-\phtodo[SNC4]{S1--S4 not run: write the clustering contrast after S1; SMT unknown on SNC4
-  (inactive on Quadrant); ref sec:clustering-modes.}
-
-This thesis uses four evidence levels: published, measured (a named job), derived (arithmetic on
-stated inputs) and, added here, modelled (a model's output, \secref{sec:hybrid-policy}).
-\emph{Interim} values (dagger; the cross-engine rows) predate a current default
-(\tabref{tab:feature-status}).
-A cell dN decodes after N untimed positions (\texttt{-{}-warm-context}), tN times an N-token prompt;
-the longest cell, d130816, allocates the model's limit of 131072 positions.
+\paragraph{Earlier campaigns.}
+Two earlier sets of measurements are used where the new ones do not reach.  The
+\emph{hybrid-memory campaign} ran \enginename{} alone on the 8B and 70B models, one Flat node per
+job, with the placement defaults of that time: whole layers and the split of the original
+copies (\secref{sec:eng-placement-planner}).  \chapref{chap:hybrid-placement} reports it.
+% E:docs/results/hybrid-memory.md@5ddb243 (Validation record)
+The \emph{cross-engine campaign} ran the three engines on the 8B model on two Flat nodes and one
+Cache node, with older versions of all three.
+% E:docs/results/xengine-8b.md@6be6533 (Validation record, Provenance: jobs 5892201, 5892202, 5892196)
+Its values are marked \emph{interim} (dagger) wherever they appear and are replaced when the
+main campaign and the Cache block deliver the same cells.  In the earlier campaigns a cell dN
+decodes after N positions that are filled without being timed, and a cell tN times a prompt of
+N tokens; the longest cell, d130816, allocates the model's limit of 131072 positions.
 % src: E:scripts/hybrid-campaign.sbatch@e6359cb (line 73: nominal 131072 warms 130816; ctx_for = warm + 256 capped at the limit), job -, derived, tree -
+
+\paragraph{Evidence levels.}
+This thesis uses four evidence levels: published, measured (a named job), derived (arithmetic on
+stated inputs) and modelled (the output of a model, \secref{sec:hybrid-policy}).
+\chapref{chap:engine-design} and this chapter contain design facts and derived sizes only; every
+measured value of the new campaigns belongs to \chapref{chap:tiers-and-modes} and the chapters
+after it.
