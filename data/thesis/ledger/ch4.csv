@@ -9,3 +9,33 @@ value,unit,file,source,job,kind,tree,note
 37,KV layers in HBM,thesis/chapters/sections/ch4-placement-planner.tex,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,"planner's admitted KV layers at 98304 positions (sections 4.2 note and 4.3)"
 28,KV layers in HBM,thesis/chapters/sections/ch4-placement-planner.tex,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,"planner's admitted KV layers in cell d130816, allocated context 131072 (sections 4.2 note and 4.3)"
 2048,tokens,thesis/chapters/sections/ch4-prefill.tex,E:docs/results/numa-tp-prefill.md@6be6533,5845031,derived,-,experiment design: prompt length of the prefill ladder (placeholder caption of F4.2)
+56,cores,thesis/chapters/sections/ch4-configurations.tex,T:tab:flat-numa-nodes (Chapter 3),-,derived,-,cores per socket of the Xeon CPU Max 9480; also threads of a socket rank
+64,GiB,thesis/chapters/sections/ch4-configurations.tex,T:tab:flat-numa-nodes (Chapter 3),-,derived,-,HBM per socket (four 16 GiB stacks)
+14,cores; GiB,thesis/chapters/sections/ch4-configurations.tex,T:tab:snc4-topology (Chapter 3); E:src/model/loader.c@4339eb0 l.42-60,-,derived,4339eb0,"cores per SNC4 domain; and the HBM budget of a domain rank, 7/8 x 16 GiB = 14 GiB"
+16,GiB,thesis/chapters/sections/ch4-configurations.tex,T:tab:snc4-topology (Chapter 3),-,derived,-,HBM per SNC4 domain
+16,rows,thesis/chapters/sections/ch4-decode-kernels.tex,E:src/kernels/gemm.c@4339eb0 l.363-412; E:src/kernels/gemv.c@4339eb0 l.525-553,-,derived,4339eb0,rows per tile of the packed copy and per panel of the packed decode kernel
+12,KiB,thesis/chapters/sections/ch4-decode-kernels.tex,E:docs/configuration.md@4339eb0 l.71,-,derived,4339eb0,KV state per position and layer by default for Q8_0 with AMX attention: FP32 keys and values 2 x 8 x 128 x 4 B = 8 KiB plus a BF16 copy of 4 KiB (8B and 70B)
+161,jobs,thesis/chapters/sections/ch4-execution.tex,E:src/model/tp.c@4339eb0 l.856-913,-,derived,4339eb0,team jobs per token and rank for the 8B model: 5 per layer x 32 layers + 1 classifier job
+56,threads,thesis/chapters/sections/ch4-execution.tex,E:docs/configuration.md@4339eb0 (LLAMA_TEAM_FANOUT); E:src/system/workers.c@4339eb0,-,derived,4339eb0,"team size of a socket rank on the Xeon CPU Max 9480, used as the example for the relay groups (fan-out 8, six heads)"
+64,GiB,thesis/chapters/sections/ch4-placement-planner.tex,T:tab:flat-numa-nodes (Chapter 3),-,derived,-,size of the HBM node of a Quadrant socket
+14,GiB,thesis/chapters/sections/ch4-placement-planner.tex,E:src/model/loader.c@4339eb0 l.42-60; E:docs/research/snc4-design.md@4339eb0 l.225-227,-,derived,4339eb0,HBM budget of a rank on one SNC4 domain: 7/8 of the 16 GiB node
+16,GiB,thesis/chapters/sections/ch4-placement-planner.tex,T:tab:snc4-topology (Chapter 3),-,derived,-,HBM per SNC4 domain
+0.155,share of the team,thesis/chapters/sections/ch4-placement-planner.tex,E:src/model/tp.c@4339eb0 l.2649-2653,-,derived,4339eb0,"intercept of the line for the cores on the DDR rows, socket rank (155000 ppm)"
+0.70,-,thesis/chapters/sections/ch4-placement-planner.tex,E:src/model/tp.c@4339eb0 l.2649-2653,-,derived,4339eb0,"slope of that line, socket rank (7/10 of the DDR share)"
+0.30,share of the team,thesis/chapters/sections/ch4-placement-planner.tex,E:src/model/tp.c@4339eb0 l.2649-2653,-,derived,4339eb0,intercept of the line for a memory-domain rank (300000 ppm)
+0.50,-,thesis/chapters/sections/ch4-placement-planner.tex,E:src/model/tp.c@4339eb0 l.2649-2653,-,derived,4339eb0,"slope of that line, memory-domain rank (5/10 of the DDR share)"
+71.7,GiB,thesis/chapters/sections/ch4-placement-planner.tex,"public model dimensions of Llama 3.1 70B; K:tools/repack_q8.py@22d3aef (groups of 32, FP32 scale)",-,derived,-,"packed copies of the 70B layer matrices with Q8_0 weights: 68,451,041,280 weights x 1.125 B = 77.0 GB = 71.72 GiB (padding neglected)"
+8192,positions,thesis/chapters/sections/ch4-placement-planner.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,"context of the longest 70B workload of the main campaign, used for the derived DDR share on one socket"
+1024,tokens,thesis/chapters/sections/ch4-prefill.tex,E:src/model/engine.c@4339eb0 l.123-129,-,derived,4339eb0,prompt tokens per pass for W8A8 on AMX-INT8 (default)
+7.85,GB,thesis/chapters/sections/ch4-prefill.tex,public model dimensions of Llama 3.1 8B; K:tools/repack_q8.py@22d3aef,-,derived,-,"layer matrices of the 8B model with Q8_0 weights: 6,979,321,856 weights x 1.125 B"
+7.7,MB,thesis/chapters/sections/ch4-prefill.tex,derived from the two rows above,-,derived,-,7.85 GB / 1024 tokens = 7.67 MB of weights per prompt token at full batches
+8.4,GB,thesis/chapters/sections/ch4-prefill.tex,public model dimensions of Llama 3.1 8B,-,derived,-,weights read per decode token: layers 7.85 GB + classifier 0.59 GB = 8.44 GB
+128,tokens,thesis/chapters/sections/ch4-prefill.tex,E:src/model/engine.c@4339eb0 l.88-94,-,derived,4339eb0,FP32 prefill batch on one rank
+64,tokens,thesis/chapters/sections/ch4-prefill.tex,E:src/model/engine.c@4339eb0 l.88-94,-,derived,4339eb0,FP32 prefill batch on several ranks
+32,weights,thesis/chapters/sections/ch4-requirements.tex,K:tools/repack_q8.py@22d3aef l.3-6; K:docs/setup.md@22d3aef l.261-270,-,derived,-,group size of the Q8_0 checkpoint of the measurements (the llama.cpp Q8_0 block)
+1024,tokens,thesis/chapters/sections/ch4-requirements.tex,E:src/model/engine.c@4339eb0 l.123-129,-,derived,4339eb0,"prefill batch, W8A8 on AMX-INT8"
+128,tokens,thesis/chapters/sections/ch4-requirements.tex,E:src/model/engine.c@4339eb0 l.88-94,-,derived,4339eb0,FP32 prefill batch on one rank
+64,tokens,thesis/chapters/sections/ch4-requirements.tex,E:src/model/engine.c@4339eb0 l.88-94,-,derived,4339eb0,FP32 prefill batch on several ranks
+16,KiB,thesis/chapters/sections/ch4-tensor-parallel.tex,E:docs/research/snc4-design.md@4339eb0 section 4.4,-,derived,-,one FP32 partial sum of the 8B model: 4096 x 4 B
+512,KiB,thesis/chapters/sections/ch4-tensor-parallel.tex,E:docs/research/snc4-design.md@4339eb0 section 4.4,-,derived,-,"UPI volume per reduction, eight ranks, direct form: 8 x 4 x 16 KiB (8B)"
+32,KiB,thesis/chapters/sections/ch4-tensor-parallel.tex,E:docs/research/snc4-design.md@4339eb0 section 4.4,-,derived,-,"UPI volume per reduction, two-level form: 2 x 16 KiB (8B)"
