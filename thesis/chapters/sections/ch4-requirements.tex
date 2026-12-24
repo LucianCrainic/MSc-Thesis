@@ -17,6 +17,7 @@ every core reads only memory that is local to it (\secref{sec:measured-placement
 itself decides, allocation by allocation, what the smaller HBM tier holds
 (\secref{sec:platform-capacity}).
 
+% recheck: C01
 Placement belongs to the engine.  An engine whose weights a wrapper stages cannot check where
 their pages lie, and the preferred, interleave and first-touch policies of
 \tabref{tab:placement-policies} misplace pages without an error.

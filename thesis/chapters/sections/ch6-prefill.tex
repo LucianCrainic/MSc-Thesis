@@ -48,6 +48,7 @@ one), so the question is open rather than answered.\phtodo[CONSISTENCY]{items 11
 HBM and DDR rows ran on different Flat nodes.}
 
 \phtodo[DATA]{%
-  Baseline TTFT rows (llama.cpp, vLLM) by tier on current versions: the cross-engine rows of
-  \tabref{tab:cross-engine-8b} are interim; SNC4 baseline rows come from the committed baseline
-  campaign of the benchmark repository (block S1).}
+  TTFT by tier on the current versions: the main campaign times prompts of 128 to 32768 tokens
+  for \enginename{} with the 1B and 8B models in HBM and DDR5, four prompt lengths for the 70B
+  model and vLLM, and one for \lcpp{}; the baseline engines run in HBM only for 1B and 8B.  The
+  rows of \tabref{tab:cross-engine-8b} stay interim until then.}

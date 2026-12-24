@@ -34,6 +34,7 @@ The benchmark starts the engine, loads the model and checks the placement
 % src: K:configs/campaigns/full.yaml@22d3aef l.12-15; K:drivers/common/bench.c@22d3aef l.1257-1277, job -, derived, tree -
 the engine repeats the prefill of the first 1024 tokens of the prompt, or of the whole prompt
 % src: K:drivers/common/bench.c@22d3aef l.1257-1277 (first min(prompt, 1024) tokens), job -, derived, tree -
+% recheck: C21
 if it is shorter, without being timed.  It brings the threads, the clock frequency and the
 memory into their steady state and lets the stall of \secref{sec:method-instrumentation} pass.
 One complete request is then run and discarded, and 6 requests are measured, two in each
@@ -58,11 +59,12 @@ the median of its three pass medians.
 
 The \emph{Cache block} repeats the comparison in the baseline configuration.  Its cases are
 chosen by how much weight memory one decode step of \enginename{} reads per socket, from about
-4\,GiB for the 8B model in Q8\_0 on two sockets to about 131\,GiB for the 70B model in FP32,
-% src: derived from the public model dimensions (8B Q8_0: 8.44 GB = 7.9 GiB over two sockets; 70B FP32: 70.55e9 weights x 4 B = 262.8 GiB over two sockets), job -, derived, tree -
+4\,GiB for the 8B model in Q8\_0 on two sockets to about 130\,GiB for the 70B model in FP32,
+% src: derived from the public model dimensions, layers and classifier (8B Q8_0: 8.44 GB = 7.86 GiB over two sockets; 70B FP32: 69.50e9 weights x 4 B = 258.9 GiB over two sockets); data/thesis/ch6/cache-against-flat.csv, job -, derived, tree -
 that is from far below the 64\,GiB of a socket's HBM to twice that size.  Each case runs with
 % src: tab:flat-numa-nodes (Chapter 3), job -, derived, tree -
 all three engines and has its counterparts on the Flat nodes in the main campaign.  The block
+% recheck: C22
 uses three passes like the settings round, for a reason of its own: in Cache mode the physical
 pages that a start receives decide which lines compete for the same place in the cache, so the
 same case can run at different rates after different starts (\secref{sec:measured-cache}).

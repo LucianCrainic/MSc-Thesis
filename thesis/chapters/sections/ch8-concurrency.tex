@@ -7,14 +7,17 @@
 % Blockers: Q1; Flat data missing.
 
 \phtodo[DECIDE]{%
-  Concurrency by baselines only (Gate 1, Q1); the engine decodes one stream and the E6 model is
-  modelled. Flat-mode baseline points are missing.}
+  Concurrency is covered by no run: every engine serves one request at a time in the main
+  campaign, the settings round and the Cache block.  The only data are Cache-mode curves of an
+  older vLLM, and the engine's batched decode is modelled.  Author: keep the section with these,
+  or reduce it to a limitation.}
 
-% ph: id=F8.3; block=Q1,V3; blocker=Flat data missing; source=B:results/tables/backend_selection/curve_summary.csv
+% ph: id=F8.3; block=NONE; blocker=no run planned: one request at a time in every campaign; source=B:results/tables/backend_selection/curve_summary.csv (Cache mode, vLLM 0.30.0)
 \phfigure{fig:throughput-concurrency}{5.0cm}%
   {Aggregate throughput against the number of concurrent requests for the baseline engines, by
    memory tier.}%
-  {Missing: Flat-mode points; only Cache mode exists, on vLLM 0.30.0. Depends on Q1.}
+  {Not covered by any run: the campaigns serve one request at a time.  Only Cache-mode points
+   of an older vLLM exist.}
 
 % ph: id=T8.1; block=Q1; blocker=modelled values, engine decodes one stream; source=E:docs/research/batched-decode-design.md sections 3-5 (job 5875687)
 \begin{table}[htbp]

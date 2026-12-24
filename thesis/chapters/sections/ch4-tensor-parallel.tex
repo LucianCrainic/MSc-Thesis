@@ -8,6 +8,7 @@
 %   1521-1655 (prefill), l.2336-2340 (embedding); E:docs/architecture.md@4339eb0 section 8;
 %   E:docs/research/snc4-design.md@4339eb0 sections 4.3-4.4 (order of the sum, volumes, KV heads per model).
 
+% recheck: C08
 Each rank holds its own part of every weight matrix and of the KV state in its own memory, so
 that no weight and no KV byte is read across a socket or domain border.  What crosses a border
 is a short vector of partial sums, twice per layer.  This is the tensor parallelism of
@@ -51,6 +52,7 @@ two forms (\figref{fig:shards-and-reduction}, bottom).  In the direct form every
 partial sums of all others.  On two SNC4 sockets that means seven fetches per rank, four of them
 across UPI, or 512\,KiB over the link for every sum of the 8B model.  In the two-level form the
 % src: E:docs/research/snc4-design.md@4339eb0 section 4.4 (8 ranks x 4 partial sums x 16 KiB), job -, derived, tree -
+% recheck: C10
 ranks of a socket first form the sum of their socket, and only the two socket sums cross:
 32\,KiB.  The engine uses the two-level form whenever a socket has several ranks.
 % src: E:docs/research/snc4-design.md@4339eb0 section 4.4 (2 x 16 KiB); E:src/model/tp.c@4339eb0 l.528-537, job -, derived, tree 4339eb0

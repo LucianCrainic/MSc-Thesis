@@ -3,94 +3,80 @@
 
 Generated with `python3 scripts/todo_register.py`; verified with `python3 scripts/todo_register.py --check`.
 
-97 rows. Items counts individual cells or values for DATA and RUN rows.
+82 rows. Items counts individual cells or values for DATA and RUN rows.
 
 | Tag | Rows | Items |
 | --- | --- | --- |
-| CONSISTENCY | 19 | 19 |
-| DATA | 13 | 189 |
+| CONSISTENCY | 15 | 15 |
+| DATA | 14 | 115 |
 | DECIDE | 15 | 15 |
 | FIG | 14 | 14 |
 | LIT | 5 | 5 |
 | RUN | 14 | 43 |
-| SNC4 | 17 | 17 |
+| SNC4 | 5 | 5 |
 
 | Chapter | Rows |
 | --- | --- |
-| 4 | 17 |
-| 5 | 20 |
-| 6 | 27 |
-| 7 | 18 |
+| 4 | 9 |
+| 5 | 13 |
+| 6 | 28 |
+| 7 | 17 |
 | 8 | 8 |
 | 9 | 7 |
 
 | id | file:line | tag | what is missing | plan block | blocker | data source |
 | --- | --- | --- | --- | --- | --- | --- |
-| TODO-4-1 | thesis/chapters/03-engine-design.tex:11 | RUN | draft status: sections 4.2--4.6 are placeholders; the design ladder awaits the one-tree ablation (block K) and the SNC4 branch is not merged | — | — | — |
-| TODO-4-1 | thesis/chapters/sections/ch4-decode-kernels.tex:11 | RUN | GEMV and attention kernels, VNNI W8A8, head-major KV layout and the stagger. Needs block K, the one-tree ablation, so that F4.1 sits on one tree; the stagger... | — | — | — |
-| F4.1 | thesis/chapters/sections/ch4-decode-kernels.tex:16 | FIG | Missing: one-tree ablation (block K). Today the steps sit on four trees of one node: simd-kernels, numa-placement, tensor-parallel and gemv-stagger result ta... | K | mixed trees and unrun one-tree ablation | E:docs/results/simd-kernels.md, numa-placement.md:34, tensor-parallel.md, gemv-stagger.md:80-84 (jobs 5713411, 5839003, 5839004, 5934862, 5934863, 5934864) |
-| tab:design-steps:K | thesis/chapters/sections/ch4-decode-kernels.tex:36 | DATA | 64 cells marked TBD in table tab:design-steps (lines 36-96) | K | — | — |
-| TODO-4-1 | thesis/chapters/sections/ch4-execution.tex:10 | SNC4 | Worker teams, fan-out dispatch, join flags and the two-socket exchange. Waits for the SNC4 branch, which rewrites workers.c, and for the ladder numbers measu... | — | — | — |
-| F4.4 | thesis/chapters/sections/ch4-execution.tex:15 | FIG | Diagram from architecture sections 4.3 and 8. Redrawn if the N-rank exchange of the SNC4 branch merges (Q4). | Q4 | exchange is redrawn if the N-rank form merges | E:docs/architecture.md sections 4.3 and 8 |
-| TODO-4-1 | thesis/chapters/sections/ch4-memory-ownership.tex:8 | SNC4 | Bound regions, first touch, page-move verification and strict mode. Waits for the SNC4 rewrite of numa.c (domains, explicit map per domain), an A6 rerun on o... | — | — | — |
-| TODO-4-1 | thesis/chapters/sections/ch4-placement-planner.tex:26 | SNC4 | On the unmerged SNC4 branch the budget semantics become per rank: each rank's HBM node gets its own budget (56 GiB when unset on a node of at least 60 GB, el... | — | — | — |
-| TODO-4-2 | thesis/chapters/sections/ch4-placement-planner.tex:67 | CONSISTENCY | item 14: Chapter 3 sizes the KV state in BF16; the engine stores FP32 K and V plus a BF16 copy. Capacity statements in Chapters 6-7 must use the engine's thr... | — | — | — |
-| TODO-4-1 | thesis/chapters/sections/ch4-prefill.tex:9 | RUN | Precision ladder from per-token to AMX-INT8, tiled attention and the prefill-gap fixes. Needs block K for F4.2 on one tree; the perf/prefill-amx branch is un... | — | — | — |
-| F4.2 | thesis/chapters/sections/ch4-prefill.tex:14 | FIG | Missing: one-tree ablation (block K). Today three trees on two nodes: numa-tp-prefill, prefill-gap and gs64-gemm tables. | K | mixed trees (3 trees, 2 nodes) and unrun one-tree ablation | E:docs/results/numa-tp-prefill.md, prefill-gap.md, gs64-gemm.md (jobs 5845031, 5845032, 5892439, 5910223) |
-| TODO-4-1 | thesis/chapters/sections/ch4-requirements.tex:21 | LIT | no bibliography key for the TinyLlama language model | — | — | — |
-| TODO-4-2 | thesis/chapters/sections/ch4-requirements.tex:44 | CONSISTENCY | item 18: the engine README lists 1B, 8B and 70B; architecture.md section 1 also names 3B, whose acceptance is pending real 3B weights (timeline.md, Phase 2);... | — | — | — |
-| TODO-4-3 | thesis/chapters/sections/ch4-requirements.tex:49 | LIT | no bibliography key for llama2.c (karpathy/llama2.c); add one | — | — | — |
-| TODO-4-4 | thesis/chapters/sections/ch4-requirements.tex:51 | LIT | no bibliography key for the engine repository (LucianCrainic/TinyLlama.c); add one | — | — | — |
-| tab:feature-status:Q4 | thesis/chapters/sections/ch4-requirements.tex:120 | DATA | 2 cells marked TBD in table tab:feature-status (line 120) | Q4 | — | — |
-| TODO-4-1 | thesis/chapters/sections/ch4-tensor-parallel.tex:9 | SNC4 | Row and column shards, vocabulary-split classifier, socket-local KV and the per-layer reductions. Waits for the rewrite of tp.c (N-rank exchange, two-level r... | — | — | — |
-| TODO-5-1 | thesis/chapters/04-experimental-method.tex:8 | RUN | draft status: sections 5.2 and 5.3 are placeholders; the SNC4 baseline pins and metrics come from the baseline campaign, which has not run; the Quadrant pins... | — | — | — |
-| TODO-5-1 | thesis/chapters/sections/ch5-instrumentation.tex:24 | CONSISTENCY | item 11: Chapter 3 reports privileged counter data from a Cache node (after 31 October), the cross-engine Cache job of 21 November had none; probably the sam... | — | — | — |
-| TODO-5-2 | thesis/chapters/sections/ch5-instrumentation.tex:49 | CONSISTENCY | items 13, 14 | — | — | — |
-| T5.2:S1 | thesis/chapters/sections/ch5-instrumentation.tex:83 | DATA | 3 cells marked TBD in table tab:counters (line 83) | S1 | SNC4 per-domain row needs block S1 | E:docs/results/hybrid-memory.md Validation record section 2, E:docs/results/xengine-8b.md Validation record, H:docs/06_COUNTERS.md |
-| TODO-5-3 | thesis/chapters/sections/ch5-instrumentation.tex:103 | RUN | Merge gate 5968583 and prewarm gate 5962597 have no recorded result; record or rerun. | — | — | — |
-| TODO-5-4 | thesis/chapters/sections/ch5-instrumentation.tex:116 | CONSISTENCY | stall duration for the 8B: about 1.5 s in the configuration reference, 6.5 to 14 s in the campaign ledger | — | — | — |
-| TODO-5-5 | thesis/chapters/sections/ch5-instrumentation.tex:131 | SNC4 | Per-domain counters and placement checks on SNC4; the hw test tier binds node 0 today and the SNC4 branch changes this. | — | — | — |
-| TODO-5-1 | thesis/chapters/sections/ch5-platform.tex:8 | DECIDE | Models, kernel and THP settings, per-campaign pins. Waits for the pins (Q8), the number of Flat nodes (consistency item 11) and Q3. | — | — | — |
-| TODO-5-2 | thesis/chapters/sections/ch5-platform.tex:22 | SNC4 | SNC4 rank model of the engine as implemented on the unmerged branch: domain, rank, 1S and 2S layouts, per-rank budgets, refusals. Chapter 3 gives the node la... | — | — | — |
-| TODO-5-3 | thesis/chapters/sections/ch5-platform.tex:27 | SNC4 | ref fig:quadrant-vs-snc4 | — | — | — |
-| T5.4:Q4 | thesis/chapters/sections/ch5-platform.tex:40 | DATA | 30 cells marked TBD in table tab:snc4-rank-layouts (lines 40-57) | Q4 | SNC4 engine branch unmerged | S:docs/research/snc4-design.md sections 4.3 and 5, deviation 2 |
-| TODO-5-1 | thesis/chapters/sections/ch5-protocol.tex:27 | DECIDE | Block set of F5.1: Gate 1 fixes Q1 and Q4; Q3 (a Flat + Quadrant node after maintenance) open. | — | — | — |
-| F5.1 | thesis/chapters/sections/ch5-protocol.tex:31 | FIG | Missing: final block set (depends on Gate 1 answers Q1, Q3, Q4). Redraw of the old methodology figure. | Q1,Q3,Q4 | block set depends on Gate 1 answers | T:thesis/chapters/sections/07-thesis-methodology.tex:117-187 (unused file) |
-| TODO-5-2 | thesis/chapters/sections/ch5-protocol.tex:111 | DECIDE | author: confirm the win, lead, tie and loss rule; under it the KV-spill grid cells and the fit cases are small losses (disjoint ranges), and the weight-spill... | — | — | — |
-| TODO-5-3 | thesis/chapters/sections/ch5-protocol.tex:119 | CONSISTENCY | item 1: model uses the engine's 569.1 GB/s stream rate, Chapter 3 553 GB/s counted. | — | — | — |
-| TODO-5-1 | thesis/chapters/sections/ch5-questions.tex:40 | CONSISTENCY | item 18 | — | — | — |
-| TODO-5-2 | thesis/chapters/sections/ch5-questions.tex:60 | CONSISTENCY | item 14 | — | — | — |
-| TODO-5-3 | thesis/chapters/sections/ch5-questions.tex:108 | CONSISTENCY | items 11 and 31: one Flat node in Chapter 3, two here. | — | — | — |
-| TODO-5-4 | thesis/chapters/sections/ch5-questions.tex:117 | SNC4 | S1--S4 not run: write the clustering contrast after S1; SMT unknown on SNC4 (inactive on Quadrant); ref sec:clustering-modes. | — | — | — |
-| TODO-5-1 | thesis/chapters/sections/ch5-workloads.tex:8 | DECIDE | Prompts and contexts, TTFT and decode definitions, bytes per token, achieved bandwidth, energy. Waits for the baseline metric set (Q8). | — | — | — |
-| TODO-6-1 | thesis/chapters/05-tiers-and-modes.tex:9 | RUN | draft status: the cross-engine rows of tab:cross-engine-8b are interim and await the baseline campaign; the socket-scaling and efficiency sections (sec:tiers... | — | — | — |
-| TODO-6-2 | thesis/chapters/05-tiers-and-modes.tex:13 | DECIDE | chapter title: sec:tiers-70b covers the 70B, which does not fit under hbm-only; candidates ``Memory Tiers and Modes'' or `` When the Weights Fit in HBM''. | — | — | — |
-| TODO-6-1 | thesis/chapters/sections/ch6-70b.tex:31 | CONSISTENCY | items 13 and 14 (this paragraph): the engine's weights arena (34.4 GiB, 36.9 GB, per socket) and its FP32 KV with a BF16 copy against the Q8_0 footprint and... | — | — | — |
-| TODO-6-2 | thesis/chapters/sections/ch6-70b.tex:74 | CONSISTENCY | item 1 (the ratio of 2.1 and the four shares): HBM ceiling 553 GB/s counted in Chapter 3 against the engine harness's 569.1 GB/s. | — | — | — |
-| TODO-6-3 | thesis/chapters/sections/ch6-70b.tex:96 | DECIDE | T6.2 (engine against llama.cpp Q8_0 on 70B): two competing data sets, the committed 70B set of the cross-engine campaign and the exploratory benchmark-reposi... | — | — | — |
-| T6.2:Q8 | thesis/chapters/sections/ch6-70b.tex:111 | DATA | 12 cells marked TBD in table tab:70b-engines (lines 111-119) | Q8,L2 | two competing data sets | E:docs/results/xengine-70b.md:44-59, K: 70B set (uncommitted) |
-| TODO-6-1 | thesis/chapters/sections/ch6-decode.tex:11 | DATA | Prose on the decode of 8B W8A8 by tier, engine and socket count. Q8 is answered: the Quadrant rows are the cross-engine tables, kept as interim values (dagge... | — | — | — |
-| F6.1 | thesis/chapters/sections/ch6-decode.tex:21 | FIG | Missing: final data set (Q8) and latest stock vLLM (V1). Rows of the cross-engine campaign predate the stagger default. | Q8,V1 | data set choice (Q8), pre-stagger tree, latest stock vLLM rerun | E:docs/results/xengine-8b.md:131-138,184 (jobs 5892201, 5892202, 5892196), K:explore-q8 (uncommitted) |
-| T6.1:run | thesis/chapters/sections/ch6-decode.tex:46 | RUN | 29 interim values in table tab:cross-engine-8b (lines 46-83): measured on an older tree; rerun pending | V1 | pre-stagger tree, latest stock vLLM rerun, stock vLLM never ran on HBM with two sockets | E:docs/results/xengine-8b.md:131-138,184 (jobs 5892201, 5892202, 5892196) |
-| T6.1:V1 | thesis/chapters/sections/ch6-decode.tex:61 | DATA | 3 cells marked TBD in table tab:cross-engine-8b (lines 61-81) | V1 | pre-stagger tree, latest stock vLLM rerun, stock vLLM never ran on HBM with two sockets | E:docs/results/xengine-8b.md:131-138,184 (jobs 5892201, 5892202, 5892196) |
-| TODO-6-2 | thesis/chapters/sections/ch6-decode.tex:90 | DATA | T6.1: per-engine weight and KV formats belong in sec:method-workloads. | — | — | — |
-| TODO-6-3 | thesis/chapters/sections/ch6-decode.tex:94 | CONSISTENCY | items 11 and 31: one Flat node in Chapter 3, two here. | — | — | — |
-| TODO-6-4 | thesis/chapters/sections/ch6-decode.tex:96 | CONSISTENCY | items 17 and 24: the engine's HBM-over-DDR decode ratio in this table against the counted read-ceiling ratio of Chapter 3; vLLM 0.34.0 here against 0.30.0 in... | — | — | — |
-| TODO-6-1 | thesis/chapters/sections/ch6-efficiency.tex:9 | CONSISTENCY | Reference read rate of the efficiency ratios: the Chapter 3 counted rate and the engine-harness rate differ (item 1). F6.2 follows the data set of F6.1 (Q8). | — | — | — |
-| F6.2 | thesis/chapters/sections/ch6-efficiency.tex:14 | FIG | Missing: follows the data set of F6.1 (Q8). Reference rate to be settled (consistency item 1). | Q8 | follows F6.1 and consistency item 1 | E:docs/results/xengine-8b.md:214-215,228 |
-| F6.4 | thesis/chapters/sections/ch6-efficiency.tex:21 | FIG | Missing: final data set (Q8). Cache mode has no energy counters. | Q8 | pre-stagger tree and Cache missing | E:docs/results/xengine-8b.md:400-401 |
+| TODO-4-1 | thesis/chapters/03-engine-design.tex:21 | RUN | the design-step effects (fig:decode-ladder, fig:prefill-ladder, tab:design-steps) wait for an ablation on one source tree | — | — | — |
+| F4.1 | thesis/chapters/sections/ch4-decode-kernels.tex:85 | FIG | Missing: an ablation on one source tree (block K). The existing numbers come from several trees and nodes and are not shown. | K | one-tree ablation not run (the steps were measured on different trees) | E:docs/results/simd-kernels.md, numa-placement.md, tensor-parallel.md, gemv-stagger.md, decode-bf16-packed.md (earlier measurements, not comparable) |
+| tab:design-steps:K | thesis/chapters/sections/ch4-decode-kernels.tex:103 | DATA | 13 cells marked TBD in table tab:design-steps (lines 103-151) | K | — | — |
+| TODO-4-1 | thesis/chapters/sections/ch4-placement-planner.tex:110 | DATA | replace ``about a quarter'' with the share that the plan of the 70B one-socket runs reports | — | — | — |
+| F4.2 | thesis/chapters/sections/ch4-prefill.tex:67 | FIG | Missing: an ablation on one source tree (block K). The existing numbers come from three trees on two nodes and are not shown. | K | one-tree ablation not run (the prefill steps were measured on three trees and two nodes) | E:docs/results/numa-tp-prefill.md, prefill-gap.md, gs64-gemm.md, prefill-amx.md (earlier measurements, not comparable) |
+| TODO-4-1 | thesis/chapters/sections/ch4-requirements.tex:13 | LIT | no bibliography key for the TinyLlama language model | — | — | — |
+| TODO-4-2 | thesis/chapters/sections/ch4-requirements.tex:51 | CONSISTENCY | Chapter 3 (tab:model-dimensions) lists the 8B and 70B models only; the measurements also use Llama 3.2 1B. Chapter 3 is closed: add the model there or say he... | — | — | — |
+| TODO-4-3 | thesis/chapters/sections/ch4-requirements.tex:56 | LIT | karpathy2023llama2c: no bibliography key for llama2.c (karpathy/llama2.c); add one | — | — | — |
+| TODO-4-4 | thesis/chapters/sections/ch4-requirements.tex:58 | LIT | no bibliography key for the engine repository (LucianCrainic/TinyLlama.c); add one | — | — | — |
+| TODO-5-1 | thesis/chapters/04-experimental-method.tex:10 | RUN | status on 24 December 2026: the main campaign is running, the settings round is queued, the Cache block is designed and waits for free Cache nodes; no result... | — | — | — |
+| TODO-5-1 | thesis/chapters/sections/ch5-baselines.tex:62 | DECIDE | author: the HBM cells of vLLM leave one core free per group, its DDR5 and Cache cells do not; a comparison of these cells also compares core counts. Rerun th... | — | — | — |
+| TODO-5-1 | thesis/chapters/sections/ch5-instrumentation.tex:33 | CONSISTENCY | item 11: Chapter 3 reports privileged counter data from a Cache node, the cross-engine Cache job had none; by the available records these were two nodes with... | — | — | — |
+| TODO-5-2 | thesis/chapters/sections/ch5-instrumentation.tex:58 | CONSISTENCY | items 13, 14 | — | — | — |
+| TODO-5-3 | thesis/chapters/sections/ch5-instrumentation.tex:135 | RUN | the correctness jobs 5968583 and 5962597 of the earlier campaign have no recorded result; record or rerun | — | — | — |
+| TODO-5-4 | thesis/chapters/sections/ch5-instrumentation.tex:145 | CONSISTENCY | stall duration for the 8B: about 1.5 s in the configuration reference, 6.5 to 14 s in the campaign ledger | — | — | — |
+| TODO-5-1 | thesis/chapters/sections/ch5-platform.tex:15 | RUN | which Cache nodes run the Cache block, and whether one or two, is not decided | — | — | — |
+| TODO-5-2 | thesis/chapters/sections/ch5-platform.tex:25 | DATA | compiler and Linux kernel versions of the runs: take them from the build and environment records of the campaign | — | — | — |
+| TODO-5-1 | thesis/chapters/sections/ch5-protocol.tex:71 | RUN | the Cache block (58 cells) has not run; its nodes are not chosen. For the baseline engines it compares Cache mode with Flat HBM only: they have no 8B cells i... | — | — | — |
+| TODO-5-2 | thesis/chapters/sections/ch5-protocol.tex:87 | DECIDE | author: confirm this rule. It joins the rule of the earlier campaign (ranges must not overlap; a second node for a win) with the rule planned for the setting... | — | — | — |
+| TODO-5-3 | thesis/chapters/sections/ch5-protocol.tex:109 | CONSISTENCY | item 1: model uses the engine's 569.1 GB/s stream rate, Chapter 3 553 GB/s counted. | — | — | — |
+| TODO-5-1 | thesis/chapters/sections/ch5-questions.tex:13 | DECIDE | author: the five contrasts are working questions; align them with the research questions once sec:intro-objective states them | — | — | — |
+| TODO-5-2 | thesis/chapters/sections/ch5-questions.tex:97 | DECIDE | author: attribute Quadrant against SNC4 to the node (default used here) or to the mode; Chapter 3 is not touched | — | — | — |
+| TODO-6-1 | thesis/chapters/05-tiers-and-modes.tex:9 | RUN | draft status: the text of this chapter reports the earlier campaigns. The main campaign (sec:method-questions) delivers every cell of this chapter again on t... | — | — | — |
+| TODO-6-2 | thesis/chapters/05-tiers-and-modes.tex:14 | DECIDE | chapter title: sec:tiers-70b covers the 70B, which does not fit under hbm-only; candidates ``Memory Tiers and Modes'' or `` When the Weights Fit in HBM''. | — | — | — |
+| TODO-6-1 | thesis/chapters/sections/ch6-70b.tex:32 | CONSISTENCY | items 13 and 14 (this paragraph): the engine's weights arena (34.4 GiB, 36.9 GB, per socket) and its FP32 KV with a BF16 copy against the Q8_0 footprint and... | — | — | — |
+| TODO-6-2 | thesis/chapters/sections/ch6-70b.tex:75 | CONSISTENCY | item 1 (the ratio of 2.1 and the four shares): HBM ceiling 553 GB/s counted in Chapter 3 against the engine harness's 569.1 GB/s. | — | — | — |
+| TODO-6-3 | thesis/chapters/sections/ch6-70b.tex:97 | DATA | T6.2 is filled by the main campaign: 70B in Q8_0 on two sockets, with its plan over both tiers (decode reads HBM only, sec:eng-placement-planner) and in DDR5... | — | — | — |
+| T6.2:MAIN | thesis/chapters/sections/ch6-70b.tex:114 | DATA | 16 cells marked TBD in table tab:70b-engines (lines 114-126) | MAIN | main campaign running | main campaign: 70B Q8_0, 2S, TinyLlama.c hybrid and ddr placements, llama.cpp and vLLM hbm placement; both Flat nodes |
+| TODO-6-1 | thesis/chapters/sections/ch6-decode.tex:11 | DATA | Prose on the decode of the 8B model by tier, engine and socket count. Filled by the main campaign: 128 prompt tokens and 128 output tokens, HBM and DDR5, one... | — | — | — |
+| F6.1 | thesis/chapters/sections/ch6-decode.tex:19 | FIG | Missing: the cells of the main campaign (running) and of the Cache block (not run). | MAIN,CACHE | main campaign running, Cache block not run | main campaign: 8B, decode of 128 tokens after 128, hbm and ddr placements, 1S and 2S (TinyLlama.c all, vLLM and llama.cpp HBM only); Cache: E:docs/results/xengine-8b.md:131-138 (jobs 5892196, interim) until the Cache block |
+| F6.6 | thesis/chapters/sections/ch6-decode.tex:26 | FIG | Missing: the Cache block (not run). Axes, cases and data file are prepared; the figure holds for any outcome. | CACHE,MAIN | Cache block not run, nodes not chosen | Cache block (58 cells, three passes) and its Flat counterparts in the main campaign; prepared: figures/tiers/cache-against-flat.tex, data/thesis/ch6/cache-against-flat.csv (x values derived, y empty) |
+| TODO-6-2 | thesis/chapters/sections/ch6-decode.tex:34 | DECIDE | author: place of fig:cache-against-flat: here, or at the end of chap:hybrid-placement beside the 70B cases | — | — | — |
+| T6.1:run | thesis/chapters/sections/ch6-decode.tex:56 | RUN | 29 interim values in table tab:cross-engine-8b (lines 56-93): measured on an older tree; rerun pending | MAIN,CACHE | interim values of the cross-engine campaign until the main campaign (Flat columns) and the Cache block (Cache columns) deliver the cells; the new cells have no vLLM or llama.cpp DDR5 value for 8B | E:docs/results/xengine-8b.md:131-138,184 (jobs 5892201, 5892202, 5892196) |
+| T6.1:V1 | thesis/chapters/sections/ch6-decode.tex:71 | DATA | 3 cells marked TBD in table tab:cross-engine-8b (lines 71-91) | MAIN,CACHE | interim values of the cross-engine campaign until the main campaign (Flat columns) and the Cache block (Cache columns) deliver the cells; the new cells have no vLLM or llama.cpp DDR5 value for 8B | E:docs/results/xengine-8b.md:131-138,184 (jobs 5892201, 5892202, 5892196) |
+| TODO-6-3 | thesis/chapters/sections/ch6-decode.tex:100 | DATA | T6.1: this caption describes the cross-engine campaign; for the new cells the formats are in sec:method-platform and one TTFT definition holds for all engine... | — | — | — |
+| TODO-6-4 | thesis/chapters/sections/ch6-decode.tex:106 | CONSISTENCY | items 11 and 31: one Flat node in Chapter 3, two here. | — | — | — |
+| TODO-6-5 | thesis/chapters/sections/ch6-decode.tex:108 | CONSISTENCY | items 17 and 24: the engine's HBM-over-DDR decode ratio in this table against the counted read-ceiling ratio of Chapter 3; vLLM 0.34.0 here against 0.30.0 in... | — | — | — |
+| TODO-6-1 | thesis/chapters/sections/ch6-efficiency.tex:9 | CONSISTENCY | Reference read rate of the efficiency ratios: the Chapter 3 counted rate and the engine-harness rate differ (item 1). On the SNC4 node the benchmark records... | — | — | — |
+| F6.2 | thesis/chapters/sections/ch6-efficiency.tex:15 | FIG | Missing: the cells of the main campaign (running). Reference rate to be settled (consistency item 1). | MAIN | main campaign running; consistency item 1 | main campaign: requests with memory counters (two per cell), HBM and DDR5 read bytes per decode window, per socket |
+| F6.4 | thesis/chapters/sections/ch6-efficiency.tex:23 | FIG | Missing: the cells of the main campaign (running). | MAIN | main campaign running; Cache mode only if the Cache nodes grant the counters | main campaign: package and DRAM energy per decode window divided by the tokens |
+| F6.7 | thesis/chapters/sections/ch6-efficiency.tex:29 | FIG | Missing: the settings round (queued). Proposed as one compact figure of small panels. | ROUND2 | settings round queued, not started | settings round: three passes on each Flat node (K2:configs/campaigns/config-study.yaml@2284e35) |
+| TODO-6-2 | thesis/chapters/sections/ch6-efficiency.tex:35 | DECIDE | author: place of fig:settings-round: here, or one panel each in the sections it concerns (sec:tiers-snc4 for the rank unit, sec:ctx-ttft for the prefill batch) | — | — | — |
 | TODO-6-1 | thesis/chapters/sections/ch6-prefill.tex:36 | RUN | prefill by tier: HBM against DDR with at least 15 repetitions per cell | — | — | — |
 | TBD-ch6-prefill:run | thesis/chapters/sections/ch6-prefill.tex:45 | RUN | 2 interim values in outside tables (line 45): measured on an older tree; rerun pending | — | — | — |
 | TODO-6-2 | thesis/chapters/sections/ch6-prefill.tex:47 | CONSISTENCY | items 11 and 31: these HBM and DDR rows ran on different Flat nodes. | — | — | — |
-| TODO-6-3 | thesis/chapters/sections/ch6-prefill.tex:50 | DATA | Baseline TTFT rows (llama.cpp, vLLM) by tier on current versions: the cross-engine rows of tab:cross-engine-8b are interim; SNC4 baseline rows come from the... | — | — | — |
-| TODO-6-1 | thesis/chapters/sections/ch6-snc4.tex:8 | SNC4 | Quadrant against SNC4 for HBM-only and DDR-only decode and TTFT, 8B and 70B, one and two sockets, domain against socket unit. Needs blocks S1 and S2, the SNC... | — | — | — |
-| TODO-6-2 | thesis/chapters/sections/ch6-snc4.tex:13 | SNC4 | ref sec:snc4-measurements | — | — | — |
-| TODO-6-3 | thesis/chapters/sections/ch6-snc4.tex:15 | SNC4 | ref tab:quadrant-snc4-references | — | — | — |
-| TODO-6-4 | thesis/chapters/sections/ch6-snc4.tex:17 | SNC4 | ref fig:snc4-read-scaling | — | — | — |
-| F6.5 | thesis/chapters/sections/ch6-snc4.tex:20 | FIG | No data: blocks S1 and S2 are not run. Needs the SNC4 engine branch and an SNC4 node. | S1,S2 | no SNC4 data | none |
-| T6.3:S1 | thesis/chapters/sections/ch6-snc4.tex:36 | DATA | 32 cells marked TBD in table tab:quadrant-snc4-decode (lines 36-64) | S1,S2 | no SNC4 data, Quadrant cells to be copied from C0 and the 70B jobs | Quadrant: E:docs/results/hybrid-memory.md sections 1 and 2 (jobs 5950120, 5950121). SNC4: none |
-| TODO-6-1 | thesis/chapters/sections/ch6-sockets.tex:9 | DECIDE | Socket scaling of the engine against the NUMA-oblivious baselines, with the remote-HBM and interleave results of Chapter 3. Two data sets disagree in scale,... | — | — | — |
-| TODO-7-1 | thesis/chapters/06-hybrid-placement.tex:14 | RUN | draft status: the one-socket grid of DDR cores and DDR fraction (Block E, Q3), the Cache-mode comparator (block G) and the SNC4 blocks (S3, S4) are placehold... | — | — | — |
+| TODO-6-3 | thesis/chapters/sections/ch6-prefill.tex:50 | DATA | TTFT by tier on the current versions: the main campaign times prompts of 128 to 32768 tokens for with the 1B and 8B models in HBM and DDR5, four prompt lengt... | — | — | — |
+| TODO-6-1 | thesis/chapters/sections/ch6-snc4.tex:9 | SNC4 | The Quadrant node against the SNC4 node for decode and TTFT, HBM and DDR5, 1B, 8B and 70B, one and two sockets (main campaign), and ranks per domain against... | — | — | — |
+| F6.5 | thesis/chapters/sections/ch6-snc4.tex:17 | FIG | Missing: the cells of the main campaign (running). | MAIN | main campaign running | main campaign: decode of 128 tokens after 128, hbm and ddr placements (70B: hybrid and ddr), both Flat nodes |
+| tab:quadrant-snc4-decode:MAIN | thesis/chapters/sections/ch6-snc4.tex:35 | DATA | 40 cells marked TBD in table tab:quadrant-snc4-decode (lines 35-71) | MAIN | — | — |
+| TODO-6-1 | thesis/chapters/sections/ch6-sockets.tex:9 | DATA | Socket scaling of the engine against the baseline engines: one against two sockets for every model and format of the main campaign, on both Flat nodes. is on... | — | — | — |
+| TODO-7-1 | thesis/chapters/06-hybrid-placement.tex:14 | RUN | draft status: Sections 7.1 to 7.6 report the earlier campaign, with whole layers and the split of the original copies. The main campaign uses the split of th... | — | — | — |
 | TODO-7-1 | thesis/chapters/sections/ch7-bandwidth.tex:33 | CONSISTENCY | item 1: 569.1 GB/s is the stream bench's own HBM-only reference; Chapter 3 counts 553 GB/s (tab:flat-memory-references) | — | — | — |
 | TODO-7-2 | thesis/chapters/sections/ch7-bandwidth.tex:49 | CONSISTENCY | items 1 and 9: the two studies may also differ in reference (553 against 569.1 GB/s) and in package power (362--363 W in the November hw-bench search). | — | — | — |
 | TODO-7-3 | thesis/chapters/sections/ch7-bandwidth.tex:91 | CONSISTENCY | item 9: Chapter 3 reports about 350 W, the November hw-bench search 362--363 W; the power limit of the two campaigns may differ | — | — | — |
@@ -101,25 +87,24 @@ Generated with `python3 scripts/todo_register.py`; verified with `python3 script
 | TODO-7-2 | thesis/chapters/sections/ch7-policy.tex:64 | SNC4 | Outcome of S3 and S4: whether per-tile reading under SNC4 changes the rule (sec:hybrid-snc4). | — | — | — |
 | F7.5 | thesis/chapters/sections/ch7-policy.tex:69 | FIG | Modelled output of the planner's layer-plan function; the author may promote it. Needs transcription of the planner output (Q9). | author | modelled figure, promotion by the author | E:tools/hybrid_limits.py plan_layers, E:docs/results/hybrid-memory.md section 4.3 |
 | TODO-7-1 | thesis/chapters/sections/ch7-serial.tex:45 | DECIDE | Older-tree 70B points: keep them labelled ( interim) or drop them (author decision). They come from the 70B hybrid campaign that preceded the hybrid-memory c... | — | — | — |
-| TODO-7-1 | thesis/chapters/sections/ch7-snc4.tex:9 | SNC4 | Blocks S3 and S4 placed on the placement map: whether per-tile reading changes the tie of sec:hybrid-bandwidth or the weight-spill gain. Needs the hw-bench f... | — | — | — |
-| TODO-7-2 | thesis/chapters/sections/ch7-snc4.tex:14 | SNC4 | ref tab:quadrant-snc4-references | — | — | — |
-| F7.6 | thesis/chapters/sections/ch7-snc4.tex:17 | FIG | No data: block S3 is not run. Needs the hw-bench fixes and, for the engine panel, the SNC4 branch. | S3 | no SNC4 data | none |
-| tab:snc4-weight-spill:S4 | thesis/chapters/sections/ch7-snc4.tex:36 | DATA | 24 cells marked TBD in table tab:snc4-weight-spill (lines 36-56) | S4 | — | — |
-| TODO-7-1 | thesis/chapters/sections/ch7-weight-spill.tex:80 | RUN | Grid of DDR cores and DDR fraction at one socket (F7.4; only 14 and 20 cores at the planner's fraction exist) and a second-node replication of step C6b: not... | — | — | — |
-| TODO-7-2 | thesis/chapters/sections/ch7-weight-spill.tex:84 | RUN | Cache-mode comparator for 70B on one socket (block G): not run. | — | — | — |
-| F7.4 | thesis/chapters/sections/ch7-weight-spill.tex:88 | FIG | Missing: the grid at one socket; only two core counts at the automatic fraction exist. Block E grid (Q3). | E,Q3 | grid not run, node availability unknown | none |
+| TODO-7-1 | thesis/chapters/sections/ch7-snc4.tex:10 | SNC4 | Whether reading per memory domain changes the tie of sec:hybrid-bandwidth or the gain of sec:hybrid-weight-spill. Raw part: the concurrent HBM and DDR5 reade... | — | — | — |
+| F7.6 | thesis/chapters/sections/ch7-snc4.tex:17 | FIG | Missing: the engine cells of the main campaign (running); the raw panel needs a selection from the existing measurements. | MAIN | main campaign running; raw panel: data exist in H, not yet selected | raw: H:docs/SNC4_FINDINGS.md@60050ce9 l.159-188; engine: main campaign, 70B Q8_0, hybrid placement, 1S, both Flat nodes |
+| tab:snc4-weight-spill:MAIN | thesis/chapters/sections/ch7-snc4.tex:36 | DATA | 20 cells marked TBD in table tab:snc4-weight-spill (lines 36-52) | MAIN | — | — |
+| TODO-7-1 | thesis/chapters/sections/ch7-weight-spill.tex:80 | RUN | New result enters here: the main campaign runs the 70B model in Q8_0 on one socket with the split of the packed copies (nine workloads, both Flat nodes), aga... | — | — | — |
+| TODO-7-2 | thesis/chapters/sections/ch7-weight-spill.tex:87 | RUN | Cache-mode comparison for the 70B model on one socket: Cache block, all three engines, three workloads; not run (fig:cache-against-flat). | — | — | — |
+| F7.4 | thesis/chapters/sections/ch7-weight-spill.tex:92 | FIG | Missing: a sweep on the engine of the main campaign. An earlier sweep exists on an older engine; the settings round varies only the total number of cores. | ROUND2 | no grid over DDR5 cores and DDR5 share is planned; the settings round varies only the total cores of a rank (56, 48, 40), which moves the DDR5 cores with it | earlier sweep: E:docs/results/packed-split.md@4339eb0; settings round (K2:configs/campaigns/config-study.yaml@2284e35) |
 | TODO-8-1 | thesis/chapters/07-prefill-context-concurrency.tex:5 | DECIDE | Chapter introduction (one paragraph) is written with the chapter. | — | — | — |
-| TODO-8-1 | thesis/chapters/sections/ch8-concurrency.tex:9 | DECIDE | Concurrency by baselines only (Gate 1, Q1); the engine decodes one stream and the E6 model is modelled. Flat-mode baseline points are missing. | — | — | — |
-| F8.3 | thesis/chapters/sections/ch8-concurrency.tex:14 | FIG | Missing: Flat-mode points; only Cache mode exists, on vLLM 0.30.0. Depends on Q1. | Q1,V3 | Flat data missing | B:results/tables/backend_selection/curve_summary.csv |
-| T8.1:Q1 | thesis/chapters/sections/ch8-concurrency.tex:31 | DATA | 15 cells marked TBD in table tab:batched-decode-model (lines 31-47) | Q1 | modelled values, engine decodes one stream | E:docs/research/batched-decode-design.md sections 3-5 (job 5875687) |
-| TODO-8-1 | thesis/chapters/sections/ch8-decode-context.tex:10 | DATA | Decode against context length: the 70B trend is F6.3 and is referenced; the 8B panel exists only on an older tree. | — | — | — |
-| F8.2 | thesis/chapters/sections/ch8-decode-context.tex:15 | FIG | Missing: current-tree data. Existing 8B data are on an older tree; the 70B panel is F6.3. | I,author | older tree | E:docs/results/tensor-parallel.md (job b09ecc9 tree), E:docs/results/hybrid-memory.md section 1 (job 5950120) |
-| TODO-8-1 | thesis/chapters/sections/ch8-ttft.tex:10 | RUN | Time to first token of 70B by phase, AMX against AVX-512, prewarmed. F8.1 phase data exist only cold and unscreened; perf/prefill-amx is unmerged and the bas... | — | — | — |
-| F8.1 | thesis/chapters/sections/ch8-ttft.tex:15 | FIG | Missing: prewarmed phase data. Existing job is cold and unscreened and the profile tool was removed. | H,rerun | cold unscreened data, profile tool removed | E:docs/results/ttft-70b-diagnosis.md:15,96-98 (job 5935864) |
+| TODO-8-1 | thesis/chapters/sections/ch8-concurrency.tex:9 | DECIDE | Concurrency is covered by no run: every engine serves one request at a time in the main campaign, the settings round and the Cache block. The only data are C... | — | — | — |
+| F8.3 | thesis/chapters/sections/ch8-concurrency.tex:16 | FIG | Not covered by any run: the campaigns serve one request at a time. Only Cache-mode points of an older vLLM exist. | NONE | no run planned: one request at a time in every campaign | B:results/tables/backend_selection/curve_summary.csv (Cache mode, vLLM 0.30.0) |
+| T8.1:Q1 | thesis/chapters/sections/ch8-concurrency.tex:34 | DATA | 15 cells marked TBD in table tab:batched-decode-model (lines 34-50) | Q1 | modelled values, engine decodes one stream | E:docs/research/batched-decode-design.md sections 3-5 (job 5875687) |
+| TODO-8-1 | thesis/chapters/sections/ch8-decode-context.tex:10 | DATA | Decode against context length. For the 70B model the trend up to 130816 positions is fig:decode-70b-context from the earlier campaign and stays; the main cam... | — | — | — |
+| F8.2 | thesis/chapters/sections/ch8-decode-context.tex:17 | FIG | Missing: the cells of the main campaign (running). The 70B trend is fig:decode-70b-context. | MAIN | main campaign running | main campaign: 8B, 128 output tokens after prompts of 2048, 8192, 32768 tokens and long prompts of 16384 to 65536 tokens; TinyLlama.c HBM and DDR5, 1S and 2S, both Flat nodes |
+| TODO-8-1 | thesis/chapters/sections/ch8-ttft.tex:9 | RUN | Time to first token against prompt length, by engine, placement and node (main campaign: with 1B and 8B over the whole range, 70B and vLLM at four lengths, a... | — | — | — |
+| fig:ttft-phases | thesis/chapters/sections/ch8-ttft.tex:17 | FIG | Missing: the cells of the main campaign (running). The earlier split into phases came from a cold run and is not repeated. | — | — | — |
 | TODO-9-1 | thesis/chapters/08-conclusion.tex:5 | DECIDE | Chapter introduction (one paragraph) is written with the chapter. | — | — | — |
-| TODO-9-1 | thesis/chapters/sections/ch9-answers.tex:18 | DECIDE | One paragraph per axis of the umbrella question, written from the final Chapter 6 to 8 results; blocked by every open block of those chapters. | — | — | — |
+| TODO-9-1 | thesis/chapters/sections/ch9-answers.tex:21 | DECIDE | One paragraph per contrast of sec:method-questions, written from the final results of Chapters 6 to 8; blocked by every open block of those chapters. | — | — | — |
 | TODO-9-1 | thesis/chapters/sections/ch9-future-work.tex:16 | DECIDE | Future work written from the final results; literature entries still missing. | — | — | — |
 | TODO-9-2 | thesis/chapters/sections/ch9-future-work.tex:18 | SNC4 | ref sec:snc4-measurements | — | — | — |
-| TODO-9-1 | thesis/chapters/sections/ch9-limitations.tex:14 | DECIDE | Limitations list, written after Gate 2 and the outcome of the SNC4 blocks. | — | — | — |
-| TODO-9-2 | thesis/chapters/sections/ch9-limitations.tex:16 | SNC4 | ref sec:snc4-measurements | — | — | — |
+| TODO-9-1 | thesis/chapters/sections/ch9-limitations.tex:18 | DECIDE | Limitations list, written after the main campaign, the settings round and the Cache block; the points fixed by the design are in tab:threats. | — | — | — |
+| TODO-9-2 | thesis/chapters/sections/ch9-limitations.tex:21 | SNC4 | ref sec:snc4-measurements | — | — | — |
 | TODO-9-1 | thesis/chapters/sections/ch9-platform-limits.tex:12 | DECIDE | Platform limits restated from Chapters 3, 6 and 8; written after the reference rate (item 1) is settled. | — | — | — |

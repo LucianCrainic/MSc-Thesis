@@ -101,7 +101,9 @@ measurements varies the core count again (\secref{sec:method-questions}).
 The sizes decide which case applies.  The packed copies of the 70B model with Q8\_0 weights take
 71.7\,GiB.  On two sockets each rank holds half of them, which fits in its 56\,GiB together with
 % src: derived, 68,451,041,280 layer weights x 1.125 B = 71.72 GiB (public model dimensions; 1 B value and 4 B scale per 32 weights); 56 GiB from E:src/model/loader.c@4339eb0 l.42-60, job -, derived, tree -
+% recheck: C11
 the classifier and the KV state: the share \(f\) is zero and decode reads HBM only.  The same
+% recheck: C13
 holds for the eight ranks of two SNC4 sockets.  On one socket the copies exceed the budget, and
 about a quarter of their rows must move to DDR5 at a context of 8192 positions.
 % src: derived, (71.7 + 1.1 classifier + 2.5 KV state at 8192 positions in BF16 - 56) / 71.7 = 0.27, working memory neglected; the exact share is in the plan of each run, job -, derived, tree -

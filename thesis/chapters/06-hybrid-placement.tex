@@ -11,14 +11,20 @@ On Quadrant, with one Flat node per comparison, the measurements give one case i
 split leads the planner's layout, the 70B weights spilling on one socket, and none in which it
 wins; when the model fits in HBM or only its KV state spills, the best split ties with or loses
 to the all-HBM or the serial layout.%
-\phtodo[RUN]{draft status: the one-socket grid of DDR cores and DDR fraction (Block E, Q3), the
-  Cache-mode comparator (block G) and the SNC4 blocks (S3, S4) are placeholders in this draft.}
+\phtodo[RUN]{draft status: Sections 7.1 to 7.6 report the earlier campaign, with whole layers
+  and the split of the original copies.  The main campaign uses the split of the packed copies
+  (\secref{sec:eng-placement-planner}) for the 70B model on one and two sockets on both Flat
+  nodes; its result enters in \secref{sec:hybrid-weight-spill} and \secref{sec:hybrid-snc4} and
+  is not compared with the earlier strategies in one run.  The Cache-mode comparison waits for
+  the Cache block.}
 
 % Sources read for the chapter introduction: the sections of this chapter.
 
-% Source keys in the evidence comments: E = TinyLlama.c develop; S = TinyLlama.c branch
-% feat/snc4-domains (unmerged); K = benchmark repository develop; B = llm-backend-analysis;
-% T/T3 = this thesis, develop / Chapter 3 branch. Job numbers are Slurm job ids.
+% Source keys in the evidence comments: E = TinyLlama.c develop (new campaigns: 4339eb0);
+% K = benchmark harness develop@22d3aef; K2 = harness, settings-round configuration@2284e35;
+% B = llm-backend-analysis; H = hw-bench@60050ce9; T = this thesis. Job numbers are Slurm job ids.
+% Blocks in the "% ph:" lines: MAIN = main campaign (both Flat nodes); ROUND2 = settings round;
+% CACHE = Cache block (designed, not run); K = one-tree ablation (not planned); NONE = no run planned.
 
 \input{chapters/sections/ch7-bandwidth}
 \FloatBarrier

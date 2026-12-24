@@ -8,6 +8,7 @@
 %   E:src/kernels/kernels_simd.c@4339eb0 l.187-230 (serial steps), l.313-326 (one CPU per physical core);
 %   E:docs/architecture.md@4339eb0 sections 6 and 8; E:docs/configuration.md@4339eb0 (LLAMA_TEAM_FANOUT).
 
+% recheck: C02
 A decode step is a fixed chain of short parallel jobs, and almost all of its time is spent reading
 memory that belongs to the cores that read it.  \figref{fig:decode-step} shows the chain for one
 rank: five jobs per layer, four of which read weights and one of which reads the KV state.  This
@@ -58,6 +59,7 @@ separate synchronisation.  After the last layer one more job computes the rank's
 logits.  The steps between the jobs, normalisation, rotation of the positions and quantisation of
 the activations, touch one vector each and run on the rank's leader alone.
 
+% recheck: C03
 The chain fixes the memory traffic of a step.  Every weight matrix of the rank is read once,
 front to back, by all its cores at the same time; the KV state is read once per layer; and
 nothing else that is large is read at all.  The engine's task in the remaining sections is to

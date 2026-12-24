@@ -45,6 +45,7 @@ regions on the socket's only memory node.  Everything in
 \secref{sec:eng-execution} to \secref{sec:eng-prefill} applies unchanged.  What the engine cannot
 do in Cache mode is everything in \secref{sec:eng-placement-planner}.  \tabref{tab:cache-flat-control}
 lists the differences.  The cache is direct-mapped, so which line it keeps is decided by
+% recheck: C16
 addresses and by the order of use, not by the role of the data; when the model and the KV state
 together approach the size of HBM, lines displace each other (\secref{sec:measured-cache}).  The
 engine can neither reserve HBM for the KV state nor see what the cache holds, and a miss costs a
@@ -129,6 +130,7 @@ HBM each, but they also hold a smaller part of the model, so the plans of
 \secref{sec:eng-placement-planner} carry over.
 
 \paragraph{The control: SNC4 with one rank per socket.}
+% recheck: C14
 The engine can also ignore the domains and form one rank per socket on an SNC4 node (panel~f).
 The regions of such a rank are spread page by page over the four HBM nodes of the socket, in
 4\,KiB pages, which approximates what the hardware does under Quadrant.  A core then finds only
@@ -138,6 +140,7 @@ the division into ranks.  On the same SNC4 node, the comparison of panels (e) an
 the domain ranks contribute (\secref{sec:method-questions}).
 
 \paragraph{What changes, and what does not.}
+% recheck: C24
 Between any two configurations only three things change: the number of ranks, the memory node
 each rank is bound to, and the path of the partial sums.  From one socket to two the ranks
 double and the sums cross UPI.  From HBM to DDR5 every rank binds the DDR5 memory of the same

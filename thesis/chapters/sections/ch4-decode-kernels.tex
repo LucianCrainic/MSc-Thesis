@@ -29,6 +29,7 @@ matrix instructions of prefill need (\secref{sec:parallel-execution}), in blocks
 % src: E:src/kernels/gemm.c@4339eb0 l.363-412 (tiles of 16 output rows x 64 bytes), job -, derived, tree 4339eb0
 is built once when the model is loaded.  By default decode reads the original copy and prefill
 the packed one.  In the measurements of this thesis decode reads the packed copy as well.  The
+% recheck: C05
 kernel then handles 16 rows with one pass over a block and needs fewer instructions per weight
 % src: E:src/kernels/gemv.c@4339eb0 l.525-553 (16-row panels); E:docs/configuration.md@4339eb0 l.75, job -, derived, tree 4339eb0
 byte, and both phases read the same memory, which matters when HBM is too small for two copies
@@ -38,6 +39,7 @@ and does not depend on the number of threads.  The classifier is read in its ori
 both settings.
 
 \paragraph{KV state.}
+% recheck: C06
 The engine stores the KV state of a layer head by head: all positions of the first KV head, then
 all positions of the second, and so on (\figref{fig:kv-layout}).  The attention of one head then
 reads one contiguous run of memory from the first position to the current one, which is the
@@ -63,6 +65,7 @@ How much one position costs depends on the precision of the stored vectors.  By 
 run keeps the keys and the values in FP32 for decode, and a BF16 copy of both for the attention
 of prefill, which uses matrix instructions: 12\,KiB per position and layer for the 8B and 70B
 % src: derived, 2 (K and V) x 8 KV heads x 128 x 4 B = 8 KiB in FP32 plus 4 KiB for the BF16 copy; E:docs/configuration.md@4339eb0 l.71, job -, derived, tree 4339eb0
+% recheck: C07
 models.  In the measurements the BF16 copy is the only KV state, written and read by both phases:
 4\,KiB per position and layer, a third of the memory and a third of the bytes that a decode step
 % src: derived, 2 x 8 x 128 x 2 B = 4 KiB; E:docs/configuration.md@4339eb0 l.73 ("a third of the K/V memory"), job -, derived, tree 4339eb0

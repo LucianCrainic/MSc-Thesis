@@ -15,6 +15,7 @@ The 27 workloads fall into four groups.  The \emph{prefill} group asks for one o
 % src: K:docs/workloads.md@22d3aef l.31-38, job -, derived, tree -
 after prompts of 128 to 32768 tokens, in steps of a factor of two or four, and measures the time
 % src: K:docs/workloads.md@22d3aef l.31-38 (128, 512, 1024, 2048, 4096, 8192, 16384, 32768), job -, derived, tree -
+% recheck: C20
 to first token.  The \emph{decode} group generates 128, 512 or 2048 tokens after a short prompt
 % src: K:docs/workloads.md@22d3aef l.31-38, job -, derived, tree -
 of 128 tokens, so the KV state stays small and the weights dominate the memory traffic.  The

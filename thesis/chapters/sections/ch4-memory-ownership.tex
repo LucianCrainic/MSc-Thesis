@@ -63,6 +63,7 @@ it, but which bytes sit in HBM is decided by the hardware
 (\secref{sec:eng-configurations}).
 
 \paragraph{Page size.}
+% recheck: C26
 The nodes run with transparent huge pages enabled (\secref{sec:cresco8-observed}), so a bound
 region is normally backed by 2\,MiB pages.  For a region that is spread over several nodes the
 engine asks for 4\,KiB pages instead, because the policy alternates the nodes page by page and

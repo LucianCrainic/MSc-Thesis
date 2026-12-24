@@ -1,17 +1,21 @@
 \section{Decode against context length}
 \label{sec:ctx-decode-context}
 
-% STATE: SKELETON
-% Evidence: E:docs/results/hybrid-memory.md sections 2 and 4.2 (jobs 5950121, 5962577);
-%   E:docs/results/tensor-parallel.md (tree b09ecc9).
-% Written when unblocked: 70B context trend, referring to \figref{fig:decode-70b-context}.
-% Blockers: 8B panel on an older tree.
+% STATE: SKELETON (design known, no result).
+% Evidence: main campaign, depth group and long prompts (1B and 8B: prompts of 2048, 8192, 32768 and long
+%   prompts up to 65536 tokens; 70B and vLLM: 2048 and 8192; llama.cpp: none);
+%   E:docs/results/hybrid-memory.md sections 2 and 4.2 (jobs 5950121, 5962577) for the 70B trend.
+% Blockers: main campaign running.
 
 \phtodo[DATA]{%
-  Decode against context length: the 70B trend is F6.3 and is referenced; the 8B panel exists only
-  on an older tree.}
+  Decode against context length.  For the 70B model the trend up to 130816 positions is
+  \figref{fig:decode-70b-context} from the earlier campaign and stays; the main campaign runs
+  the 70B model only up to prompts of 8192 tokens, so it checks the short end and cannot replace
+  that plot.  For the 8B model the main campaign delivers the whole range.}
 
-% ph: id=F8.2; block=I,author; blocker=older tree; source=E:docs/results/tensor-parallel.md (job b09ecc9 tree), E:docs/results/hybrid-memory.md section 1 (job 5950120)
+% ph: id=F8.2; block=MAIN; blocker=main campaign running; source=main campaign: 8B, 128 output tokens after prompts of 2048, 8192, 32768 tokens and long prompts of 16384 to 65536 tokens; TinyLlama.c HBM and DDR5, 1S and 2S, both Flat nodes
 \phfigure{fig:decode-8b-context}{4.8cm}%
-  {Decode throughput of 8B W8A8 against context length on one and two sockets.}%
-  {Missing: current-tree data. Existing 8B data are on an older tree; the 70B panel is F6.3.}
+  {Decode rate of the 8B model with Q8\_0 weights against the length of the prompt before it, up
+   to 65536 tokens, on one and two sockets, from HBM and from DDR5.}% src: K:docs/workloads.md@22d3aef l.31-38, job -, derived, tree -
+  {Missing: the cells of the main campaign (running).  The 70B trend is
+   \figref{fig:decode-70b-context}.}

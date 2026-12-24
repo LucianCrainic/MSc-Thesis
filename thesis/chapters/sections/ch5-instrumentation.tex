@@ -20,6 +20,7 @@ the whole node, reports per socket and is read every 200\,ms.  The events of
 \tabref{tab:counters} do not fit one session without sharing counters, which would turn counts
 into estimates.  They are therefore divided into a memory group and a compute group, and the
 measured requests of a cell rotate over three forms: with the memory group, with the compute
+% recheck: C23
 group and without counters.  The requests without counters show what counting costs.  Counts
 are cut to the prefill and decode windows at the instants of \eqnref{eq:method-metrics}; an
 interval that contains the first token is divided by time.

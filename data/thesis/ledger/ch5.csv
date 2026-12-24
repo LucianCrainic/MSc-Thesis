@@ -53,7 +53,7 @@ value,unit,file,source,job,kind,tree,note
 256,tokens,thesis/chapters/sections/ch5-protocol.tex,K2:configs/campaigns/config-study.yaml@2284e35,-,derived,4339eb0,smallest prefill batch of the settings round
 2048,tokens,thesis/chapters/sections/ch5-protocol.tex,K2:configs/campaigns/config-study.yaml@2284e35,-,derived,4339eb0,largest prefill batch of the settings round
 4,GiB,thesis/chapters/sections/ch5-protocol.tex,public model dimensions of Llama 3.1 8B,-,derived,-,"weights read per decode step and socket, 8B Q8_0 on two sockets: 8.44 GB = 7.9 GiB / 2"
-131,GiB,thesis/chapters/sections/ch5-protocol.tex,public model dimensions of Llama 3.1 70B,-,derived,-,"weights read per decode step and socket, 70B FP32 on two sockets: 70.55e9 x 4 B = 262.8 GiB / 2"
+130,GiB,thesis/chapters/sections/ch5-protocol.tex,public model dimensions of Llama 3.1 70B,-,derived,-,"weights read per decode step and socket, 70B FP32 on two sockets: layers and classifier, 69.50e9 x 4 B = 258.9 GiB / 2 = 129.5 GiB"
 64,GiB,thesis/chapters/sections/ch5-protocol.tex,T:tab:flat-numa-nodes (Chapter 3),-,derived,-,"HBM of one socket, the size of the cache in Cache mode"
 2,%,thesis/chapters/sections/ch5-protocol.tex,"campaign plan of 24 December 2026; K2:docs/refactor/DECISIONS.md@2284e35 (ADR-052, proposed)",-,derived,-,smallest difference of medians that counts
 598,cells,thesis/chapters/sections/ch5-questions.tex,"campaign plan of 24 December 2026 (selected from K:configs/campaigns/full.yaml@22d3aef, which lists more)",-,derived,4339eb0,cells of the main campaign on each node

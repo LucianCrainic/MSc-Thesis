@@ -89,3 +89,4 @@ value,unit,file,source,job,kind,tree,note
 62.5,"% of the counted HBM ceiling sustained, c1 d32768",thesis/chapters/sections/ch6-70b.tex,E:docs/results/hybrid-memory.md@5ddb243; T:03b tab:token-bounds,5950121,derived,5bdaa80,7.202 x 96.0 / 2 / 553 = 62.51%; consistency item 1
 86.8,"% of the counted DDR ceiling sustained, c2 d4096",thesis/chapters/sections/ch6-70b.tex,E:docs/results/hybrid-memory.md@5ddb243; T:03b tab:token-bounds,5950121,derived,5bdaa80,5.894 x 76.9 / 2 / 261 = 86.83%
 85.7,"% of the counted DDR ceiling sustained, c2 d32768",thesis/chapters/sections/ch6-70b.tex,E:docs/results/hybrid-memory.md@5ddb243; T:03b tab:token-bounds,5950121,derived,5bdaa80,4.655 x 96.1 / 2 / 261 = 85.70%
+2048,tokens,thesis/chapters/sections/ch6-snc4.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,prompt length of the TTFT cell named in the caption of the table shell

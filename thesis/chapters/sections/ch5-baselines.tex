@@ -77,6 +77,7 @@ configuration varied by a factor of 20 between starts.  Two causes were found: a
 the weights landed on whichever socket wrote it first, and the model file was mapped from a
 network file system.  Pinning, binding and loading into process memory remove both.
 
+% recheck: C18
 What cannot be changed from outside is the granularity.  \lcpp{} is one process without a
 division into ranks, and a wrapper sets one policy for all of its memory.  On one Quadrant
 socket this is enough: one HBM node, all cores local to it.  On two sockets the pages alternate
@@ -86,6 +87,7 @@ core's domain.  \lcpp{} therefore reaches HBM in every configuration, but it can
 local, and this is a property of the unchanged engine, not of the node.
 
 \paragraph{Models larger than HBM.}
+% recheck: C19
 Neither baseline engine can decide which part of a model goes to which tier.  For the one case
 of the main campaign that needs both tiers, the 70B model in Q8\_0 on one socket, their pages
 alternate one to one between the HBM and the DDR5 nodes of the socket
