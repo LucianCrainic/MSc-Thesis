@@ -307,6 +307,7 @@ build/
 # Generated PDFs are not tracked; reference papers are.
 *.pdf
 !bibliography/papers/*.pdf
+!assets/brand/*.pdf
 
 # Python tooling
 __pycache__/

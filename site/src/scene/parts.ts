@@ -6,12 +6,14 @@ const matrix = new Matrix4();
 export const approach = (current: number, target: number, dt: number, rate = 7) =>
   Math.abs(target - current) < 1e-3 ? target : target + (current - target) * Math.exp(-rate * dt);
 
-/** Many copies of one shape, each with a colour that eases and a height that opens up. */
+/** Many copies of one shape.  The colour and the height of each ease towards their goals. */
 export class Part {
   readonly mesh: InstancedMesh;
   private readonly now: Color[];
   private readonly goal: Color[];
-  private opened = -1;
+  private readonly up: number[];
+  private readonly upGoal: number[];
+  private placed = false;
   private settled = false;
 
   constructor(
@@ -19,11 +21,12 @@ export class Part {
     material: Material,
     private readonly places: Vector3[],
     private readonly base: (i: number) => Color,
-    private readonly lift: (i: number) => number = () => 0,
   ) {
     this.mesh = new InstancedMesh(geometry, material, places.length);
     this.mesh.castShadow = true;
     this.mesh.receiveShadow = true;
+    this.up = places.map(() => 0);
+    this.upGoal = places.map(() => 0);
     this.now = places.map((_, i) => base(i).clone());
     this.goal = places.map((_, i) => base(i).clone());
     this.now.forEach((c, i) => this.mesh.setColorAt(i, c));
@@ -35,21 +38,33 @@ export class Part {
     this.settled = false;
   }
 
+  /** Jump to a colour and ease back from it. */
+  flash(i: number, colour: Color, amount = 1) {
+    this.now[i].lerp(colour, amount);
+    this.settled = false;
+  }
+
+  /** How far each copy stands above its place. */
+  raise(height: (i: number) => number) {
+    this.upGoal.forEach((_, i) => { this.upGoal[i] = height(i); });
+    this.placed = this.placed && this.up.every((y, i) => y === this.upGoal[i]);
+  }
+
   /** Returns true while something still moves. */
-  update(dt: number, open: number) {
+  update(dt: number) {
     let moving = false;
-    if (open !== this.opened) {
+    if (!this.placed) {
       this.places.forEach((p, i) => {
-        matrix.makeTranslation(p.x, p.y + this.lift(i) * open, p.z);
-        this.mesh.setMatrixAt(i, matrix);
+        this.up[i] = approach(this.up[i], this.upGoal[i], dt, 5);
+        this.mesh.setMatrixAt(i, matrix.makeTranslation(p.x, p.y + this.up[i], p.z));
       });
       this.mesh.instanceMatrix.needsUpdate = true;
       this.mesh.computeBoundingSphere();
-      this.opened = open;
+      this.placed = this.up.every((y, i) => y === this.upGoal[i]);
       moving = true;
     }
     if (!this.settled) {
-      const k = 1 - Math.exp(-9 * dt);
+      const k = 1 - Math.exp(-7 * dt);
       let far = 0;
       this.now.forEach((now, i) => {
         const goal = this.goal[i];

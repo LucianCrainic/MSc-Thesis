@@ -40,8 +40,10 @@ export const DDR_CORE_STOPS = [4, 8, 14, 20, 28];
 
 export interface State {
   chapter: ChapterId;
-  /** Processor: how far the package is open, in percent. */
-  open: number;
+  /** Processor: the package as a whole, a kind of part, or one piece of that kind. */
+  package: "closed" | "open" | "layers";
+  zoom: "all" | "one";
+  piece: number;
   part: "all" | "cores" | "tiles" | "hbm" | "ddr" | "bridges";
   /** Two sockets: where the data are. */
   place: "local" | "remote" | "both" | "interleaved";
@@ -69,7 +71,9 @@ export interface State {
 
 export const initial: State = {
   chapter: "processor",
-  open: 0,
+  package: "closed",
+  zoom: "all",
+  piece: 0,
   part: "all",
   place: "local",
   mode: "flat",

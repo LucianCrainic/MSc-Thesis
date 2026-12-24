@@ -1,123 +1,19 @@
-/** Part 1, the hardware: what each state shows and says.  Pure functions of the state. */
-import { Box3, Vector3 } from "three";
+/** Part 1, the hardware, from its second chapter on: what each state shows and says.  Pure functions of the state. */
+import { Box3 } from "three";
 import { PEAK, at, cache, curves, measured, printed, whole, type Key } from "../data";
 import { COLUMN_BASE, COLUMN_SCALE, columnX } from "../scene/domains";
 import {
-  CORES, CORES_PER_TILE, DIMM, HBM_TOP, coreCentre, dimmCentre, hbmCentre, sideX, sideZ, tileCentre,
+  CORES, CORES_PER_TILE, DIMM, HBM_TOP, dimmCentre, hbmCentre, sideX, sideZ,
 } from "../scene/layout";
+import { processor } from "./processor";
 import type { Tier } from "../scene/routes";
 import type { Label } from "../scene/stage";
 import { allTiles, type Flow, type TimedRead } from "../scene/traffic";
-import type { IconName } from "../ui/icons";
 import { CORE_STOPS, GIB_STOPS, type HardwareId, type State } from "../state";
 import {
-  BOTH_SOCKETS, MAP, ONE_SOCKET, S0, THREE_QUARTER, V, anyOf, base, idleLook, pick, range, reading, src,
+  BOTH_SOCKETS, MAP, S0, V, anyOf, base, idleLook, pick, range, reading, src,
   FLAT, ONE, QUADRANT, type Control, type Fact, type Stat, type View,
 } from "../view";
-
-/* ---- 1. The processor ---------------------------------------------------------- */
-
-const PARTS: Record<State["part"], { label: string; icon: IconName; text: string; note?: string; stats: Stat[] }> = {
-  all: {
-    label: "Everything", icon: "everything",
-    text: "56 cores and two memories: high-bandwidth memory (HBM) inside the package, and DDR5 on the board with eight "
-      + "times the space.",
-    stats: [
-      { label: "Cores", value: "56", unit: "", icon: "cores" },
-      { label: "HBM", value: "64", unit: "GiB", tone: "hbm" },
-      { label: "DDR5", value: "512", unit: "GiB", tone: "ddr" },
-    ],
-  },
-  cores: {
-    label: "Cores", icon: "cores",
-    text: "Every core has its own caches, two vector units and a matrix unit (AMX). All 56 share one last-level cache.",
-    note: "Each core has a 48 KiB L1 data cache and 512-bit vector units. The shared cache is not drawn.",
-    stats: [
-      { label: "Per tile", value: "14", unit: "cores", icon: "tiles" },
-      { label: "L2 per core", value: "2", unit: "MiB" },
-      { label: "Shared cache", value: "112.5", unit: "MiB" },
-    ],
-  },
-  tiles: {
-    label: "Tiles", icon: "tiles",
-    text: "Four separate dies, called tiles, behave as one processor. Each brings its own HBM stack and two DDR5 channels.",
-    stats: [
-      { label: "Tiles", value: "4", unit: "", icon: "tiles" },
-      { label: "DDR5 per tile", value: "2", unit: "channels", tone: "ddr" },
-      { label: "HBM per tile", value: "16", unit: "GiB", tone: "hbm" },
-    ],
-  },
-  hbm: {
-    label: "HBM", icon: "hbm",
-    text: "Four stacks of memory dies, one per tile. Small, but with more than five times the interface bandwidth of DDR5.",
-    note: "The stacks are HBM2e.",
-    stats: [
-      { label: "Capacity", value: "64", unit: "GiB", tone: "hbm" },
-      { label: "Interface peak", value: "1,638", unit: "GB/s", tone: "hbm" },
-      { label: "Measured read", value: printed("quad.hbm.read56"), unit: "GB/s", tone: "hbm" },
-    ],
-  },
-  ddr: {
-    label: "DDR5", icon: "ddr",
-    text: "Eight channels, one module each. Slower to stream from, but larger, and quicker to answer when the machine is idle.",
-    note: "The modules are DDR5-4800.",
-    stats: [
-      { label: "Capacity", value: "512", unit: "GiB", tone: "ddr" },
-      { label: "Interface peak", value: "307", unit: "GB/s", tone: "ddr" },
-      { label: "Measured read", value: printed("quad.ddr.read56"), unit: "GB/s", tone: "ddr" },
-    ],
-  },
-  bridges: {
-    label: "Bridges", icon: "bridges",
-    text: "Silicon bridges (EMIB) join the tiles into one processor. A request for another tile’s memory crosses them.",
-    stats: [],
-  },
-};
-
-function processor(s: State): View {
-  const open = s.open / 100;
-  const part = PARTS[s.part];
-  const layers = Math.max(0, (open - 0.3) / 0.7);
-  const labels: Label[] = [];
-  if (open >= 0.4) {
-    const tag = (id: State["part"], title: string, at3: Vector3, tone?: Tier) => {
-      if (s.part === "all" || s.part === id) labels.push({ id, title, at: at3, tone });
-    };
-    tag("cores", "56 cores", coreCentre(0, 2).setY(0.7 + layers * 1.9));
-    tag("hbm", "HBM stack", hbmCentre(0, 1).setY(HBM_TOP + 0.25 + layers * 1.9), "hbm");
-    tag("ddr", "DDR5 module", dimmCentre(0, 3, 1).setY(DIMM.h + 0.15), "ddr");
-    if (layers > 0.4) tag("tiles", "Compute tile", tileCentre(0, 0).add(V(-1, 0.35 + layers * 0.95, 0.6)));
-    if (layers > 0.4) tag("bridges", "Bridge", V(S0 - 1.55, 0.3, 0));
-  }
-  return {
-    scene: {
-      ...base(),
-      shot: open >= 0.7 ? "processor-open" : "processor",
-      box: open >= 0.7 ? new Box3(V(S0 - 4.4, 0, -3.6), V(S0 + 4.4, 3, 3.6)) : ONE_SOCKET,
-      direction: open >= 0.7 ? V(-0.55, 0.62, 1) : THREE_QUARTER,
-      look: () => idleLook({ open, focus: s.part === "all" ? null : s.part }),
-      labels,
-    },
-    panel: {
-      title: "One processor, two memories",
-      body: part.text,
-      controls: [
-        { kind: "slider", key: "open", label: "Open the package", stops: range(101), text: `${s.open}%`,
-          ends: ["Closed", "In layers"] },
-        { kind: "choice", key: "part", label: "Look at",
-          options: Object.entries(PARTS).map(([value, p]) => ({ value, label: p.label, icon: p.icon })) },
-      ],
-      stats: part.stats,
-      finding: s.part === "hbm" || s.part === "ddr"
-        ? "Reads reach 34% of the interface peak on HBM and 85% on DDR5."
-        : "Fast and small next to slow and large: the rest is about living with both.",
-      facts: [{ icon: "distance", text: "Not to scale" }],
-      note: `${part.note ? `${part.note} ` : ""}Schematic: which tile owns what is accurate, sizes and positions are not to scale.`,
-      sources: ["Thesis, sections “The Xeon CPU Max 9480 processor” and “The memory subsystem”",
-        ...(s.part === "hbm" ? src("quad.hbm.read56") : s.part === "ddr" ? src("quad.ddr.read56") : [])],
-    },
-  };
-}
 
 /* ---- 2. Two sockets ------------------------------------------------------------ */
 
@@ -193,7 +89,7 @@ function race(node: "quad" | "snc4", load: State["load"]): { reads: TimedRead[];
   const keys = { hbm: `${node}.hbm.${load}` as Key, ddr: `${node}.ddr.${load}` as Key };
   return {
     reads: (["hbm", "ddr"] as const).map((tier) => ({
-      ns: measured(keys[tier]).value, device: { tier, socket: 0, tile: 0 }, core,
+      name: tier === "hbm" ? "HBM" : "DDR5", ns: measured(keys[tier]).value, device: { tier, socket: 0, tile: 0 }, core,
     })),
     stats: (["hbm", "ddr"] as const).map((tier) => ({
       label: tier === "hbm" ? "HBM answers in" : "DDR5 answers in", value: printed(keys[tier]), unit: "ns", tone: tier,
@@ -511,7 +407,7 @@ function distance(s: State): View {
         to: anyOf(0, CORES_PER_TILE),
       }],
       reads: timed ? ids.map((id) => ({
-        ns: measured(key(id)).value, core: home,
+        name: TARGETS[id].label, ns: measured(key(id)).value, core: home,
         device: { tier: "hbm" as const, socket: TARGETS[id].socket, tile: TARGETS[id].tile },
       })) : [],
       labels: ids.map((id) => ({

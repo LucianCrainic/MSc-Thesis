@@ -5,7 +5,7 @@
  */
 import {
   ArrowLeft, ArrowRight, BookOpen, Box, ChartColumn, CircleDashed, Cog, Combine, Cpu, FileText, Gauge, Grid3x3,
-  History, Info, LayoutGrid, Lightbulb, MapPin, MemoryStick, Moon, Pause, PenLine, Play, RotateCcw, Ruler,
+  History, Info, LayoutGrid, Lightbulb, MapPin, MemoryStick, Moon, Pause, PenLine, Play, RotateCcw, Route, Ruler,
   SlidersHorizontal, Sun, Target, Timer, TriangleAlert, type IconNode,
 } from "lucide";
 import { svg } from "./dom";
@@ -60,6 +60,7 @@ const ICONS = {
   pause: Pause,
   play: Play,
   reset: RotateCcw,
+  follow: Route,
 } satisfies Record<string, IconNode | Shape[]>;
 
 export type IconName = keyof typeof ICONS | "github";
