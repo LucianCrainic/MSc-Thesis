@@ -1,11 +1,70 @@
-\section{Tensor parallelism across sockets}
+\section{Tensor parallelism across sockets and memory domains}
 \label{sec:eng-tensor-parallel}
 
-% STATE: SKELETON
-% Evidence: E:src/model/tp.c; E:docs/results/tensor-parallel.md (jobs 5839003, 5839004, tree
-%   b09ecc9, pre-stagger).
-% Blockers: tp.c rewritten (N-rank exchange, two-level reduction).
+% STATE: DRAFT (engine@4339eb0).
+% Sources read: E:src/model/shards.c@4339eb0 l.202-277 (row and column shards, classifier rows, refusals);
+%   E:src/model/shards.h@4339eb0 l.60-67 (at most 16 ranks); E:src/model/tp.c@4339eb0 l.326-372 (rank layout),
+%   l.528-537 (form of the reduction), l.576-617, 719-744 (partial sums added as they arrive), l.1094-1099,
+%   1521-1655 (prefill), l.2336-2340 (embedding); E:docs/architecture.md@4339eb0 section 8;
+%   E:docs/research/snc4-design.md@4339eb0 sections 4.3-4.4 (order of the sum, volumes, KV heads per model).
 
-\phtodo[SNC4]{%
-  Row and column shards, vocabulary-split classifier, socket-local KV and the per-layer
-  reductions. Waits for the rewrite of tp.c (N-rank exchange, two-level reduction).}
+Each rank holds its own part of every weight matrix and of the KV state in its own memory, so
+that no weight and no KV byte is read across a socket or domain border.  What crosses a border
+is a short vector of partial sums, twice per layer.  This is the tensor parallelism of
+\secref{sec:parallel-execution}, applied here not only to sockets but to any group of cores that
+has memory of its own.
+
+\paragraph{What a rank owns.}
+A matrix can be divided in two ways (\figref{fig:shards-and-reduction}, top).  Divided by rows,
+each rank reads the whole input vector and computes its own part of the result.  The parts do not
+overlap, so nothing has to be added.  Divided by columns, each rank multiplies its part of the
+input and obtains a vector of full length that is only a partial sum; the result is the sum over
+all ranks.  The engine uses both, in the order in which a layer needs them.  The query, key and
+value projections are divided by rows along whole attention heads, so each rank computes complete
+heads, stores their keys and values in its own KV state and runs their attention without help.
+The output projection takes the outputs of these heads as its input and is therefore divided by
+columns: its partial sums are the first exchange of the layer.  The feed-forward block repeats the
+pattern, with the gate and up projections divided by rows and the down projection by columns,
+which gives the second exchange.  The classifier is divided by rows of the vocabulary, so each
+rank scores its own tokens.  A model can be divided into as many ranks as it has KV heads, which
+is eight for the three models of this thesis.
+% src: E:docs/research/snc4-design.md@4339eb0 l.158-169 (8 KV heads for the 1B, 8B and 70B models); tab:model-dimensions, job -, derived, tree 4339eb0
+
+% F4.7
+% src (figure): see the header of figures/engine/shards-and-reduction.tex (512 KiB, 32 KiB and 16 KiB derived for the 8B model from E:docs/research/snc4-design.md@4339eb0 section 4.4).
+\begin{figure}[htbp]
+  \centering
+  \input{figures/engine/shards-and-reduction}
+  \caption{A rank owns a slice of every matrix, and only the matrices divided by columns produce
+    data that must leave it.  Top: the two ways to divide a matrix, drawn for four ranks with the
+    second one highlighted.  Bottom: the two ways to add the partial sums of eight ranks.  Arrows
+    stand for partial sums, with the line styles of \figref{fig:quadrant-vs-snc4}: dashed inside
+    a socket, dotted across UPI.}
+  \label{fig:shards-and-reduction}
+\end{figure}
+
+\paragraph{The exchange.}
+A partial sum has one FP32 value for every element of the model's hidden vector: 16\,KiB for the
+% src: derived, 4096 x 4 B (E:docs/research/snc4-design.md@4339eb0 section 4.4), job -, derived, tree -
+8B model.  With two ranks each one fetches the other's partial sum.  With more ranks there are
+two forms (\figref{fig:shards-and-reduction}, bottom).  In the direct form every rank fetches the
+partial sums of all others.  On two SNC4 sockets that means seven fetches per rank, four of them
+across UPI, or 512\,KiB over the link for every sum of the 8B model.  In the two-level form the
+% src: E:docs/research/snc4-design.md@4339eb0 section 4.4 (8 ranks x 4 partial sums x 16 KiB), job -, derived, tree -
+ranks of a socket first form the sum of their socket, and only the two socket sums cross:
+32\,KiB.  The engine uses the two-level form whenever a socket has several ranks.
+% src: E:docs/research/snc4-design.md@4339eb0 section 4.4 (2 x 16 KiB); E:src/model/tp.c@4339eb0 l.528-537, job -, derived, tree 4339eb0
+The same holds in prefill, where a partial sum has one row per prompt token of the batch and is
+correspondingly larger.
+
+The exchange is not a separate step.  A rank marks the rows of its partial sum as they become
+ready, and the other ranks add them as they arrive, inside the job of the projection itself.
+Every form adds the partial sums in one fixed order, first inside each socket and then across the
+sockets.  All ranks therefore hold bit-identical copies of the layer's result, whichever form
+moved the data.
+
+\paragraph{What stays shared.}
+Two small objects are not divided: the input embedding of the 8B and 70B models, of which every
+rank reads one row per token, and the buffer of the logits
+(\secref{sec:eng-memory-ownership}).  Everything else that a decode step reads lies in the memory
+of the rank that reads it.
