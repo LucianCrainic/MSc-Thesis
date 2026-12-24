@@ -1,0 +1,105 @@
+\section{Baseline engines on Flat nodes}
+\label{sec:method-baselines}
+
+% STATE: DRAFT.
+% Sources read: K:patches/vendor/v0.34.0/vllm/v1/worker/cpu_worker.py@22d3aef l.44-74, 189-193 (unchanged
+%   worker); K:patches/vllm-cpu-worker-hbm.patch@22d3aef and K:patches/README.md@22d3aef l.56-82 (the change);
+%   K:docs/refactor/phase0/engine-facts.md@22d3aef l.326-336 (what init_cpu_memory_env does);
+%   K:src/bench/engines/vllm.py@22d3aef l.181-184, 258-311; K:src/bench/placement.py@22d3aef l.143-224, 473-497;
+%   K:drivers/llamacpp_driver.cpp@22d3aef l.275-308, 353-403; K:configs/engines/llamacpp.yaml@22d3aef;
+%   K:docs/engines/llamacpp.md@22d3aef l.19, 65-88; K:docs/history/investigations/llamacpp-placement-instability.md@22d3aef;
+%   K:docs/refactor/DECISIONS.md@22d3aef (ADR-007, ADR-011, ADR-035, ADR-048, ADR-050, ADR-051);
+%   K:docs/refactor/VALIDATION.md@22d3aef l.28, 52, 70; E:docs/results/xengine-8b.md@6be6533 l.111-129, 257-258.
+
+On a Flat node, where the memory of a program lies is the program's own decision, and an engine
+written for ordinary CPU nodes decides wrongly.  The two baseline engines show this in two
+different ways (\figref{fig:flat-baselines}).  vLLM had to be changed in one file before it used
+HBM at all.  \lcpp{} runs unchanged but can be placed only as a whole.
+
+% F5.2
+% src (figure): see the header of figures/method/flat-baselines.tex (binding rule from K:patches/vendor/v0.34.0/vllm/v1/worker/cpu_worker.py@22d3aef l.47-72; interleave from K:src/bench/placement.py@22d3aef l.473-485; design diagram).
+\begin{figure}[htbp]
+  \centering
+  \input{figures/method/flat-baselines}
+  \caption{An engine that takes ``the node of my cores'' as ``my memory'' is right in Cache mode
+    and wrong in Flat mode.  (a) In Cache mode the cores' node is the DDR5, and the hardware
+    keeps copies in HBM.  (b) In Flat mode the same rule selects the DDR5 again, because the HBM
+    node has no cores; a binding set from outside is replaced.  (c) With the changed worker the
+    rank binds the node it is given.  (d) \lcpp{} is unchanged and is placed from outside as one
+    process, so on two sockets its pages alternate between the two HBM nodes.}
+  \label{fig:flat-baselines}
+\end{figure}
+
+\paragraph{vLLM.}
+When a CPU worker of vLLM starts, it looks up the memory node of the first core it may use and
+binds its memory to that node.  It does this inside the process, after the start, and moves the
+pages it already has; a policy that a wrapper such as \texttt{numactl} set before the start is
+replaced.  In Cache mode the rule is right: the cores' node is the socket's DDR5, and the
+hardware caches it in HBM, so unchanged vLLM gets HBM without knowing of it.  In Flat mode the
+HBM node has no cores.  No core can select it, and all memory of the worker lands in DDR5,
+whatever the wrapper asked for.  An earlier measurement on a Flat node shows the effect: started
+with a binding to HBM, unchanged vLLM made 99.9\,\% of its decode reads from DDR5 and decoded at
+% src: E:docs/results/xengine-8b.md@6be6533 l.129, 257-258 (stock + membind control; DDR 196.8 GB/s, HBM 0.2 GB/s), job 5892201, measured, tree 4432ede
+the rate of its DDR5 run (8B, one socket; the rates are the interim values of
+\tabref{tab:cross-engine-8b}).
+
+The change made for this thesis touches one file, the CPU worker.  A variable gives every rank
+the list of memory nodes it shall use.  The list replaces the first core's node in two places:
+in the binding, and in the check of free memory for the KV state.  One node in the list is
+bound; several are used alternately, page by page.  Without the variable the file behaves as
+before, and a list that is malformed or names a node the process cannot use stops the run.  The
+kernels, the scheduling and the model code are untouched.  The benchmark passes each rank the
+HBM node of its socket on the Quadrant node and of its domain on the SNC4 node
+(\tabref{tab:snc4-rank-layouts}).  Results of the changed worker are labelled as such in every
+table; cells in DDR5 and in Cache mode run unchanged vLLM.
+
+Two differences between the vLLM cells must be kept in mind.  With every core of both sockets
+in use, vLLM's scheduling process shares a core with a worker, and single test runs were clearly
+slower in that form.  The cells with the changed worker therefore leave one core free in every
+group of cores: 55 threads per socket on the Quadrant node, 13 per domain on the SNC4 node.
+% src: K:docs/refactor/DECISIONS.md@22d3aef (ADR-048, core rule; ADR-051 item 5); K:configs/placements/hbm-1s-r1d.yaml@22d3aef, job -, derived, tree -
+The cells with unchanged vLLM, in DDR5 and in Cache mode, use every core.
+\phtodo[DECIDE]{author: the HBM cells of vLLM leave one core free per group, its DDR5 and Cache
+  cells do not; a comparison of these cells also compares core counts.  Rerun the unchanged
+  cells with a free core, or report the limit}
+% recheck: C17
+
+\paragraph{\lcpp{}.}
+Nothing in the source of \lcpp{} is changed.  A small driver written for the benchmark calls its
+public interface, pins one thread to each core and loads the weights into ordinary process
+memory instead of mapping the file.  The placement comes from outside: the process is started
+with its cores and with one memory node to bind, or with several nodes to alternate between.
+The engine's own option for distributing threads over memory nodes is not used, because it also
+assigns threads to the HBM nodes, which have no cores.  The start-up form matters for this
+engine in any mode.  In an earlier study in Cache mode with a 1B model, the decode rate of one
+configuration varied by a factor of 20 between starts.  Two causes were found: a repacked copy of
+% src: K:docs/history/investigations/llamacpp-placement-instability.md@22d3aef l.14-17 (11.9 to 244.3 tok/s between launches; Cache mode, 1B, 16-bit float weights), job -, measured, tree -
+the weights landed on whichever socket wrote it first, and the model file was mapped from a
+network file system.  Pinning, binding and loading into process memory remove both.
+
+What cannot be changed from outside is the granularity.  \lcpp{} is one process without a
+division into ranks, and a wrapper sets one policy for all of its memory.  On one Quadrant
+socket this is enough: one HBM node, all cores local to it.  On two sockets the pages alternate
+between the two HBM nodes, so by construction half of the pages a core reads lie on the other
+socket.  On the SNC4 node they alternate over four or eight HBM nodes, and most reads leave the
+core's domain.  \lcpp{} therefore reaches HBM in every configuration, but it cannot keep a read
+local, and this is a property of the unchanged engine, not of the node.
+
+\paragraph{Models larger than HBM.}
+Neither baseline engine can decide which part of a model goes to which tier.  For the one case
+of the main campaign that needs both tiers, the 70B model in Q8\_0 on one socket, their pages
+alternate one to one between the HBM and the DDR5 nodes of the socket
+(\figref{fig:placement-strategies}, panel~f).  Half of every matrix is then read from DDR5.
+This is the simplest placement over both tiers that needs no knowledge of the model, and it is
+the baseline for the engine's split in \chapref{chap:hybrid-placement}.
+
+\paragraph{Checks.}
+The benchmark does not trust any of these placements.  After loading and again after the run it
+reads from the kernel how many pages of the engine's processes lie on each node, and a cell is
+valid only if at least 0.70 of the bytes lie on the requested tier; for the alternating
+% src: K:configs/campaigns/full.yaml@22d3aef l.19-21; K:docs/metrics.md@22d3aef l.340-347, job -, derived, tree -
+placement, each tier must also hold at least 10\,\%.  The threshold is below one because a
+% src: K:src/bench/checks.py@22d3aef l.599-643, job -, derived, tree -
+process also holds memory that is not model data.  This check is coarser than the page-by-page
+verification of \enginename{} (\secref{sec:eng-memory-ownership}), and
+\secref{sec:method-instrumentation} states what each one covers.
