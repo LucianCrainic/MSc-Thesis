@@ -6,15 +6,21 @@ import type { Tier } from "./scene/routes";
 import type { SocketLook } from "./scene/socket";
 import type { SceneView } from "./scene/stage";
 import type { State } from "./state";
+import type { IconName } from "./ui/icons";
 
 export type Control =
-  | { kind: "choice"; key: keyof State; label: string; options: { value: string; label: string }[] }
+  | { kind: "choice"; key: keyof State; label: string; options: { value: string; label: string; icon?: IconName }[] }
   | { kind: "slider"; key: keyof State; label: string; stops: number[]; text: string; ends?: [string, string] }
   | { kind: "bars"; key: keyof State; label: string; unit: string;
       options: { value: string; label: string; amount: number; text: string; tone: Tier;
         placeholder?: boolean }[] };
 
-export interface Stat { label: string; value: string; unit: string; tone?: Tier; placeholder?: boolean }
+export interface Stat { label: string; value: string; unit: string; tone?: Tier; placeholder?: boolean;
+  /** Left out, a memory shows its own icon. */
+  icon?: IconName }
+
+/** A condition of the numbers, short enough to read at a glance; a warning changes how they compare. */
+export interface Fact { icon: IconName; text: string; warn?: boolean }
 
 /** One memory of a socket, filled up to its limit. */
 export interface Capacity {
@@ -39,11 +45,15 @@ export interface PanelView {
   stats: Stat[];
   finding: string;
   capacity?: Capacity[];
-  /** Set while any speed on the panel is not a measurement. */
+  /** Set while any speed on the panel is not a measurement: shows a mark, and this text with the sources. */
   placeholder?: string;
   chart?: Chart;
   table?: Table;
-  /** Always visible: what the reader must know to read the numbers correctly. */
+  /** Background, folded away with the sources. */
+  reference?: Table;
+  /** Always visible. */
+  facts: Fact[];
+  /** The same conditions in full, folded away with the sources. */
   note?: string;
   sources: string[];
 }
@@ -75,3 +85,7 @@ export const base = (): Omit<SceneView, "shot"> => ({
 /** Evenly over the first `n` cores of a socket. */
 export const anyOf = (socket: number, n: number) => () => ({ socket, index: pick(n) });
 export const reading = (n: number, tier: Tier) => (i: number) => (i < n ? tier : null);
+
+export const QUADRANT: Fact = { icon: "quadrant", text: "Quadrant" };
+export const FLAT: Fact = { icon: "flat", text: "Flat mode" };
+export const ONE: Fact = { icon: "oneSocket", text: "One socket" };

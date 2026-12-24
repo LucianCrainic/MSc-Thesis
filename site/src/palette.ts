@@ -6,9 +6,6 @@ export const COLOURS = {
   ddrDark: "#1f4675",
   ddrLight: "#4d8ad2",
   ink: "#263445",
-  stage: "#eceff1",
-  /** The engine part dims the lights, so that the data stand out. */
-  dusk: "#25303c",
   absent: "#93a0ab",
   /** Partial sums between ranks: neither memory. */
   sums: "#f2e9d8",
@@ -20,4 +17,10 @@ export const COLOURS = {
   link: "#55626e",
   dim: "#bcc6cd",
   lid: "#c9cfd4",
+} as const;
+
+/** The room around the model.  The engine part dims the lights, so that the data stand out. */
+export const ROOM = {
+  light: { day: "#eceff1", dusk: "#25303c" },
+  dark: { day: "#28323d", dusk: "#12181f" },
 } as const;

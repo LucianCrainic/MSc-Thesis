@@ -119,6 +119,10 @@ class Column {
     this.group.visible = false;
   }
 
+  ink(colour: string) {
+    (this.frame.material as LineBasicMaterial).color.set(colour);
+  }
+
   update(dt: number) {
     const height = this.goal * COLUMN_SCALE;
     const shown = this.goal > 0 ? 1 : 0;
@@ -144,6 +148,12 @@ export class Columns {
   set(rates: { hbm: number; ddr: number } | null) {
     this.hbm.goal = rates?.hbm ?? 0;
     this.ddr.goal = rates?.ddr ?? 0;
+  }
+
+  /** The frame stands against the background, so it changes with it. */
+  ink(colour: string) {
+    this.hbm.ink(colour);
+    this.ddr.ink(colour);
   }
 
   update(dt: number) {

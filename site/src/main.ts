@@ -5,7 +5,9 @@ import type { Hit, PartId as Piece } from "./scene/socket";
 import { targetOf } from "./chapters/hardware";
 import { CHAPTERS, OPENING, PARTS, chapterOf, initial, settle, type ChapterId, type State } from "./state";
 import { Panel } from "./ui/panel";
+import { theme, watchTheme } from "./theme";
 import { h } from "./ui/dom";
+import { icon, type IconName } from "./ui/icons";
 import { describe } from "./views";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -16,14 +18,30 @@ let state: State = settle({ ...initial, ...OPENING[first], chapter: first });
 let stage: Stage | null = null;
 
 const panel = new Panel($("panel-content"), (key, value) => update({ [key]: value }));
-const tabs = CHAPTERS.map((c) => {
-  const place = CHAPTERS.filter((o) => o.part === c.part).findIndex((o) => o.id === c.id) + 1;
-  return h("a", { href: `#${c.id}` }, h("small", {}, String(place)), c.name);
-});
+const tabs = CHAPTERS.map((c) => h("a", { href: `#${c.id}` }, icon(c.icon), c.name));
 $("chapters").append(...tabs);
 const parts = PARTS.map((p, i) => h("a", { href: `#${CHAPTERS.find((c) => c.part === p.id)!.id}` },
-  h("small", {}, `Part ${i + 1}`), p.name));
+  icon(p.icon), h("small", {}, `Part ${i + 1}`), p.name));
 $("parts").append(...parts);
+$("previous").prepend(icon("back"));
+$("next").append(icon("next"));
+$("github").append(icon("github"));
+$("reset").append(icon("reset"));
+
+/** A button that shows only an icon still has a name, for screen readers and on hover. */
+function face(button: HTMLElement, name: IconName, label: string) {
+  button.replaceChildren(icon(name));
+  button.setAttribute("aria-label", label);
+  button.title = label;
+}
+
+const switchTheme = watchTheme((now) => {
+  face($("theme"), now === "dark" ? "sun" : "moon", now === "dark" ? "Switch to light mode" : "Switch to dark mode");
+  const paper = getComputedStyle(document.documentElement).getPropertyValue("--paper").trim();
+  document.querySelector('meta[name="theme-color"]')!.setAttribute("content", paper);
+  stage?.setTheme(now);
+});
+$("theme").addEventListener("click", switchTheme);
 
 function fromHash(): ChapterId | null {
   return CHAPTERS.find((c) => c.id === location.hash.slice(1))?.id ?? null;
@@ -138,7 +156,7 @@ async function start() {
   render();
   await document.fonts.load("300 40px 'IBM Plex Sans Variable'").catch(() => undefined);
   try {
-    stage = new Stage($("stage"), calm);
+    stage = new Stage($("stage"), calm, theme());
   } catch {
     $("stage").classList.add("unavailable");
     $("stage-error").hidden = false;
@@ -152,7 +170,7 @@ async function start() {
   const setPlaying = (on: boolean) => {
     stage!.play(on);
     toggle.dataset.on = String(on);
-    toggle.textContent = on ? "Pause motion" : "Play motion";
+    face(toggle, on ? "pause" : "play", on ? "Pause motion" : "Play motion");
   };
   toggle.addEventListener("click", () => setPlaying(toggle.dataset.on !== "true"));
   $("reset").addEventListener("click", () => stage!.fly());

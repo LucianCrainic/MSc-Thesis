@@ -10,7 +10,7 @@ import type { Label, Pass, SceneView } from "../scene/stage";
 import { allTiles, type Exchange, type Flow } from "../scene/traffic";
 import { CONTEXT_STOPS, DDR_CORE_STOPS, type EngineId, type State } from "../state";
 import {
-  S0, V, base, idleLook, pick, range, type Capacity, type Control, type Stat, type View,
+  ONE, QUADRANT, S0, V, base, idleLook, pick, range, type Capacity, type Control, type Fact, type Stat, type View,
 } from "../view";
 
 const number = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 });
@@ -33,6 +33,9 @@ const THESIS = {
 const PLACEHOLDER = "Speeds are placeholders: an estimate from the memory rates in part 1, until the engine’s own benchmarks "
   + "are in. What goes where is the engine’s real planning.";
 
+const MODEL_8B: Fact = { icon: "everything", text: "Llama 3.1 8B" };
+const SHORT_TEXT: Fact = { icon: "text", text: "4,096 tokens" };
+
 /* ---- Controls ------------------------------------------------------------------ */
 
 const MODEL: Control = {
@@ -41,15 +44,15 @@ const MODEL: Control = {
 };
 const SOCKETS: Control = {
   kind: "choice", key: "sockets", label: "Sockets",
-  options: [{ value: "1", label: "One" }, { value: "2", label: "Two" }],
+  options: [{ value: "1", label: "One", icon: "oneSocket" }, { value: "2", label: "Two", icon: "twoSockets" }],
 };
 const CLUSTER: Control = {
   kind: "choice", key: "cluster", label: "Clustering",
-  options: [{ value: "quad", label: "Quadrant" }, { value: "snc4", label: "SNC4" }],
+  options: [{ value: "quad", label: "Quadrant", icon: "quadrant" }, { value: "snc4", label: "SNC4", icon: "snc4" }],
 };
 const UNIT: Control = {
   kind: "choice", key: "unit", label: "One rank is",
-  options: [{ value: "domain", label: "A domain" }, { value: "socket", label: "A socket" }],
+  options: [{ value: "domain", label: "A domain", icon: "snc4" }, { value: "socket", label: "A socket", icon: "oneSocket" }],
 };
 const context = (s: State): Control => ({
   kind: "slider", key: "context", label: "Text so far", stops: CONTEXT_STOPS[s.model],
@@ -87,7 +90,7 @@ const outcome = (s: State) => {
   return { p, v: speed(s, p) };
 };
 const writes = (p: Plan, v: Speed): Stat[] => (p.fits
-  ? [{ label: "Writes", value: amount(v.tokensPerSecond), unit: "tokens/s", placeholder: !v.source }] : []);
+  ? [{ label: "Writes", value: amount(v.tokensPerSecond), unit: "tokens/s", icon: "write", placeholder: !v.source }] : []);
 
 /* ---- The scene ----------------------------------------------------------------- */
 
@@ -220,7 +223,7 @@ function token(given: State): View {
   const weights = weightBytes(p.model);
   const phase: Control = {
     kind: "choice", key: "phase", label: "The engine is",
-    options: [{ value: "answer", label: "Writing" }, { value: "prompt", label: "Reading" }],
+    options: [{ value: "answer", label: "Writing", icon: "write" }, { value: "prompt", label: "Reading", icon: "read" }],
   };
   const scene = engineScene(s, p, v);
   if (prompt) {
@@ -234,16 +237,16 @@ function token(given: State): View {
       },
       panel: {
         title: "Reading the prompt",
-        body: "TinyLlama.c is the inference engine built for this thesis. It first reads the prompt, and since all of its "
-          + "words are known, up to 1,024 tokens go through the layers together.",
+        body: "All words of a prompt are known in advance, so TinyLlama.c sends up to 1,024 tokens through the layers together.",
         controls: [phase],
         stats: [
-          { label: "Tokens per pass", value: number.format(BATCH), unit: "" },
+          { label: "Tokens per pass", value: number.format(BATCH), unit: "", icon: "text" },
           { label: "Weights read per token", value: amount(weights / BATCH / 2 ** 20), unit: "MiB", tone: "hbm" },
         ],
-        finding: "Each weight is read once and used 1,024 times. The cores and their matrix units (AMX) set the pace, "
-          + "not the memory.",
-        note: "The motion only illustrates the order of work; its speed is not a measurement.",
+        finding: "Each weight is read once and used 1,024 times. The cores set the pace, not the memory.",
+        facts: [MODEL_8B, ONE],
+        note: "The cores compute with their matrix units (AMX). The motion only illustrates the order of work; its speed is not a "
+          + "measurement.",
         sources: [THESIS.engine, "TinyLlama.c, docs/configuration.md: LLAMA_PREFILL_BATCH"],
       },
     };
@@ -256,18 +259,19 @@ function token(given: State): View {
     },
     panel: {
       title: "One token, one walk through memory",
-      body: "TinyLlama.c is the inference engine built for this thesis. To write one token it goes through all "
-        + `${p.model.layers} layers of the model, and must read every weight from memory on the way.`,
+      body: "To write one token, TinyLlama.c, the engine built for this thesis, reads all "
+        + `${p.model.layers} layers of the model from memory.`,
       controls: [phase, context(s)],
       stats: [
         { label: "Weights read per token", value: gib(weights), unit: "GiB", tone: "hbm" },
-        { label: "KV state read per token", value: gib(kvRead(p.model, s.context)), unit: "GiB" },
+        { label: "KV state read per token", value: gib(kvRead(p.model, s.context)), unit: "GiB", icon: "state" },
         ...writes(p, v),
       ],
       finding: s.context > 16384
-        ? "A long text costs as much as the model itself: its KV state has to be read back for every new token."
-        : "One token uses each weight once, so there is little to compute and a lot to fetch. Memory sets the pace.",
+        ? "A long text costs as much as the model itself: its KV state is read back for every token."
+        : "Little to compute and a lot to fetch: memory sets the pace.",
       placeholder: v.source ? undefined : PLACEHOLDER,
+      facts: [MODEL_8B, ONE],
       note: "Llama 3.1 8B with 8-bit weights, in the HBM of one socket.",
       sources: [THESIS.engine, THESIS.bound],
     },
@@ -279,16 +283,15 @@ function token(given: State): View {
 function placementFinding(p: Plan) {
   const { layers, name } = p.model;
   if (!p.fits) {
-    return `HBM alone would have to hold ${gib(sum(p.hbm))} GiB, and the engine may use 56. It refuses to start, `
-      + "rather than let pages land wherever there is room.";
+    return `HBM would have to hold ${gib(sum(p.hbm))} GiB, and the engine may use 56. It refuses to start.`;
   }
-  if (p.use === "ddr") return "DDR5 holds everything with room to spare, and every byte now comes at the slower rate.";
-  if (p.use === "hbm") return "Everything fits in HBM, even the second copy of the weights that is used to read prompts.";
+  if (p.use === "ddr") return "DDR5 has room for everything, and every byte now comes at the slower rate.";
+  if (p.use === "hbm") return "Everything fits in HBM, even the second copy of the weights for reading prompts.";
   if (p.weightLayers === layers && p.kvLayers === layers) {
     return `The ${name} needs no help from DDR5 to write: only the copy of the weights for reading prompts moves there.`;
   }
   const state = p.kvLayers ? `then the KV state of ${count(p.kvLayers, "layer")}` : "and then there is no room for KV state";
-  return `HBM fills up in order: the weights of ${p.weightLayers} layers, ${state}. The rest is read from DDR5, for every token.`;
+  return `HBM fills in order: the weights of ${p.weightLayers} layers, ${state}. DDR5 takes the rest.`;
 }
 
 function placement(given: State): View {
@@ -298,16 +301,16 @@ function placement(given: State): View {
     scene: engineScene(s, p, v),
     panel: {
       title: "The engine decides where everything lives",
-      body: "Before it loads a model, the engine plans every large block of memory: which one, which socket, how big. "
-        + "Then it checks that each page really landed there.",
+      body: "Before it loads a model, the engine plans every large block of memory. Then it checks that each page landed there.",
       controls: [MODEL, {
         kind: "choice", key: "use", label: "Use",
-        options: [{ value: "hbm", label: "HBM" }, { value: "ddr", label: "DDR5" }, { value: "layers", label: "Both" }],
+        options: [{ value: "hbm", label: "HBM", icon: "hbm" }, { value: "ddr", label: "DDR5", icon: "ddr" }, { value: "layers", label: "Both", icon: "together" }],
       }, context(s)],
       stats: writes(p, v),
       capacity: capacity(p),
       finding: placementFinding(p),
       placeholder: v.source || !p.fits ? undefined : PLACEHOLDER,
+      facts: [ONE, QUADRANT],
       note: "One socket, Quadrant clustering, 8-bit weights.",
       sources: [THESIS.planner, THESIS.bound],
     },
@@ -319,14 +322,13 @@ function placement(given: State): View {
 function togetherFinding(s: State, p: Plan) {
   if (s.use !== "rows") {
     const left = p.model.layers - p.weightLayers;
-    return `While the last ${left} layers are read from DDR5, HBM has nothing to do. Watch the traffic change colour as the `
-      + "token passes from one memory to the other.";
+    return `HBM waits while the last ${left} layers are read from DDR5. Watch the traffic change colour.`;
   }
   const { coresPerRank, perSocket } = p.layout;
   const nd = ddrTeam(s.ddrCores, coresPerRank);
   const who = perSocket === 1 ? `${nd} cores read` : `In each domain, ${count(nd, "core")} read${nd === 1 ? "s" : ""}`;
-  return `Every layer keeps ${Math.round(p.ddrShare * 100)}% of its rows in DDR5. ${who} those while the other `
-    + `${coresPerRank - nd} read HBM, so both memories work at once. Cores given to DDR5 are lost to HBM: that is the trade.`;
+  return `${Math.round(p.ddrShare * 100)}% of every layer is in DDR5. ${who} it while the other ${coresPerRank - nd} read HBM, `
+    + "so both memories work at once.";
 }
 
 function together(given: State): View {
@@ -336,8 +338,7 @@ function together(given: State): View {
     scene: engineScene(s, p, v),
     panel: {
       title: s.use === "rows" ? "Both memories at the same time" : "One memory after the other",
-      body: "The 70B model is larger than one socket’s HBM, so some of it has to live in DDR5. The engine can place whole "
-        + "layers there, or a slice of every layer.",
+      body: "The 70B model outgrows one socket’s HBM. The engine can move whole layers to DDR5, or a slice of every layer.",
       controls: [
         uses(s, ["layers", "rows"], "Share the model"),
         ...(s.use === "rows" ? [ddrCores(s)] : []), CLUSTER, context(s),
@@ -345,6 +346,7 @@ function together(given: State): View {
       stats: [],
       finding: togetherFinding(s, p),
       placeholder: v.source ? undefined : PLACEHOLDER,
+      facts: [{ icon: "everything", text: "Llama 3.1 70B" }, ONE],
       note: "One socket. In the row split only the weights are shared; the KV state is read by all cores afterwards.",
       sources: [THESIS.planner, THESIS.hybrid, THESIS.bound],
     },
@@ -371,23 +373,23 @@ function exchange(given: State): View {
     panel: {
       title: two ? "Two sockets, one token" : "One socket does it all",
       body: two
-        ? "Each socket owns half of every weight matrix and reads only that half, from its own memory. After each half step the "
-          + "two add up their partial results, which are tiny next to the weights."
-        : "One socket holds the whole model and reads all of it. A second socket would bring its own HBM and its own cores.",
+        ? "Each socket reads only its own half of every weight matrix. Twice per layer, the two add up their partial results."
+        : "One socket holds the whole model and reads all of it. A second one would bring its own HBM and cores.",
       controls: [SOCKETS, MODEL],
       stats: [
         { label: two ? "Each socket reads" : "The socket reads", value: gib(home), unit: "GiB per token", tone: "hbm" },
-        ...(two ? [{ label: "Crosses the links", value: amount(crossingBytes(p.model) / 2 ** 20), unit: "MiB per token" }] : []),
+        ...(two ? [{ label: "Crosses the links", value: amount(crossingBytes(p.model) / 2 ** 20), unit: "MiB per token", icon: "twoSockets" as const }] : []),
         ...writes(p, v),
       ],
       finding: two
-        ? `For every byte that crosses, about ${number.format(Math.round((home * 2) / crossingBytes(p.model) / 100) * 100)} stay at home. `
-          + "Part 1 showed why: across the links, HBM is more than ten times slower."
+        ? `For every byte that crosses, about ${number.format(Math.round((home * 2) / crossingBytes(p.model) / 100) * 100)} stay at home.`
         : s.model === "70b"
           ? `Only ${p.weightLayers} of the ${p.model.layers} layers fit in this socket’s HBM. With two sockets, all of them do.`
           : "The 8B fits here. The question is only how fast 56 cores can read it.",
       placeholder: v.source ? undefined : PLACEHOLDER,
-      note: "Quadrant clustering, a text of 4,096 tokens. The pale dots show the path of the partial sums, not their number.",
+      facts: [QUADRANT, SHORT_TEXT],
+      note: "Quadrant clustering, a text of 4,096 tokens. Part 1 showed why the weights stay at home: across the links, HBM is more "
+        + "than ten times slower. The pale dots show the path of the partial sums, not their number.",
       sources: [THESIS.exchange, THESIS.engine, THESIS.bound],
     },
   };
@@ -419,30 +421,26 @@ function ranks(given: State): View {
     panel: {
       title: !snc ? "Quadrant: a rank is a socket" : spread ? "SNC4, used the old way" : "SNC4: a rank is a domain",
       body: !snc
-        ? "The engine splits a model into ranks. Each rank has its own team of cores, its own share of the weights and its own "
-          + "memory. Under Quadrant, a socket is one memory, so it is one rank."
+        ? "The engine splits a model into ranks, each with its own cores, weights and memory. Under Quadrant, a socket is one rank."
         : spread
-          ? "Here a rank still covers a whole socket, so its pages are spread over all four domains. This is the control: "
-            + "software that does not know about SNC4."
-          : "SNC4 cuts the socket into four memories, and the engine follows: one rank per domain. Each has 14 cores that read "
-            + "only their own HBM stack or their own two DDR5 channels.",
+          ? "A rank still covers a whole socket, so its pages spread over all four domains, as with software that ignores SNC4."
+          : "One rank per domain: 14 cores that read only their own HBM stack, or their own two DDR5 channels.",
       controls: [CLUSTER, ...(snc ? [UNIT] : []), SOCKETS, {
         kind: "choice", key: "use", label: "Read from",
-        options: [{ value: "hbm", label: "HBM" }, { value: "ddr", label: "DDR5" }],
+        options: [{ value: "hbm", label: "HBM", icon: "hbm" }, { value: "ddr", label: "DDR5", icon: "ddr" }],
       }],
       stats: [
-        { label: "Ranks", value: String(n), unit: "" },
-        { label: "Cores each", value: String(coresPerRank), unit: "" },
+        { label: "Ranks", value: String(n), unit: "", icon: snc && !spread ? "snc4" : "oneSocket" },
+        { label: "Cores each", value: String(coresPerRank), unit: "", icon: "cores" },
         { label: "HBM budget each", value: gib(budget), unit: "GiB", tone: "hbm" },
         ...writes(p, v),
       ],
       finding: spread
-        ? "Three of every four reads leave the tile, and part 1 measured what that costs."
+        ? "Three of every four reads leave the tile. Part 1 measured what that costs."
         : snc
-          ? "No weight ever leaves its tile. The price is capacity: each rank must live within a quarter of the HBM, "
-            + "and more ranks have to add up their results."
-          : "Simple, and every core can use all 64 GiB of HBM, but reads go to all four tiles.",
-      table: {
+          ? "No weight leaves its tile. The price: each rank must fit in a quarter of the HBM."
+          : "Simple, with all of the HBM in one pool, but reads go to all four tiles.",
+      reference: {
         head: ["Layout", "Ranks per socket", "Cores", "HBM budget"],
         rows: [
           ["Quadrant", "1", "56", "56 GiB"],
@@ -451,6 +449,7 @@ function ranks(given: State): View {
         ],
       },
       placeholder: v.source ? undefined : PLACEHOLDER,
+      facts: [MODEL_8B, SHORT_TEXT],
       note: "Llama 3.1 8B, a text of 4,096 tokens. The pale dots are partial sums between ranks; with several ranks per socket, "
         + "they are added inside each socket first, so the links carry no more than before.",
       sources: [THESIS.ranks, THESIS.exchange, THESIS.bound],
@@ -472,7 +471,7 @@ function results(s: State): View {
     scene: engineScene(s, p, v),
     panel: {
       title: "Choose your own configuration",
-      body: "Every choice from this part in one place. Change one thing at a time and watch where the bytes come from.",
+      body: "Change one thing at a time and watch where the bytes come from.",
       controls: [
         MODEL, SOCKETS, CLUSTER, ...(s.cluster === "snc4" ? [UNIT] : []),
         uses(s, all, "Use of memory"), ...(s.use === "rows" ? [ddrCores(s)] : []), context(s),
@@ -485,6 +484,7 @@ function results(s: State): View {
         rows: all.map((use) => [USES[use].label, cell(use, "quad"), cell(use, "snc4")]),
       },
       placeholder: starred ? `${PLACEHOLDER} Placeholders carry a star in the table.` : undefined,
+      facts: [{ icon: "flat", text: "Flat mode" }],
       note: "Flat mode, 8-bit weights. The memory shown is that of one socket.",
       sources: [THESIS.planner, THESIS.ranks, THESIS.hybrid, THESIS.bound],
     },
@@ -493,8 +493,7 @@ function results(s: State): View {
 function placementOrSplit(s: State, p: Plan) {
   if (s.use === "rows") return togetherFinding(s, p);
   if (p.fits) return placementFinding(p);
-  return `HBM alone would have to hold ${gib(sum(p.hbm) * p.layout.perSocket)} GiB per socket, and the engine may use 56. `
-    + "It refuses to start.";
+  return `HBM would have to hold ${gib(sum(p.hbm) * p.layout.perSocket)} GiB per socket, and the engine may use 56. It refuses to start.`;
 }
 
 export function describeEngine(s: State, chapter: EngineId): View {

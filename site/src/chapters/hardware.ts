@@ -8,49 +8,49 @@ import {
 import type { Tier } from "../scene/routes";
 import type { Label } from "../scene/stage";
 import { allTiles, type Flow, type TimedRead } from "../scene/traffic";
+import type { IconName } from "../ui/icons";
 import { CORE_STOPS, GIB_STOPS, type HardwareId, type State } from "../state";
 import {
   BOTH_SOCKETS, MAP, ONE_SOCKET, S0, THREE_QUARTER, V, anyOf, base, idleLook, pick, range, reading, src,
-  type Control, type Stat, type View,
+  FLAT, ONE, QUADRANT, type Control, type Fact, type Stat, type View,
 } from "../view";
 
 /* ---- 1. The processor ---------------------------------------------------------- */
 
-const PARTS: Record<State["part"], { label: string; text: string; stats: Stat[] }> = {
+const PARTS: Record<State["part"], { label: string; icon: IconName; text: string; note?: string; stats: Stat[] }> = {
   all: {
-    label: "Everything",
-    text: "The Xeon CPU Max 9480 has 56 cores and two memories. High-bandwidth memory (HBM) sits inside the package; "
-      + "DDR5 sits beside it on the board and holds eight times as much.",
+    label: "Everything", icon: "everything",
+    text: "56 cores and two memories: high-bandwidth memory (HBM) inside the package, and DDR5 on the board with eight "
+      + "times the space.",
     stats: [
-      { label: "Cores", value: "56", unit: "" },
+      { label: "Cores", value: "56", unit: "", icon: "cores" },
       { label: "HBM", value: "64", unit: "GiB", tone: "hbm" },
       { label: "DDR5", value: "512", unit: "GiB", tone: "ddr" },
     ],
   },
   cores: {
-    label: "Cores",
-    text: "Each tile enables 14 cores. Every core has its own 48 KiB L1 data cache and 2 MiB L2 cache, two 512-bit "
-      + "vector units, and a matrix unit (AMX). All 56 share a 112.5 MiB last-level cache, which is not drawn.",
+    label: "Cores", icon: "cores",
+    text: "Every core has its own caches, two vector units and a matrix unit (AMX). All 56 share one last-level cache.",
+    note: "Each core has a 48 KiB L1 data cache and 512-bit vector units. The shared cache is not drawn.",
     stats: [
-      { label: "Per tile", value: "14", unit: "cores" },
+      { label: "Per tile", value: "14", unit: "cores", icon: "tiles" },
       { label: "L2 per core", value: "2", unit: "MiB" },
       { label: "Shared cache", value: "112.5", unit: "MiB" },
     ],
   },
   tiles: {
-    label: "Tiles",
-    text: "The processor is four separate dies, called tiles, that behave as one. Each tile brings its own memory "
-      + "controller with two DDR5 channels, and its own HBM stack. This is why distance matters later on.",
+    label: "Tiles", icon: "tiles",
+    text: "Four separate dies, called tiles, behave as one processor. Each brings its own HBM stack and two DDR5 channels.",
     stats: [
-      { label: "Tiles", value: "4", unit: "" },
+      { label: "Tiles", value: "4", unit: "", icon: "tiles" },
       { label: "DDR5 per tile", value: "2", unit: "channels", tone: "ddr" },
       { label: "HBM per tile", value: "16", unit: "GiB", tone: "hbm" },
     ],
   },
   hbm: {
-    label: "HBM",
-    text: "Four stacks of HBM2e, one per tile, each made of memory dies piled on top of each other. "
-      + "Small, but with more than five times the interface bandwidth of DDR5.",
+    label: "HBM", icon: "hbm",
+    text: "Four stacks of memory dies, one per tile. Small, but with more than five times the interface bandwidth of DDR5.",
+    note: "The stacks are HBM2e.",
     stats: [
       { label: "Capacity", value: "64", unit: "GiB", tone: "hbm" },
       { label: "Interface peak", value: "1,638", unit: "GB/s", tone: "hbm" },
@@ -58,9 +58,9 @@ const PARTS: Record<State["part"], { label: string; text: string; stats: Stat[] 
     ],
   },
   ddr: {
-    label: "DDR5",
-    text: "Eight channels of DDR5-4800 with one memory module each. Slower to stream from, but eight times larger, "
-      + "and quicker to answer a single request when the machine is idle.",
+    label: "DDR5", icon: "ddr",
+    text: "Eight channels, one module each. Slower to stream from, but larger, and quicker to answer when the machine is idle.",
+    note: "The modules are DDR5-4800.",
     stats: [
       { label: "Capacity", value: "512", unit: "GiB", tone: "ddr" },
       { label: "Interface peak", value: "307", unit: "GB/s", tone: "ddr" },
@@ -68,9 +68,8 @@ const PARTS: Record<State["part"], { label: string; text: string; stats: Stat[] 
     ],
   },
   bridges: {
-    label: "Bridges",
-    text: "Silicon bridges (EMIB) under the edges of the tiles join them into one cache-coherent processor. "
-      + "A request for another tile's memory crosses them.",
+    label: "Bridges", icon: "bridges",
+    text: "Silicon bridges (EMIB) join the tiles into one processor. A request for another tile’s memory crosses them.",
     stats: [],
   },
 };
@@ -106,13 +105,14 @@ function processor(s: State): View {
         { kind: "slider", key: "open", label: "Open the package", stops: range(101), text: `${s.open}%`,
           ends: ["Closed", "In layers"] },
         { kind: "choice", key: "part", label: "Look at",
-          options: Object.entries(PARTS).map(([value, p]) => ({ value, label: p.label })) },
+          options: Object.entries(PARTS).map(([value, p]) => ({ value, label: p.label, icon: p.icon })) },
       ],
       stats: part.stats,
       finding: s.part === "hbm" || s.part === "ddr"
         ? "Reads reach 34% of the interface peak on HBM and 85% on DDR5."
-        : "Fast and small next to slow and large: the rest of this page is about living with both.",
-      note: "Schematic: which tile owns what is accurate, sizes and positions are not to scale.",
+        : "Fast and small next to slow and large: the rest is about living with both.",
+      facts: [{ icon: "distance", text: "Not to scale" }],
+      note: `${part.note ? `${part.note} ` : ""}Schematic: which tile owns what is accurate, sizes and positions are not to scale.`,
       sources: ["Thesis, sections “The Xeon CPU Max 9480 processor” and “The memory subsystem”",
         ...(s.part === "hbm" ? src("quad.hbm.read56") : s.part === "ddr" ? src("quad.ddr.read56") : [])],
     },
@@ -128,17 +128,15 @@ const PLACES: Record<State["place"], { label: string; key: Key; finding: string 
   },
   remote: {
     label: "Socket 0 reads the other’s HBM", key: "quad.hbm.remote",
-    finding: "Every byte now crosses the links between the sockets. The same 56 cores get less than a tenth of the rate, "
-      + "about 24% of what the links could carry in one direction.",
+    finding: "Every byte crosses the links, and the same 56 cores get less than a tenth of the rate.",
   },
   both: {
     label: "Both read their own", key: "quad.hbm.both",
-    finding: "Two sockets give twice the bandwidth, as long as each one stays with its own memory.",
+    finding: "Twice the bandwidth, as long as each socket stays with its own memory.",
   },
   interleaved: {
     label: "Both, pages spread over the two", key: "quad.hbm.interleaved",
-    finding: "Same 112 threads, same 16 GiB of HBM. Spreading the pages sends half of the reads across the links, "
-      + "and the node loses 78% of its bandwidth.",
+    finding: "Half of the reads now cross the links, and the node loses 78% of its bandwidth.",
   },
 };
 
@@ -171,8 +169,7 @@ function node(s: State): View {
     },
     panel: {
       title: "Two sockets, one node",
-      body: "Each node of the cluster joins two of these processors with four links (UPI). Any core can read any byte "
-        + "in the node. What it costs depends on which side the byte is on.",
+      body: "Four links (UPI) join two processors into one node. Any core can read any byte, but the far side costs more.",
       controls: [{
         kind: "bars", key: "place", label: "Where the data are", unit: "GB/s",
         options: Object.entries(PLACES).map(([value, p]) => ({
@@ -181,7 +178,9 @@ function node(s: State): View {
       }],
       stats: [],
       finding: place.finding,
-      note: "Measured on the Flat node with Quadrant clustering. Weights must live on the socket that reads them.",
+      facts: [FLAT, QUADRANT],
+      note: "Measured on the Flat node with Quadrant clustering. Reading only the other socket’s HBM uses about 24% of what the "
+        + "links could carry in one direction. With both sockets, the two cases use the same 112 threads and 16 GiB of HBM.",
       sources: src(...Object.values(PLACES).map((p) => p.key)),
     },
   };
@@ -208,7 +207,7 @@ const timedCores = (load: State["load"]) => (i: number) =>
 
 const METRIC: Control = {
   kind: "choice", key: "metric", label: "Show",
-  options: [{ value: "bandwidth", label: "Bandwidth" }, { value: "latency", label: "Response time" }],
+  options: [{ value: "bandwidth", label: "Bandwidth", icon: "bandwidth" }, { value: "latency", label: "Response time", icon: "latency" }],
 };
 const LOAD: Control = {
   kind: "choice", key: "load", label: "The other 55 cores",
@@ -216,7 +215,7 @@ const LOAD: Control = {
 };
 const TIER: Control = {
   kind: "choice", key: "tier", label: "Read from",
-  options: [{ value: "hbm", label: "HBM" }, { value: "ddr", label: "DDR5" }],
+  options: [{ value: "hbm", label: "HBM", icon: "hbm" }, { value: "ddr", label: "DDR5", icon: "ddr" }],
 };
 const SLOWED = "Reads are slowed down: one second on screen is 100 ns.";
 
@@ -224,7 +223,7 @@ const SLOWED = "Reads are slowed down: one second on screen is 100 ns.";
 
 const MODE: Control = {
   kind: "choice", key: "mode", label: "Memory mode",
-  options: [{ value: "flat", label: "Flat" }, { value: "cache", label: "Cache" }],
+  options: [{ value: "flat", label: "Flat", icon: "flat" }, { value: "cache", label: "Cache", icon: "cache" }],
 };
 
 function memoryLabels(flat: boolean): Label[] {
@@ -238,8 +237,7 @@ function memoryLabels(flat: boolean): Label[] {
 }
 
 function flatMode(s: State): View {
-  const body = "In Flat mode HBM and DDR5 are two separate memories. Software decides, for each allocation, which one "
-    + "to use. If it says nothing, the data land in DDR5.";
+  const body = "Two separate memories. Software picks one for each allocation; if it says nothing, the data land in DDR5.";
   const title = "Flat: you choose the memory";
   if (s.metric === "latency") {
     const { reads, stats } = race("quad", s.load);
@@ -255,8 +253,9 @@ function flatMode(s: State): View {
       panel: {
         title, body, controls: [MODE, METRIC, LOAD], stats,
         finding: s.load === "idle"
-          ? "On an idle machine DDR5 answers first. HBM is about bandwidth, not about speed of reply."
-          : "Under load the order flips: DDR5 is saturated and its response time more than triples, while HBM still has room.",
+          ? "On an idle machine DDR5 answers first. HBM is about bandwidth, not speed of reply."
+          : "Under load the order flips: DDR5 is full and its response time more than triples.",
+        facts: [ONE, QUADRANT, { icon: "cores", text: "One core timed" }],
         note: `${SLOWED} One core follows a chain of reads. Under load, each memory was tested while the other 55 cores `
           + "streamed from that same memory.",
         sources: src("quad.hbm.idle", "quad.ddr.idle", "quad.hbm.loaded", "quad.ddr.loaded"),
@@ -299,6 +298,7 @@ function flatMode(s: State): View {
         ],
         marker: s.cores,
       },
+      facts: [ONE, QUADRANT],
       note: `Flat node, Quadrant clustering. This sweep reached 542 GB/s; the thesis uses `
         + `${printed("quad.hbm.read56")} GB/s, counted at the memory controllers in a later run.`,
       sources: ["Thesis figure flat-read-scaling.tex (campaign flat-bandwidth2-20261011T230637Z)",
@@ -336,20 +336,19 @@ function cacheMode(s: State): View {
     },
     panel: {
       title: "Cache: the hardware chooses",
-      body: "In Cache mode HBM disappears from view and becomes a cache in front of DDR5. No code has to change. "
-        + "Each place in the cache is shared by eight lines of DDR5, so data push each other out.",
+      body: "HBM becomes a cache in front of DDR5, run by the hardware. No code changes, but data can push each other out.",
       controls: [MODE,
         { kind: "slider", key: "gib", label: "Data being read", stops: GIB_STOPS, text: `${s.gib} GiB` }],
       stats: [
         { label: "Read rate", value: whole(row.lookups), unit: "GB/s", tone: "hbm" },
         { label: "Fetched from DDR5", value: whole(row.fills), unit: "GB/s", tone: "ddr" },
-        { label: "Found in HBM", value: String(Math.round(row.hit)), unit: "%" },
+        { label: "Found in HBM", value: String(Math.round(row.hit)), unit: "%", icon: "hit" },
       ],
       finding: slower
-        ? `Slower than plain DDR5, which gives ${ddrAlone.printed} GB/s in Flat mode. A cache that misses costs more than no cache.`
+        ? `Slower than plain DDR5 (${ddrAlone.printed} GB/s in Flat mode): a cache that misses costs more than no cache.`
         : s.gib <= 16
-          ? "Small data mostly stay in HBM, and Cache mode is nearly as fast as placing them there by hand."
-          : "The data would still fit in 64 GiB of HBM, but they already push each other out.",
+          ? "Small data mostly stay in HBM: nearly as fast as placing them there by hand."
+          : "The data would still fit in 64 GiB, but they already push each other out.",
       chart: {
         title: "Read rate by size of the data",
         x: { label: "GiB", ticks: [8, 16, 32, 64, 128] },
@@ -361,7 +360,8 @@ function cacheMode(s: State): View {
         reference: { value: ddrAlone.value, label: `DDR5 in Flat mode, ${ddrAlone.printed}` },
         marker: s.gib,
       },
-      note: "Cache node, 56 cores of one socket, Quadrant clustering. The read rate is the traffic of requests to the HBM "
+      facts: [ONE, QUADRANT, { icon: "warning", text: "Flat line: another node", warn: true }],
+      note: "Cache node, 56 cores of one socket, Quadrant clustering. Eight lines of DDR5 share each place in the cache. The read rate is the traffic of requests to the HBM "
         + "cache; the share found in HBM is estimated from the controllers’ counters. The Flat reference is another node.",
       sources: ["Thesis figure cache-working-set.tex (campaign cache-ucapacity-20261031T192305Z)", ...src("quad.ddr.read56")],
     },
@@ -372,6 +372,8 @@ function cacheMode(s: State): View {
 
 const OTHER_NODE = "Quadrant and SNC4 were measured on two different nodes, so part of any difference may come from the "
   + "node and not from the mode.";
+
+const TWO_NODES: Fact = { icon: "warning", text: "Measured on different nodes", warn: true };
 
 function domainLabels(cluster: State["cluster"]): Label[] {
   if (cluster === "quad") {
@@ -387,14 +389,13 @@ function clustering(s: State): View {
   const snc = s.cluster === "snc4";
   const cluster: Control = {
     kind: "choice", key: "cluster", label: "Clustering",
-    options: [{ value: "quad", label: "Quadrant" }, { value: "snc4", label: "SNC4" }],
+    options: [{ value: "quad", label: "Quadrant", icon: "quadrant" }, { value: "snc4", label: "SNC4", icon: "snc4" }],
   };
   const title = snc ? "SNC4: four small machines" : "Quadrant: one large machine";
   const body = snc
-    ? "Same chip, one firmware setting later. SNC4 splits the socket into four domains, one per tile, each with 14 cores, "
-      + "one HBM stack and two DDR5 channels. A core that reads its own domain never leaves the tile."
-    : "Quadrant treats the socket as one domain. Addresses are spread over all four tiles, so every core reads from every "
-      + "HBM stack and every DDR5 channel, and many requests cross to another tile.";
+    ? "One firmware setting splits the socket into four domains, one per tile. A core reading its own domain never "
+      + "leaves the tile."
+    : "The socket is one domain. Addresses spread over all four tiles, so many requests cross to another tile.";
   const outline = snc ? "snc4" as const : "quadrant" as const;
 
   if (s.metric === "latency") {
@@ -411,8 +412,8 @@ function clustering(s: State): View {
       panel: {
         title, body, controls: [cluster, METRIC, LOAD], stats,
         finding: s.load === "idle"
-          ? "Within one tile the path is shorter: both memories answer about 12 ns sooner on the SNC4 node."
-          : "Under load HBM answers sooner on the SNC4 node, 180 against 209 ns. DDR5 does not: 407 against 373 ns.",
+          ? "A shorter path: both memories answer about 12 ns sooner on the SNC4 node."
+          : "Under load HBM answers sooner on the SNC4 node, but DDR5 answers later.",
         table: {
           head: ["Response time, ns", "Quadrant", "SNC4"],
           rows: (["hbm", "ddr"] as const).flatMap((t) => (["idle", "loaded"] as const).map((l) => [
@@ -420,6 +421,7 @@ function clustering(s: State): View {
             printed(`quad.${t}.${l}`), printed(`snc4.${t}.${l}`),
           ])),
         },
+        facts: [FLAT, TWO_NODES],
         note: `${SLOWED} The path is drawn for the core’s own tile; under Quadrant a read can go to any of the four. ${OTHER_NODE}`,
         sources: src(`quad.hbm.${s.load}`, `quad.ddr.${s.load}`, `snc4.hbm.${s.load}`, `snc4.ddr.${s.load}`),
       },
@@ -431,12 +433,10 @@ function clustering(s: State): View {
   const gbs = measured(key(s.cluster)).value;
   const used = (tier: Tier) => (tile: number) => s.tier === tier && (!snc || n === CORES || tile === 0);
   const findings: Record<string, string> = {
-    "hbm56": "With every core reading its own domain, the SNC4 node delivers 1.24 times the HBM bandwidth of the Quadrant "
-      + "node, at the same package power.",
-    "hbm14": "One tile’s worth of cores reads HBM equally fast either way: the gain only appears when more cores join in.",
-    "ddr56": "DDR5 is the same in both: the socket still has the same eight channels.",
-    "ddr14": "Under SNC4 these cores reach only their own two DDR5 channels, and get a third of the bandwidth. "
-      + "Under Quadrant they can use all eight.",
+    "hbm56": "The SNC4 node delivers 1.24 times the HBM bandwidth, at the same package power.",
+    "hbm14": "With 14 cores HBM is equally fast either way: the gain appears when more cores join in.",
+    "ddr56": "No difference: the socket still has the same eight channels.",
+    "ddr14": "Under SNC4 these cores reach only two of the eight channels, and get a third of the bandwidth.",
   };
   const tone = s.tier;
   return {
@@ -467,6 +467,7 @@ function clustering(s: State): View {
       }],
       stats: [],
       finding: findings[`${s.tier}${n}`],
+      facts: [FLAT, TWO_NODES],
       note: `Flat mode in both. ${OTHER_NODE}`,
       sources: src(key("quad"), key("snc4")),
     },
@@ -525,8 +526,7 @@ function distance(s: State): View {
     },
     panel: {
       title: "How far is a byte?",
-      body: "Under SNC4 a program must know where its data are. Here the 14 cores of domain 0 read one HBM stack at a time. "
-        + "Pick a stack in the list, or click it in the model.",
+      body: "The 14 cores of domain 0 read one HBM stack at a time. Pick a stack below, or click it in the model.",
       controls: [METRIC, {
         kind: "bars", key: "target", label: "Domain 0 reads HBM of", unit,
         options: ids.map((id) => ({
@@ -544,9 +544,10 @@ function distance(s: State): View {
         : s.target === "own"
           ? "At home the 14 cores get the full 222 GB/s."
           : s.target === "remote"
-            ? "One stack across the links gives less than a fifth of the local rate. This is one stack’s rate, not the limit of the links."
+            ? "Across the links, the same cores get less than a fifth of the local rate."
             : "Leaving the tile costs 36 to 46% of the bandwidth, even inside the same package.",
-      note: `${timed ? `${SLOWED} ` : ""}SNC4 node, Flat mode. The positions of domains 1 to 3 are inferred from these response times.`,
+      facts: [FLAT, { icon: "snc4", text: "SNC4" }, { icon: "cores", text: timed ? "One core timed" : "14 cores" }],
+      note: `${timed ? `${SLOWED} ` : ""}SNC4 node, Flat mode. The rate from the other socket is that of one stack, not the limit of the links. The positions of domains 1 to 3 are inferred from these response times.`,
       sources: src(...ids.map(key)),
     },
   };
@@ -578,12 +579,11 @@ function compare(s: State): View {
     },
     panel: {
       title: "Three configurations, side by side",
-      body: "Each column is the measured read bandwidth of one socket. The frame around it is "
-        + "what the interface could carry in theory.",
+      body: "Each column is the measured read bandwidth of one socket; its frame is what the interface could carry in theory.",
       controls: [{
         kind: "choice", key: "config", label: "Configuration",
-        options: [{ value: "quad", label: "Flat, Quadrant" }, { value: "snc4", label: "Flat, SNC4" },
-          { value: "cache", label: "Cache, Quadrant" }],
+        options: [{ value: "quad", label: "Flat, Quadrant", icon: "quadrant" }, { value: "snc4", label: "Flat, SNC4", icon: "snc4" },
+          { value: "cache", label: "Cache, Quadrant", icon: "cache" }],
       }, ...(cached ? [{
         kind: "slider" as const, key: "gib" as const, label: "Data being read", stops: GIB_STOPS, text: `${s.gib} GiB`,
       }] : [])],
@@ -607,6 +607,7 @@ function compare(s: State): View {
           ["Cache mode, 128 GiB of data, GB/s", whole(cacheRow(128).lookups), "not measured"],
         ],
       },
+      facts: [ONE, TWO_NODES],
       note: `Three different nodes, one per configuration. ${OTHER_NODE}`,
       sources: src("quad.hbm.read56", "quad.ddr.read56", "snc4.hbm.read56", "snc4.ddr.read56", "quad.hbm.both", "snc4.hbm.both"),
     },

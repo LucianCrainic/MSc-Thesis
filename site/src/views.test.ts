@@ -63,7 +63,19 @@ suite("every reachable state", () => {
 
   it("says so wherever Quadrant and SNC4 are compared", () => {
     for (const [s, v] of all) {
-      if (s.chapter === "clustering" || s.chapter === "compare") expect(v.panel.note).toMatch(/two different nodes/);
+      if (s.chapter !== "clustering" && s.chapter !== "compare") continue;
+      expect(v.panel.note).toMatch(/two different nodes/);
+      // The full sentence is folded away, so the short form has to be in sight.
+      expect(v.panel.facts.some((f) => f.warn && /different nodes/.test(f.text))).toBe(true);
+    }
+  });
+
+  it("stays short: the picture explains, the text only points", () => {
+    const words = (text: string) => text.split(/\s+/).length;
+    for (const [, v] of all) {
+      expect(words(v.panel.body), v.panel.body).toBeLessThanOrEqual(24);
+      expect(words(v.panel.finding), v.panel.finding).toBeLessThanOrEqual(28);
+      for (const f of v.panel.facts) expect(words(f.text), f.text).toBeLessThanOrEqual(4);
     }
   });
 });
