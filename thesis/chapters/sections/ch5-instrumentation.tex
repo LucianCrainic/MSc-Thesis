@@ -1,31 +1,39 @@
 \section{Instrumentation and acceptance}
 \label{sec:method-instrumentation}
 
-% STATE: MIXED. Quadrant counters, acceptance checks and stall guards written; SNC4 per-domain
-%   counters and checks are a placeholder.
-% Evidence: E:docs/results/hybrid-memory.md sections 0, 0.1 and 7, Validation record sections 2
-%   and 3; E:docs/results/xengine-8b.md sections 3 to 6, 8 and Validation record;
-%   E:docs/results/hbm-ddr-70b.md (Fidelity correction); E:docs/configuration.md;
-%   E:docs/cluster.md; H:docs/06_COUNTERS.md.
+% STATE: DRAFT for the main campaign; the paragraphs on the earlier campaigns are kept from the previous draft.
+% Sources read: K:docs/metrics.md@22d3aef l.98-170, 180-206, 296-347; K:src/bench/monitor/perf.py@22d3aef
+%   l.28-31, 113-148, 658-665; K:src/bench/monitor/placement.py@22d3aef l.6-29; K:src/bench/checks.py@22d3aef
+%   l.110, 599-682; K:configs/campaigns/full.yaml@22d3aef l.12-21; K:docs/refactor/DECISIONS.md@22d3aef
+%   (ADR-032, ADR-042, ADR-048, ADR-049); K:docs/results-format.md@22d3aef l.741-785;
+%   E:docs/results/hybrid-memory.md sections 0, 0.1 and 7, Validation record sections 2 and 3;
+%   E:docs/results/xengine-8b.md sections 3 to 6, 8 and Validation record;
+%   E:docs/results/hbm-ddr-70b.md (Fidelity correction); H:docs/06_COUNTERS.md.
 
-In the hybrid-memory campaign every run is measured by one system-wide counter session
-(\texttt{perf stat -a -{}-per-socket}) read every 100\,ms, with the CAS, UPI, energy and cycle events
-% src: E:docs/results/hybrid-memory.md@5ddb243 (section 0.1; Validation record section 2), job 5950120, measured, tree 5bdaa80
-of \tabref{tab:counters} in decode cells and the CAS reads and cycles in TTFT cells, cut to each
-phase at the boundaries in the engine's report (\texttt{phase\_epoch\_ns}); no run of this
-campaign went without counters.
-% E:docs/results/hybrid-memory.md@5ddb243 (Validation record section 2, Counters)
-The cross-engine campaign spread its event groups over the 3 sequential runs of a cell, the last
-% src: E:docs/results/xengine-8b.md@6be6533 (Plan section 6; Validation record, Provenance: Matrix), jobs 5892201 and 5892202, derived, tree 4432ede
-without counters, so its bytes, cross-socket traffic, cycles and AMX counts come from one run and
-its energy from two, not from a median; its runs with counters reached 0.994 to 1.001 of the rate of
-% src: E:docs/results/xengine-8b.md@6be6533 (section 8, perf overhead; Validation record, Deviations: single repeat counters), jobs 5892201 and 5892202, derived, tree 4432ede
-the run without (median per tier and phase on the Flat nodes), with a first-run effect mixed in.
-\phtodo[CONSISTENCY]{item 11: Chapter 3 reports privileged counter data from a Cache node (after
-  31 October), the cross-engine Cache job of 21 November had none; probably the same node in two
-  modes at two dates, to be confirmed with the node count}
+A throughput value is used only together with two kinds of evidence from the same run: hardware
+counters that show which memory was read, and checks that show the run was the one intended.
 
-% ph: id=T5.2; block=S1; blocker=SNC4 per-domain row needs block S1; source=E:docs/results/hybrid-memory.md Validation record section 2, E:docs/results/xengine-8b.md Validation record, H:docs/06_COUNTERS.md
+\paragraph{Counters.}
+Every measured request of the new campaigns runs under its own counter session, which covers
+the whole node, reports per socket and is read every 200\,ms.  The events of
+% src: K:configs/campaigns/full.yaml@22d3aef l.16-17; K:docs/metrics.md@22d3aef l.160-170, job -, derived, tree -
+\tabref{tab:counters} do not fit one session without sharing counters, which would turn counts
+into estimates.  They are therefore divided into a memory group and a compute group, and the
+measured requests of a cell rotate over three forms: with the memory group, with the compute
+group and without counters.  The requests without counters show what counting costs.  Counts
+are cut to the prefill and decode windows at the instants of \eqnref{eq:method-metrics}; an
+interval that contains the first token is divided by time.
+
+The counters separate HBM from DDR5 and one socket from the other, and nothing finer.  On the
+SNC4 node the memory controllers of a socket are still counted together, so no counter shows
+whether a read stayed inside its domain.  That evidence comes from the placement checks below.
+On a Cache node the HBM counters show the traffic of the cache, but they need a permission that
+not every Cache node grants; without it the Cache block yields rates only.
+\phtodo[CONSISTENCY]{item 11: Chapter 3 reports privileged counter data from a Cache node, the
+  cross-engine Cache job had none; by the available records these were two nodes with different
+  permissions, to be confirmed by the author}
+
+% T5.2
 \begin{table}[htbp]
   \centering
   \footnotesize
@@ -80,54 +88,71 @@ the run without (median per tier and phase on the Flat nodes), with a first-run 
 
     \tabrowsep
     \tabstripeRow
-    Per-domain reads (SNC4) & \leavevmode\tbd[S1] & \leavevmode\tbd[S1] & \leavevmode\tbd[S1] \\[3pt]
+    % K:docs/refactor/DECISIONS.md@22d3aef (ADR-032, per socket); K:src/bench/monitor/perf.py@22d3aef l.28-31, 658-665
+    Reads per memory domain (SNC4) & -- & Not available: the counters of a socket sum over its
+      domains & -- \\[3pt]
     \tabbottomrule
   \end{tabularx}
-  \caption{Counter set on the Flat nodes: event, unit and conversion, calibration or caveat, and
-    use in the hybrid-memory (H) and cross-engine (X) campaigns.
-    Counts are read per socket and cut to the phase windows; the cross-engine campaign read them
-    every 200\,ms and cut at wall-clock markers.} % src: E:docs/results/xengine-8b.md@6be6533 (Plan section 6; Validation record, Counter windows), jobs 5892201 and 5892202, derived, tree 4432ede
+  \caption{Counter set: event, unit and conversion, calibration or caveat, and use.  H and X
+    mark the hybrid-memory and the cross-engine campaign; the main campaign, the settings round
+    and the Cache block read every row.  Counts are read per socket and cut to the phase
+    windows.}
   \label{tab:counters}
 \end{table}
 
-In the hybrid-memory campaign a run enters the medians when \texttt{check\_\allowbreak
-placement.py -{}-planned -{}-allow-sampled} finds every arena, the active KV pages and every
-worker team where the admitted plan puts them, in a stratified sample of 16384 pages
-% src: E:docs/results/hybrid-memory.md@5ddb243 (Validation record sections 2 and 3: LLAMA_VERIFY_SAMPLES=16384, --allow-sampled); E:docs/configuration.md@b227bf5 (LLAMA_VERIFY_SAMPLES, Planned placement), job 5950120, derived, tree 5bdaa80
-per region (\texttt{LLAMA\_VERIFY\_SAMPLES}), and when all runs of one model, socket count,
-measurement (context and fill) and kernel set emit the same token sequence.
-% E:docs/results/hybrid-memory.md@5ddb243 (Validation record section 3, Token traces)
-A tree must pass the logit gates of its change class (\secref{sec:eng-requirements}) before it
-is benchmarked.
-% E:docs/cluster.md@205524f (Campaign rules: Gates first; Gates on the final tree)
-\phtodo[RUN]{Merge gate 5968583 and prewarm gate 5962597 have no recorded result; record or
-  rerun.}
-Decode cells and \emph{prewarmed} TTFT cells (untimed compute first, below) are reported only
-when the pause scan flags none of their runs; \emph{cold} TTFT cells, timed in a fresh process
-without it, are reported with their flagged runs.
-% E:docs/results/hybrid-memory.md@5ddb243 (sections 3 and 7; Validation record section 3)
+\paragraph{Checks of the new campaigns.}
+A cell enters the results only if every check passes; a failed cell is kept and marked, not
+deleted.  \enginename{} runs in strict mode and verifies every page of every bound region itself
+(\secref{sec:eng-memory-ownership}).  Independently, the benchmark reads the page counts per
+node of all engine processes from the kernel, after loading and after the run, and requires the
+share of \secref{sec:method-baselines} on the requested tier.  This second check is applied to
+all three engines with one exception: for the engine's own plan over both tiers no simple
+share is expected, and the engine's verification is the only guard.  Further checks compare the
+threads of every rank with the cores of its socket or domain, the prompt with its recorded
+hash, and the number of generated tokens with the request, and they confirm that no counter was
+shared and that prefill used the AMX kernels where the configuration says so.  A cell whose
+measured requests vary by more than 0.05 in their coefficient of variation is marked but kept.
+% src: K:docs/metrics.md@22d3aef l.309-336 (cv warning above 0.05), job -, derived, tree -
 
-Each engine process meets one node-wide kernel-mode stall, 6.5 to 14\,s long for the 70B and
+\paragraph{Counters and checks of the earlier campaigns.}
+The earlier campaigns used the same events with a different schedule.  In the hybrid-memory
+campaign one counter session covered each run and was read every 100\,ms; no run went without
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 0.1; Validation record section 2), job 5950120, measured, tree 5bdaa80
+counters.  The cross-engine campaign spread its event groups over the 3 sequential runs of a
+% src: E:docs/results/xengine-8b.md@6be6533 (Plan section 6; Validation record, Provenance: Matrix), jobs 5892201 and 5892202, derived, tree 4432ede
+cell, the last without counters, so its bytes, cross-socket traffic, cycles and AMX counts come
+from one run and its energy from two, not from a median; its runs with counters reached 0.994 to
+% src: E:docs/results/xengine-8b.md@6be6533 (section 8, perf overhead), jobs 5892201 and 5892202, derived, tree 4432ede
+1.001 of the rate of the run without.
+% src: E:docs/results/xengine-8b.md@6be6533 (section 8, perf overhead; Validation record, Deviations: single repeat counters), jobs 5892201 and 5892202, derived, tree 4432ede
+In the hybrid-memory campaign a run entered the medians when an independent check found every
+arena, the active KV pages and every worker team where the plan put them, in a sample of 16384
+% src: E:docs/results/hybrid-memory.md@5ddb243 (Validation record sections 2 and 3: LLAMA_VERIFY_SAMPLES=16384, --allow-sampled); E:docs/configuration.md@b227bf5 (LLAMA_VERIFY_SAMPLES, Planned placement), job 5950120, derived, tree 5bdaa80
+pages per region, and when all runs of one model, socket count, measurement and kernel set
+produced the same token sequence.
+% E:docs/results/hybrid-memory.md@5ddb243 (Validation record section 3, Token traces)
+\phtodo[RUN]{the correctness jobs 5968583 and 5962597 of the earlier campaign have no recorded
+  result; record or rerun}
+
+\paragraph{The start-up stall.}
+Each engine process meets one stall of the whole node in kernel mode, 6.5 to 14\,s long for the
 % src: E:docs/results/hbm-ddr-70b.md@5ddb243 (Fidelity correction), jobs 5950121 and 5950963, measured, tree 5bdaa80 and b68b823; restated in E:docs/results/hybrid-memory.md@5ddb243 section 0
-starting 3.4 to 10.3\,s after the first forward pass, which costs an overlapping window up to
+70B model and starting 3.4 to 10.3\,s after the first pass through the model; a timed window
 % src: E:docs/results/hbm-ddr-70b.md@5ddb243 (Fidelity correction), jobs 5950963 and 5950121, measured, tree b68b823 and 5bdaa80
-46\,\% of its rate.
+that overlaps it loses up to 46\,\% of its rate.
 % src: E:docs/results/hbm-ddr-70b.md@5ddb243 (Fidelity correction), job 5950121, measured, tree 5bdaa80
 \phtodo[CONSISTENCY]{stall duration for the 8B: about 1.5 s in the configuration reference,
   6.5 to 14 s in the campaign ledger}
-To keep it out of the timed window, prewarmed TTFT and synthetic-fill cells spend 30\,s of
+Every campaign keeps the stall out of the timed windows by computing without timing first.  In
+the hybrid-memory campaign the \emph{prewarmed} cells spent 30\,s on repeated passes over the
 % src: E:docs/configuration.md@b227bf5 (LLAMA_BENCH_PREWARM_SECONDS, LLAMA_SYNTHETIC_KV_MIN_SECONDS); E:docs/results/hybrid-memory.md@5ddb243 section 3, job 5963862, derived, tree afc6c5f
-untimed compute first: the prewarm repeats the first 1024 prompt tokens, or the whole prompt if
+first 1024 prompt tokens, and cells with a synthetic KV fill spent them on the fill; \emph{cold}
 % src: E:docs/configuration.md@b227bf5 (LLAMA_BENCH_PREWARM_SECONDS: first min(prompt, 1,024) tokens), job -, derived, tree -
-shorter (\texttt{LLAMA\_BENCH\_PREWARM\_SECONDS}), a synthetic fill its real primer
-(\texttt{LLAMA\_SYNTHETIC\_KV\_MIN\_SECONDS}); real-fill decode cells rely on the pause scan alone.
-A synthetic run whose slowest decode step exceeds 1\,s is rejected.
+cells, timed in a fresh process, are reported as such.  A synthetic run whose slowest decode
+step exceeded 1\,s was rejected, and a \emph{pause scan} flagged every run with dropped samples
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 0.1, synthetic-run rejection rule), job -, derived, tree -
-The pause scan flags dropped samples and spans of 0.5\,s or more in which the joint HBM and DDR
+or with a span of 0.5\,s or more in which the joint read rate of both tiers, in samples of
 % src: E:docs/results/hybrid-memory.md@5ddb243 (Validation record section 3, pause scan), job -, derived, tree -
-read rate of the 100\,ms samples stays below 10\,\% of the window's 90th percentile.
+100\,ms, stayed below 10\,\% of the window's 90th percentile.
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 7; Validation record section 3), job -, derived, tree -
-
-\phtodo[SNC4]{%
-  Per-domain counters and placement checks on SNC4; the hw test tier binds node 0 today and the
-  SNC4 branch changes this.}
+The warm phase of the new campaigns (\secref{sec:method-protocol}) has the same purpose.
