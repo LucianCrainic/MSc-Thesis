@@ -3,13 +3,13 @@
 
 Generated with `python3 scripts/todo_register.py`; verified with `python3 scripts/todo_register.py --check`.
 
-81 rows. Items counts individual cells or values for DATA and RUN rows.
+80 rows. Items counts individual cells or values for DATA and RUN rows.
 
 | Tag | Rows | Items |
 | --- | --- | --- |
 | CONSISTENCY | 15 | 15 |
 | DATA | 14 | 115 |
-| DECIDE | 15 | 15 |
+| DECIDE | 14 | 14 |
 | FIG | 14 | 14 |
 | LIT | 4 | 4 |
 | RUN | 14 | 43 |
@@ -18,7 +18,7 @@ Generated with `python3 scripts/todo_register.py`; verified with `python3 script
 | Chapter | Rows |
 | --- | --- |
 | 4 | 8 |
-| 5 | 13 |
+| 5 | 12 |
 | 6 | 28 |
 | 7 | 17 |
 | 8 | 8 |
@@ -45,8 +45,7 @@ Generated with `python3 scripts/todo_register.py`; verified with `python3 script
 | TODO-5-1 | thesis/chapters/sections/ch5-protocol.tex:80 | RUN | the Cache block is postponed until Cache nodes are free; confirm the nodes and the division when it runs | — | — | — |
 | TODO-5-2 | thesis/chapters/sections/ch5-protocol.tex:98 | DECIDE | author: confirm this rule. It joins the rule of the earlier campaign (ranges must not overlap; a second node for a win) with the rule planned for the setting... | — | — | — |
 | TODO-5-3 | thesis/chapters/sections/ch5-protocol.tex:122 | CONSISTENCY | item 1: model uses the engine's 569.1 GB/s stream rate, Chapter 3 553 GB/s counted. | — | — | — |
-| TODO-5-1 | thesis/chapters/sections/ch5-questions.tex:13 | DECIDE | author: the five contrasts are working questions; align them with the research questions once sec:intro-objective states them | — | — | — |
-| TODO-5-2 | thesis/chapters/sections/ch5-questions.tex:99 | DECIDE | author: attribute Quadrant against SNC4 to the node (default used here) or to the mode; Chapter 3 is not touched | — | — | — |
+| TODO-5-1 | thesis/chapters/sections/ch5-questions.tex:102 | DECIDE | author: attribute Quadrant against SNC4 to the node (default used here) or to the mode; Chapter 3 is not touched | — | — | — |
 | TODO-6-1 | thesis/chapters/05-tiers-and-modes.tex:9 | RUN | draft status: the text of this chapter reports the earlier campaigns. The main campaign (sec:method-questions) delivers every cell of this chapter again on t... | — | — | — |
 | TODO-6-2 | thesis/chapters/05-tiers-and-modes.tex:14 | DECIDE | chapter title: sec:tiers-70b covers the 70B, which does not fit under hbm-only; candidates ``Memory Tiers and Modes'' or `` When the Weights Fit in HBM''. | — | — | — |
 | TODO-6-1 | thesis/chapters/sections/ch6-70b.tex:32 | CONSISTENCY | items 13 and 14 (this paragraph): the engine's weights arena (34.4 GiB, 36.9 GB, per socket) and its FP32 KV with a BF16 copy against the Q8_0 footprint and... | — | — | — |
@@ -101,7 +100,7 @@ Generated with `python3 scripts/todo_register.py`; verified with `python3 script
 | TODO-8-1 | thesis/chapters/sections/ch8-ttft.tex:9 | RUN | Time to first token against prompt length, by engine, placement and node (main campaign: with 1B and 8B over the whole range, 70B and vLLM at four lengths, a... | — | — | — |
 | fig:ttft-phases | thesis/chapters/sections/ch8-ttft.tex:17 | FIG | Missing: the cells of the main campaign (running). The earlier split into phases came from a cold run and is not repeated. | — | — | — |
 | TODO-9-1 | thesis/chapters/08-conclusion.tex:5 | DECIDE | Chapter introduction (one paragraph) is written with the chapter. | — | — | — |
-| TODO-9-1 | thesis/chapters/sections/ch9-answers.tex:21 | DECIDE | One paragraph per contrast of sec:method-questions, written from the final results of Chapters 6 to 8; blocked by every open block of those chapters. | — | — | — |
+| TODO-9-1 | thesis/chapters/sections/ch9-answers.tex:27 | DECIDE | One paragraph per research question, rq:tier to rq:capacity, each written from the contrasts of sec:method-questions that answer it and from the final result... | — | — | — |
 | TODO-9-1 | thesis/chapters/sections/ch9-future-work.tex:16 | DECIDE | Future work written from the final results; literature entries still missing. | — | — | — |
 | TODO-9-2 | thesis/chapters/sections/ch9-future-work.tex:18 | SNC4 | ref sec:snc4-measurements | — | — | — |
 | TODO-9-1 | thesis/chapters/sections/ch9-limitations.tex:18 | DECIDE | Limitations list, written after the main campaign, the settings round and the Cache block; the points fixed by the design are in tab:threats. | — | — | — |

@@ -67,8 +67,30 @@ for this purpose; \lcpp{} and vLLM serve as baselines.
 
 \subsection*{Research questions}
 
-\phtodo[RQ]{Formulate the research questions once the
-thesis direction and experimental results are clearer.}
+The thesis asks how the memory tier, the socket and clustering
+configuration, and the placement of weights and KV state determine the
+speed of LLM inference on a CPU with HBM and DDR5.  Three research
+questions divide this aim; each is named after the factor it varies.
+
+\begin{enumerate}[label=\textbf{RQ\arabic*}, ref=RQ\arabic*, leftmargin=*]
+  \item\label{rq:tier} \textbf{Tier.}  To what extent does the bandwidth
+    advantage of HBM over DDR5 turn into prefill and decode speed, across
+    model size, weight format and context length, when the model fits in
+    HBM?
+  \item\label{rq:topology} \textbf{Topology.}  How do the number of
+    sockets and the clustering mode, Quadrant or SNC4, change that speed,
+    and which layout of ranks and data is needed for them to help?
+  \item\label{rq:capacity} \textbf{Capacity.}  When weights and KV state
+    together exceed the HBM of the sockets in use, how should they be
+    divided between HBM and DDR5, and what does the best division gain
+    over DDR5 alone?
+\end{enumerate}
+
+A rank is a group of cores with its own part of the model in its own
+memory (\secref{sec:eng-requirements}).  The questions name no engine:
+\lcpp{} and vLLM show whether an answer belongs to the platform or to
+one engine.  \secref{sec:method-questions} states the contrasts that
+answer each question, and \secref{sec:concl-answers} gives the answers.
 
 \subsection*{Contributions}
 
@@ -77,11 +99,58 @@ the research questions and results are clearer.}
 
 \subsection*{Scope}
 
-\phtodo[SCOPE]{Define the thesis scope once the research
-questions and experimental plan are clearer.}
+The measurements run on two-socket nodes of CRESCO8 with Xeon CPU Max
+9480 processors, with simultaneous multithreading off.  Both tiers are
+visible to software in Flat mode, which is measured with Quadrant
+clustering on one node and with SNC4 on another.  The two are different
+machines, so a difference between them is stated for the node, not for
+the clustering mode alone (\secref{sec:method-questions}).  Cache mode,
+in which the hardware decides what lies in HBM, serves as the
+configuration without placement by software.
+\phtodo[SCOPE]{author: Cache mode is placed under \ref{rq:tier} as a
+comparison, not as a question of its own, and the Cache block has not
+run; confirm both once it has.  Models and weight formats follow
+\tabref{tab:factors}.}
+
+The models are Llama~3.2 1B and Llama~3.1 8B and 70B, each with FP32 and
+with 8-bit integer weights (\secref{sec:method-platform}).  Every engine
+serves one request at a time and selects tokens greedily, and the
+measured quantities are the time to first token and the decode rate
+(\secref{sec:method-workloads}).  The KV state therefore grows with the
+context length alone: concurrent requests are not measured
+(\secref{sec:ctx-concurrency}).
+
+Four things are outside the scope.  The quality of the generated text is
+not scored, so the thesis says nothing about the accuracy that 8-bit
+weights cost.  Accelerators and model families other than Llama~3 are not
+measured.  HBM-only mode would need the DDR5 modules removed from these
+nodes (\secref{sec:hbm-modes}).  The engine fixes every placement before the
+model is loaded and moves nothing between the tiers during a run
+(\chapref{chap:engine-design}), so migration policies are not studied.
 
 \section{Thesis organisation}
 
-\phtodo[ORG]{Write the thesis organisation
-once the thesis is complete, describing the final chapters and appendices
-in their actual order.}
+\chapref{chap:theoretical-background} gives the background: what a model
+and its runtime hold in memory, the memory traffic this causes, the
+memory system of a CPU, the performance models and metrics used later,
+and the related work.  \chapref{chap:experimental-platform} characterises
+the hardware.  It describes the processor, its two memory tiers and the
+nodes, measures their bandwidth and latency under Quadrant clustering and
+under SNC4, and derives what these ceilings imply for inference.
+\chapref{chap:engine-design} presents \enginename{}, the engine that
+decides and verifies where each tensor lies.
+\chapref{chap:experimental-method} fixes the nodes, engines, models and
+workloads, and the rule by which a difference counts.
+
+Three chapters report the results.  \chapref{chap:tiers-and-modes}
+answers \ref{rq:tier} and \ref{rq:topology}: it compares HBM with DDR5,
+one socket with two, and the Quadrant node with the SNC4 node.
+\chapref{chap:hybrid-placement} answers \ref{rq:capacity} for a model
+that exceeds HBM.  \chapref{chap:prefill-context-concurrency} follows the
+time to first token and the decode rate as the context grows, which
+completes \ref{rq:tier} along the context length.
+\chapref{chap:conclusion} answers the three questions, states the
+limitations and names future work.
+\phtodo[ORG]{author: add a sentence on the reproducibility appendix if it
+stays (it is commented out in \texttt{thesis.tex}); recheck this section
+when the titles of Chapters 6 and 8 are decided.}
