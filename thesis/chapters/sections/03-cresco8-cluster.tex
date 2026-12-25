@@ -41,15 +41,6 @@ and loading it into anonymous memory avoids this.  The kernel boots
 with \texttt{mitigations=off} and \texttt{intel\_pstate=disable}, so
 frequency is governed by \texttt{acpi-cpufreq} and is not fixed.
 
-Counter access depends on the node.  Unprivileged jobs see
-\texttt{perf\_\allowbreak event\_\allowbreak paranoid} = 2, which permits only per-thread,
-user-mode counters.  The site then allowed \texttt{sudo perf stat} on
-the Flat node, on one Cache node and on the SNC4 node; this provided the
-uncore memory-controller counts, RAPL power and uncore clock used in
-\secref{sec:measured-memory}.
-% Dates: Flat node 2026-10-19, a Cache node after a probe of 2026-10-31,
-% the SNC4 node in December 2026 (hw-bench methods document).
-
 \subsection{Observed configuration of the Xeon Max nodes}
 \label{sec:cresco8-observed}
 
@@ -61,7 +52,7 @@ all of them.  Simultaneous multithreading is off, so a node shows 112
 CPUs.  The clock follows \texttt{acpi-cpufreq} with the
 \texttt{schedutil} governor, and the package power limit is the
 350\,W thermal design power.  On the Flat node neither setting changed
-between the campaigns of this chapter, so all its numbers share one
+between the measurements of this chapter, so all its numbers share one
 power and clock configuration.
 % src: hw-bench:docs/03_METHODS_AND_DATA.md@b559f028, "Platform conditions"
 %  (acpi-cpufreq with schedutil in every campaign's platform record) and
@@ -75,11 +66,8 @@ Transparent huge pages are set to
 NUMA balancing is off and \texttt{zone\_\allowbreak reclaim\_\allowbreak
 mode} is 1.  NUMA node identifiers are assigned at boot and differ
 between modes (\tabref{tab:snc4-topology}).
-\appref{app:configuration-probes} gives the full record and the probes
-that read it (\tabref{tab:cresco8-manifest}), and
-\appref{app:cresco8-site} the site facts and the \texttt{lstopo}
-topology.
-
+The full platform records are published with the
+benchmarks~\cite{hwbench2026}.
 
 With NUMA balancing and demotion off, the kernel does not migrate pages
 during a run.  With \texttt{zone\_reclaim\_mode} = 1, a full local node

@@ -10,8 +10,8 @@
 
 Four microbenchmarks produce the measurements of this chapter
 (\tabref{tab:measurement-method}).  Workers are pinned to physical cores
-and buffers are placed on verified NUMA nodes
-(\appref{app:placement-verification}).  After a warm-up, each launch
+and buffers are bound to NUMA nodes, with the residency of their pages
+verified.  After a warm-up, each launch
 takes five timed windows of one or two seconds; a value is the median of
 the windows or, where a launch was repeated, of the launches.  Groups
 that run together start at a common time, and their rate is the summed
@@ -74,14 +74,10 @@ and writes a third, is reported once for comparison
 %  cases.csv@cfb95f76 687 / 691; reference campaign 553 counted against
 %  542-549 useful.
 
-The measurements form three campaigns.  The \textbf{reference campaign}
-(October 2026) covers the Flat node and a Cache node under Quadrant.
-The \textbf{placement search} (November 2026) varies placements on the
-Flat node, with three launches per case.  The \textbf{SNC4 campaign}
-(December 2026) covers the SNC4 node, with at least three launches per
-case.
-% Revisions: hw-bench 3865c21 (reference campaign and placement search)
-% and cfb95f76 (SNC4 campaign); stated in Appendix A.
+% Three campaigns, not named in the text (author, 25 December 2026):
+% reference campaign (October, Flat node and a Cache node) and placement
+% search (November, Flat node), hw-bench 3865c21; SNC4 campaign (December,
+% SNC4 node), hw-bench cfb95f76.
 
 \begingroup
 \pgfplotsset{
@@ -102,7 +98,7 @@ case.
 \textbf{HBM sustains 553\,GB/s per socket and DDR5 261\,GB/s, a ratio
 of 2.1.}  In the 8\,GiB read sweep on socket~0, DDR reached 268\,GB/s of useful
 bandwidth with 28 cores and stayed near that level at 56, while HBM rose
-from 387 to 542\,GB/s (\figref{fig:flat-read-scaling}).  The counted rates of the reference campaign are 553\,GB/s for HBM
+from 387 to 542\,GB/s (\figref{fig:flat-read-scaling}).  The counted rates are 553\,GB/s for HBM
 (34\% of its interface peak, \tabref{tab:xeon-max-peaks}) and
 261\,GB/s for DDR (85\%), a ratio of about 2.1
 (\tabref{tab:flat-memory-references}).  Across
@@ -142,7 +138,7 @@ HBM-only mode~\cite{dravai2025multigen}.
   \label{fig:flat-read-scaling}
 \end{figure}
 
-In the reference campaign, increasing the HBM reader from 14 to
+Increasing the HBM reader from 14 to
 56 cores lowered the uncore clock from 2.50 to 1.54\,GHz.  At 56 cores
 the package drew about 350\,W, with power clipping throughout the
 measured intervals and no thermal clipping.  This is consistent with HBM
@@ -176,7 +172,7 @@ than the 48-miss L2 queue (\secref{sec:xeon-max-cores}).
 the two tiers do not add.}  With 56 cores, moving the HBM buffers to the
 other socket reduced useful read bandwidth from about 539 to
 46.5\,GB/s, about 24\% of the 192\,GB/s that the UPI links carry in one
-direction (\tabref{tab:xeon-max-peaks}).  In the placement search, a single 112-thread process reached 1{,}159\,GB/s
+direction (\tabref{tab:xeon-max-peaks}).  A single 112-thread process reached 1{,}159\,GB/s
 with socket-local first touch and 254\,GB/s with pages interleaved
 across both HBM nodes (\tabref{tab:flat-node-placement}).
 
@@ -185,7 +181,7 @@ pool, moving 14 of them from HBM to DDR raised the node total from
 1{,}163 to 1{,}187\,GB/s, about 2\%.  Measured separately, the 42 HBM
 readers and the 14 DDR readers reached 1{,}004 and 425\,GB/s, which
 would add to 1{,}429\,GB/s.  A shared package power
-or uncore limit would explain this; the campaign did not test it.
+or uncore limit would explain this; it was not tested.
 % 1,004 + 425: ranking.csv@3865c21 rows s01_hbm_cores42 (1003.8) and s01_ddr_cores14 (425.3).
 % The 42/14 row is a 16 GiB pool; the 16 GiB 56/0 control s01_split_h56 gave 1,162.8.
 A 256\,GiB working set, 112\,GiB in HBM and 144\,GiB in DDR, was read
@@ -300,8 +296,8 @@ node, if every domain reads its own memory.}  All measurements above were taken 
 on the SNC4 node (\secref{sec:clustering-modes}), which is not the Flat
 node, so no comparison between Quadrant and SNC4 in this thesis
 separates the mode from the node
-(\tabref{tab:quadrant-snc4-references}).  The SNC4 campaign measured
-that node in Flat mode with matched working sets: each domain's 14 cores
+(\tabref{tab:quadrant-snc4-references}).  The SNC4 node was
+measured in Flat mode with matched working sets: each domain's 14 cores
 read their own 2\,GiB of random data, 8\,GiB per socket as under
 Quadrant.  Repeats of the 56-core HBM read span 691--702\,GB/s.
 Differences below 5\% are treated as noise: the two sockets of one node
@@ -465,11 +461,7 @@ physical layout was not verified.  When all four domains read
 another domain's HBM at once, the socket falls to 268--326\,GB/s.  The 40\,GB/s is one remote HBM node's rate,
 not that of the link between the sockets: all 56 cores read 116\,GB/s
 from the other socket's four HBM nodes, about 60\% of the UPI reference
-(\tabref{tab:xeon-max-peaks}).  The corresponding test on the Flat
-node gave 46.5\,GB/s, about 24\%.  Why the two nodes differ is open.  It
-does not change the conclusion: on both nodes the remote rate is below
-the link reference and several times below any local rate, so weights
-must be local to the socket that reads them.
+(\tabref{tab:xeon-max-peaks}).
 % src: hw-bench:data/processed/two_modes/cases.csv@cfb95f76
 %  (gtile_read_hbm_k14_d4_tile1_random, gbs 267.62;
 %  gtile_read_hbm_k14_d4_tile2_random, gbs 325.74;

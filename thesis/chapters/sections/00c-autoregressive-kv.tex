@@ -122,13 +122,17 @@ the sockets per group.
 % the outputs; global barriers only at the start and the end of a group.
 
 Matrix instructions add a constraint on layout.  An AMX matrix register
-holds 16 rows of 64 bytes, and its multiply instructions take the
-weights in a fixed order, in which the two BF16 values or the four INT8
-values that feed one accumulator are adjacent.  An engine therefore
-rearranges, or \textbf{packs}, the weights, ahead of time or at every
-call~\cite{abouelhamayed2025sparamx}.\phtodo[LIT]{SparAMX states the
-register size and the two- and four-way weight order; the instruction
-semantics need a primary Intel reference.}
+holds up to 16 rows of 64 bytes~\cite{intelsdmvol1}, and its multiply
+instructions take the weights in a fixed order, in which the two BF16
+values or the four INT8 values that feed one accumulator are
+adjacent~\cite{intelsdmvol2b}.  An engine therefore rearranges, or
+\textbf{packs}, the weights, ahead of time or at every
+call~\cite{abouelhamayed2025sparamx}.
+% intelsdmvol1 (253665-093US), section 19.1: "Each tile
+% has a maximum size of 16 rows x 64 bytes".  intelsdmvol2b (253667-093US),
+% pp. 4-715 to 4-718: TDPBF16PS interprets each dword of both input tiles as
+% a BF16 pair; TDPBSSD/SUD/USD/UUD interpret each dword as four bytes.
+% PDF text read 25 December 2026.
 This is why the projections of \secref{sec:measured-projections} are
 either plain or prepacked.  The choices of \enginename{} are the subject
 of \chapref{chap:engine-design}.

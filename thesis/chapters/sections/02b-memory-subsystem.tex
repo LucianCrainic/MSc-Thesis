@@ -132,8 +132,7 @@ internal caches~\cite{lp1603,lp1738,intelmaxtuning}.}
 
 On the CRESCO8 nodes, HBM-only would need the DIMMs physically removed, so
 it lies outside the measured configurations~\cite{lp1738}.  The Flat node needs a per-boot
-conversion of the HBM DAX devices to system RAM
-(\appref{app:flat-mode-setup}), and the regular partitions run Cache mode
+conversion of the HBM DAX devices to system RAM~\cite{lp1738}, and the regular partitions run Cache mode
 (\secref{sec:cache-mode}).
 
 \subsection{Cache mode in detail}
@@ -144,8 +143,7 @@ Heterogeneous Memory Attribute Table, and Linux exposes it in
 sysfs~\cite{linuxnumaperf}.  On a Cache node each DDR5 NUMA
 node reports a memory-side cache of 64\,GiB with 64-byte lines,
 \textbf{direct-mapped} and write-back, and \texttt{lstopo} shows a 64\,GiB
-\texttt{MemCache} object above each 503\,GiB NUMA node
-(\figref{fig:cresco8-lstopo}).  Each socket's cache
+\texttt{MemCache} object above each 503\,GiB NUMA node.  Each socket's cache
 holds lines of its own socket's DDR5 only; a thread that reads the other
 socket's memory crosses UPI and is served by that socket's cache.
 
@@ -164,7 +162,7 @@ allocation and a hot set well below 64\,GiB.
 
 Cache mode cannot pin data in HBM or give a DDR-only run on the same
 node; those contrasts need the Flat node.  Hit and fill counts need privileged uncore counters
-(\secref{sec:cresco8-observed}).
+(\secref{sec:measured-memory}).
 
 \subsection{Clustering and NUMA}
 \label{sec:hbm-clustering}
@@ -213,12 +211,8 @@ gives Linux one node with the 56 cores and the DDR5 and, in Flat mode,
 one CPU-less 64\,GiB HBM node.  SNC4 gives four nodes with 14 cores and
 two DDR5 channels each and, in Flat mode, four CPU-less 16\,GiB HBM
 nodes.  A two-socket node therefore shows 4 NUMA nodes in Flat/Quadrant
-and 16 in Flat/SNC4; in Cache mode, where HBM stays hidden, it shows 2
-and 8~\cite{lp1738}.  Until December 2026 CRESCO8 ran the regular
-partitions in Cache with Quadrant and one dedicated node in Flat with
-Quadrant.  In December 2026 one Cache node was reconfigured to Flat with
-SNC4; it is the SNC4 node of this chapter.  The Flat node kept
-Quadrant (\tabref{tab:snc4-topology}).
+and 16 in Flat/SNC4 (\tabref{tab:snc4-topology}); in Cache mode, where
+HBM stays hidden, it shows 2 and 8~\cite{lp1738}.
 % The SNC4 node is hbm13 and the Flat node hbm14 in hw-bench; hbm13 rebooted
 % into Flat/SNC4 on 4 December 2026 (hw-bench:docs/SNC4_CAMPAIGN_LOG.md@cfb95f76).
 % hbm14 still ran Quadrant on 21 December.  Other HBM nodes were not checked.
@@ -315,8 +309,7 @@ taken under Quadrant; SNC4 was measured afterwards on the SNC4 node
 (\secref{sec:snc4-measurements}).
 
 The HBM nodes have no CPUs, so a default allocation lands in DDR5 and
-placement needs an explicit memory policy (\tabref{tab:placement-policies}~\cite{linuxnumapolicy2026});
-the binding and residency-verification recipe is in
-\appref{app:placement-verification}.  In Lenovo's Flat/Quadrant STREAM measurement, binding gave about
+placement needs an explicit memory policy (\tabref{tab:placement-policies}~\cite{linuxnumapolicy2026}).
+In Lenovo's Flat/Quadrant STREAM measurement, binding gave about
 2$\times$ the unbound bandwidth, on a relative scale~\cite{lp1738}.
 

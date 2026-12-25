@@ -102,11 +102,9 @@ the research questions and results are clearer.}
 The measurements run on two-socket nodes of CRESCO8 with Xeon CPU Max
 9480 processors, with simultaneous multithreading off.  Both tiers are
 visible to software in Flat mode, which is measured with Quadrant
-clustering on one node and with SNC4 on another.  The two are different
-machines, so a difference between them is stated for the node, not for
-the clustering mode alone (\secref{sec:method-questions}).  Cache mode,
-in which the hardware decides what lies in HBM, serves as the
-configuration without placement by software.
+clustering on one node and with SNC4 on another.  Cache mode, in which
+the hardware decides what lies in HBM, serves as the configuration
+without placement by software.
 \phtodo[SCOPE]{author: Cache mode is placed under \ref{rq:tier} as a
 comparison, not as a question of its own, and the Cache block has not
 run; confirm both once it has.  Models and weight formats follow
@@ -120,13 +118,24 @@ measured quantities are the time to first token and the decode rate
 context length alone: concurrent requests are not measured
 (\secref{sec:ctx-concurrency}).
 
-Four things are outside the scope.  The quality of the generated text is
-not scored, so the thesis says nothing about the accuracy that 8-bit
-weights cost.  Accelerators and model families other than Llama~3 are not
-measured.  HBM-only mode would need the DDR5 modules removed from these
-nodes (\secref{sec:hbm-modes}).  The engine fixes every placement before the
-model is loaded and moves nothing between the tiers during a run
-(\chapref{chap:engine-design}), so migration policies are not studied.
+Four things are outside the scope:
+
+\begin{enumerate}
+  \item \textbf{Output quality.}  The generated text is not scored, so the
+    thesis says nothing about the accuracy that 8-bit weights cost.
+  \item \textbf{Accelerators and other models.}  Accelerators and model
+    families other than Llama~3 are not measured.
+    \phtodo[GPU]{author: GPU results for a comparison are likely; once they
+    exist, take accelerators out of this item and state the comparison in
+    the scope.}
+  \item \textbf{HBM-only mode.}  The processor also has a third memory
+    mode, in which HBM is the only main memory.  It is not measured,
+    because it would need the DDR5 modules physically removed from the
+    nodes (\secref{sec:hbm-modes}).
+  \item \textbf{Migration.}  The engine fixes every placement before the
+    model is loaded and moves nothing between the tiers during a run
+    (\chapref{chap:engine-design}), so migration policies are not studied.
+\end{enumerate}
 
 \section{Thesis organisation}
 
@@ -151,6 +160,5 @@ time to first token and the decode rate as the context grows, which
 completes \ref{rq:tier} along the context length.
 \chapref{chap:conclusion} answers the three questions, states the
 limitations and names future work.
-\phtodo[ORG]{author: add a sentence on the reproducibility appendix if it
-stays (it is commented out in \texttt{thesis.tex}); recheck this section
-when the titles of Chapters 6 and 8 are decided.}
+\phtodo[ORG]{author: recheck this section when the titles of Chapters 6
+and 8 are decided.}

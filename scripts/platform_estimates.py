@@ -291,7 +291,6 @@ def report() -> list[tuple[str, str]]:
         (meas, f"to {REMOTE_QUADRANT} GB/s, about {q:.0f}% of the {upi:.0f} GB/s"),
         (meas, f"read {REMOTE_SNC4:.0f} GB/s from the other socket's four HBM nodes, "
                f"about {s4:.0f}% of the UPI reference"),
-        (meas, f"gave {REMOTE_QUADRANT} GB/s, about {q:.0f}%."),
     ]
 
     shares = {t: [100 * PROJECTION[(d, t)][1] / c for d in ("bf16", "int8")]
