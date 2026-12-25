@@ -50,3 +50,4 @@ value,unit,file,source,job,kind,tree,note
 4096,tokens,thesis/chapters/sections/ch5-workloads.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,prompt of a prefill workload (tab:workloads)
 1,tokens,thesis/chapters/sections/ch5-workloads.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,output length of the prefill group (tab:workloads)
 30,s,thesis/chapters/sections/ch5-protocol.tex,K:configs/campaigns/full.yaml@22d3aef l.12-15,-,derived,-,shortest duration of the warm phase of a cell
+90,percentile,thesis/chapters/sections/ch5-workloads.tex,docs/planning/DECISIONS.md D56,-,derived,-,experiment design: percentile reported for the time between tokens

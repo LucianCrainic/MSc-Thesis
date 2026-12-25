@@ -9,8 +9,7 @@
 %   (settings of the main campaign); T:02b-memory-subsystem.tex (tab:placement-policies).
 
 \enginename{} is a dependency-free C11 engine for Llama~3.x text models that serves one request
-at a time on the CPUs of one node.\footnote{Despite its name, the engine is unrelated to the
-TinyLlama language model.\phtodo[LIT]{no bibliography key for the TinyLlama language model}}
+at a time on the CPUs of one node.
 Single-sequence decode is bounded by memory bandwidth (\eqnref{eq:token-bound}).  The engine is
 therefore built around three requirements: every core streams (\figref{fig:flat-read-scaling}),
 every core reads only memory that is local to it (\secref{sec:measured-placement}), and the engine

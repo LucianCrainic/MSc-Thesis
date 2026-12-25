@@ -17,15 +17,6 @@ with SNC4, the domain of the data.  The choice is made before the model is loade
 migrates nothing between the tiers during a run.  Only in Cache mode does the hardware decide
 which bytes lie in HBM.
 
-The chapter follows the memory.  It first shows what one decode step reads
-(\secref{sec:eng-execution}) and how the engine owns its memory (\secref{sec:eng-memory-ownership}).
-It then describes the decode path (\secref{sec:eng-decode-kernels}), the division of a model among
-several groups of cores (\secref{sec:eng-tensor-parallel}) and prefill (\secref{sec:eng-prefill}),
-and how a model larger than HBM is planned (\secref{sec:eng-placement-planner}).  The last section
-puts the parts together for the three ways the node can be configured: Cache mode, Flat mode with
-Quadrant clustering and Flat mode with SNC4 (\secref{sec:eng-configurations}).  The chapter
-describes mechanisms only; how much each of them is worth is a question for the measurements.
-
 % Source keys in the evidence comments: E = TinyLlama.c develop@4339eb0 (the commit of the main
 % campaign); K = benchmark harness develop@22d3aef; K2 = its settings-round worktree@2284e35;
 % H = hw-bench develop@60050ce9; B = llm-backend-analysis; T = this thesis. Job numbers are Slurm

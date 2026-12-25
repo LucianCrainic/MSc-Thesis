@@ -57,19 +57,30 @@ therefore receive identical ids.  The end-of-sequence token is ignored, so a req
 early.
 
 \paragraph{Timing.}
-Every request records three instants on the same clock: \(t_{\mathrm{s}}\), just before the
-prompt is handed to the engine; \(t_1\), when the first output token is available; and
-\(t_O\), when the last one is, in the notation of \eqnref{eq:tpot}.  For a prompt of \(P\) tokens
-and \(O\) output tokens,
+Every request records, on the same clock, the instant \(t_{\mathrm{s}}\) just before the prompt
+is handed to the engine and the instant \(t_i\) at which each output token \(i\) is available to
+the benchmark, from the first, \(t_1\), to the last, \(t_O\), in the notation of
+\eqnref{eq:tpot}.  For a prompt of \(P\) tokens and \(O\) output tokens,
+% src: K:docs/metrics.md@22d3aef l.30-61 (stamps and per-request metrics); K:drivers/common/bench.c@22d3aef l.1439-1453, job -, derived, tree -
 \begin{equation}
-  \mathrm{TTFT} = t_1 - t_{\mathrm{s}}, \qquad
-  r_{\mathrm{prefill}} = \frac{P}{\mathrm{TTFT}}, \qquad
-  r_{\mathrm{decode}} = \frac{O-1}{t_O - t_1} .
+  \begin{aligned}
+    \mathrm{TTFT} &= t_1 - t_{\mathrm{s}}, &\qquad
+    r_{\mathrm{prefill}} &= \frac{P}{\mathrm{TTFT}}, \\[8pt]
+    \mathrm{TBT}_i &= t_i - t_{i-1} \quad (2 \le i \le O), &\qquad
+    r_{\mathrm{decode}} &= \frac{O-1}{t_O - t_1} .
+  \end{aligned}
   \label{eq:method-metrics}
 \end{equation}
 The time to first token thus contains the whole prefill and the selection of the first token,
-and the decode rate, the inverse of the time per output token, excludes the first token.  The value of a cell is the median over its
-measured requests, reported with the smallest and the largest (\secref{sec:method-protocol}).
+and the decode rate, the inverse of the time per output token (TPOT), excludes the first token.
+For these the value of a cell is the median over its measured requests, reported with the smallest
+and the largest (\secref{sec:method-protocol}).
+
+The time between tokens shows whether that decode rate describes a steady pace.  Its unit of
+observation is the token: the intervals of all measured requests of a cell are pooled and
+reported by their median, 90th percentile and largest value.
+% src: author's choice of statistic (DECISIONS.md D56), job -, derived, tree -
+Requests with one output token have no interval and no decode rate.
 
 \paragraph{Memory traffic and energy.}
 For the requests that run with memory counters (\secref{sec:method-instrumentation}), the bytes

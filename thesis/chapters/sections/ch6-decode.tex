@@ -52,6 +52,15 @@
   \label{tab:tier-8b}
 \end{table}
 
+% ph: id=F6.8; block=MAIN; blocker=main campaign running; source=main campaign: 8B Q8_0, decode of 128 tokens after 128, hbm and ddr placements, 1S and 2S (TinyLlama.c all, vLLM and llama.cpp HBM only); token stamps of the measured requests, pooled per cell
+% src (figure caption): K:docs/workloads.md@22d3aef l.31-38 (workload), job -, derived, tree -
+\phfigure{fig:token-intervals}{4.6cm}%
+  {Time between tokens of the 8B model with Q8\_0 weights, by engine, placement and socket count,
+   in the decode of 128 tokens after a prompt of 128: median, 90th percentile and largest % src: K:docs/workloads.md@22d3aef l.31-38, job -, derived, tree -
+   interval over the measured requests of a cell (\secref{sec:method-workloads}).}%
+  {Missing: the cells of the main campaign (running).  It shows whether the decode rates of
+   \tabref{tab:tier-8b} describe a steady pace.}
+
 % ph: id=F6.6; block=CACHE,MAIN; blocker=Cache block not run, nodes not chosen; source=Cache block (58 cells, three passes) and its Flat counterparts in the main campaign; prepared: figures/tiers/cache-against-flat.tex, data/thesis/ch6/cache-against-flat.csv (x values derived, y empty)
 \phfigure{fig:cache-against-flat}{5.6cm}%
   {Decode rate in Cache mode and with the best placement in Flat mode, each relative to Flat mode

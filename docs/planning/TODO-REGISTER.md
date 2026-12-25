@@ -10,16 +10,16 @@ Generated with `python3 scripts/todo_register.py`; verified with `python3 script
 | CONSISTENCY | 8 | 8 |
 | DATA | 13 | 126 |
 | DECIDE | 13 | 13 |
-| FIG | 7 | 7 |
-| LIT | 2 | 2 |
+| FIG | 8 | 8 |
+| LIT | 1 | 1 |
 | RUN | 9 | 9 |
 | SNC4 | 5 | 5 |
 
 | Chapter | Rows |
 | --- | --- |
-| 4 | 4 |
+| 4 | 3 |
 | 5 | 10 |
-| 6 | 18 |
+| 6 | 19 |
 | 7 | 10 |
 | 8 | 8 |
 | 9 | 7 |
@@ -27,9 +27,8 @@ Generated with `python3 scripts/todo_register.py`; verified with `python3 script
 | id | file:line | tag | what is missing | plan block | blocker | data source |
 | --- | --- | --- | --- | --- | --- | --- |
 | TODO-4-1 | thesis/chapters/sections/ch4-placement-planner.tex:113 | DATA | replace ``a little more than a quarter'' with the share that the plan of the 70B one-socket runs reports | — | — | — |
-| TODO-4-1 | thesis/chapters/sections/ch4-requirements.tex:13 | LIT | no bibliography key for the TinyLlama language model | — | — | — |
-| TODO-4-2 | thesis/chapters/sections/ch4-requirements.tex:48 | CONSISTENCY | Chapter 3 (tab:model-dimensions) lists the 8B and 70B models only; the measurements also use Llama 3.2 1B. Chapter 3 is closed: add the model there or say he... | — | — | — |
-| TODO-4-3 | thesis/chapters/sections/ch4-requirements.tex:54 | LIT | karpathy2023llama2c: no bibliography key for llama2.c; none for the engine repository either; add both | — | — | — |
+| TODO-4-1 | thesis/chapters/sections/ch4-requirements.tex:47 | CONSISTENCY | Chapter 3 (tab:model-dimensions) lists the 8B and 70B models only; the measurements also use Llama 3.2 1B. Chapter 3 is closed: add the model there or say he... | — | — | — |
+| TODO-4-2 | thesis/chapters/sections/ch4-requirements.tex:53 | LIT | karpathy2023llama2c: no bibliography key for llama2.c; none for the engine repository either; add both | — | — | — |
 | TODO-5-1 | thesis/chapters/04-experimental-method.tex:12 | RUN | status on 24 December 2026: the main campaign is running, the settings round is queued, the Cache block is designed and waits for free Cache nodes; no result... | — | — | — |
 | TODO-5-1 | thesis/chapters/sections/ch5-baselines.tex:38 | DECIDE | author: the HBM cells of vLLM leave one core free per group, its DDR5 and Cache cells do not; a comparison of these cells also compares core counts. Rerun th... | — | — | — |
 | TODO-5-1 | thesis/chapters/sections/ch5-earlier.tex:44 | RUN | two correctness jobs have no recorded result; record or rerun (numbers in the source comment) | — | — | — |
@@ -47,8 +46,9 @@ Generated with `python3 scripts/todo_register.py`; verified with `python3 script
 | TODO-6-1 | thesis/chapters/sections/ch6-decode.tex:11 | DATA | Prose on the decode of the 8B model by tier, engine and socket count. Filled by the main campaign: 128 prompt tokens and 128 output tokens, HBM and DDR5, one... | — | — | — |
 | tab:tier-8b:MAIN | thesis/chapters/sections/ch6-decode.tex:29 | DATA | 16 cells marked TBD in table tab:tier-8b (lines 29-44) | MAIN | — | — |
 | tab:tier-8b:CACHE | thesis/chapters/sections/ch6-decode.tex:29 | DATA | 12 cells marked TBD in table tab:tier-8b (lines 29-44) | CACHE | — | — |
-| F6.6 | thesis/chapters/sections/ch6-decode.tex:56 | FIG | Missing: the Cache block (not run). Axes, cases and data file are prepared; the figure holds for any outcome. | CACHE,MAIN | Cache block not run, nodes not chosen | Cache block (58 cells, three passes) and its Flat counterparts in the main campaign; prepared: figures/tiers/cache-against-flat.tex, data/thesis/ch6/cache-against-flat.csv (x values derived, y empty) |
-| TODO-6-2 | thesis/chapters/sections/ch6-decode.tex:64 | DECIDE | author: place of fig:cache-against-flat: here, or at the end of chap:hybrid-placement beside the 70B cases | — | — | — |
+| fig:token-intervals | thesis/chapters/sections/ch6-decode.tex:57 | FIG | Missing: the cells of the main campaign (running). It shows whether the decode rates of tab:tier-8b describe a steady pace. | — | — | — |
+| F6.6 | thesis/chapters/sections/ch6-decode.tex:65 | FIG | Missing: the Cache block (not run). Axes, cases and data file are prepared; the figure holds for any outcome. | CACHE,MAIN | Cache block not run, nodes not chosen | Cache block (58 cells, three passes) and its Flat counterparts in the main campaign; prepared: figures/tiers/cache-against-flat.tex, data/thesis/ch6/cache-against-flat.csv (x values derived, y empty) |
+| TODO-6-2 | thesis/chapters/sections/ch6-decode.tex:73 | DECIDE | author: place of fig:cache-against-flat: here, or at the end of chap:hybrid-placement beside the 70B cases | — | — | — |
 | TODO-6-1 | thesis/chapters/sections/ch6-efficiency.tex:9 | CONSISTENCY | Reference read rate of the efficiency ratios: the Chapter 3 counted rate and the engine-harness rate differ (item 1). On the SNC4 node the benchmark records... | — | — | — |
 | F6.2 | thesis/chapters/sections/ch6-efficiency.tex:15 | FIG | Missing: the cells of the main campaign (running). Reference rate to be settled (consistency item 1). | MAIN | main campaign running; consistency item 1 | main campaign: requests with memory counters (two per cell), HBM and DDR5 read bytes per decode window, per socket |
 | F6.7 | thesis/chapters/sections/ch6-efficiency.tex:23 | FIG | Missing: the settings round (queued). Proposed as one compact figure of small panels. | ROUND2 | settings round queued, not started | settings round: three passes on each Flat node (K2:configs/campaigns/config-study.yaml@2284e35) |

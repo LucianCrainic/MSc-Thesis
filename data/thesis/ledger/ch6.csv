@@ -2,3 +2,4 @@ value,unit,file,source,job,kind,tree,note
 2048,prompt tokens of the TTFT rows,thesis/chapters/sections/ch6-decode.tex,experiment design; E:docs/results/xengine-8b.md@6be6533,5892201;5892202;5892196,derived,4432ede,Headline: TTFT in seconds (2048-token prompt); row labels and caption
 128,generated tokens of decode workload D,thesis/chapters/sections/ch6-decode.tex,experiment design; E:docs/results/xengine-8b.md@6be6533,5892201;5892202;5892196,derived,4432ede,Headline: 128 generated tokens
 2048,tokens,thesis/chapters/sections/ch6-snc4.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,prompt length of the TTFT cell named in the caption of the table shell
+90,percentile,thesis/chapters/sections/ch6-decode.tex,docs/planning/DECISIONS.md D56,-,derived,-,experiment design: percentile shown in F6.8 (fig:token-intervals)
