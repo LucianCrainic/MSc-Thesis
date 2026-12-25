@@ -24,10 +24,7 @@ several groups of cores (\secref{sec:eng-tensor-parallel}) and prefill (\secref{
 and how a model larger than HBM is planned (\secref{sec:eng-placement-planner}).  The last section
 puts the parts together for the three ways the node can be configured: Cache mode, Flat mode with
 Quadrant clustering and Flat mode with SNC4 (\secref{sec:eng-configurations}).  The chapter
-describes mechanisms only.  How much each of them is worth is a question for the measurements, and
-the places where a measured effect belongs are marked.%
-\phtodo[RUN]{the design-step effects (\figref{fig:decode-ladder}, \figref{fig:prefill-ladder},
-\tabref{tab:design-steps}) wait for an ablation on one source tree}
+describes mechanisms only; how much each of them is worth is a question for the measurements.
 
 % Source keys in the evidence comments: E = TinyLlama.c develop@4339eb0 (the commit of the main
 % campaign); K = benchmark harness develop@22d3aef; K2 = its settings-round worktree@2284e35;

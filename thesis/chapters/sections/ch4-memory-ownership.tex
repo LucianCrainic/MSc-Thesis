@@ -13,6 +13,7 @@ Every large allocation of the engine is a \textbf{region}: a range of memory who
 before its first page exists and checked after the last one has been written.
 \figref{fig:region-lifecycle} shows the five steps.
 
+% recheck: C01
 The order matters because of how Linux places memory.  Without a policy a page is placed on the
 node of the core that first writes it (\tabref{tab:placement-policies}).  In Flat mode the HBM
 nodes have no cores (\figref{fig:quadrant-vs-snc4}), so no first write can ever land in HBM: a
@@ -49,26 +50,19 @@ After loading, the engine makes the weights and the packed copies read-only and 
 system for the node of every page of every bound region except the KV state.  The KV state has
 no pages yet where nothing was written; it is checked at the end of the run, over the positions
 that were filled.  The query moves nothing.  In \textbf{strict mode} a single page on another node ends the run with a
-message that names the region and the node; without it the engine only warns.  Strict mode is the default whenever a placement is requested, and every measurement
-of this thesis runs with it.  The new campaigns query every page; the earlier campaign of
-\chapref{chap:hybrid-placement} queried a sample of the pages of each region
-(\secref{sec:method-instrumentation}).  A throughput value in the later chapters therefore
+message that names the region and the node; without it the engine only warns.  Every measurement
+of this thesis runs in strict mode.  A throughput value in the later chapters therefore
 belongs to a placement that was checked in the same process, not to one that was only requested.
 
 \paragraph{What the check does not cover.}
-Three limits should be stated.  A region that is spread over several nodes, which the engine uses
+A region that is spread over several nodes, which the engine uses
 only for the control case of \secref{sec:eng-configurations}, is checked for membership: every
 page must lie on one of the allowed nodes, but the engine does not check that the nodes hold
-equal shares.  The input embedding of the 8B and 70B models is one region on the first rank's
-node, and every rank reads one row of it per token; the logits are one shared buffer.  Both are
-small next to the weights, but they are reads that leave the rank.  Finally, in Cache mode there
-is nothing to choose: each socket has one memory node, and the engine can bind to it and verify
-it, but which bytes sit in HBM is decided by the hardware
-(\secref{sec:eng-configurations}).
+equal shares.  In Cache mode the check covers the one memory node of each socket; which bytes
+sit in HBM is decided by the hardware and is not visible to it.
 
-\paragraph{Page size.}
 % recheck: C26
 The nodes run with transparent huge pages enabled (\secref{sec:cresco8-observed}), so a bound
-region is normally backed by 2\,MiB pages.  For a region that is spread over several nodes the
-engine asks for 4\,KiB pages instead, because the policy alternates the nodes page by page and
-large pages would put long stretches of a matrix on one node.
+region is normally backed by 2\,MiB pages.  Only a region that is spread over several nodes uses
+4\,KiB pages, because the policy alternates the nodes page by page and large pages would put
+long stretches of a matrix on one node.

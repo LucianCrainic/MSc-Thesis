@@ -19,7 +19,7 @@ every node before any memory is reserved.
 
 A placement can be requested in three forms: everything in HBM, everything in DDR5, or both
 tiers.  For each of them the engine lays out every region of the run in advance as a set of
-\textbf{arenas}, one for each rank, role and tier (\figref{fig:arena-map}).  The sum of the
+\textbf{arenas}, one for each rank, role and tier.  The sum of the
 arenas on a node is that node's charge, and each charge must fit a budget.  The HBM budget of a
 rank is seven eighths of its HBM node, which leaves room for the system: 56 of the 64\,GiB of a
 % src: E:src/model/loader.c@4339eb0 l.42-60 (56 GiB, or 7/8 of a node below 60 GB); tab:flat-numa-nodes (64 GiB per socket), job -, derived, tree 4339eb0
@@ -27,21 +27,8 @@ socket, and about 14 of the 16\,GiB of one SNC4 domain.  The DDR5 budget is
 % src: derived, 7/8 x 16 GiB; E:docs/research/snc4-design.md@4339eb0 l.225-227; tab:snc4-topology (16 GiB per domain), job -, derived, tree 4339eb0
 the size of the node.  A plan that exceeds a budget is refused with a message that names the
 rank and the node, before anything is reserved; the engine never falls back to another placement
-on its own.  The plan can also be printed without loading the model, and every run records it
-together with the result of the page check (\secref{sec:method-instrumentation}).
-
-% F4.3
-% src (figure): see the header of figures/engine/arena-map.tex (roles and tiers from E:src/model/tp.c@4339eb0 l.82-101, 2549-2581, 2743-2772; design diagram).
-\begin{figure}[htbp]
-  \centering
-  \input{figures/engine/arena-map}
-  \caption[Arenas of one rank under a placement over both tiers]{Arenas of one rank among several when a model
-    larger than its HBM is placed over both tiers with the settings of the measurements, by role
-    and by the node that holds them; sizes are not to scale.  The packed weights are divided
-    between the tiers, and the share \(f\) of their rows lies in DDR5.  The dashed line is the HBM
-    budget that the charge of the HBM node must not exceed.}
-  \label{fig:arena-map}
-\end{figure}
+on its own.  Every run records its plan together with the result of the page check
+(\secref{sec:method-instrumentation}).
 
 \subsection{Which bytes go to DDR5}
 \label{sec:eng-placement-strategies}
@@ -51,9 +38,8 @@ a decision: Cache mode, in which the hardware decides, and the two placements in
 The other three divide the weights.
 
 The engine's first strategy keeps \emph{whole layers} in one tier: as many weight layers in HBM
-as fit, then the KV state of as many layers as fit in what remains, and the rest in DDR5.  It is
-the default because it changes nothing in the kernels.  Its consequence follows from the order of
-a step
+as fit, then the KV state of as many layers as fit in what remains, and the rest in DDR5.  It
+changes nothing in the kernels.  Its consequence follows from the order of a step
 (\secref{sec:eng-execution}): the layers are read one after the other, so while a DDR5 layer is
 read, HBM delivers nothing.  This is the \emph{serial layer hybrid} of
 \chapref{chap:hybrid-placement}.
@@ -68,11 +54,11 @@ HBM to DDR5 raised the total rate by about 2\,\%.  What the split removes is the
 % src: T:03c-hardware-measurements.tex l.182-187 (1,163 to 1,187 GB/s with 14 of 56 readers per socket on DDR), job -, measured, tree -
 one tier waits for the other.  The split changes no bit of the result,
 because each output row is computed by the same kernel wherever its weights lie.  The engine has
-this split in two forms.  The earlier one divides the original copies, in steps of 32 rows, and
+this split in two forms.  The earlier one divides the original copies, in steps of 32 rows, with
 % src: E:docs/results/concurrent-tiers.md@5ddb243 section 3 and E:src/model/shards.c@4339eb0 l.345-364, job -, derived, tree 4339eb0
-by default gives a quarter of the team to the DDR5 rows; it is the \emph{concurrent row split}
-that \chapref{chap:hybrid-placement} measured first.  The later one divides the packed copies and
-is the setting of the main measurements.
+a set number of cores on the DDR5 rows; it is the \emph{concurrent row split} that
+\chapref{chap:hybrid-placement} measured first.  The later one divides the packed copies and is
+the setting of the main measurements.
 
 % F4.9
 % src (figure): see the header of figures/engine/placement-strategies.tex (design diagram, schematic lengths).
@@ -132,16 +118,29 @@ the engine's checkpoint, which stores an FP32 scale for every 32 weights and is 
 % src: K:tools/repack_q8.py@22d3aef l.3-6 (groups of 32, FP32 scale), job -, derived, tree -
 larger than the file of \tabref{tab:model-capacity}.
 
-\paragraph{KV state under the whole-layer strategy.}
-The earlier campaign of \chapref{chap:hybrid-placement} used whole layers and the default KV state
-in three parts (\secref{sec:eng-decode-kernels}), sized for the whole context.  Its weights filled
-most of HBM, so the planner admitted the KV state of the first layers only.
+\subsection{Settings of the hybrid-memory campaign}
+\label{sec:eng-earlier-settings}
+
+The \emph{hybrid-memory campaign}, the earlier set of measurements that
+\chapref{chap:hybrid-placement} reports (\secref{sec:method-questions}), ran an earlier state of
+the engine, and four of its settings differ from those above.  It placed whole layers or split
+the original copies, not the packed ones.  Its decode read the original copies, so the packed
+copies served prefill alone.  Its KV state for a Q8\_0 checkpoint had three parts, keys and values
+in FP32 for decode and a BF16 copy of both for the attention of prefill: 12\,KiB per position and
+% src: derived, 2 (K and V) x 8 KV heads x 128 x 4 B = 8 KiB in FP32 plus 4 KiB for the BF16 copy; E:docs/configuration.md@4339eb0 l.71, job -, derived, tree 4339eb0
+layer for the 8B and 70B models, three times the BF16 state, of which a decode step read two
+% src: derived, 12 KiB stored and 8 KiB read by that decode against 4 KiB; E:docs/configuration.md@4339eb0 l.73, job -, derived, tree 4339eb0
+thirds.  And its page check queried a sample of the pages of each region, not every page
+(\secref{sec:method-instrumentation}).
+
+Under the whole-layer strategy the weights filled most of HBM, so the planner admitted the KV
+state of the first layers only.
 For the 70B model on two sockets, in that campaign's 8-bit checkpoint with one scale for 64
 % src: E:docs/results/hybrid-memory.md@5ddb243 l.191 (weights arena of 36.9 GB per socket, 1.0625 B per weight), job 5962577, derived, tree 9496baf
 weights and with all 80 weight layers in HBM, the planner admitted
 % src: E:docs/results/hybrid-memory.md@5ddb243 section 4.2, job 5962577, derived, tree 9496baf
-56, 37 and 28 of the 80 KV layers to HBM in the campaign's cells d65536, d98304 and
+56, 37 and 28 of the 80 KV layers to HBM in the cells d65536, d98304 and d130816, which are
 % src: E:docs/results/hybrid-memory.md@5ddb243 sections 4.2-4.3, job 5962577, derived, tree 9496baf
-d130816, named by the positions filled (\secref{sec:method-questions}; derived from the plan
+named by the positions filled (\secref{sec:method-questions}); the KV state of the other layers
 % Cell names (DECISIONS D34): the allocated context is filled + 256, capped at the model's limit of 131072 (E:docs/results/hybrid-memory.md@5ddb243 Validation record section 2; E:scripts/hybrid-campaign.sbatch@e6359cb:73).
-reports of that campaign); the KV state of the other layers went to DDR5.
+went to DDR5.
