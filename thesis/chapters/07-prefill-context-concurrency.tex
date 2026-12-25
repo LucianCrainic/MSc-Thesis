@@ -1,0 +1,19 @@
+\chapter{Prefill, Context Length and Concurrency}
+\label{chap:prefill-context-concurrency}
+
+% chapter introduction: one paragraph, written by the chapter writer
+\phtodo[DECIDE]{Chapter introduction (one paragraph) is written with the chapter.}
+
+% Source keys in the evidence comments: E = TinyLlama.c develop (new campaigns: 4339eb0);
+% K = benchmark harness develop@22d3aef; K2 = harness, settings-round configuration@2284e35;
+% B = llm-backend-analysis; H = hw-bench@60050ce9; T = this thesis. Job numbers are Slurm job ids.
+% Blocks in the "% ph:" lines: MAIN = main campaign (both Flat nodes); ROUND2 = settings round;
+% CACHE = Cache block (designed, not run); K = one-tree ablation (not planned); NONE = no run planned.
+
+\input{chapters/sections/ch8-ttft}
+\FloatBarrier
+\input{chapters/sections/ch8-decode-context}
+\FloatBarrier
+\input{chapters/sections/ch8-concurrency}
+
+\cleardoublepage

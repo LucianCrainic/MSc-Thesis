@@ -22,6 +22,7 @@ work over the shared window.
   \small
   \tabsetup
   \begin{tabularx}{\linewidth}{P{2.6cm}YP{3.1cm}}
+    \tabtoprule
     \headrow
     \headcell{Benchmark} & \headcell{What it does} &
     \headcell{Reported as} \\[3pt]
@@ -50,15 +51,22 @@ work over the shared window.
   \label{tab:measurement-method}
 \end{table}
 
-Memory traffic is counted in two ways.  \emph{Useful} bytes are those
-the benchmark reads.  \emph{Counted} bytes are the transactions at the
+Memory traffic is counted in two ways.  Useful bytes are those
+the benchmark reads.  Counted bytes are the transactions at the
 socket's memory controllers, read from its uncore counters inside each
 timed window; the same counters give package power and the uncore
 clock.  For the 56-core reads of this chapter the two rates agree within
-about 2\%.  In Cache mode, \emph{lookup} bytes are requests to the HBM
-cache and \emph{fill} bytes are data that it fetches from DDR; every
+about 2\%.  In Cache mode, \textbf{lookup} bytes are requests to the HBM
+cache and \textbf{fill} bytes are data that it fetches from DDR; every
 miss is one DDR read, so the hit fraction is one minus fills over
 lookups.  Bandwidth is in decimal GB/s and working sets in GiB.
+
+Bandwidth is measured with reads because decode is almost entirely a
+read workload: one step of the 70B model in Q4\_K\_M reads about 43\,GB
+of weights and appends 320\,KiB of KV state per sequence
+(\secref{sec:platform-capacity}).  STREAM Triad, which reads two arrays
+and writes a third, is reported once for comparison
+(\tabref{tab:quadrant-snc4-references}).
 % src: hw-bench:docs/03_METHODS_AND_DATA.md and docs/06_COUNTERS.md@60050ce9
 %  (kernels; five duration-based samples; synchronised start; controller
 %  bytes = DDR CAS x 64 B + HBM CAS x 32 B; hit rate = 1 - DDR reads/lookups).
@@ -66,12 +74,12 @@ lookups.  Bandwidth is in decimal GB/s and working sets in GiB.
 %  cases.csv@cfb95f76 687 / 691; reference campaign 553 counted against
 %  542-549 useful.
 
-The measurements form three campaigns.  The \emph{reference campaign}
+The measurements form three campaigns.  The \textbf{reference campaign}
 (October 2026) covers the Flat node and a Cache node under Quadrant.
-The \emph{placement search} (November 2026) varies placements on the
-Flat node, with three launches per case.  The \emph{SNC4 campaign}
+The \textbf{placement search} (November 2026) varies placements on the
+Flat node, with three launches per case.  The \textbf{SNC4 campaign}
 (December 2026) covers the SNC4 node, with at least three launches per
-case.  Flat, Cache and SNC4 were thus measured on different nodes.
+case.
 % Revisions: hw-bench 3865c21 (reference campaign and placement search)
 % and cfb95f76 (SNC4 campaign); stated in Appendix A.
 
@@ -83,35 +91,38 @@ case.  Flat, Cache and SNC4 were thus measured on different nodes.
     axis lines=left, grid=major, grid style={black!13},
     legend style={draw=none, fill=white, font=\scriptsize},
   },
-  hw bench hbm/.style={hbmcol!85!black, thick, mark=*, mark size=1.7pt},
-  hw bench ddr/.style={ddrcol, thick, dashed, mark=square*, mark size=1.5pt},
+  hw bench hbm/.style={cHBM, thick, mark=*, mark size=1.7pt},
+  hw bench ddr/.style={cDDR, thick, dashed, mark=square*, mark size=1.5pt},
 }
 
 \subsection{Local Flat bandwidth and latency}
 \label{sec:measured-local-memory}
 \label{sec:platform-concurrency}
 
-In the 8\,GiB read sweep on socket~0, DDR reached 268\,GB/s of useful
+\textbf{HBM sustains 553\,GB/s per socket and DDR5 261\,GB/s, a ratio
+of 2.1.}  In the 8\,GiB read sweep on socket~0, DDR reached 268\,GB/s of useful
 bandwidth with 28 cores and stayed near that level at 56, while HBM rose
 from 387 to 542\,GB/s (\figref{fig:flat-read-scaling}).  The counted rates of the reference campaign are 553\,GB/s for HBM
-(55\% of the nominal 1\,TB/s) and 261\,GB/s for DDR
-(\tabref{tab:flat-memory-references}), a ratio of about 2.1.  Across
+(34\% of its interface peak, \tabref{tab:xeon-max-peaks}) and
+261\,GB/s for DDR (85\%), a ratio of about 2.1
+(\tabref{tab:flat-memory-references}).  Across
 runs and sockets the 56-core HBM rate lay between 542 and 587\,GB/s.
 The thesis uses 553\,GB/s throughout: it is counted at the memory
 controllers, as is the traffic of the projections in
-\secref{sec:measured-projections}.  Published STREAM results are on other SKUs, a 9468
-(588 and 233.8\,GB/s for HBM and DDR5~\cite{na2024llmcpu}) and a 9470C
-(680--840 and 235--245\,GB/s~\cite{ibeid2025aurora}), and the 9470C HBM
-figures exceed 553.  On the 9480 itself, in Flat mode with Quadrant
+\secref{sec:measured-projections}.  Published results on other SKUs use
+STREAM, whose kernels also write: a 9468 (588 and 233.8\,GB/s for HBM
+and DDR5, kernel not stated~\cite{na2024llmcpu}) and a 9470C with Triad
+(680--840 and 235--245\,GB/s~\cite{ibeid2025aurora}).  Such mixed
+read--write rates are not directly comparable with a read rate; the
+Triad rate measured here is 554 and 235\,GB/s
+(\tabref{tab:quadrant-snc4-references}).  On the 9480 itself, in Flat mode with Quadrant
 clustering, McCalpin reports all-read HBM bandwidth of about 575\,GB/s
 with 56 cores and a maximum of about 590\,GB/s~\cite{mccalpin2023slides},
 close to the upper end of the spread observed here.  Published
-fractions of the peak use the interface rate of
-\secref{sec:xeon-max-peaks}, not the quoted 1\,TB/s: 39--44\% on the
-9480 nodes of MareNostrum5 with copy and Triad
+fractions of the same interface peak are 39--44\% on the 9480 nodes of
+MareNostrum5 with copy and Triad
 kernels~\cite{banchelli2026marenostrum5} and 45\% for applications in
-HBM-only mode~\cite{dravai2025multigen}.  On that scale the 553\,GB/s
-measured here is 34\%.
+HBM-only mode~\cite{dravai2025multigen}.
 % banchelli2026marenostrum5 (arXiv 2503.09917, Section 6): HBM nodes
 %  (2 x 9480) peak 3.28 TB/s; copy kernel 1.35 TB/s = 39.40%; STREAM Triad
 %  up to 44.49%.  dravai2025multigen: 2 x 9480, HBM-only, SNC4, "on SPR HBM
@@ -148,7 +159,7 @@ about 28 cores and HBM does not, so these loads are compared at unequal
 traffic (549 against 262\,GB/s).  Using 209\,ns as a
 latency proxy in Little's law (\eqnref{eq:little}), 549\,GB/s implies
 about 33 outstanding 64-byte lines per streaming core (55 cores).
-Sustaining the nominal 1\,TB/s at 209\,ns would need about 58 lines per
+Sustaining Intel's quoted 1\,TB/s at 209\,ns would need about 58 lines per
 core across 56 cores (\(10^{12}\times209\times10^{-9}/64/56\)), more
 than the 48-miss L2 queue (\secref{sec:xeon-max-cores}).
 
@@ -161,10 +172,11 @@ than the 48-miss L2 queue (\secref{sec:xeon-max-cores}).
 \subsection{NUMA locality and the capacity trade-off}
 \label{sec:measured-placement}
 
-With 56 cores, moving the HBM buffers to the other socket reduced
-useful read bandwidth from about 539 to 46.5\,GB/s.
-Remote HBM reads thus ran an order of magnitude below local
-ones on this node.  In the placement search, a single 112-thread process reached 1{,}159\,GB/s
+\textbf{Remote HBM is an order of magnitude slower than local HBM, and
+the two tiers do not add.}  With 56 cores, moving the HBM buffers to the
+other socket reduced useful read bandwidth from about 539 to
+46.5\,GB/s, about 24\% of the 192\,GB/s that the UPI links carry in one
+direction (\tabref{tab:xeon-max-peaks}).  In the placement search, a single 112-thread process reached 1{,}159\,GB/s
 with socket-local first touch and 254\,GB/s with pages interleaved
 across both HBM nodes (\tabref{tab:flat-node-placement}).
 
@@ -187,6 +199,7 @@ at 1{,}015\,GB/s.
   \small
   \tabsetup
   \begin{tabularx}{\linewidth}{Yrrr}
+    \tabtoprule
     \headrow
     \headcell{Placement, 56 readers per socket} &
     \headcell{Pool (GiB)} & \headcell{Rate (GB/s)} &
@@ -233,13 +246,16 @@ at 1{,}015\,GB/s.
 \subsection{Working-set sensitivity in Cache mode}
 \label{sec:measured-cache}
 
-With HBM acting as the memory-side cache, working-set size alone does
+\textbf{From about 48\,GiB, Cache mode reads more slowly than plain
+DDR5.}  With HBM acting as the memory-side cache, working-set size alone does
 not determine residency.  In the 56-core read sweep
 (\figref{fig:cache-working-set}), the lookup rate fell from 546\,GB/s at
-8\,GiB to 134\,GB/s at 64\,GiB and 82\,GB/s at 128\,GiB, with estimated
-hit fractions of 92\%, 45\% and 12\%.  At 16\,GiB, a quarter of the
-HBM capacity, the hit fraction was already about 85\%, with 78\,GB/s of
-DDR fills.
+8\,GiB to 177\,GB/s at 48\,GiB, 134\,GB/s at 64\,GiB and 82\,GB/s at
+128\,GiB, with estimated hit fractions of 92\%, 56\%, 45\% and 12\%.
+From about 48\,GiB a Cache node therefore reads more slowly than the
+261\,GB/s of DDR alone on the Flat node, and at 128\,GiB it delivers
+under a third of that rate.  At 16\,GiB, a quarter of the HBM capacity,
+the hit fraction was already about 85\%, with 78\,GB/s of DDR fills.
 
 \begin{figure}[!htbp]
   \centering
@@ -247,37 +263,60 @@ DDR fills.
   \caption[Cache read traffic and hit fraction]{Read traffic and
     estimated hit fraction for the counted Cache-mode sweep with 56
     cores on socket~0.  The vertical line marks the nominal 64\,GiB
-    of HBM on the socket.}
+    of HBM on the socket, and the grey line the conflict model
+    \((1-w/512)^7\).}
   \label{fig:cache-working-set}
 \end{figure}
 
-At 56\,GiB, useful read bandwidth varied from 531\,GB/s in one launch
-to 149--153\,GB/s in four later ones.  Allen et al.\ attribute such
-run-to-run variability on Knights Landing to its direct-mapped
-cache~\cite{allen2017knl}, and conflicts between pages would explain it
-here (\secref{sec:cache-mode}); the first launch has no hit counters, so
-this attribution is not verified.
+A model with no fitted parameter reproduces the hit fractions.  Each
+cache slot serves \(512/64=8\) DDR5 lines (\secref{sec:cache-mode}).  If
+the pages of a working set of \(w\)\,GiB are scattered at random over
+the socket's DDR5, a line survives a full pass only when none of its
+seven competitors is also in the set, so the hit fraction is
+\((1-w/512)^7\).  This stays within 7 percentage points of the estimate
+at all ten sizes, which supports the explanation by conflicts between
+pages without proving it.  It does not explain one launch at 56\,GiB,
+which read 531\,GB/s of useful bytes where four later launches read
+149--153\,GB/s.  A mostly contiguous physical allocation would, but the
+allocation was not recorded and that launch has no hit counters.  Allen
+et al.\ attribute such run-to-run variability on Knights Landing to its
+direct-mapped cache~\cite{allen2017knl}.
+% Model against the estimate, percentage points, 8 to 128 GiB: +2.3 +4.8
+% +5.8 +6.9 +7.0 +6.2 +6.0 +5.5 +2.0 -1.2 (scripts/platform_estimates.py).
+
+The counters collected leave two features open.  Fills stay near
+75\,GB/s from 48\,GiB up, well below the DDR ceiling, so DDR bandwidth
+is not the limit there.  The lookup rate drops sharply between 40 and
+48\,GiB, from 304 to 177\,GB/s, while the hit fraction falls smoothly.
+The consequence for inference is direct: the 70B model in Q4\_K\_M takes
+40.2\,GiB for its weights alone (\tabref{tab:model-capacity}), at the
+edge of this drop, and weights plus KV state go past it.
 
 \subsection{Quadrant and SNC4}
 \label{sec:snc4-measurements}
 
-All measurements above were taken under Quadrant.  The SNC4 campaign
-measured the SNC4 node (\secref{sec:clustering-modes}) in Flat mode with
-matched working sets: each domain's 14 cores read their own 2\,GiB of
-random data, 8\,GiB per socket as under Quadrant.  Repeats of
-the 56-core HBM read span 691--702\,GB/s.  The two modes were measured
-on different nodes, so no comparison between them separates mode from
-node (\tabref{tab:quadrant-snc4-references}).  Differences below 5\% are
-treated as noise: the two sockets of one node differ by up to 3.4\%.
+\textbf{The SNC4 node reads HBM 1.21 to 1.28 times as fast as the Flat
+node, if every domain reads its own memory.}  All measurements above were taken under Quadrant.  SNC4 was measured
+on the SNC4 node (\secref{sec:clustering-modes}), which is not the Flat
+node, so no comparison between Quadrant and SNC4 in this thesis
+separates the mode from the node
+(\tabref{tab:quadrant-snc4-references}).  The SNC4 campaign measured
+that node in Flat mode with matched working sets: each domain's 14 cores
+read their own 2\,GiB of random data, 8\,GiB per socket as under
+Quadrant.  Repeats of the 56-core HBM read span 691--702\,GB/s.
+Differences below 5\% are treated as noise: the two sockets of one node
+differ by up to 3.4\%.
 
 \begin{table}[tb]
   \centering
   \small
   \tabsetup
   \begin{tabularx}{\linewidth}{Yrrrr}
+    \tabtoprule
     \headrow
     & \multicolumn{2}{c}{\headcell{Quadrant}} &
       \multicolumn{2}{c}{\headcell{SNC4}} \\
+    \tabgrouprule{\cmidrule(lr){2-3}\cmidrule(lr){4-5}}
     \headrow
     \headcell{Per tier, socket 0} & \headcell{HBM} & \headcell{DDR} &
       \headcell{HBM} & \headcell{DDR} \\[3pt]
@@ -289,50 +328,55 @@ treated as noise: the two sockets of one node differ by up to 3.4\%.
     Counted read, cores 0--13 (GB/s) & 226 & 213 & 222 & 67 \\[3pt]
     \tabrowsep
     \tabstripeRow
-    Idle latency (ns) & 139 & 116 & 127 & 104 \\[3pt]
+    Useful Triad, 56 cores (GB/s) & 554 & 235 & 725 & 243 \\[3pt]
     \tabrowsep
     \tabplainRow
-    Latency beside 55 streaming cores (ns) & 209 & 373 & 180 & 407 \\[3pt]
+    Idle latency (ns) & 139 & 116 & 127 & 104 \\[3pt]
     \tabrowsep
+    \tabstripeRow
+    Latency beside 55 streaming cores (ns) & 209 & 373 & 180 & 407 \\[3pt]
+    \tabheadrule
     \headrow
     \headcell{HBM reads, useful rate} &
       \multicolumn{2}{r}{\headcell{Quadrant}} &
       \multicolumn{2}{r}{\headcell{SNC4}} \\[3pt]
     \tabheadrule
-    \tabstripeRow
+    \tabplainRow
     56 HBM readers (GB/s) & \multicolumn{2}{r}{571} &
       \multicolumn{2}{r}{694} \\[3pt]
     \tabrowsep
-    \tabplainRow
+    \tabstripeRow
     42 HBM + 14 DDR readers (GB/s) & \multicolumn{2}{r}{587} &
       \multicolumn{2}{r}{721} \\[3pt]
     \tabrowsep
-    \tabstripeRow
+    \tabplainRow
     Uncore clock with 56 HBM readers (GHz) & \multicolumn{2}{r}{1.61} &
       \multicolumn{2}{r}{1.74} \\[3pt]
     \tabrowsep
-    \tabplainRow
+    \tabstripeRow
     Package power with 56 HBM readers (W) & \multicolumn{2}{r}{362} &
       \multicolumn{2}{r}{363} \\[3pt]
     \tabrowsep
-    \tabstripeRow
+    \tabplainRow
     HBM of the other socket, 56 cores (GB/s) &
       \multicolumn{2}{r}{46.5} & \multicolumn{2}{r}{116} \\[3pt]
     \tabrowsep
-    \tabplainRow
+    \tabstripeRow
     Both sockets, local HBM (GB/s) & \multicolumn{2}{r}{1{,}159} &
       \multicolumn{2}{r}{1{,}368} \\[3pt]
     \tabrowsep
-    \tabstripeRow
+    \tabplainRow
     Both sockets, HBM interleaved (GB/s) & \multicolumn{2}{r}{254} &
       \multicolumn{2}{r}{226} \\[3pt]
     \tabbottomrule
   \end{tabularx}
   \caption[Quadrant and SNC4 reference measurements]{Reference
-    measurements on the Flat node (Quadrant) and on the SNC4 node; mode
-    and node are not separable.  Upper part: counted read rates and
+    measurements on the Flat node (Quadrant) and on the SNC4 node, a
+    different node (\secref{sec:snc4-measurements}).  Upper part: counted read rates and
     pointer-chase latencies per tier.  Cores 0--13 are one SNC4 domain,
-    with two of the socket's eight DDR5 channels.  Lower part: useful
+    with two of the socket's eight DDR5 channels.  The Triad row counts
+    24 bytes per element and so leaves out the read of a destination
+    line before it is written.  Lower part: useful
     HBM rates on socket~0 unless stated; in the mixed row every fourth
     core reads DDR, and the two-socket rows use one 112-thread process.  Highlighted:
     the two ceilings used in the rest of the thesis.}
@@ -382,14 +426,15 @@ counted HBM-to-DDR ratio is 2.6 (\(687/266\)) instead of 2.1.
 %  362.33, uncore_ghz_s0 1.609); 14 cores useful 223.34 and DDR 261.92-267.83
 %  (flat-read-scaling.tex).
 
-Whether the mode or the node causes the gap is not settled.  The two
+Some evidence bears on the node's share of the gap.  The two
 sockets of either node differ by at most 3.4\% in clipped rate, which
 bounds chip variation within a node only.  The SNC4 node is the node of
 the Cache-mode sweep (\figref{fig:cache-working-set}).  Then,
 under Quadrant, its 56 cores read 8\,GiB at about 530--560\,GB/s, as the
 Flat node did; but Cache mode adds tag checks and fills.  Published
 pairs point the same way.  McCalpin's for the 9480, about 590 and
-707\,GB/s, comes from two tools~\cite{mccalpin2023slides}.  Ibeid et
+707\,GB/s, comes from two tools, his own read kernel and the all-read
+test of Intel's Memory Latency Checker~\cite{mccalpin2023slides}.  Ibeid et
 al.\ measure both modes on one 9470C testbed with STREAM Triad: 680 and
 840\,GB/s (\(1.24\times\)), and 210\,GB/s for one SNC4
 domain~\cite{ibeid2025aurora}.  The node's share of the gap measured
@@ -419,8 +464,12 @@ diagonal neighbours of tile~0 in \figref{fig:quadrant-vs-snc4}; the
 physical layout was not verified.  When all four domains read
 another domain's HBM at once, the socket falls to 268--326\,GB/s.  The 40\,GB/s is one remote HBM node's rate,
 not that of the link between the sockets: all 56 cores read 116\,GB/s
-from the other socket's four HBM nodes.  The corresponding test on the Flat
-node gave 46.5\,GB/s; the difference was not investigated.
+from the other socket's four HBM nodes, about 60\% of the UPI reference
+(\tabref{tab:xeon-max-peaks}).  The corresponding test on the Flat
+node gave 46.5\,GB/s, about 24\%.  Why the two nodes differ is open.  It
+does not change the conclusion: on both nodes the remote rate is below
+the link reference and several times below any local rate, so weights
+must be local to the socket that reads them.
 % src: hw-bench:data/processed/two_modes/cases.csv@cfb95f76
 %  (gtile_read_hbm_k14_d4_tile1_random, gbs 267.62;
 %  gtile_read_hbm_k14_d4_tile2_random, gbs 325.74;
@@ -443,6 +492,7 @@ node gave 46.5\,GB/s; the difference was not investigated.
   \small
   \tabsetup
   \begin{tabularx}{\linewidth}{Yrrr}
+    \tabtoprule
     \headrow
     \headcell{Domain 0 reads} & \headcell{Distance} &
     \headcell{HBM read} & \headcell{Idle latency} \\[3pt]
@@ -505,6 +555,12 @@ The AMX and oneDNN runs of \secref{sec:measured-projections} were
 not repeated under SNC4, so the ridges and decode bounds of
 \secref{sec:platform-token-bounds} keep the Quadrant ceilings.
 
+% Triad row (useful rate, 24 B per element, ordinary stores):
+%  src: hw-bench:data/processed/thesis/principal_memory.csv@3865c21
+%  (useful_triad_gbs 554.21 / 234.86, flat-thesis-20261011T183750Z) and
+%  hw-bench:data/processed/two_modes/cases.csv@cfb95f76
+%  (q1_triad_hbm_k14_d4_random, gbs 725.26; q1_triad_ddr_k14_d4_random,
+%  gbs 242.76).  Byte convention: hw-bench:docs/03_METHODS_AND_DATA.md.
 % Quadrant column, Flat node, socket 0, hw-bench revision 3865c21:
 %  56-core counted read 553 / 261:
 %   src: hw-bench:data/processed/thesis/principal_memory.csv@3865c21
@@ -541,10 +597,11 @@ not repeated under SNC4, so the ridges and decode bounds of
 \section{Measured projection Rooflines}
 \label{sec:measured-projections}
 
-On socket~0 of the Flat node at 1.99\,GHz, native AMX loops with no memory traffic
+\textbf{At low \(m\), projections use about 60\% of the HBM ceiling
+but almost 90\% of the DDR5 ceiling.}  On socket~0 of the Flat node at 1.99\,GHz, native AMX loops with no memory traffic
 sustained 112.95\,TFLOP/s in BF16 and 225.92\,TOP/s in INT8, about 99\%
 of their per-cycle references.
-This is the register-only AMX ceiling.  The oneDNN tests sweep
+This is the \textbf{register-only AMX ceiling}.  The oneDNN tests sweep
 \(m=1\)--\(4096\) input rows (\eqnref{eq:weights-activations}) for one
 matrix product of the shape of a Llama~3.1-8B feed-forward
 up-projection (\(d_{\mathrm{in}}=4096\), \(d_{\mathrm{out}}=14336\)),
@@ -555,7 +612,11 @@ larger than the last-level cache.
 per call by counted DDR and HBM bytes (\eqnref{eq:roofline}).  With the
 counted rates of \tabref{tab:flat-memory-references}, the HBM and DDR
 ridges lie at 204 and 432\,FLOP/byte in BF16 and 409 and 864 integer
-operations/byte in INT8.
+operations/byte in INT8.  BF16 weights are in oneDNN's plain layout and
+INT8 weights are prepacked (\secref{sec:parallel-execution}); no
+prepacked BF16 run exists.  The two panels differ in data type and in
+weight layout, so differences between them cannot be attributed to
+precision alone.
 
 \begin{figure}[htbp]
   \centering
@@ -569,11 +630,34 @@ operations/byte in INT8.
 \end{figure}
 
 At \(m=1\) both projections lie far below their ridges, at about
-1.01\,FLOP/byte and 2.04 integer operations/byte.  HBM raised BF16
-throughput from 0.229 to 0.327\,TFLOP/s (\(1.43\times\)) and INT8
-throughput from 0.471 to 0.713\,TOP/s (\(1.51\times\)).  At \(m=4096\) the HBM gains narrowed to 7\% and 0.4\%,
-and oneDNN reached about 35\% (BF16) and 31\% (INT8) of the AMX
-ceiling.
+1.01\,FLOP/byte and 2.04 integer operations/byte, so the supply of bytes
+bounds them.  Throughput divided by intensity is the rate at which a
+projection draws those bytes.  On DDR it is 226\,GB/s in BF16 and
+231\,GB/s in INT8, 86\% and 88\% of the read ceiling; on HBM it is 323
+and 349\,GB/s, 58\% and 63\%.  HBM therefore raised throughput by
+\(1.43\times\) in BF16 (0.229 to 0.327\,TFLOP/s) and \(1.51\times\) in
+INT8 (0.471 to 0.713\,TOP/s), not by the 2.1 of the read ceilings: the
+projections leave about 40\% of the HBM bandwidth unused while they
+nearly saturate DDR.  The HBM rate is almost flat from \(m=1\) to
+\(m=16\) (323 to 311\,GB/s in BF16, 349 to 345 in INT8) and falls only
+beyond, to 45--48\% of the ceiling at \(m=64\), so the shortfall does
+not come from rising arithmetic intensity.  Its cause was not tested.
+Candidates are too few outstanding misses per core (the read stream
+held about 33 lines per core at 549\,GB/s,
+\secref{sec:measured-local-memory}), hardware prefetching that restarts
+on each thread's short slice of the weights, synchronisation between
+calls, and the power-limited uncore clock.
+% src: hw-bench:data/processed/thesis/principal_gemm.csv@3865c21, column
+%  measured_gbs (counted bytes per second, uncore_cas), as a share of
+%  read_reference_gbs (552.99 HBM, 261.38 DDR), for m = 1, 4, 16, 32, 64:
+%  BF16 HBM 322.7 322.1 311.3 292.6 246.3 GB/s = 58.3 58.2 56.3 52.9 44.5%
+%  BF16 DDR 225.6 224.8 226.6 218.3 211.8 GB/s = 86.3 86.0 86.7 83.5 81.0%
+%  INT8 HBM 349.1 349.6 344.6 314.2 265.8 GB/s = 63.1 63.2 62.3 56.8 48.1%
+%  INT8 DDR 230.9 230.3 226.8 211.7 193.4 GB/s = 88.3 88.1 86.8 81.0 74.0%
+% Recomputed by scripts/platform_estimates.py.
+
+At \(m=4096\) the HBM gains narrowed to 7\% and 0.4\%, and oneDNN
+reached about 35\% (BF16) and 31\% (INT8) of the AMX ceiling.
 
 BF16 first crosses the HBM and DDR ridges at \(m=512\) and \(1024\);
 INT8 crosses the HBM ridge at \(m=256\) and stays below the DDR ridge.

@@ -1,0 +1,71 @@
+\section{Execution model and worker teams}
+\label{sec:eng-execution}
+
+% STATE: DRAFT (engine@4339eb0).
+% Sources read: E:src/model/tp.c@4339eb0 l.415-486 (coordinators), l.576-617 and l.719-744 (reduction inside
+%   the projection's job), l.856-913 (decode step); E:src/system/workers.c@4339eb0 l.10-11, 77-97 (waiting),
+%   l.259-270 (team_run); E:src/kernels/gemv.c@4339eb0 l.822-826; E:src/kernels/attention.c@4339eb0 l.837;
+%   E:src/kernels/kernels_simd.c@4339eb0 l.187-230 (serial steps), l.313-326 (one CPU per physical core);
+%   E:docs/architecture.md@4339eb0 sections 6 and 8; E:docs/configuration.md@4339eb0 (LLAMA_TEAM_FANOUT).
+
+% recheck: C02
+A decode step is a fixed chain of short parallel jobs, and almost every byte it reads lies in
+memory that belongs to the cores that read it.  \figref{fig:decode-step} shows the chain for one
+rank: five jobs per layer, four of which read weights and one of which reads the KV state.  This
+section explains who runs these jobs; the following sections explain what they read.
+
+% F4.4
+% src (figure): see the header of figures/engine/decode-step.tex (order from E:src/model/tp.c@4339eb0 l.856-913; 5 jobs per layer and 161 per 8B token derived; 16 KiB per partial sum derived).
+\begin{figure}[htbp]
+  \centering
+  \input{figures/engine/decode-step}
+  \caption{One decode step of one rank is a chain of five jobs per layer, and each job reads one
+    kind of memory.  The query, key and value projections run as one job, as do the gate and up
+    projections of the feed-forward block.  Burgundy arrows are reads of the rank's weights, teal
+    arrows reads and writes of its KV state; dashed arrows mark the two partial sums per layer
+    that are exchanged with the other ranks (\secref{sec:eng-tensor-parallel}).  The row of the
+    input embedding is the one weight read that can leave the rank.  The figure shows the order
+    only, not durations.}
+  \label{fig:decode-step}
+\end{figure}
+
+\paragraph{Ranks and teams.}
+The engine divides the cores of the node into ranks: in the measurements one per socket on the
+Quadrant node and one per memory domain on the SNC4 node (\secref{sec:eng-configurations}).  Each rank has a
+\textbf{worker team}: one thread for every physical core of the rank, started once when the model
+is loaded and pinned to its core for the whole run.  The thread that calls the engine is the
+first worker of the first rank, and every further rank has one coordinator thread that leads its
+team.  A \textbf{job} is one function that all members of a team execute on their own slice of
+the data, for example a share of the rows of a matrix.  The leader publishes the job, works on
+its own slice and waits until every member has finished.
+
+Teams exist because a decode step is made of many short jobs.  One token of the 8B model takes
+% src: derived from E:src/model/tp.c@4339eb0 l.856-913 (5 jobs per layer x 32 layers + the classifier = 161), job -, derived, tree 4339eb0
+161 jobs per rank, so any cost of starting a job is paid 161 times per token.
+% src: derived as above, job -, derived, tree 4339eb0
+The members therefore never sleep during a request: a waiting member spins briefly and then
+yields its time slice, and no thread is created or parked by the operating system between jobs.
+In a large team the leader does not signal every member itself.  It signals the first few
+members and one relay thread for each further group of eight, and each relay passes the job on
+to its group, so
+that a team of 56 threads starts in two short stages instead of one long one.
+% src: E:src/system/workers.c@4339eb0 (relay groups) and E:docs/configuration.md@4339eb0 (LLAMA_TEAM_FANOUT, default 8; a 56-thread team has six relay threads), job -, derived, tree 4339eb0
+
+\paragraph{The step.}
+Within a layer, the three projections that produce the query, key and value vectors share their
+input, so they run as one job.  The feed-forward block has three matrices: the \emph{gate} and
+\emph{up} projections, which widen the vector and also share their input, and the \emph{down}
+projection, which brings it back to the hidden size.  The new key and value vectors are appended to the KV state, and the attention job then
+reads the keys and values of all earlier positions.  The output projection and the down
+projection each end with a sum over the ranks, which is part of the same job and needs no
+separate synchronisation.  After the last layer one more job reads the \emph{classifier}, the
+matrix that \secref{sec:llm-inference-foundations} calls the output projection of the model, and
+computes the rank's part of the logits.  The steps between the jobs, normalisation, the
+position encoding and quantisation of the activations, touch one vector each and run on the
+rank's leader alone.
+
+% recheck: C03
+The chain fixes the memory traffic of a step.  Every weight matrix of the rank is read once,
+front to back, each core reading its own share of the rows; the KV state is read once per
+layer; and nothing else that is large is read at all.  The engine's task in the remaining sections is to
+make each of these reads local and uninterrupted.

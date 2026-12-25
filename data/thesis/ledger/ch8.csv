@@ -1,0 +1,8 @@
+value,unit,file,source,job,kind,tree,note
+1,concurrent requests,thesis/chapters/sections/ch8-concurrency.tex,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: row label of T8.1 (batch size N of the model)
+2,concurrent requests,thesis/chapters/sections/ch8-concurrency.tex,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: row label of T8.1
+4,concurrent requests,thesis/chapters/sections/ch8-concurrency.tex,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: row label of T8.1
+8,concurrent requests,thesis/chapters/sections/ch8-concurrency.tex,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: row label of T8.1
+65536,tokens,thesis/chapters/sections/ch8-decode-context.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,"longest prompt of the main campaign (1B and 8B), named in the placeholder caption"
+128,tokens,thesis/chapters/sections/ch8-ttft.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,"shortest prompt of the prefill group, named in the placeholder caption"
+32768,tokens,thesis/chapters/sections/ch8-ttft.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,"longest prompt of the prefill group, named in the placeholder caption"

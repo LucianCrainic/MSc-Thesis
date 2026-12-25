@@ -1,0 +1,57 @@
+\section{Concurrency}
+\label{sec:ctx-concurrency}
+
+% STATE: SKELETON
+% Evidence: E:docs/research/batched-decode-design.md (job 5875687); B: V3 (vLLM 0.30.0, Cache
+%   mode).
+% Blockers: Q1; Flat data missing.
+
+\phtodo[DECIDE]{%
+  Concurrency is covered by no run: every engine serves one request at a time in the main
+  campaign, the settings round and the Cache block.  The only data are Cache-mode curves of an
+  older vLLM, and the engine's batched decode is modelled.  Author: keep the section with these,
+  or reduce it to a limitation.}
+
+% ph: id=F8.3; block=NONE; blocker=no run planned: one request at a time in every campaign; source=B:results/tables/backend_selection/curve_summary.csv (Cache mode, vLLM 0.30.0)
+\phfigure{fig:throughput-concurrency}{5.0cm}%
+  {Aggregate throughput against the number of concurrent requests for the baseline engines, by
+   memory tier.}%
+  {Not covered by any run: the campaigns serve one request at a time.  Only Cache-mode points
+   of an older vLLM exist.}
+
+% ph: id=T8.1; block=Q1; blocker=modelled values, engine decodes one stream; source=E:docs/research/batched-decode-design.md sections 3-5 (job 5875687)
+\begin{table}[htbp]
+  \centering
+  \small
+  \tabsetup
+  % src (table): E:docs/research/batched-decode-design.md@6be6533, job 5875687, derived, tree - (row labels: batch sizes of the model)
+  \begin{tabularx}{\linewidth}{P{4.4cm}NN@{\hspace{20pt}}Y}
+    \tabtoprule
+    \headrow
+    \headcell{Case} & \headcell{Aggregate throughput} & \headcell{Per-request latency} &
+      \headcell{Basis} \\[3pt]
+    \tabheadrule
+    \tabstripeRow
+    N = 1 & \leavevmode\tbd[Q1] & \leavevmode\tbd[Q1] & \leavevmode\tbd[Q1] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    N = 2 & \leavevmode\tbd[Q1] & \leavevmode\tbd[Q1] & \leavevmode\tbd[Q1] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    N = 4 & \leavevmode\tbd[Q1] & \leavevmode\tbd[Q1] & \leavevmode\tbd[Q1] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    N = 8 & \leavevmode\tbd[Q1] & \leavevmode\tbd[Q1] & \leavevmode\tbd[Q1] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    Two one-socket processes & \leavevmode\tbd[Q1] & \leavevmode\tbd[Q1] & \leavevmode\tbd[Q1] \\[3pt]
+    \tabbottomrule
+  \end{tabularx}
+  \caption{Model of batched decode: aggregate throughput and per-request latency by number of
+    concurrent requests N.}
+  \label{tab:batched-decode-model}
+\end{table}

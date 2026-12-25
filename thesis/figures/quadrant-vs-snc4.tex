@@ -6,8 +6,10 @@
 % tab:snc4-topology).  Node identifiers are not drawn.
 \begingroup
 \definecolor{socketink}{HTML}{263445}
-\definecolor{socketblue}{HTML}{365D85}
-\colorlet{socketaccent}{sapred}
+% HBM is orange and DDR5 blue in every figure (cHBM, cDDR in thesis.tex);
+% the SNC4 domain outlines are dark grey, so that no colour means two things.
+\colorlet{socketblue}{cDDR}
+\colorlet{socketaccent}{cHBM}
 \definecolor{socketborder}{HTML}{CBD5DF}
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
@@ -34,7 +36,7 @@
   pathlocal/.style={req},
   pathremote/.style={req, dash pattern=on 4pt off 2.2pt},
   pathupi/.style={req, dash pattern=on 1pt off 1.6pt, line width=1.1pt},
-  sncdomain/.style={draw=socketaccent!80, line width=0.6pt,
+  sncdomain/.style={draw=socketink!75, line width=0.6pt,
                     dash pattern=on 3pt off 1.5pt on 0.6pt off 1.5pt,
                  rounded corners=5pt, inner sep=2.5pt},
 ]

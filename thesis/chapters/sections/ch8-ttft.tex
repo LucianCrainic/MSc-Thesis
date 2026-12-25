@@ -1,0 +1,21 @@
+\section{TTFT and the AMX gap}
+\label{sec:ctx-ttft}
+
+% STATE: SKELETON (design known, no result).
+% Evidence: main campaign, prefill group (one output token after prompts of 128 to 32768 tokens);
+%   settings round, prefill batch. Earlier: E:docs/results/hybrid-memory.md section 3 (job 5963862).
+% Blockers: main campaign running; the split of TTFT into phases is not recorded by the benchmark.
+
+\phtodo[RUN]{%
+  Time to first token against prompt length, by engine, placement and node (main campaign:
+  \enginename{} with 1B and 8B over the whole range, 70B and vLLM at four lengths, \lcpp{} at
+  one), and against the prefill batch (settings round).  The benchmark records TTFT as one
+  value; a split into phases needs the engine's own profile and is not part of the campaigns.}
+
+% ph: id=F8.1; block=MAIN,ROUND2; blocker=main campaign running; phases not recorded; source=main campaign: prefill group; settings round: prefill batch 256 to 2048 (8B, 70B)
+% src (figure caption): K:docs/workloads.md@22d3aef l.31-38 (prompt lengths), job -, derived, tree -
+\phfigure{fig:ttft-phases}{5.0cm}%
+  {Time to first token against the prompt length, from 128 to 32768 tokens, by placement and % src: K:docs/workloads.md@22d3aef l.31-38, job -, derived, tree -
+   socket count, with the prefill rate that follows from it.}%
+  {Missing: the cells of the main campaign (running).  The earlier split into phases came from
+   a cold run and is not repeated.}

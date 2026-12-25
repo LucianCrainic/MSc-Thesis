@@ -1,0 +1,54 @@
+\section{Prefill: effect of the memory tier}
+\label{sec:tiers-prefill}
+
+% STATE: MIXED — prose by the chapter writer.
+% Evidence: E:docs/results/hybrid-memory.md section 1.3 (job 5950120) and section 3 (job 5963862).
+% Written by the chapter writer: engine TTFT by tier.
+% Sources read: E:docs/results/hybrid-memory.md@5ddb243 (sections 0, 1.3, 2, 3, 7; Validation
+%   record sections 1-3); E:docs/results/bimodality.md@6568c4f (section 5);
+%   E:docs/results/xengine-8b.md@6be6533 (section 1 prefill table).
+% Cut after review (fix list items 3, 4): the cold-start paragraph (job 5950121 TTFT cells are void,
+%   Validation record; TTFT belongs to section 8.1) and the cause of the small tier effect.
+
+On the Quadrant configuration the measurements of this section do not establish an effect of the
+memory tier on the time to first token of \enginename{}.
+For 8B, the hybrid-memory campaign measured t2048 in cold processes, 3 repetitions per cell, on
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 1.3), job 5950120, measured, tree 5bdaa80
+one Flat node; \texttt{hbm-only} keeps the packed prefill copy in HBM and \texttt{ddr} in DDR, so
+the AMX GEMMs read their weights from the tier under test.
+On one socket \texttt{hbm-only} took 1.183\,s [1.137--1.306] and \texttt{ddr} 1.242\,s
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 1.3, one socket), job 5950120, measured, tree 5bdaa80
+[1.230--1.243]; on two sockets 0.822\,s [0.700--0.879] and 0.797\,s [0.771--0.866].
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 1.3, two sockets), job 5950120, measured, tree 5bdaa80
+DDR over HBM is 1.05 on one socket and 0.97 on two (derived from the medians), and in both the
+% src: derived from E:docs/results/hybrid-memory.md@5ddb243 section 1.3 (1.242/1.183 and 0.797/0.822), job 5950120, derived, tree 5bdaa80
+ranges overlap, so these repetitions do not separate the two tiers.
+Moving only the packed copy to DDR, as the hybrid with all 32 layers in HBM does, gave 1.165\,s
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 1.3, hyb-32), job 5950120, measured, tree 5bdaa80
+and 0.729\,s, with ranges that overlap those of \texttt{hbm-only}: a tie in the terms of
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 1.3, hyb-32: [1.152-1.307], [0.724-0.777]), job 5950120, measured, tree 5bdaa80
+\secref{sec:method-protocol}.
+Each 8B prefill run of \enginename{} lands in a fast or a slow mode, and a one-socket median of 3
+% src: E:docs/results/bimodality.md@6568c4f (section 5, line 75; jobs 5892420, 5892421), job -, derived, tree f1c05b3
+to 5 repetitions can land in either; the engine's study of this effect sets at least 15
+% src: E:docs/results/bimodality.md@6568c4f (section 5, line 74: at least 15 repeats for A/Bs at P), job -, derived, tree f1c05b3
+repetitions for a prefill comparison, so no tier effect on prefill is claimed from these
+cells.\phtodo[RUN]{prefill by tier: HBM against DDR with at least 15 repetitions per cell}
+
+For 70B on two sockets, where \texttt{hbm-only} cannot hold the packed copy
+(\secref{sec:tiers-70b}), the HBM-resident hybrid was compared with \texttt{ddr}, but both read the
+packed copy, which holds the weights of the prefill GEMMs, from DDR (189 and 361\,GB of DDR reads
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 3, c1 hybrid 80/80 and c2 ddr prewarmed 2048: 144 / 189 and 1 / 361 GB), job 5963862, measured, tree afc6c5f
+in a prewarmed t2048), so the pair is not a tier comparison.
+
+The interim TTFT rows of \tabref{tab:cross-engine-8b}, from an older engine tree, do show
+disjoint HBM and DDR ranges on one and two sockets (\interim{2.258} against \interim{2.526}\,s on
+% src: E:docs/results/xengine-8b.md@6be6533 (section 1 prefill table, lines 149-150 and 158-159), jobs 5892201, 5892202, measured, tree 4432ede
+one), so the question is open rather than answered.\phtodo[CONSISTENCY]{items 11 and 31: these
+HBM and DDR rows ran on different Flat nodes.}
+
+\phtodo[DATA]{%
+  TTFT by tier on the current versions: the main campaign times prompts of 128 to 32768 tokens
+  for \enginename{} with the 1B and 8B models in HBM and DDR5, four prompt lengths for the 70B
+  model and vLLM, and one for \lcpp{}; the baseline engines run in HBM only for 1B and 8B.  The
+  rows of \tabref{tab:cross-engine-8b} stay interim until then.}

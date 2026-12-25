@@ -54,13 +54,30 @@
 
 % Commands and Settings
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
-\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
-\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+% Table columns: Y and P hold text, N holds numbers.  \tabcellend gives a cell of several lines
+% the same space below its last line as a cell of one line gets from \\[3pt].
+\newlength{\tabcellpad}
+\makeatletter
+\newcommand{\tabcellend}{\ifhmode\unskip
+  \vrule width 0pt height 0pt depth \dimexpr\dp\@arstrutbox+\tabcellpad\relax\fi}
+\makeatother
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X<{\tabcellend}}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}<{\tabcellend}}
+\newcolumntype{N}{>{\raggedleft\arraybackslash}X<{\tabcellend}}
+% Plot styles shared by the measurement chapters, and the engine name.
+\input{figure-styles}
+\newcommand{\enginename}{TinyLlama.c}
 \graphicspath{{figures/}}
 
 \definecolor{accent}{RGB}{128,0,32}
 \definecolor{hbmcol}{RGB}{213,125,28}
 \definecolor{ddrcol}{RGB}{55,105,165}
+% One colour per meaning in every figure: weights, KV state, HBM and DDR5.
+% cHBM equals hbmcol!85!black and cDDR equals ddrcol, the colours of the plots.
+\definecolor{cWeights}{rgb}{0.510,0.141,0.200}
+\definecolor{cKV}{rgb}{0.000,0.400,0.400}
+\definecolor{cHBM}{rgb}{0.710,0.417,0.093}
+\definecolor{cDDR}{rgb}{0.216,0.412,0.647}
 \definecolor{neutralcol}{RGB}{235,238,242}
 \definecolor{citecol}{RGB}{128,0,32}
 % Match the Sapienza burgundy used by sapthesis on the title page.
@@ -68,9 +85,8 @@
 \definecolor{tabcol}{RGB}{35,82,145}
 \definecolor{eqcol}{RGB}{112,54,132}
 \definecolor{seccol}{RGB}{85,85,95}
-% Tables share the flat Sapienza red used in the drawings.
+% The rules and headers of tables share the Sapienza red used in the drawings.
 \colorlet{tabhead}{figcol}
-\definecolor{tabstripe}{HTML}{F2F4F6}
 \definecolor{tabline}{HTML}{D8DEE5}
 \definecolor{tabkeybg}{HTML}{F5E1E4}
 \definecolor{tabmutedink}{HTML}{7A808A}
@@ -108,27 +124,36 @@
     \noindent\textcolor{eqcol}{\textbf{Equation~\theequation:}}~#1\par
   \endgroup
   \vspace{9pt}}
-\newcommand{\headrow}{\rowcolor{tabhead}}
-\newcommand{\headcell}[1]{\textcolor{white}{\textbf{#1}}}
-\newcommand{\tabstripeRow}{\rowcolor{tabstripe}}
-\newcommand{\tabplainRow}{\rowcolor{white}}
-\newcommand{\tabrowsep}{\arrayrulecolor{tabline}\hline}
-\newcommand{\tabheadrule}{\arrayrulecolor{white}\hline\arrayrulecolor{tabline}}
-\newcommand{\tabbottomrule}{\arrayrulecolor{tabhead}\hline\arrayrulecolor{tabline}}
+% Table style: white ground, burgundy rules, hairlines between the rows.  The whole look is
+% set here; a table says only what a row is.
+\newcommand{\tabrule}[2]{\noalign{{\color{#1}\hrule height #2}}}
+\newcommand{\tabtoprule}{\tabrule{tabhead}{1.1pt}}    % above the header
+\newcommand{\tabheadrule}{\tabrule{tabhead}{0.55pt}}  % below a header, and above one in the body
+\newcommand{\tabbottomrule}{\tabrule{tabhead}{1.1pt}}
+\newcommand{\tabrowsep}{\tabrule{tabline}{0.35pt}}
+% below the names of column groups; the argument is a row of \cmidrule(lr){a-b}
+\newcommand{\tabgrouprule}[1]{\arrayrulecolor{tabhead!45}#1\arrayrulecolor{tabline}}
+% Row markers.  They print nothing in this style; a style with filled rows would set them here.
+\newcommand{\headrow}{}
+\newcommand{\headcell}[1]{\textcolor{tabhead}{\textbf{#1}}}
+\newcommand{\tabstripeRow}{}
+\newcommand{\tabplainRow}{}
 % Emphasis inside a table, used sparingly: at most two key cells or one key
 % row per table, and the caption says what is highlighted.
 %   \tabkey{v}    a value that the text carries forward (tinted cell, bold)
-%   \tabkeyRow    the row a table is built around (replaces the stripe macro)
+%   \tabkeyRow    the row a table is built around (in place of \tabplainRow)
 %   \tabmuted{t}  secondary content: a range, or a cell that holds no value
 \newcommand{\tabkey}[1]{\cellcolor{tabkeybg}\textbf{#1}}
 \newcommand{\tabkeyRow}{\rowcolor{tabkeybg}}
 \newcommand{\tabmuted}[1]{\textcolor{tabmutedink}{#1}}
 % Keep these settings local to each table or grouped multipage table.
-% Explicit body-row colours preserve the stripe sequence across page breaks.
 \newcommand{\tabsetup}{%
-  \renewcommand{\arraystretch}{1.18}%
+  \renewcommand{\arraystretch}{1.08}%
   \setlength{\tabcolsep}{6pt}%
   \setlength{\extrarowheight}{3pt}%
+  \setlength{\tabcellpad}{3pt}%
+  \setlength{\aboverulesep}{0pt}%
+  \setlength{\belowrulesep}{0pt}%
   \setlength{\arrayrulewidth}{0.35pt}%
   \arrayrulecolor{tabline}}
 \newcommand{\lcpp}{\texttt{llama.cpp}}
@@ -188,7 +213,10 @@
 \courseorganizer{Faculty of Information Engineering, Computer Science and Statistics}
 \AcademicYear{2026/2027}
 \advisor{Prof. Salvatore Pontarelli}
-\coadvisor{Prof. Daniele De Sensi\\[1mm]Dr. Marco Faltelli}
+% One \coadvisor call per person: the class counts the calls and prints
+% "Co-Advisors" from the second one on.
+\coadvisor{Prof. Daniele De Sensi}
+\coadvisor{Dr. Marco Faltelli}
 \authoremail{crainic.lucian@gmail.com}
 \copyyear{2027}
 \thesistype{Master's Thesis}
@@ -212,11 +240,19 @@
 
 \tableofcontents
 
+\input{front-matter/notation}
+
 \mainmatter
 % ================== CHAPTERS ==================
 \input{chapters/00-introduction}
 \input{chapters/01-theoretical-background}
 \input{chapters/02-experimental-platform}
+\input{chapters/03-engine-design}
+\input{chapters/04-experimental-method}
+\input{chapters/05-tiers-and-modes}
+\input{chapters/06-hybrid-placement}
+\input{chapters/07-prefill-context-concurrency}
+\input{chapters/08-conclusion}
 
 % ================== APPENDICES ==================
 \appendix

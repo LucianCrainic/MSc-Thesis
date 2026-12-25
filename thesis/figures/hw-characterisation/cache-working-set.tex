@@ -25,7 +25,7 @@
     legend pos=north east,
   ]
     \addplot[black!50, densely dotted, forget plot] coordinates {(64,0) (64,600)};
-    \addplot[teal!80!black, thick, mark=*, mark size=1.5pt]
+    \addplot[hw bench hbm, mark size=1.5pt]
       table[x=gib,y=lookup] {\cacheworkingdata};
     \addlegendentry{Lookups}
     \addplot[hw bench ddr] table[x=gib,y=fill] {\cacheworkingdata};
@@ -37,9 +37,12 @@
   \begin{semilogxaxis}[
     hw bench cache axis, ymin=0, ymax=100,
     ylabel={Estimated hits (\%)}, ytick={0,25,50,75,100},
+    legend pos=south west,
   ]
     \addplot[black!50, densely dotted, forget plot] coordinates {(64,0) (64,100)};
-    \addplot[teal!80!black, thick, mark=*, mark size=1.5pt]
+    % Conflict model with no fitted parameter: 8 DDR5 lines per cache slot.
+    \addplot[black!45, thin, domain=8:128, samples=60, forget plot] {100*(1-x/512)^7};
+    \addplot[hw bench hbm, mark size=1.5pt]
       table[x=gib,y=hit] {\cacheworkingdata};
   \end{semilogxaxis}
 \end{tikzpicture}

@@ -1,0 +1,57 @@
+% Serial layer ladder of the 8B model at 4096 positions against the DDR share of the bytes read.
+% src: hybrid-memory.md@5ddb243 sections 1.1, 1.2, job 5950120, tree 5bdaa80, one Flat node (Quadrant).
+% Measured: medians with min-max of 3 repetitions (hyb-32 to hyb-0). Dashed lines: calibrated
+% ceiling column of the same tables, modelled (tools/hybrid_limits.py), not measured.
+% data: data/thesis/ch7/serial-ladder.csv
+\begin{tikzpicture}
+  \begin{axis}[
+    hw bench axis, width=.88\linewidth, height=5.0cm,
+    xmin=0, xmax=100, ymin=0, ymax=90,
+    xtick distance=20, ytick distance=20,
+    xlabel={DDR share of bytes read (\%)}, ylabel={Decode rate (tok/s)},
+    legend pos=north east, legend columns=2, legend cell align=left,
+  ]
+    \addplot[black!65, thick, mark=*, mark size=1.7pt, error bars/.cd, y dir=both, y explicit]
+      table[row sep=\\, x=share, y=median,
+        y error plus expr=\thisrow{max}-\thisrow{median}, y error minus expr=\thisrow{median}-\thisrow{min}] {
+        share median min max layers n sockets\\
+        0.1 44.036 43.928 44.178 32 3 1\\
+        23.5 38.112 38.069 38.318 24 3 1\\
+        47.0 33.781 33.674 33.842 16 3 1\\
+        70.3 29.764 29.496 29.983 8 3 1\\
+        93.7 26.694 26.585 26.740 0 3 1\\
+      };
+    \addlegendentry{1 socket}
+    \addplot[figcol, thick, mark=square*, mark size=1.7pt, error bars/.cd, y dir=both, y explicit]
+      table[row sep=\\, x=share, y=median,
+        y error plus expr=\thisrow{max}-\thisrow{median}, y error minus expr=\thisrow{median}-\thisrow{min}] {
+        share median min max layers n sockets\\
+        0.1 74.755 74.599 74.824 32 3 2\\
+        23.5 66.141 66.077 66.220 24 3 2\\
+        46.9 59.450 59.172 59.483 16 3 2\\
+        70.3 54.809 54.537 54.837 8 3 2\\
+        93.7 47.101 46.948 47.285 0 3 2\\
+      };
+    \addlegendentry{2 sockets}
+    \addplot[black!65, thick, dashed, mark=none]
+      table[row sep=\\, x=share, y=ceiling] {
+        share ceiling\\
+        0.1 42.81\\
+        23.5 37.33\\
+        47.0 33.10\\
+        70.3 29.73\\
+        93.7 26.98\\
+      };
+    \addlegendentry{Model, 1 socket}
+    \addplot[figcol, thick, dashed, mark=none]
+      table[row sep=\\, x=share, y=ceiling] {
+        share ceiling\\
+        0.1 82.14\\
+        23.5 71.27\\
+        46.9 62.95\\
+        70.3 56.36\\
+        93.7 51.02\\
+      };
+    \addlegendentry{Model, 2 sockets}
+  \end{axis}
+\end{tikzpicture}

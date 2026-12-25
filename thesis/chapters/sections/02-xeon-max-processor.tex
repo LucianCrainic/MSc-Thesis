@@ -29,7 +29,7 @@ CRESCO8 lists the same four HBM stacks per socket.
 % stack per tile" are now supported by nassif2022sapphire plus the observed
 % EDAC/lscpu topology only (cut-map §6); intelmaxoverview/lp1738 removed.
 UPI joins the sockets.  The mesh that links the cores, the last-level
-cache and the memory controllers form the \emph{uncore}, which has its
+cache and the memory controllers form the \textbf{uncore}, which has its
 own clock and shares the package power limit with the cores.  How
 addresses map onto the tiles depends on the
 clustering mode (\secref{sec:clustering-modes},
@@ -79,8 +79,8 @@ decode~\cite{na2024llmcpu}.
 \label{sec:xeon-max-peaks}
 
 Dense vector code does not run at the 1.9\,GHz base or 3.5\,GHz turbo
-frequency, so peaks at the base frequency are reference values, not upper
-bounds.  On the Flat node the measured effective clocks were 1.99\,GHz
+frequency, so the peaks at the base frequency
+(\tabref{tab:xeon-max-peaks}) are reference values, not upper bounds.  On the Flat node the measured effective clocks were 1.99\,GHz
 for AMX and 2.49--2.59\,GHz for the AVX-512 and VNNI
 kernels~\cite{hwbench2026}.
 % src: hw-bench:principal_compute.csv@3865c21 (campaign of 11 October 2026).
@@ -90,6 +90,7 @@ kernels~\cite{hwbench2026}.
 \small
 \tabsetup
 \begin{tabularx}{\textwidth}{P{3.6cm}P{2.6cm}Y}
+\tabtoprule
 \headrow
 \headcell{Resource} & \headcell{Per socket} & \headcell{Basis} \\[3pt]
 \tabheadrule
@@ -114,29 +115,42 @@ DDR5-4800, 8 channels & \tabkey{307.2\,GB/s} & $8 \times 4{,}800\,\text{MT/s}
 
 \tabrowsep
 \tabstripeRow
-HBM2e, 4 stacks & \tabkey{about 1\,TB/s} & Quoted product
-  figure~\cite{intelmaxoverview} \\[3pt]
+HBM2e, 4 stacks & \tabkey{1{,}638.4\,GB/s} & Interface peak of the
+  four stacks~\cite{mccalpin2023slides} \\[3pt]
+
+\tabrowsep
+\tabplainRow
+UPI, 4 links & 192\,GB/s & $4 \times 24$ lanes $\times$ 16\,GT/s, per
+  direction, before protocol overhead~\cite{intelmaxoverview} \\[3pt]
 \tabbottomrule
 \end{tabularx}
 \caption{Nominal per-socket peaks of the Max 9480.  Compute rates assume
 all 56 cores at the 1.9\,GHz base frequency and are reference values, not
 upper bounds; TOP/s is \(10^{12}\) integer operations per second.  The
-memory rows are interface or quoted peaks, not sustainable bandwidths.
+memory rows are interface peaks, not sustainable bandwidths, and the UPI
+row is the raw rate of the links between the two sockets.
 Highlighted: the two peaks against which measured bandwidth is stated.}
 \label{tab:xeon-max-peaks}
 \end{table}
 
 \tabref{tab:xeon-max-peaks} lists the nominal per-socket peaks: compute rows
 are the per-core rate times 56 cores at the base frequency, the DDR5 row is
-channel arithmetic, and the HBM row is Intel's quoted
-figure~\cite{intelmaxoverview}.  McCalpin gives 1{,}638.4\,GB/s as the
-theoretical peak of the four HBM stacks of a socket~\cite{mccalpin2023slides}.
-This thesis uses Intel's quoted figure of about 1\,TB/s as its nominal HBM
-reference, and all HBM fractions are stated against it; against
-1{,}638.4\,GB/s, the measured 553\,GB/s
-would be about 34\%.
+channel arithmetic, and the HBM row is the theoretical peak of the four
+HBM stacks of a socket, as McCalpin gives it~\cite{mccalpin2023slides}.
+Both memory rows are thus interface peaks, and every fraction of a
+nominal bandwidth in this thesis is stated against them, which makes the
+nominal HBM-to-DDR5 ratio 5.3.  Intel quotes about 1\,TB/s for the
+product~\cite{intelmaxoverview}, well below the interface peak; that
+figure is the vendor's and is not used as a reference here.  The UPI row
+is link arithmetic and serves as the reference for reads from the other
+socket (\secref{sec:measured-placement}).
+% src: intelmaxoverview states "Up to 4 links per CPU (x24 wide)" and "Up to
+% 16 GT/s" (page read 23 Dec 2026); it gives no GB/s figure, so 192 GB/s is
+% this thesis's arithmetic: 4 * 24 * 16 Gbit/s / 8.
 % A4: 1,638.4 GB/s from McCalpin's IXPUG/ISC23 slides (text read); pin-rate
 % derivation still not stated because the per-pin rate is not in a cited source.
-% Author decision 2026-11-28: keep 1 TB/s as the nominal HBM reference.
+% Basis changed on 23 Dec 2026 (revision task 8): interface peaks for both
+% tiers, replacing the decision of 28 Nov 2026 to use Intel's quoted 1 TB/s
+% for HBM.  1638.4 / 307.2 = 5.33; 553 / 1638.4 = 33.8%; 261 / 307.2 = 85.1%.
 Sustainable ceilings are measured in \secref{sec:measured-memory}.
 

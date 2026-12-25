@@ -129,6 +129,10 @@ quantisation with optimised kernels for CPU inference~\cite{shen2023efficientcpu
 AMX has attracted specific attention.  Kim et al.\ run part of a model on the
 AMX units of Sapphire Rapids and the rest on a GPU~\cite{kim2024amx}, and
 SparAMX builds sparse kernels on AMX for decode~\cite{abouelhamayed2025sparamx}.
+The later LIA of Kim et al.\ chooses for each sublayer whether the CPU or
+the single GPU computes it and, for large batches, keeps all parameters
+in CXL memory and the intermediate values, KV cache included, in
+DDR5~\cite{kim2025lia}.
 KTransformers uses AMX kernels for prefill, AVX-512 for decode and NUMA-aware
 tensor placement on a dual-socket Xeon with a GPU~\cite{chen2025ktransformers}.
 Gerogiannis et al.\ propose a
@@ -139,12 +143,20 @@ al.\ run LLM inference on the many-core processors of a Tianhe
 supercomputer and organise it around their limited main-memory
 bandwidth~\cite{lu2026thinfer}.  Li and Lu show on DDR-only dual-socket
 Xeons that placing each weight on the NUMA node of the thread that reads
-it is necessary but not sufficient~\cite{li2026weightplacement}.  Zhang
+it is necessary but not sufficient~\cite{li2026weightplacement}.  Xu et
+al.\ give each NUMA node of a four-node Kunpeng-920 server with DDR4 its
+own buffers and split the layers across the nodes by tensor parallelism,
+which raises throughput by up to 46\% over mainstream
+frameworks~\cite{xu2026arclight}.  Zhang
 et al.\ keep weights in the stacked last-level caches of an EPYC server,
 with weight operators on one socket and attention with its KV state on
 the other~\cite{zhang2026cacheresident}.  Kim and Cho redesign the KV
 cache for CPUs with matrix engines, because such CPUs read cached KV
-state far more slowly than GPUs~\cite{kim2026tilekv}.
+state far more slowly than GPUs~\cite{kim2026tilekv}.  Ryu et al.\ pin
+the threads of an AMX engine to their socket on a two-socket Xeon Gold
+6554S with DDR5 and split each matrix product across the sockets by rows
+or by columns, chosen by its shape, for up to twice the throughput of
+the Intel Extension for PyTorch~\cite{ryu2026infamax}.
 
 The study closest to this thesis is that of Na et al., who examined AMX with
 BF16, core count, batch size, and the memory and clustering modes for LLM
@@ -155,7 +167,15 @@ study varies the memory mode as a whole: in Flat mode its allocations
 preferred HBM and used DDR only beyond the 64\,GiB of HBM of a socket, so
 weights and KV state were not placed separately.  They name NUMA-aware
 placement of hot and cold data across HBM, local DDR and remote DDR as
-future work and do not measure it.
+future work and do not measure it.  With 96 cores on both sockets their
+latency and throughput worsened, which they attribute to communication
+between the sockets over UPI; this is a reason to keep the data of each
+socket local, as done here.
+% na2024llmcpu, section V with Fig. 16 (local PDF read 23 Dec 2026): using
+% 96 cores "led to poor performance due to the need for inter-socket
+% communication via Intel UPI".
+% xu2026arclight: abstract and section 4 (192 cores, 4 NUMA nodes, each 48
+% Kunpeng-920 cores and 6 DDR4 channels; up to 46% over llama.cpp).
 
 \subsection{Position of this thesis}
 \label{sec:related-position}
@@ -165,8 +185,8 @@ Work on HBM-equipped CPUs targets HPC kernels and applications, and
 tiering work targets general workloads or GPU and CXL systems.  Work on
 LLM inference on CPUs treats memory as one tier or places data by NUMA
 node, not by memory type.  The studies that place LLM state across tiers
-act on GPU memory, host memory and
-storage~\cite{sheng2023flexgen,lee2024infinigen,jiang2025neo,saxena2026boost}
+act on GPU memory, host memory, CXL memory and
+storage~\cite{sheng2023flexgen,lee2024infinigen,jiang2025neo,saxena2026boost,kim2025lia}
 or simulate a GPU-class system~\cite{fang2025kvplacement}.
 
 \begin{table}[htbp]
@@ -174,6 +194,7 @@ or simulate a GPU-class system~\cite{fang2025kvplacement}.
 \small
 \tabsetup
 \begin{tabularx}{\textwidth}{P{2.7cm}P{2.9cm}P{2.9cm}Y}
+\tabtoprule
 \headrow
 \headcell{Study} & \headcell{Platform} & \headcell{Memory tiers} &
 \headcell{What is placed} \\[3pt]
@@ -191,10 +212,14 @@ Zhang et al.~\cite{zhang2026cacheresident} & Two-socket EPYC & Stacked
   last-level caches & Weights and KV state, per socket \\[3pt]
 \tabrowsep
 \tabplainRow
+Kim et al.~\cite{kim2025lia} & Sapphire Rapids with a GPU & DDR5, CXL &
+  Weights in CXL, KV cache and activations in DDR5 \\[3pt]
+\tabrowsep
+\tabstripeRow
 Saxena et al.~\cite{saxena2026boost} & GPU with host CPU & GPU HBM, host
   memory & Weight and KV pages, by bandwidth share \\[3pt]
 \tabrowsep
-\tabstripeRow
+\tabplainRow
 Fang et al.~\cite{fang2025kvplacement} & GPU-class system, simulated &
   HBM3, LPDDR5X & KV state \\[3pt]
 \tabrowsep

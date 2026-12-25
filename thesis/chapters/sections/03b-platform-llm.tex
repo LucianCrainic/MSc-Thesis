@@ -8,10 +8,65 @@
 \subsection{What fits where}
 \label{sec:platform-capacity}
 
-\tabref{tab:model-capacity} gives the weight footprints of Llama~3.1
-models of 8.03 and 70.55 billion parameters~\cite{grattafiori2024llama3}
-(safetensors totals of the published
-checkpoints~\cite{meta2024llama31eightb,meta2024llama31seventyb})
+\tabref{tab:model-dimensions} lists the dimensions of the two
+Llama~3.1 models used in this thesis~\cite{grattafiori2024llama3}.
+
+\begin{table}[htbp]
+\centering
+\small
+\tabsetup
+\begin{tabularx}{.9\textwidth}{Ylrr}
+\tabtoprule
+\headrow
+\headcell{Dimension} & \headcell{Symbol} & \headcell{8B} &
+\headcell{70B} \\[3pt]
+\tabheadrule
+\tabstripeRow
+Decoder layers & \(L\) & 32 & 80 \\[3pt]
+\tabrowsep
+\tabplainRow
+Hidden width & & 4{,}096 & 8{,}192 \\[3pt]
+\tabrowsep
+\tabstripeRow
+Feed-forward width & & 14{,}336 & 28{,}672 \\[3pt]
+\tabrowsep
+\tabplainRow
+Attention heads per layer & & 32 & 64 \\[3pt]
+\tabrowsep
+\tabstripeRow
+KV heads per layer & \(n_{\mathrm{KV}}\) & 8 & 8 \\[3pt]
+\tabrowsep
+\tabplainRow
+Head dimension & \(d_h\) & 128 & 128 \\[3pt]
+\tabrowsep
+\tabstripeRow
+Vocabulary & & 128{,}256 & 128{,}256 \\[3pt]
+\tabrowsep
+\tabplainRow
+Parameters & \(n_W\) & 8{,}030{,}261{,}248 & 70{,}553{,}706{,}496 \\[3pt]
+\tabrowsep
+\tabstripeRow
+KV state per position, BF16 & \(\kappa\) & 128\,KiB & 320\,KiB \\[3pt]
+\tabbottomrule
+\end{tabularx}
+\caption[Dimensions of the Llama~3.1 models]{Dimensions of the two
+Llama~3.1 models, from their model
+repositories~\cite{meta2024llama31eightb,meta2024llama31seventyb}.  The
+parameter counts are the safetensors totals of the published checkpoints
+and follow from the dimensions.  \(\kappa\) is
+\(2Ln_{\mathrm{KV}}d_hs_{\mathrm{KV}}\) with \(s_{\mathrm{KV}}=2\) bytes
+(\eqnref{eq:kv-live-payload}).}
+\label{tab:model-dimensions}
+\end{table}
+% src: dimensions as recorded for the engine,
+%  E:docs/research/hbm-capacity-study.md (70B shape 8192, 80, 64/8, 28672,
+%  vocab 128256) and E:docs/research/snc4-design.md; the 8B shape is the one
+%  of the projection in sec:measured-projections (4096 x 14336).
+%  scripts/platform_estimates.py rebuilds both parameter counts from these
+%  dimensions (embedding + per-layer attention, feed-forward and two norms +
+%  final norm + output head) and stops if they differ from the Hub totals.
+
+\tabref{tab:model-capacity} gives their weight footprints
 in BF16 and in two llama.cpp quantisation formats, Q8\_0 at 8.5 and
 Q4\_K\_M at 4.89 bits per weight, scales included~\cite{llamacpp2026},
 against the HBM of one SNC4 domain (16\,GiB), one socket (64\,GiB) and
@@ -22,58 +77,68 @@ one node (128\,GiB), with the decode bounds derived in
 \centering
 \small
 \tabsetup
-\begin{tabularx}{\textwidth}{P{2.4cm}rYrr}
+\begin{tabularx}{\textwidth}{P{2.6cm}rYrrrr}
+\tabtoprule
 \headrow
- & & & \multicolumn{2}{c}{\headcell{Decode bound}} \\
+ & & & \multicolumn{4}{c}{\headcell{Decode bound (tokens/s)}} \\
+\tabgrouprule{\cmidrule(lr){4-7}}
 \headrow
-\headcell{Model, format} & \headcell{Weights} &
-\headcell{Smallest HBM that holds them} & \headcell{HBM} &
-\headcell{DDR5} \\[3pt]
+ & \headcell{Weights} & & \multicolumn{2}{c}{\headcell{HBM}} &
+ \multicolumn{2}{c}{\headcell{DDR5}} \\
+\tabgrouprule{\cmidrule(lr){4-5}\cmidrule(lr){6-7}}
+\headrow
+\headcell{Model, format} & \headcell{(GiB)} &
+\headcell{Smallest HBM that holds them} & \headcell{Read} &
+\headcell{Proj.} & \headcell{Read} & \headcell{Proj.} \\[3pt]
 \tabheadrule
 \tabstripeRow
 8B BF16 & 15.0 & One socket; one SNC4 domain only without KV state
-  & 34 & 16 \\[3pt]
+  & 34 & 20 & 16 & 14 \\[3pt]
 \tabrowsep
 \tabplainRow
-8B Q8\_0 & 7.9 & One SNC4 domain & 65 & 31 \\[3pt]
+8B Q8\_0 & 7.9 & One SNC4 domain & 65 & 41 & 31 & 27 \\[3pt]
 \tabrowsep
 \tabstripeRow
-8B Q4\_K\_M & 4.6 & One SNC4 domain & 113 & 53 \\[3pt]
+8B Q4\_K\_M & 4.6 & One SNC4 domain & 113 & 71 & 53 & 47 \\[3pt]
 \tabrowsep
 \tabplainRow
-70B BF16 & 131 & None: exceeds the node's 128\,GiB & \tabmuted{does not fit}
-  & 1.8 \\[3pt]
+70B BF16 & 131 & None: exceeds the node's 128\,GiB &
+  \multicolumn{2}{r}{\tabmuted{does not fit}} & 1.8 & 1.6 \\[3pt]
 \tabrowsep
 \tabstripeRow
-70B Q8\_0 & 69.8 & Both sockets, split between them & \tabmuted{does not fit}
-  & 3.5 \\[3pt]
+70B Q8\_0 & 69.8 & Both sockets, split between them &
+  \multicolumn{2}{r}{\tabmuted{does not fit}} & 3.5 & 3.1 \\[3pt]
 \tabrowsep
 \tabplainRow
-70B Q4\_K\_M & 40.2 & One socket & \tabkey{13} & \tabkey{6.1} \\[3pt]
+70B Q4\_K\_M & 40.2 & One socket & \tabkey{12.8} & 8.1 & \tabkey{6.1} &
+  5.4 \\[3pt]
 \tabbottomrule
 \end{tabularx}
-\caption[Weight footprints and decode bounds]{Llama~3.1 weights (GiB)
-against HBM capacity, and the decode bound of one socket (tokens/s) on
-HBM and on DDR5.  The bounds follow \eqnref{eq:token-bound} with
-\(D_W=M_W\) and \(D_{\mathrm{KV}}=0\) at the measured 553 and
-261\,GB/s.  One SNC4 domain holds 16\,GiB, which only its own 14 cores
-read at local latency (\secref{sec:clustering-modes}); KV state and
-runtime buffers compete for the same capacity.  Highlighted: the
-example of the Introduction, the only 70B format that fits the HBM of
-one socket.}
+\caption[Weight footprints and decode bounds]{Llama~3.1 weights
+against HBM capacity, and two decode bounds of one socket on each tier.  Both follow \eqnref{eq:token-bound} with \(D_W=M_W\) and
+\(D_{\mathrm{KV}}=0\).  The Read columns use the measured read ceilings, 553
+and 261\,GB/s.  The Proj.\ columns use the rate that the \(m=1\)
+projections drew (\secref{sec:measured-projections}): 323 and 226\,GB/s for BF16,
+349 and 231\,GB/s for the two quantised formats.  One SNC4 domain holds
+16\,GiB, which only its own 14 cores read at local latency
+(\secref{sec:clustering-modes}); KV state and runtime buffers compete
+for the same capacity.  Highlighted: the example of the Introduction,
+the only 70B format that fits the HBM of one socket.}
 \label{tab:model-capacity}
 \label{tab:token-bounds}
 \end{table}
 % Weights: parameters x bits per weight / 8, in GiB (16.06, 8.53, 4.91,
 % 141.1, 74.96 and 43.12 GB).  Bounds: 553 or 261 GB/s divided by the
-% weights in GB.  With the nominal 1 TB/s and 307.2 GB/s the bounds would
-% be 1.81 and 1.18 times higher (the bracketed values of the earlier
-% Table 3.10, removed 22 Dec 2026).
+% weights in GB.  Projection-rate bounds: 322.7 and 225.6 GB/s (BF16) or
+% 349.1 and 230.9 GB/s (INT8, used for Q8_0 and Q4_K_M) divided by the
+% weights in GB (hw-bench:principal_gemm.csv@3865c21, m = 1); recomputed
+% by scripts/platform_estimates.py.  With the interface peaks of 1,638.4 and 307.2 GB/s the
+% bounds would be 2.96 and 1.18 times higher.
 
 KV state adds a workload-dependent footprint
-(\eqnref{eq:kv-live-payload}).  With eight KV heads of dimension 128 and
-BF16 entries, one token occupies 128\,KiB in the 8B model's 32 layers
-and 320\,KiB in the 70B model's 80 layers.  A 32k-token context therefore
+(\eqnref{eq:kv-live-payload}).  With BF16 entries, one position occupies
+128\,KiB in the 8B model and 320\,KiB in the 70B model
+(\tabref{tab:model-dimensions}).  A 32k-token context therefore
 needs 4\,GiB and 10\,GiB, and sixteen 8k-token contexts need 16\,GiB and
 40\,GiB.  The 8B model in BF16 (15.0\,GiB) plus sixteen such contexts
 takes about 31\,GiB, half a socket's HBM; the 70B model in Q4\_K\_M
@@ -83,13 +148,15 @@ across both sockets.
 \subsection{Ridges and decode bounds}
 \label{sec:platform-token-bounds}
 
-The ridges of \secref{sec:measured-projections}, 204 and
+\textbf{The best placement depends on whether weights or KV state
+cause more traffic per step.}  The ridges of \secref{sec:measured-projections}, 204 and
 432\,FLOP/byte for BF16 and 409 and 864 operations per byte for INT8
 against HBM and DDR, use measured ceilings (\secref{sec:roofline}).
-With the nominal peaks of \tabref{tab:xeon-max-peaks} they would be 109
-and 355, and 218 and 709: the HBM ridges lie almost twice as far right
-as the specification suggests, because HBM delivers about half its
-quoted bandwidth.
+With the nominal peaks of \tabref{tab:xeon-max-peaks} they would be
+66.5 and 355, and 133 and 709: the HBM ridges lie about three times as far
+right as the specification suggests, because HBM delivers a third of its
+interface peak.
+% 108.95 / 1638.4 = 66.5 and 217.91 / 1638.4 = 133.0; 204.2 / 66.5 = 3.07.
 The weight-only estimate of \secref{sec:reuse-traffic}, \(2m/s_W\),
 gives about \(m\) FLOP/byte for BF16 weights and \(2m\) operations per
 byte for INT8, where \(m\) is the number of evaluated positions: one per
@@ -115,28 +182,184 @@ neglecting other traffic gives the conditional bound
 and neglects KV traffic for a short context; cache reuse and embedding
 lookups change the real traffic.  The HBM bound exceeds
 the DDR bound by the measured ratio, about 2.1 rather than the nominal
-3.3 (the nominal ceilings would raise the HBM bounds 1.8 times and the
+5.3 (the nominal ceilings would raise the HBM bounds 3.0 times and the
 DDR bounds 1.2 times), and this is not a demonstrated placement gain: the oneDNN \(m=1\)
 projections gained only \(1.43\times\) and \(1.51\times\) from HBM.
-Splitting a model across both sockets can at most double a bound, if
-each reads its half locally.  How close an engine comes to these
-bounds is measured in the following chapters.
+The second bound of \tabref{tab:token-bounds} is therefore the more
+realistic one.  It divides the rate that those projections drew from
+each tier by the same weights, and on it HBM leads DDR5 by about 1.5,
+not 2.1.  Its Q4\_K\_M rows assume that a 4-bit kernel reaches the INT8
+traffic rate, which was not measured.
+Splitting a model across both sockets by tensor parallelism
+(\secref{sec:parallel-execution}) can at most double a bound, if each
+socket reads its half locally.
+
+\eqnref{eq:token-bound} holds weights and KV state in one tier and
+decodes one sequence.  When \(N\) sequences decode together, a step
+reads the weights once and each sequence reads its own history.  With
+the weights in a tier of bandwidth \(B_W\) and the KV state in a tier of
+bandwidth \(B_{\mathrm{KV}}\), the total rate is about
+\begin{equation}
+\label{eq:two-tier-rate}
+  r_{\mathrm{total}} \approx
+  \frac{N}{\dfrac{M_W}{B_W} + \dfrac{\kappa \sum_i S_i}{B_{\mathrm{KV}}}},
+  \qquad \kappa = 2 L\, n_{\mathrm{KV}}\, d_h\, s_{\mathrm{KV}} .
+\end{equation}
+\eqcaption{Estimated total decode rate of \(N\) sequences with weights
+and KV state in two tiers.  \(\kappa\) is the KV state of one position
+(\eqnref{eq:kv-live-payload}): 128\,KiB for the 8B model and 320\,KiB
+for the 70B model in BF16.}
+
+\tabref{tab:kv-placement} applies the estimate.  It assumes that every
+step reads all weights once and the full retained history, and that operators run one after another, so the
+two tiers are never read at the same time.  It is an estimate, not an
+upper bound: an engine that overlaps the reads of the two tiers could do
+better when the data do not fit in HBM.  The mixed read of
+\tabref{tab:flat-node-placement}, with 112\,GiB in HBM and 144\,GiB in
+DDR, ran at 1{,}015\,GB/s per node, half of that per socket.  At that
+rate the 70B model with sixteen 8k-token contexts would reach about
+94\,tokens/s instead of 66, which is the case for a hybrid
+configuration (\chapref{chap:hybrid-placement}).
+
+% Recomputed by scripts/platform_estimates.py from eq:two-tier-rate, the
+% weights of tab:model-capacity (4.908 and 43.126 GB) and the read ceilings.
+% KV share = kappa sum S / (M_W + kappa sum S).  All in HBM for 70B with
+% 16 x 8k would need 40.2 + 40.0 = 80.2 GiB.
+\begin{table}[htbp]
+\centering
+\small
+\tabsetup
+\begin{tabularx}{\textwidth}{Yrrrrr}
+\tabtoprule
+\headrow
+ & & \multicolumn{4}{c}{\headcell{Held in HBM, the rest in DDR5}} \\
+\tabgrouprule{\cmidrule(lr){3-6}}
+\headrow
+\headcell{Model, contexts} & \headcell{KV share} &
+\headcell{Both} & \headcell{Weights} &
+\headcell{KV state} & \headcell{Neither} \\[3pt]
+\tabheadrule
+\tabstripeRow
+8B, one very short & 0\% & 113 & 113 & 53 & 53 \\[3pt]
+\tabrowsep
+\tabplainRow
+8B, 1 \(\times\) 8k & 18\% & 92 & 77 & 48 & 44 \\[3pt]
+\tabrowsep
+\tabstripeRow
+8B, 1 \(\times\) 32k & 47\% & 60 & 39 & 38 & 28 \\[3pt]
+\tabrowsep
+\tabplainRow
+8B, 16 \(\times\) 8k & 78\% & 401 & 214 & 321 & 189 \\[3pt]
+\tabrowsep
+\tabstripeRow
+70B, one very short & 0\% & 12.8 & 12.8 & 6.1 & 6.1 \\[3pt]
+\tabrowsep
+\tabplainRow
+70B, 1 \(\times\) 8k & 6\% & 12.1 & 11.3 & 5.9 & 5.7 \\[3pt]
+\tabrowsep
+\tabstripeRow
+70B, 1 \(\times\) 32k & 20\% & 10.3 & 8.4 & 5.4 & 4.8 \\[3pt]
+\tabrowsep
+\tabplainRow
+70B, 16 \(\times\) 8k & 50\% & \tabmuted{does not fit} & \tabkey{66} &
+  \tabkey{66} & 49 \\[3pt]
+\tabbottomrule
+\end{tabularx}
+\caption[Estimated decode rate by placement]{Estimated total decode
+rate of one socket (tokens/s) by placement, from
+\eqnref{eq:two-tier-rate} with Q4\_K\_M weights, BF16 KV state and the
+read ceilings of 553 and 261\,GB/s.  KV share is the share of the KV
+state in the bytes read per step.  The last 70B row needs 80\,GiB with
+everything in HBM.  Highlighted: the example of the Introduction, where
+the two mixed placements tie.}
+\label{tab:kv-placement}
+\end{table}
+
+If only one of the two
+fits in HBM, the estimate puts there the one that causes more traffic
+per step.  KV traffic equals weight traffic at \(M_W/\kappa\) retained
+positions in total, about 37{,}000 for the 8B model in Q4\_K\_M and about
+132{,}000 for the 70B model.  The example of the Introduction, the 70B
+model with sixteen 8k-token contexts (131{,}072 positions), sits almost
+exactly at this break-even point (\figref{fig:kv-placement}).  The 8B
+rows all fit in HBM, at most 20.6\,GiB; they show the trend, not a
+decision that a user would face.
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/hw-characterisation/kv-placement-estimate}
+  \caption[Estimated decode rate against retained positions]{Estimated
+    total decode rate of sixteen sequences on one socket against the
+    positions they retain in total, for the 70B model in Q4\_K\_M
+    (\eqnref{eq:two-tier-rate}).  The all-HBM curve ends where weights
+    and KV state fill the 64\,GiB of the socket.  The mixed placements
+    cross at the break-even point.}
+  \label{fig:kv-placement}
+\end{figure}
+
+How close an engine comes to these bounds and estimates is measured in
+the following chapters.
 
 
 \subsection{Measured platform limits}
 \label{sec:measured-limits}
 
-% Values repeat tab:flat-memory-references, tab:quadrant-snc4-references
-% and tab:snc4-locality (03c), where their sources are given.
-The limits that the following chapters use are these.  Per socket under
-Quadrant, HBM streams about 553\,GB/s and DDR 261\,GB/s in counted
-bytes, a ratio of 2.1 rather than the nominal 3.3
-(\tabref{tab:flat-memory-references}).  The SNC4 node streams 687 and
-266\,GB/s when every domain reads its own memory, with mode and node not
-separable (\tabref{tab:quadrant-snc4-references}).  In useful bytes, 56
-cores read the other socket's HBM at 116\,GB/s or less, and under SNC4
-14 cores read another domain's HBM at 121--143\,GB/s instead of 222
-(\tabref{tab:snc4-locality}).  The tiers do not add: with every fourth
-core reading DDR, 42 HBM and 14 DDR readers stayed within 5\% of 56 HBM
-readers on both nodes.  Cache-mode hits fall from about 85\% at 16\,GiB
-to 12\% at 128\,GiB.
+% Values repeat tab:quadrant-snc4-references and tab:snc4-locality,
+% sec:measured-projections and fig:cache-working-set (03c), where their
+% sources are given.  Checked by scripts/platform_estimates.py.
+\tabref{tab:platform-limits} collects the limits that the following
+chapters use.
+
+\begin{table}[htbp]
+\centering
+\small
+\tabsetup
+\begin{tabularx}{\textwidth}{Yrrl}
+\tabtoprule
+\headrow
+\headcell{Limit, per socket unless stated} & \headcell{Quadrant} &
+\headcell{SNC4 node} & \headcell{Source} \\[3pt]
+\tabheadrule
+\tabstripeRow
+Local HBM read, counted (GB/s) & 553 & 687 &
+  \tabref{tab:quadrant-snc4-references} \\[3pt]
+\tabrowsep
+\tabplainRow
+Local DDR5 read, counted (GB/s) & 261 & 266 &
+  \tabref{tab:quadrant-snc4-references} \\[3pt]
+\tabrowsep
+\tabstripeRow
+Ratio of HBM to DDR5 & 2.1 & 2.6 &
+  \tabref{tab:quadrant-snc4-references} \\[3pt]
+\tabrowsep
+\tabplainRow
+Other socket's HBM, 56 cores (GB/s) & 46.5 & 116 &
+  \tabref{tab:quadrant-snc4-references} \\[3pt]
+\tabrowsep
+\tabstripeRow
+Another domain's HBM, 14 cores (GB/s; own domain: 222) &
+  \tabmuted{no domains} & 121--143 & \tabref{tab:snc4-locality} \\[3pt]
+\tabrowsep
+\tabplainRow
+42 HBM and 14 DDR5 readers against 56 HBM readers & within 5\% &
+  within 5\% & \tabref{tab:quadrant-snc4-references} \\[3pt]
+\tabrowsep
+\tabstripeRow
+Projection at \(m=1\), HBM / DDR5 (\% of read ceiling) &
+  58--63 / 86--88 & \tabmuted{not measured} &
+  \secref{sec:measured-projections} \\[3pt]
+\tabrowsep
+\tabplainRow
+Cache-mode hits at 16 / 64 / 128\,GiB (\%) & 85 / 45 / 12 &
+  \tabmuted{not measured} & \figref{fig:cache-working-set} \\[3pt]
+\tabbottomrule
+\end{tabularx}
+\caption[Measured platform limits]{Measured limits of the platform that
+the following chapters use.  The nominal ratio of HBM to DDR5 is 5.3
+(\tabref{tab:xeon-max-peaks}).}
+\label{tab:platform-limits}
+\end{table}
+
+The Quadrant column is the Flat node, except its last row, which is a
+Cache node; the SNC4 column is a different node, so the two columns
+differ in mode and in node (\secref{sec:snc4-measurements}).

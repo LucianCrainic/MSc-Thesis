@@ -1,0 +1,126 @@
+% Inference workflow figure (3D). Needs: \usetikzlibrary{arrows.meta,calc}
+% Width 13.9 cm = \textwidth of the thesis. Do not scale it: fonts are set for 1:1.
+% One colour = one meaning: cWeights, cKV, cHBM and cDDR come from the
+% preamble of thesis.tex and are the same four in every figure of the thesis.
+\definecolor{cInk}{rgb}{0.149,0.204,0.271}%
+\definecolor{cSi}{rgb}{0.560,0.600,0.650}% silicon and neutral parts
+% \isobox{x}{y}{z}{dx}{dy}{dz}{colour}{top tint}{right tint}{left tint}
+\providecommand{\isobox}{}%
+\renewcommand{\isobox}[9]{%
+  \begin{scope}[shift={(#1,#2,#3)}]
+    \path[fill=#7!#9,draw=#7!85!black,line width=\isoline,line join=round] (0,0,0)--(0,#5,0)--(0,#5,#6)--(0,0,#6)--cycle;
+    \path[fill=#7!#8!white,draw=#7!85!black,line width=\isoline,line join=round] (0,0,0)--(#4,0,0)--(#4,0,#6)--(0,0,#6)--cycle;
+    \path[fill=#7!\isotop,draw=#7!85!black,line width=.2pt,line join=round] (0,0,#6)--(#4,0,#6)--(#4,#5,#6)--(0,#5,#6)--cycle;
+  \end{scope}}%
+\def\isotop{28}\def\isoline{.2pt}%
+\begin{tikzpicture}[
+  font=\sffamily\footnotesize, text=cInk, >={Stealth[length=2mm,width=1.7mm]},
+  iso/.style={x={(.87cm,.42cm)},y={(-.87cm,.42cm)},z={(0cm,1cm)}},
+  ttl/.style={font=\sffamily\bfseries\footnotesize,inner sep=1pt},
+  sub/.style={font=\sffamily\scriptsize,inner sep=1pt,text=cInk!80},
+  flow/.style={->,line width=1pt,draw=cInk!75,rounded corners=4pt},
+]
+\useasboundingbox (0,0) rectangle (13.9,13.35);
+
+% engine panel: tokens above it, hardware below it
+\path[fill=cSi!7,draw=cSi!55,line width=.4pt,rounded corners=5pt] (0,5.65) rectangle (13.9,11.9);
+\node[ttl,anchor=south west] at (.2,5.8) {Inference engine};
+
+% ---------------------------------------------------------------- tokens
+\newcommand{\tokentile}[4]{% x y text colour
+  \path[fill=#4!55,draw=#4!85!black,line width=.2pt] (#1+.62,#2)--(#1+.72,#2+.1)--(#1+.72,#2+.58)--(#1+.62,#2+.48)--cycle;
+  \path[fill=#4!30,draw=#4!85!black,line width=.2pt] (#1,#2+.48)--(#1+.1,#2+.58)--(#1+.72,#2+.58)--(#1+.62,#2+.48)--cycle;
+  \path[fill=#4!10,draw=#4!85!black,line width=.2pt] (#1,#2) rectangle +(.62,.48);
+  \node[font=\sffamily\scriptsize,inner sep=0pt] at (#1+.31,#2+.24) {\strut #3};}
+\node[ttl,anchor=west] at (.1,13.1) {Prompt};
+\foreach \t [count=\i from 0] in {Why,is,it,fast,?} {\tokentile{.1+.78*\i}{12.2}{\t}{cSi}}
+\node[ttl,anchor=east] at (13.8,13.1) {Generated tokens};
+\foreach \t [count=\i from 0] in {It,is,wide} {\tokentile{10.6+.78*\i}{12.2}{\t}{cInk}}
+\draw[cInk!60,densely dashed,line width=.4pt] (12.98,12.2) rectangle +(.62,.48);
+
+% ---------------------------------------------------------------- decoder layers
+\begin{scope}[shift={(6.95,8.55)},iso,scale=.98]
+  \foreach \k in {0,1,2,3} {%
+    \isobox{0}{0}{0.5*\k}{1.75}{1.75}{.16}{cSi}{50}{75}
+    \begin{scope}[shift={(0,0,0.5*\k+.16)}]
+      \foreach \a in {0,...,4} {\fill[cInk!70] (.2+.3*\a,.2,0)--(.4+.3*\a,.2,0)--(.4+.3*\a,1.55,0)--(.2+.3*\a,1.55,0)--cycle;}
+    \end{scope}}
+\end{scope}
+\node[ttl] at (6.95,8.2) {Decoder layers 1\,\dots\,$L$};
+
+% prefill: wide arrow = many positions, thin arrow = one position; both enter the first (bottom) layer
+\draw[-{Triangle[length=2.4mm,width=4.2mm]},line width=6pt,cSi!80!cInk] (4.15,12.42) to[out=0,in=90] (4.82,11.5)--(4.82,10.2) to[out=-90,in=172] (5.43,9.4);
+\node[sub,anchor=north east,align=right] at (4.5,11.65) {\textbf{Prefill}, once:\\all prompt positions};
+% decode: one position, looped
+\draw[flow] (8.0,11.15) to[out=50,in=180] (10.45,12.42);
+\draw[flow] (13.29,12.12)--(13.29,10.72)--(9.05,10.72)--(9.05,9.38)--(8.5,9.38);
+\node[sub,anchor=north east,align=right] at (13.1,11.6) {\textbf{Decode}, every step:\\one new position, fed back};
+
+% ---------------------------------------------------------------- weights: stack of matrices
+\begin{scope}[shift={(2.05,6.95)},iso,scale=.95]
+  \foreach \k in {0,...,4} {%
+    \isobox{0}{0}{.27*\k}{1.7}{1.7}{.17}{cWeights}{50}{75}}
+  \begin{scope}[shift={(0,0,.27*4+.17)}]
+    \foreach \a in {1,...,7} {\draw[cWeights!70,line width=.25pt] (.2125*\a,0,0)--(.2125*\a,1.7,0) (0,.2125*\a,0)--(1.7,.2125*\a,0);}
+    \foreach \a/\b in {0/2,1/5,2/1,3/6,4/3,5/0,6/4,7/7,2/4,5/5,6/1,0/6,3/2,7/3} {\fill[cWeights!75] (.2125*\a,.2125*\b,0)--++(.2125,0,0)--++(0,.2125,0)--++(-.2125,0,0)--cycle;}
+  \end{scope}
+\end{scope}
+\node[ttl,text=cWeights] at (2.05,10.28) {Weights};
+\node[sub] at (2.05,9.94) {fixed; read at every step};
+
+% ---------------------------------------------------------------- KV cache: positions x layers
+\begin{scope}[shift={(10.75,7.0)},iso,scale=.95]
+  \foreach \s in {5,...,0} {%
+    \foreach \k in {0,...,3} {\isobox{.36*\s}{0}{.32*\k}{.27}{.8}{.24}{cKV}{50}{75}}}
+  \begin{scope}[shift={(.36*6+.06,0,0)}]
+    \draw[cKV,fill=cKV!8,densely dashed,line width=.5pt] (0,0,0)--(.27,0,0)--(.27,0,1.2)--(.27,.8,1.2)--(0,.8,1.2)--(0,0,1.2)--cycle (0,0,1.2)--(.27,0,1.2);
+  \end{scope}
+\end{scope}
+\node[ttl,text=cKV] at (11.35,10.28) {KV cache};
+\node[sub] at (11.35,9.94) {grows by one position per step};
+
+% reads and appends
+\draw[->,line width=2.6pt,cWeights!80] (3.8,8.35)--(5.85,8.88);
+\draw[<->,line width=2.2pt,cKV!85] (8.05,8.88)--(9.85,8.4);
+
+% ---------------------------------------------------------------- hardware
+\begin{scope}[shift={(4.55,.35)},iso,scale=.62]
+  \isobox{0}{0}{0}{6.3}{6.3}{.28}{cSi!70!white}{45}{65}
+  \begin{scope}[shift={(0,0,.28)}]
+    % far HBM stacks
+    \foreach \x/\y in {5.05/3.4,5.05/1.3} {\foreach \k in {0,...,7} {\def\isoline{.08pt}\isobox{\x}{\y}{.1*\k}{.95}{1.5}{.07}{cHBM}{55}{80}}}
+    % compute tiles, 14 cores each
+    \foreach \x/\y in {3.2/3.2,1.4/3.2,3.2/1.4,1.4/1.4} {%
+      \isobox{\x}{\y}{0}{1.68}{1.68}{.22}{cInk!65!white}{70}{90}
+      \foreach \a in {0,...,6} {\foreach \b in {0,1} {%
+        \fill[cInk!80] (\x+.1+.215*\a,\y+.14+.74*\b,.22)--++(.16,0,0)--++(0,.64,0)--++(-.16,0,0)--cycle;}}}
+    % near HBM stacks
+    \foreach \x/\y in {.3/3.4,.3/1.3} {\foreach \k in {0,...,7} {\def\isoline{.08pt}\isobox{\x}{\y}{.1*\k}{.95}{1.5}{.07}{cHBM}{55}{80}}}
+  \end{scope}
+\end{scope}
+% DDR5 DIMMs, one per channel
+\begin{scope}[shift={(10.35,1.0)},iso,scale=.62]
+  \foreach \c in {7,...,0} {%
+    \begin{scope}[shift={(.52*\c,0,0)}]
+      \isobox{0}{0}{0}{.12}{3.7}{1.35}{cDDR}{60}{45}
+      \foreach \d in {0,...,3} {\fill[cInk!85] (0,.25+.42*\d,.38)--++(0,.3,0)--++(0,0,.68)--++(0,-.3,0)--cycle;
+                               \fill[cInk!85] (0,2.05+.42*\d,.38)--++(0,.3,0)--++(0,0,.68)--++(0,-.3,0)--cycle;}
+      \foreach \d in {0,...,15} {\fill[cHBM!60!yellow] (0,.12+.22*\d,.04)--++(0,.12,0)--++(0,0,.16)--++(0,-.12,0)--cycle;}
+    \end{scope}}
+\end{scope}
+
+% ---------------------------------------------------------------- placement: the question of the thesis
+\node[draw=cInk,fill=white,line width=.8pt,rounded corners=3pt,ttl,inner sep=4pt] (P) at (6.95,5.65) {Placement?};
+\draw[->,densely dashed,line width=1.1pt,cWeights] (2.75,7.05) to[out=-60,in=180] (P.west);
+\draw[->,densely dashed,line width=1.1pt,cKV] (10.35,6.95) to[out=-120,in=0] (P.east);
+\draw[->,line width=1.1pt,cHBM] ([xshift=-5mm]P.south) to[out=-100,in=60] (5.0,4.3);
+\draw[->,line width=1.1pt,cDDR] ([xshift=5mm]P.south) to[out=-70,in=140] (9.35,4.0);
+
+% ---------------------------------------------------------------- tier labels
+\node[ttl,text=cHBM,anchor=west] at (.1,5.22) {HBM, on the package};
+\node[ttl,text=cDDR,anchor=west] at (10.75,5.22) {DDR5, on DIMMs};
+\draw[cHBM,line width=.4pt] (1.3,4.98)--(2.55,2.42);
+\draw[cDDR,line width=.4pt] (12.0,4.98)--(11.5,3.2);
+\node[sub,align=left,anchor=north west] (C) at (6.15,.95) {\textbf{56 cores} of one socket\\run the layer kernels};
+\draw[cInk!70,line width=.4pt] (6.4,.95)--(5.75,2.05);
+\end{tikzpicture}

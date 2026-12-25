@@ -1,0 +1,15 @@
+# source: public model dimensions of Llama 3.1 8B and 70B (layer matrices and classifier; 1.125 bytes per weight for Q8_0 with groups of 32, 4 bytes for FP32); cases from the campaign plan of 24 December 2026 (Cache block)
+# commit: -
+# kind: derived
+# job: -
+# note: only the horizontal positions exist. weights_gib = weight memory that one decode step of TinyLlama.c reads per socket (layers + classifier, divided by the sockets), in GiB. The vertical values (decode rate relative to Flat mode with everything in DDR5, for Cache mode and for the best Flat placement) are added when the Cache block and the main campaign have run; ddr_reference = 1 by definition
+# derivation: 8B: 7,504,658,432 weights (layers 6,979,321,856 + classifier 525,336,576); 70B: 69,501,714,432 weights (layers 68,451,041,280 + classifier 1,050,673,152)
+# caveat: Cache mode runs on other nodes than Flat mode; no case ties the nodes together. The vertical line of the figure is the HBM of one socket (sixty-four GiB, the size of the cache; tab:flat-numa-nodes)
+case,sockets,weights_gib,ddr_reference,flat_counterpart
+8B Q8_0,two,3.93,1,HBM
+8B Q8_0,one,7.86,1,HBM
+8B FP32,two,13.98,1,HBM
+8B FP32,one,27.96,1,HBM
+70B Q8_0,two,36.41,1,plan over both tiers (decode from HBM)
+70B Q8_0,one,72.82,1,split of the packed copies
+70B FP32,two,129.46,1,DDR5 only

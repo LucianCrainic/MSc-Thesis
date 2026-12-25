@@ -69,9 +69,24 @@ storage and workspaces, dispatches numerical kernels and returns generated
 tokens.  \lcpp{}~\cite{llamacppproject2026} and
 vLLM~\cite{kwon2023pagedattention} are two such engines; the engine
 written for this thesis has the same responsibilities.
+\figref{fig:inference-workflow} shows how a request, the engine, its
+data and the two memories of the platform fit together.
 % TODO(BG-2): add a forward reference here to the chapter that describes
 % the C engine and the llama.cpp and vLLM baselines, once that chapter
 % exists (decision D2).
+
+\begin{figure}[t]
+  \centering
+  \input{figures/fig-inference-workflow.tikz}
+  \caption{Inference workflow and the placement question.  Prefill
+    evaluates all prompt positions together; decode then evaluates one new
+    position per step and feeds the chosen token back.  Every step reads
+    the weights and the retained KV cache, and appends to the cache.
+    Placement decides which memory holds each: HBM stacks on the processor
+    package, or DDR5 on DIMMs.  The drawing shows one socket and is not to
+    scale.}
+  \label{fig:inference-workflow}
+\end{figure}
 
 \textbf{Concurrency} counts requests or sequences active within a stated
 observation boundary.  An \textbf{execution batch} is the set of positions
@@ -79,5 +94,45 @@ submitted together in one model evaluation: a decode batch can hold one
 position from each selected sequence, a prefill batch many positions from
 one or several prompts.  Queueing and admission limits can leave
 concurrent requests outside a batch, so request count, sequence count and
-evaluated positions are distinct.  Continuous batching lets sequences
+evaluated positions are distinct.  \textbf{Continuous batching} lets sequences
 leave and enter between iterations~\cite{yu2022orca}.
+
+\subsection{Parallel execution on a CPU}
+\label{sec:parallel-execution}
+
+In one step an engine walks the layers in order and divides each
+operator among threads, usually one per core.  For a matrix product the
+threads take slices of the weight matrix, by rows or by columns.  This
+\textbf{partition} decides which core reads which bytes, and so which
+pages must be local to it; under first touch
+(\tabref{tab:placement-policies}) the same threads must also have
+initialised them.  Between dependent operators the threads wait for each
+other at a \textbf{barrier}.  Its cost is roughly fixed per operator, so
+it weighs more when operators are short, as in decode, and the slowest
+thread sets the time of every operator.
+
+With several sockets or NUMA nodes, \textbf{tensor parallelism} gives
+each of them a share of every layer: its threads hold and multiply their
+own rows or columns of the weights, and the partial results are summed
+after each group of operators~\cite{xu2026arclight}.  Weight reads then
+stay local, at the price of one synchronisation and one transfer between
+the sockets per group.
+% xu2026arclight, sections 3.2-3.4: W_q, W_k, W_v, W_gate, W_up split by
+% rows, W_o and W_down by columns; Scatter forms thread groups, Gather sums
+% the outputs; global barriers only at the start and the end of a group.
+
+Matrix instructions add a constraint on layout.  An AMX matrix register
+holds 16 rows of 64 bytes, and its multiply instructions take the
+weights in a fixed order, in which the two BF16 values or the four INT8
+values that feed one accumulator are adjacent.  An engine therefore
+rearranges, or \textbf{packs}, the weights, ahead of time or at every
+call~\cite{abouelhamayed2025sparamx}.\phtodo[LIT]{SparAMX states the
+register size and the two- and four-way weight order; the instruction
+semantics need a primary Intel reference.}
+This is why the projections of \secref{sec:measured-projections} are
+either plain or prepacked.  The choices of \enginename{} are the subject
+of \chapref{chap:engine-design}.
+% abouelhamayed2025sparamx (arXiv v1, HTML read 23 Dec 2026), section 2.4:
+% a tile has "up to 16 rows", each of "up to 512 bits", and needs a "special
+% arrangement of items in the matrices"; section 4.5: INT8 preprocessing
+% divides "each weight column into four segments rather than two".

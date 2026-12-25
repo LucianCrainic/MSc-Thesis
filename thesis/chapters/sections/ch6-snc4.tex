@@ -1,0 +1,79 @@
+\section{Quadrant and SNC4}
+\label{sec:tiers-snc4}
+
+% STATE: SKELETON (design known, no result).
+% Evidence: main campaign, the same matrix on the Quadrant node and on the SNC4 node; settings round for
+%   the rank unit. Chapter 3: sec:snc4-measurements, tab:snc4-locality.
+% Blockers: main campaign running; settings round queued.
+
+\phtodo[SNC4]{%
+  The Quadrant node against the SNC4 node for decode and TTFT, HBM and DDR5, 1B, 8B and 70B, one
+  and two sockets (main campaign), and ranks per domain against ranks per socket on the SNC4
+  node (settings round).  The two nodes are different machines: state results for the node
+  (\secref{sec:method-questions}).  \lcpp{} is one process over all domains on the SNC4 node.
+  Raw reference: \secref{sec:snc4-measurements}.}
+
+% ph: id=F6.5; block=MAIN; blocker=main campaign running; source=main campaign: decode of 128 tokens after 128, hbm and ddr placements (70B: hybrid and ddr), both Flat nodes
+\phfigure{fig:quadrant-snc4-decode}{4.8cm}%
+  {Decode rate on the Quadrant node and on the SNC4 node from HBM and from DDR5: the 8B model
+   on one and two sockets in one panel, the 70B model in the other.  \enginename{} runs one rank
+   per socket on the Quadrant node and one per memory domain on the SNC4 node.}%
+  {Missing: the cells of the main campaign (running).}
+
+% ph: id=T6.3; block=MAIN; blocker=main campaign running; source=main campaign: decode of 128 tokens after 128 and TTFT of a 2048-token prompt, TinyLlama.c, both Flat nodes
+% src (table): K:docs/workloads.md@22d3aef l.31-38 (workloads named in the caption), job -, derived, tree -
+\begin{table}[htbp]
+  \centering
+  \small
+  \tabsetup
+  \begin{tabularx}{\linewidth}{P{4.4cm}NNNN}
+    \tabtoprule
+    \headrow
+    \headcell{Configuration} & \headcell{Decode, Quadrant node} & \headcell{Decode, SNC4 node} &
+      \headcell{TTFT, Quadrant node} & \headcell{TTFT, SNC4 node} \\[3pt]
+    \tabheadrule
+    \tabstripeRow
+    8B HBM, 1S & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    8B DDR5, 1S & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    8B HBM, 2S & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    8B DDR5, 2S & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    8B HBM/DDR5 ratio, 1S & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    8B HBM/DDR5 ratio, 2S & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    70B both tiers, 1S & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    70B DDR5, 1S & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    70B both tiers, 2S & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    70B DDR5, 2S & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
+    \tabbottomrule
+  \end{tabularx}
+  \caption[The Quadrant node against the SNC4 node, decode and TTFT]{The Quadrant node against
+    the SNC4 node by placement and socket count: decode rate after a short prompt and time to
+    first token of a prompt of 2048 tokens for \enginename{} with Q8\_0 weights.}
+  \label{tab:quadrant-snc4-decode}
+\end{table}

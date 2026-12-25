@@ -1,0 +1,53 @@
+\chapter{Design of a Memory-Tier-Aware CPU Inference Engine}
+\label{chap:engine-design}
+
+This chapter presents \enginename{}, the inference engine built for this thesis and the
+instrument of its measurements; \figref{fig:inference-workflow} shows the workflow it
+implements.  The engine itself, not a wrapper around it, decides which memory node holds each
+large allocation, binds the allocation there before first use and verifies where its pages
+landed.  Only then can a throughput figure in \chapref{chap:tiers-and-modes} to
+\chapref{chap:prefill-context-concurrency} be attributed to a known placement rather than to
+wherever the operating system put the pages.
+
+% src: E:src/model/tp.c@4339eb0 l.2737-2836 (plan before loading); E:src/system/numa.c@4339eb0 l.1512, 1566, 1574
+%   (move_pages with no target nodes: a query, the only page call of the engine that could migrate)
+The engine is \textbf{memory-tier-aware}: it treats HBM and DDR5 as two tiers of different
+capacity and bandwidth, and the node it chooses for an allocation fixes the tier, the socket and,
+with SNC4, the domain of the data.  The choice is made before the model is loaded, and the engine
+migrates nothing between the tiers during a run.  Only in Cache mode does the hardware decide
+which bytes lie in HBM.
+
+The chapter follows the memory.  It first shows what one decode step reads
+(\secref{sec:eng-execution}) and how the engine owns its memory (\secref{sec:eng-memory-ownership}).
+It then describes the decode path (\secref{sec:eng-decode-kernels}), the division of a model among
+several groups of cores (\secref{sec:eng-tensor-parallel}) and prefill (\secref{sec:eng-prefill}),
+and how a model larger than HBM is planned (\secref{sec:eng-placement-planner}).  The last section
+puts the parts together for the three ways the node can be configured: Cache mode, Flat mode with
+Quadrant clustering and Flat mode with SNC4 (\secref{sec:eng-configurations}).  The chapter
+describes mechanisms only.  How much each of them is worth is a question for the measurements, and
+the places where a measured effect belongs are marked.%
+\phtodo[RUN]{the design-step effects (\figref{fig:decode-ladder}, \figref{fig:prefill-ladder},
+\tabref{tab:design-steps}) wait for an ablation on one source tree}
+
+% Source keys in the evidence comments: E = TinyLlama.c develop@4339eb0 (the commit of the main
+% campaign); K = benchmark harness develop@22d3aef; K2 = its settings-round worktree@2284e35;
+% H = hw-bench develop@60050ce9; B = llm-backend-analysis; T = this thesis. Job numbers are Slurm
+% job ids and appear in comments only.
+
+\input{chapters/sections/ch4-requirements}
+\FloatBarrier
+\input{chapters/sections/ch4-execution}
+\FloatBarrier
+\input{chapters/sections/ch4-memory-ownership}
+\FloatBarrier
+\input{chapters/sections/ch4-decode-kernels}
+\FloatBarrier
+\input{chapters/sections/ch4-tensor-parallel}
+\FloatBarrier
+\input{chapters/sections/ch4-prefill}
+\FloatBarrier
+\input{chapters/sections/ch4-placement-planner}
+\FloatBarrier
+\input{chapters/sections/ch4-configurations}
+
+\cleardoublepage

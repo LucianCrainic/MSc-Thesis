@@ -1,0 +1,31 @@
+\chapter{Experimental Method and Measurement Protocol}
+\label{chap:experimental-method}
+
+This chapter fixes what is measured, on which nodes, with which software, and by which rule a
+difference between two configurations counts.  The measurements come in three sets.  The
+\emph{main campaign} runs one matrix of engines, models, placements and workloads on a Flat node
+with Quadrant clustering and on a Flat node with SNC4.  The \emph{settings round} varies single
+settings of \enginename{} around the configuration of the main campaign.  The \emph{Cache block}
+repeats selected cases on nodes in Cache mode, the baseline configuration.
+\phtodo[RUN]{status on 24 December 2026: the main campaign is running, the settings round is
+  queued, the Cache block is designed and waits for free Cache nodes; no result of the three is
+  used in Chapters 4 and 5}
+
+% Source keys in the evidence comments: E = TinyLlama.c develop@4339eb0; K = benchmark harness
+% develop@22d3aef; K2 = harness, settings-round configuration@2284e35; B = llm-backend-analysis;
+% H = hw-bench@60050ce9; T = this thesis. "Campaign plan" = the author's planning notes of
+% 24 December 2026 (not public). Job numbers are Slurm job ids.
+
+\input{chapters/sections/ch5-questions}
+\FloatBarrier
+\input{chapters/sections/ch5-platform}
+\FloatBarrier
+\input{chapters/sections/ch5-baselines}
+\FloatBarrier
+\input{chapters/sections/ch5-workloads}
+\FloatBarrier
+\input{chapters/sections/ch5-instrumentation}
+\FloatBarrier
+\input{chapters/sections/ch5-protocol}
+
+\cleardoublepage

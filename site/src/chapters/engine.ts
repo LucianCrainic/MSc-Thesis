@@ -23,7 +23,7 @@ const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
 const MS_PER_SECOND: Record<State["model"], number> = { "8b": 10, "70b": 60 };
 
 const THESIS = {
-  engine: "Thesis, chapter “Design of a Memory-Placement-Aware CPU Inference Engine”",
+  engine: "Thesis, chapter “Design of a Memory-Tier-Aware CPU Inference Engine”",
   planner: "Thesis, section “Placement planner and hybrid mechanism”; the arithmetic is that of the engine’s planner",
   hybrid: "Thesis, chapter “Hybrid HBM+DDR Placement and Concurrent Tier Reads under Capacity Pressure”",
   bound: "Placeholder speeds: bytes read per token over the read rates of part 1, after the thesis’s bound on decode",

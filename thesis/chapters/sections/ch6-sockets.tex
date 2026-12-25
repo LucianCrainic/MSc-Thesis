@@ -1,0 +1,13 @@
+\section{Socket scaling and NUMA}
+\label{sec:tiers-sockets}
+
+% STATE: SKELETON
+% Evidence: E:docs/results/xengine-8b.md section 4; K: explore-q8 (exploratory).
+% Chapter 3: \tabref{tab:flat-node-placement}.
+% Blockers: Q8 (two data sets disagree in scale).
+
+\phtodo[DATA]{%
+  Socket scaling of the engine against the baseline engines: one against two sockets for every
+  model and format of the main campaign, on both Flat nodes.  \lcpp{} is one process over both
+  sockets (\secref{sec:method-baselines}); the remote-HBM and interleave results of Chapter 3
+  give the raw reference.}

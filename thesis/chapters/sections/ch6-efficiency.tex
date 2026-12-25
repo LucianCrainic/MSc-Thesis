@@ -1,0 +1,37 @@
+\section{Efficiency against the hardware bound}
+\label{sec:tiers-efficiency}
+
+% STATE: SKELETON (DECISIONS.md D19 Q7, D20).
+% Evidence: E:docs/research/hybrid-limits.md:149-150; E:docs/results/concurrent-tier-bandwidth.md
+%   sections 5.2 and 6.
+% Written when unblocked: power cap and GEMV ceiling.
+
+\phtodo[CONSISTENCY]{%
+  Reference read rate of the efficiency ratios: the Chapter 3 counted rate and the engine-harness
+  rate differ (item 1).  On the SNC4 node the benchmark records no ceiling, so the share is
+  given against the read rates of \tabref{tab:snc4-locality}.}
+
+% ph: id=F6.2; block=MAIN; blocker=main campaign running; consistency item 1; source=main campaign: requests with memory counters (two per cell), HBM and DDR5 read bytes per decode window, per socket
+\phfigure{fig:achieved-bandwidth}{5.0cm}%
+  {Read bandwidth per socket that each engine reaches in decode, by placement and node, with
+   the read rates of \tabref{tab:flat-memory-references} as horizontal lines.  Counts are per
+   socket on both nodes.}%
+  {Missing: the cells of the main campaign (running).  Reference rate to be settled (consistency
+   item 1).}
+
+% ph: id=F6.4; block=MAIN; blocker=main campaign running; Cache mode only if the Cache nodes grant the counters; source=main campaign: package and DRAM energy per decode window divided by the tokens
+\phfigure{fig:energy-per-token}{4.8cm}%
+  {Energy per generated token by placement for the 8B model on one and two sockets, from the
+   package and DRAM energy counters.  The energy of HBM is not visible as a separate value.}%
+  {Missing: the cells of the main campaign (running).}
+
+% ph: id=F6.7; block=ROUND2; blocker=settings round queued, not started; source=settings round: three passes on each Flat node (K2:configs/campaigns/config-study.yaml@2284e35)
+\phfigure{fig:settings-round}{5.2cm}%
+  {Decode rate and time to first token of \enginename{} when one setting is changed, relative to
+   the setting of the main campaign: cores per rank, prefill batch, rank unit on the SNC4 node
+   and BF16 prefill for FP32.  One small panel per setting and node; each point is the median of
+   three pass medians with their range.}%
+  {Missing: the settings round (queued).  Proposed as one compact figure of small panels.}
+\phtodo[DECIDE]{author: place of \figref{fig:settings-round}: here, or one panel each in the
+  sections it concerns (\secref{sec:tiers-snc4} for the rank unit, \secref{sec:ctx-ttft} for the
+  prefill batch)}

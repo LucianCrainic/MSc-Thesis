@@ -1,0 +1,43 @@
+\chapter{Hybrid HBM+DDR Placement and Concurrent Tier Reads under Capacity Pressure}
+\label{chap:hybrid-placement}
+% Running head only (the full title wraps to two lines there); the title and the table of contents
+% are unchanged.
+\chaptermark{Hybrid HBM+DDR Placement and Concurrent Tier Reads}
+
+This chapter asks whether reading the HBM and the DDR of a socket at once raises decode
+throughput, and when a concurrent row split of the weights is better than the planner's
+layer-serial placement (\secref{sec:eng-placement-planner}).
+On Quadrant, with one Flat node per comparison, the measurements give one case in which the
+split leads the planner's layout, the 70B weights spilling on one socket, and none in which it
+wins; when the model fits in HBM or only its KV state spills, the best split ties with or loses
+to the all-HBM or the serial layout.%
+\phtodo[RUN]{draft status: Sections 7.1 to 7.6 report the earlier campaign, with whole layers
+  and the split of the original copies.  The main campaign uses the split of the packed copies
+  (\secref{sec:eng-placement-planner}) for the 70B model on one and two sockets on both Flat
+  nodes; its result enters in \secref{sec:hybrid-weight-spill} and \secref{sec:hybrid-snc4} and
+  is not compared with the earlier strategies in one run.  The Cache-mode comparison waits for
+  the Cache block.}
+
+% Sources read for the chapter introduction: the sections of this chapter.
+
+% Source keys in the evidence comments: E = TinyLlama.c develop (new campaigns: 4339eb0);
+% K = benchmark harness develop@22d3aef; K2 = harness, settings-round configuration@2284e35;
+% B = llm-backend-analysis; H = hw-bench@60050ce9; T = this thesis. Job numbers are Slurm job ids.
+% Blocks in the "% ph:" lines: MAIN = main campaign (both Flat nodes); ROUND2 = settings round;
+% CACHE = Cache block (designed, not run); K = one-tree ablation (not planned); NONE = no run planned.
+
+\input{chapters/sections/ch7-bandwidth}
+\FloatBarrier
+\input{chapters/sections/ch7-serial}
+\FloatBarrier
+\input{chapters/sections/ch7-fits}
+\FloatBarrier
+\input{chapters/sections/ch7-weight-spill}
+\FloatBarrier
+\input{chapters/sections/ch7-kv-spill}
+\FloatBarrier
+\input{chapters/sections/ch7-policy}
+\FloatBarrier
+\input{chapters/sections/ch7-snc4}
+
+\cleardoublepage
