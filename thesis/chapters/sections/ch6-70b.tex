@@ -47,6 +47,9 @@ BF16 copy against the Q8\_0 footprint and the BF16 KV of \secref{sec:platform-ca
   \label{fig:decode-70b-context}
 \end{figure}
 
+\subsection{HBM against DDR up to 32768 positions}
+\label{sec:tiers-70b-contrast}
+
 At d4096 and d32768 the HBM-resident layout and \texttt{ddr} (\figref{fig:decode-70b-context})
 ran in one job, with real KV fills and 3 repetitions each;
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 2; Validation record section 1), job 5950121, derived, tree 5bdaa80
@@ -75,6 +78,9 @@ input row, without an engine, so it is not specific to \enginename{}.
 \phtodo[CONSISTENCY]{item 1 (the ratio of 2.1 and the four shares): HBM ceiling 553\,GB/s counted
 in Chapter 3 against the engine harness's 569.1\,GB/s.}
 
+\subsection{Longer contexts under the planner's layout}
+\label{sec:tiers-70b-long}
+
 From d65536 on, the points use synthetic KV fills (\secref{sec:method-instrumentation}); in a
 % E:docs/results/hybrid-memory.md@5ddb243 (sections 0.1 and 4.2), job 5962577
 later job on the same node, a synthetic fill at d32768 decodes within +0.8\,\% of the real fill
@@ -93,6 +99,9 @@ of the medians, derived), with disjoint ranges over 5 and 3 repetitions.
 % src: E:docs/results/hybrid-memory.md@5ddb243 sections 2 and 4.2 (n = 5 and 3), job 5962577, derived, tree 9496baf
 Whether a row split does better than the planner's layout there is the question of
 \secref{sec:hybrid-kv-spill}.
+
+\subsection{Comparison with the baseline engines}
+\label{sec:tiers-70b-engines}
 
 \phtodo[DATA]{%
   T6.2 is filled by the main campaign: 70B in Q8\_0 on two sockets, \enginename{} with its plan

@@ -16,7 +16,9 @@ are.
 \phtodo[RUN]{the Cache block has not started. Last plan: two Cache nodes, all 8B runs on one and
   all 70B runs on the other. Confirm the nodes when it runs}
 
-\paragraph{Engines.}
+\subsection{Engines}
+\label{sec:method-engines}
+
 \enginename{} is built from one commit for every cell, with the settings of
 \tabref{tab:feature-status}.  The baseline engines are \lcpp{} at release b12864, built from
 % src: K:configs/engines/llamacpp.yaml@22d3aef l.4-15, job -, derived, tree -
@@ -27,7 +29,9 @@ one file of vLLM that is changed there.
 \phtodo[DATA]{compiler and Linux kernel versions of the runs: take them from the build and
   environment records of the campaign}
 
-\paragraph{Checkpoints.}
+\subsection{Checkpoints}
+\label{sec:method-checkpoints}
+
 The three models are the public instruction-tuned checkpoints of Llama~3.2 1B and Llama~3.1 8B
 and 70B.  In FP32 every engine loads the same weights in its own file format.  In 8-bit form,
 \lcpp{} loads its Q8\_0 file and \enginename{} a repacked copy of the same file with identical

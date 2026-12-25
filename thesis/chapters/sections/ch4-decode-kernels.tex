@@ -14,7 +14,9 @@ all cores of a rank reading forward through their own memory without a pause.  T
 follow from this: the order in which the weights lie in memory, and the order in which the KV
 state lies in memory.
 
-\paragraph{Weights.}
+\subsection{Weight copies and decode arithmetic}
+\label{sec:eng-weight-copies}
+
 A projection in decode is a product of a matrix with one vector.  For a Q8\_0 checkpoint the
 engine quantises the input vector to INT8, group by group, and multiplies INT8 weights with INT8
 activations in AVX-512; the integer sum of each group is exact, and the two scales are applied in
@@ -40,7 +42,9 @@ taken in another order, so the result agrees with the default within rounding, n
 and does not depend on the number of threads.  The classifier is read in its original order in
 both settings.
 
-\paragraph{KV state.}
+\subsection{Layout of the KV state}
+\label{sec:eng-kv-layout}
+
 % recheck: C06
 The engine stores the keys of a layer head by head, and its values likewise: all positions of the
 first KV head, then all positions of the second, and so on (\figref{fig:kv-layout}).  The
@@ -79,7 +83,9 @@ keep FP32 keys and values in both settings.  The earlier campaign that
 \chapref{chap:hybrid-placement} reports ran with the defaults of that time: decode on the
 original copy and a KV state in three parts.
 
-\paragraph{The design steps.}
+\subsection{Design steps}
+\label{sec:eng-design-steps}
+
 The decode path was built in steps.  \tabref{tab:design-steps} lists them with the mechanism
 each one changes.  Their
 effects were measured as the engine grew, on different source trees and nodes, and such numbers

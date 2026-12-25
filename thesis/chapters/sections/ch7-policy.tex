@@ -14,6 +14,9 @@
 %   documents call it a ceiling); kvmatch c20 at d32768 3.452 [3.428-3.474] against serial 3.460
 %   [3.417-3.465]: overlapping (tie).
 
+\subsection{A rule with three cases}
+\label{sec:hybrid-policy-rule}
+
 The Quadrant results support a rule with three cases.
 When the weights and the KV state fit in HBM, everything goes to HBM: no row split reached the
 all-HBM rate (\secref{sec:hybrid-fits}), and the vendor guide recommends the same binding for an
@@ -33,6 +36,16 @@ to keep the KV state in HBM is not part of the rule.
 The rule rests on Quadrant, one node per job and one model per spill case, the 70B, at two
 contexts when the weights spill and three when the KV state spills.
 % src: E:docs/results/hybrid-memory.md@5ddb243 (sections 4.2 and 5: d4096 and d32768 on one socket; d65536, d98304 and d130816 on two), jobs 5962577 and 5962626, derived, tree 9496baf and c26a7b9
+
+\phtodo[RUN]{%
+  Cache comparator (block G): whether hardware-managed HBM changes the rule for the spill cases.}
+
+\phtodo[SNC4]{%
+  Outcome of S3 and S4: whether per-tile reading under SNC4 changes the rule
+  (\secref{sec:hybrid-snc4}).}
+
+\subsection{Agreement with the limits model}
+\label{sec:hybrid-policy-model}
 
 The limits model predicts the rate of a cell before it runs, within the stop rule of
 \secref{sec:method-protocol}.
@@ -57,13 +70,6 @@ is 2.5\,\% higher, and for auto at d32768 it predicts 30\,\% lower where the mea
 20\,\% lower; by the result document's profile, its error on the split changes sign with the
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, rows-auto-c20 -20.0 %; section 6, second bullet), job 5962626, derived, tree c26a7b9
 number of DDR cores.
-
-\phtodo[RUN]{%
-  Cache comparator (block G): whether hardware-managed HBM changes the rule for the spill cases.}
-
-\phtodo[SNC4]{%
-  Outcome of S3 and S4: whether per-tile reading under SNC4 changes the rule
-  (\secref{sec:hybrid-snc4}).}
 
 % ph: id=F7.5; block=author; blocker=modelled figure, promotion by the author; source=E:tools/hybrid_limits.py plan_layers, E:docs/results/hybrid-memory.md section 4.3
 \phfigure{fig:capacity-map}{5.0cm}%

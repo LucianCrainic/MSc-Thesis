@@ -30,7 +30,9 @@ HBM at all.  \lcpp{} runs unchanged but can be placed only as a whole.
   \label{fig:flat-baselines}
 \end{figure}
 
-\paragraph{vLLM.}
+\subsection{vLLM}
+\label{sec:method-vllm}
+
 When a CPU worker of vLLM starts, it looks up the memory node of the first core it may use and
 binds its memory to that node.  It does this inside the process, after the start, and moves the
 pages it already has; a policy that a wrapper such as \texttt{numactl} set before the start is
@@ -65,7 +67,9 @@ The cells with unchanged vLLM, in DDR5 and in Cache mode, use every core.
   cells with a free core, or report the limit}
 % recheck: C17
 
-\paragraph{\lcpp{}.}
+\subsection{\lcpp{}}
+\label{sec:method-llamacpp}
+
 Nothing in the source of \lcpp{} is changed.  A small driver written for the benchmark calls its
 public interface, pins one thread to each core and loads the weights into ordinary process
 memory instead of mapping the file.  The placement comes from outside: the process is started
@@ -88,7 +92,9 @@ socket.  On the SNC4 node they alternate over four or eight HBM nodes, and most 
 core's domain.  \lcpp{} therefore reaches HBM wherever the model fits there, but it cannot keep a
 read local on several nodes, and this is a property of the unchanged engine, not of the node.
 
-\paragraph{Models larger than HBM.}
+\subsection{Models larger than HBM}
+\label{sec:method-baselines-larger}
+
 % recheck: C19
 Neither baseline engine can decide which part of a model goes to which tier.  For the one case
 in which they need both tiers, the 70B model in Q8\_0 on one socket, their pages
@@ -97,7 +103,9 @@ alternate one to one between the HBM and the DDR5 nodes of the socket
 This is the simplest placement over both tiers that needs no knowledge of the model, and it is
 the baseline for the engine's split in \chapref{chap:hybrid-placement}.
 
-\paragraph{Checks.}
+\subsection{Placement checks}
+\label{sec:method-baselines-checks}
+
 The benchmark does not trust any of these placements.  After the warm phase and again after the
 run it reads from the operating system how many pages of the engine's worker processes lie on
 each node, and a cell is

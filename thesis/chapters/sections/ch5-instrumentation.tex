@@ -13,7 +13,9 @@
 A throughput value is used only together with two kinds of evidence from the same run: hardware
 counters that show which memory was read, and checks that show the run was the one intended.
 
-\paragraph{Counters.}
+\subsection{Counters}
+\label{sec:method-counters}
+
 In the new campaigns four of the six measured requests of a cell run under a counter session of
 their own, which covers the whole node, reports per socket and is read every 200\,ms.  The events of
 % src: K:configs/campaigns/full.yaml@22d3aef l.16-17; K:docs/metrics.md@22d3aef l.160-170, job -, derived, tree -
@@ -104,7 +106,9 @@ not every Cache node grants; without it the Cache block yields rates only.
   \label{tab:counters}
 \end{table}
 
-\paragraph{Checks of the new campaigns.}
+\subsection{Checks of the new campaigns}
+\label{sec:method-checks}
+
 A cell is excluded from the results if a check fails; it is kept and marked, not deleted, and a
 check that lacks its evidence is recorded as skipped.  \enginename{} runs in strict mode and verifies every page of every bound region itself
 (\secref{sec:eng-memory-ownership}).  Independently, the benchmark reads the page counts per
@@ -119,7 +123,9 @@ shared and that prefill used the AMX kernels where the configuration says so.  A
 measured requests vary by more than 0.05 in their coefficient of variation is marked but kept.
 % src: K:docs/metrics.md@22d3aef l.309-336 (cv warning above 0.05), job -, derived, tree -
 
-\paragraph{Counters and checks of the earlier campaigns.}
+\subsection{Counters and checks of the earlier campaigns}
+\label{sec:method-earlier-checks}
+
 The earlier campaigns used the same events with a different schedule.  In the hybrid-memory
 campaign one counter session covered each run and was read every 100\,ms; no run went without
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 0.1; Validation record section 2), job 5950120, measured, tree 5bdaa80
@@ -140,7 +146,9 @@ produced the same token sequence.
 \phtodo[RUN]{two correctness jobs of the earlier campaign have no recorded result; record or
   rerun (job numbers in the source comment)}
 
-\paragraph{The start-up stall.}
+\subsection{The start-up stall}
+\label{sec:method-stall}
+
 In the earlier campaigns each engine process met one stall of the whole node, spent in the
 operating system, 6.5 to 14\,s long for the
 % src: E:docs/results/hbm-ddr-70b.md@5ddb243 (Fidelity correction), jobs 5950121 and 5950963, measured, tree 5bdaa80 and b68b823; restated in E:docs/results/hybrid-memory.md@5ddb243 section 0

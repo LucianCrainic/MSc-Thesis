@@ -31,7 +31,9 @@ measurements use; Cache mode on two sockets adds a second rank to panel~(a).
   \label{fig:engine-memory-configurations}
 \end{figure}
 
-\paragraph{Cache mode: the baseline configuration.}
+\subsection{Cache mode: the baseline configuration}
+\label{sec:eng-config-cache}
+
 In Cache mode the system shows one memory node per socket with the capacity of the DDR5 alone,
 and HBM is a cache in front of it that the hardware manages (\secref{sec:cache-mode}).  Every
 program reads from HBM the lines that the hardware currently keeps there, without any
@@ -101,7 +103,9 @@ one tier only.
   \label{tab:cache-flat-control}
 \end{table}
 
-\paragraph{Flat mode, Quadrant.}
+\subsection{Flat mode with Quadrant clustering}
+\label{sec:eng-config-quadrant}
+
 In Flat mode each socket has two memory nodes: the DDR5 with the 56 cores, and the HBM of
 % src: tab:flat-numa-nodes (Chapter 3), job -, derived, tree -
 64\,GiB without cores.  A rank is a socket.  All four memory controllers of the socket are local
@@ -112,7 +116,9 @@ bandwidth of the socket's HBM or DDR5.  With one socket there is one rank and no
 (panel~b).  With two sockets there are two ranks, each with half of every matrix and half of the
 KV heads in its own memory, and two partial sums per layer cross UPI (panel~c).
 
-\paragraph{Flat mode, SNC4.}
+\subsection{Flat mode with SNC4 clustering}
+\label{sec:eng-config-snc4}
+
 Under SNC4 each socket appears as four domains.  A domain has the 14 cores of one tile, the two
 % src: tab:snc4-topology (Chapter 3), job -, derived, tree -
 DDR5 channels of that tile as one memory node and its HBM of 16\,GiB as another.  A read inside
@@ -140,7 +146,9 @@ things that change together between the Quadrant node and the SNC4 node: the clu
 the division into ranks.  On the same SNC4 node, the comparison of panels (e) and (f) shows what
 the domain ranks contribute (\secref{sec:method-questions}).
 
-\paragraph{What changes, and what does not.}
+\subsection{What changes between the configurations}
+\label{sec:eng-config-changes}
+
 % recheck: C24
 Between two configurations three things change by design: the number of ranks, the memory node
 each rank is bound to, and the path of the partial sums.  Four settings follow from them: the

@@ -28,7 +28,9 @@ of measurements.
   \label{fig:experiment-order}
 \end{figure}
 
-\paragraph{One cell.}
+\subsection{One cell}
+\label{sec:method-cell}
+
 The benchmark starts the engine and loads the model.  A \emph{warm phase} of at least 30\,s follows, in which
 % src: K:configs/campaigns/full.yaml@22d3aef l.12-15; K:drivers/common/bench.c@22d3aef l.1257-1277, job -, derived, tree -
 the engine repeats the prefill of the first 1024 tokens of the prompt, or of the whole prompt
@@ -42,7 +44,9 @@ one complete request is run and discarded, and 6 requests are measured, two in e
 counter form.  The placement is checked again at the end.  The value of the cell is the median
 of the measured requests, reported with their smallest and largest value.
 
-\paragraph{Three sets of measurements.}
+\subsection{Three sets of measurements}
+\label{sec:method-sets}
+
 The \emph{main campaign} starts every cell once on the Quadrant node and once on the SNC4 node.
 It gives the full matrix, but one start per cell: its ranges describe requests inside one
 process, not differences between starts.
@@ -80,7 +84,9 @@ baseline engines the block compares Cache mode with HBM in Flat mode only, becau
 \phtodo[RUN]{the Cache block is postponed until Cache nodes are free; confirm the nodes and the
   division when it runs}
 
-\paragraph{When a difference counts.}
+\subsection{When a difference counts}
+\label{sec:method-differences}
+
 A cell is \emph{better} than another when its decode rate is higher or its time to first token
 lower.  Two things make a difference count: the ranges of the two cells must not overlap, and
 the medians must differ by at least 2\,\%.  The values that form the ranges depend on the set.
@@ -101,7 +107,9 @@ at most.
   does Cache against Flat.  Chapter 3 treats differences below 5 per cent between sockets as
   noise; decide whether 2 per cent is right here}
 
-\paragraph{Protocol of the hybrid-memory campaign.}
+\subsection{Protocol of the hybrid-memory campaign}
+\label{sec:method-hybrid-protocol}
+
 The earlier campaign of \chapref{chap:hybrid-placement} grouped its cells into \emph{steps}, the
 cells that one job compares.  Each \emph{repetition} of a cell was a separate process, and
 repetition \(r\) started at cell \(r \bmod n\) of the step's \(n\) cells, so that drift was
@@ -122,7 +130,9 @@ placement was corrected.
 \phtodo[CONSISTENCY]{item 1: model uses the engine's 569.1 GB/s stream rate, Chapter 3
   553 GB/s counted.}
 
-\paragraph{Threats to validity.}
+\subsection{Threats to validity}
+\label{sec:method-threats}
+
 \tabref{tab:threats} lists what can mislead in these measurements and how the thesis responds.
 
 % T5.3

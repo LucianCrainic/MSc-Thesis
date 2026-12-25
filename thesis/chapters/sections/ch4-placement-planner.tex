@@ -14,7 +14,9 @@ When a model and its KV state do not fit in the HBM of their ranks, the engine d
 loading which bytes go to DDR5.  The decision is a plan that is checked against the capacity of
 every node before any memory is reserved.
 
-\paragraph{The plan.}
+\subsection{The placement plan}
+\label{sec:eng-plan}
+
 A placement can be requested in three forms: everything in HBM, everything in DDR5, or both
 tiers.  For each of them the engine lays out every region of the run in advance as a set of
 \textbf{arenas}, one for each rank, role and tier (\figref{fig:arena-map}).  The sum of the
@@ -41,7 +43,9 @@ together with the result of the page check (\secref{sec:method-instrumentation})
   \label{fig:arena-map}
 \end{figure}
 
-\paragraph{Which bytes go to DDR5.}
+\subsection{Which bytes go to DDR5}
+\label{sec:eng-placement-strategies}
+
 \figref{fig:placement-strategies} compares the options.  Panels (a) to (c) are the cases without
 a decision: Cache mode, in which the hardware decides, and the two placements in a single tier.
 The other three divide the weights.
@@ -83,7 +87,9 @@ is the setting of the main measurements.
   \label{fig:placement-strategies}
 \end{figure}
 
-\paragraph{The split of the packed copies.}
+\subsection{The split of the packed copies}
+\label{sec:eng-packed-split}
+
 When decode reads the packed copies (\secref{sec:eng-decode-kernels}), the original copies of
 the layer matrices are needed only while the model is loaded.  In a plan over both tiers they
 move to DDR5, together with the input embedding; in a placement in HBM only, both copies stay in
@@ -103,7 +109,9 @@ on one Quadrant and one SNC4 node.  They rest on one model and two nodes.  The s
 the number of cores of a rank, not these lines.
 % recheck: C12
 
-\paragraph{The 70B model.}
+\subsection{Placement of the 70B model}
+\label{sec:eng-plan-70b}
+
 The sizes decide which case applies.  The packed copies of the 70B model with Q8\_0 weights take
 71.7\,GiB.  On two sockets each rank holds half of them, which fits in its 56\,GiB together with
 % src: derived, 68,451,041,280 layer weights x 1.125 B = 71.72 GiB (public model dimensions; 1 B value and 4 B scale per 32 weights); 56 GiB from E:src/model/loader.c@4339eb0 l.42-60, job -, derived, tree -

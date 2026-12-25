@@ -34,6 +34,9 @@ The KV state at d32768 is a synthetic fill, which decodes 0.8\,\% faster than a 
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, real against synthetic: 3.460 against 3.433), job 5962578, derived, tree 9496baf
 the serial cell.
 
+\subsection{Row split against the serial layout}
+\label{sec:hybrid-spill-kvmatch}
+
 With 14 DDR cores, kvmatch decodes 10.4\,\% faster than the serial layout at d4096 (from the
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 5; Validation record section 3: +10.35 % from the unrounded medians 5.4831 and 4.9688, +10.3 % from the printed 5.483 and 4.969, quoted as +10.4 %), job 5962626, derived, tree c26a7b9
 unrounded medians; 5.483 against 4.969\,tok/s) and 2.4\,\% faster at d32768, above the serial
@@ -64,6 +67,9 @@ With attention unchanged, the GEMV saving alone would shorten the d32768 step by
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, Reading: -2.2 % net step; table: +2.4 %), job 5962626, derived, tree c26a7b9
 under the split accounts for most of the difference, and the campaign does not explain it.
 
+\subsection{Keeping every KV layer in HBM}
+\label{sec:hybrid-spill-auto}
+
 The auto shape leads at d4096 but loses at d32768 (\figref{fig:rows-vs-serial}), both with
 disjoint ranges.
 Keeping every KV layer in HBM forces the planner to move a quarter of the weight rows to DDR
@@ -76,6 +82,9 @@ The same order of placement holds within the serial layouts: forcing every KV la
 loses 2.6\,\% at d4096 and 14.1\,\% at d32768, so when the weights do not fit, weights come
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, serial-kv80), job 5962626, derived, tree c26a7b9
 first.
+
+\subsection{The split of the packed copies}
+\label{sec:hybrid-spill-packed}
 
 \phtodo[RUN]{%
   New result enters here: the main campaign runs the 70B model in Q8\_0 on one socket with the
