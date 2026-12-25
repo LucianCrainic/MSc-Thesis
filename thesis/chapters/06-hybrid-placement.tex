@@ -4,17 +4,20 @@
 % are unchanged.
 \chaptermark{Hybrid HBM+DDR Placement and Concurrent Tier Reads}
 
-This chapter asks whether reading the HBM and the DDR of a socket at once raises decode
-throughput, and when a concurrent row split of the weights is better than the planner's
-layer-serial placement (\secref{sec:eng-placement-planner}).
-On Quadrant, with one Flat node per comparison, the measurements give one case in which the
-split leads the planner's layout, the 70B weights spilling on one socket, and none in which it
-wins; when the model fits in HBM or only its KV state spills, the best split ties with or loses
-to the all-HBM or the serial layout.%
-\phtodo[RUN]{draft status: Sections 7.1 to 7.6 report the earlier campaign, with whole layers
-  and the split of the original copies.  The main campaign uses the split of the packed copies
-  (\secref{sec:eng-placement-planner}) for the 70B model on one and two sockets on both Flat
-  nodes; its result enters in \secref{sec:hybrid-weight-spill} and \secref{sec:hybrid-snc4} and
+This chapter answers \ref{rq:capacity}: what to do when a model does not fit in HBM.  It asks
+whether reading the HBM and the DDR5 of a socket at once raises decode throughput, and when a
+concurrent split of the weight rows is better than the placement of whole layers, which reads
+one tier after the other and is called the \emph{serial layout} here
+(\secref{sec:eng-placement-strategies}).  Sections~\ref{sec:hybrid-bandwidth}
+to~\ref{sec:hybrid-policy} report the earlier hybrid-memory campaign on the Quadrant
+configuration (\secref{sec:method-hybrid-campaign}), with the engine settings of
+\secref{sec:eng-earlier-settings}.  They give one case in which the split leads the serial
+layout, the weights of the 70B model spilling on one socket, and none in which it wins; when the
+model fits in HBM or only its KV state spills, the best split ties with or loses to the all-HBM
+or the serial layout.%
+\phtodo[RUN]{draft status: the main campaign uses the split of the packed copies
+  (\secref{sec:eng-packed-split}) for the 70B model on one and two sockets on both Flat
+  nodes; its result enters in \secref{sec:hybrid-spill-packed} and \secref{sec:hybrid-snc4} and
   is not compared with the earlier strategies in one run.  The Cache-mode comparison waits for
   the Cache block.}
 
@@ -27,8 +30,6 @@ to the all-HBM or the serial layout.%
 % CACHE = Cache block (designed, not run); K = one-tree ablation (not planned); NONE = no run planned.
 
 \input{chapters/sections/ch7-bandwidth}
-\FloatBarrier
-\input{chapters/sections/ch7-serial}
 \FloatBarrier
 \input{chapters/sections/ch7-fits}
 \FloatBarrier

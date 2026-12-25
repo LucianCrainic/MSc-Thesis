@@ -122,7 +122,7 @@ larger than the file of \tabref{tab:model-capacity}.
 \label{sec:eng-earlier-settings}
 
 The \emph{hybrid-memory campaign}, the earlier set of measurements that
-\chapref{chap:hybrid-placement} reports (\secref{sec:method-questions}), ran an earlier state of
+\chapref{chap:hybrid-placement} reports (\secref{sec:method-hybrid-campaign}), ran an earlier state of
 the engine, and four of its settings differ from those above.  It placed whole layers or split
 the original copies, not the packed ones.  Its decode read the original copies, so the packed
 copies served prefill alone.  Its KV state for a Q8\_0 checkpoint had three parts, keys and values
@@ -131,7 +131,7 @@ in FP32 for decode and a BF16 copy of both for the attention of prefill: 12\,KiB
 layer for the 8B and 70B models, three times the BF16 state, of which a decode step read two
 % src: derived, 12 KiB stored and 8 KiB read by that decode against 4 KiB; E:docs/configuration.md@4339eb0 l.73, job -, derived, tree 4339eb0
 thirds.  And its page check queried a sample of the pages of each region, not every page
-(\secref{sec:method-instrumentation}).
+(\secref{sec:method-hybrid-campaign}).
 
 Under the whole-layer strategy the weights filled most of HBM, so the planner admitted the KV
 state of the first layers only.
@@ -141,6 +141,6 @@ weights and with all 80 weight layers in HBM, the planner admitted
 % src: E:docs/results/hybrid-memory.md@5ddb243 section 4.2, job 5962577, derived, tree 9496baf
 56, 37 and 28 of the 80 KV layers to HBM in the cells d65536, d98304 and d130816, which are
 % src: E:docs/results/hybrid-memory.md@5ddb243 sections 4.2-4.3, job 5962577, derived, tree 9496baf
-named by the positions filled (\secref{sec:method-questions}); the KV state of the other layers
+named by the positions filled (\secref{sec:method-hybrid-campaign}); the KV state of the other layers
 % Cell names (DECISIONS D34): the allocated context is filled + 256, capped at the model's limit of 131072 (E:docs/results/hybrid-memory.md@5ddb243 Validation record section 2; E:scripts/hybrid-campaign.sbatch@e6359cb:73).
 went to DDR5.

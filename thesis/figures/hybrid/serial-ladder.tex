@@ -1,14 +1,14 @@
 % Serial layer ladder of the 8B model at 4096 positions against the DDR share of the bytes read.
 % src: hybrid-memory.md@5ddb243 sections 1.1, 1.2, job 5950120, tree 5bdaa80, one Flat node (Quadrant).
-% Measured: medians with min-max of 3 repetitions (hyb-32 to hyb-0). Dashed lines: calibrated
-% ceiling column of the same tables, modelled (tools/hybrid_limits.py), not measured.
+% Measured: medians with min-max of 3 repetitions (hyb-32 to hyb-0). The two dashed lines of the
+% limits model (tools/hybrid_limits.py, modelled) were removed on 25 December 2026 (decision D55).
 % data: data/thesis/ch7/serial-ladder.csv
 \begin{tikzpicture}
   \begin{axis}[
     hw bench axis, width=.88\linewidth, height=5.0cm,
     xmin=0, xmax=100, ymin=0, ymax=90,
     xtick distance=20, ytick distance=20,
-    xlabel={DDR share of bytes read (\%)}, ylabel={Decode rate (tok/s)},
+    xlabel={DDR5 share of bytes read (\%)}, ylabel={Decode rate (tok/s)},
     legend pos=north east, legend columns=2, legend cell align=left,
   ]
     \addplot[black!65, thick, mark=*, mark size=1.7pt, error bars/.cd, y dir=both, y explicit]
@@ -33,25 +33,5 @@
         93.7 47.101 46.948 47.285 0 3 2\\
       };
     \addlegendentry{2 sockets}
-    \addplot[black!65, thick, dashed, mark=none]
-      table[row sep=\\, x=share, y=ceiling] {
-        share ceiling\\
-        0.1 42.81\\
-        23.5 37.33\\
-        47.0 33.10\\
-        70.3 29.73\\
-        93.7 26.98\\
-      };
-    \addlegendentry{Model, 1 socket}
-    \addplot[figcol, thick, dashed, mark=none]
-      table[row sep=\\, x=share, y=ceiling] {
-        share ceiling\\
-        0.1 82.14\\
-        23.5 71.27\\
-        46.9 62.95\\
-        70.3 56.36\\
-        93.7 51.02\\
-      };
-    \addlegendentry{Model, 2 sockets}
   \end{axis}
 \end{tikzpicture}

@@ -6,7 +6,9 @@ difference between two configurations counts.  The measurements come in three se
 \emph{main campaign} runs one matrix of engines, models, placements and workloads on a Flat node
 with Quadrant clustering and on a Flat node with SNC4.  The \emph{settings round} varies single
 settings of \enginename{} around the configuration of the main campaign.  The \emph{Cache block}
-repeats selected cases on nodes in Cache mode, the baseline configuration.
+repeats selected cases on nodes in Cache mode, the baseline configuration.  An earlier campaign,
+which \chapref{chap:hybrid-placement} uses, is described at the end
+(\secref{sec:method-hybrid-campaign}).
 \phtodo[RUN]{status on 24 December 2026: the main campaign is running, the settings round is
   queued, the Cache block is designed and waits for free Cache nodes; no result of the three is
   used in Chapters 4 and 5}
@@ -27,5 +29,8 @@ repeats selected cases on nodes in Cache mode, the baseline configuration.
 \input{chapters/sections/ch5-instrumentation}
 \FloatBarrier
 \input{chapters/sections/ch5-protocol}
+% no barrier: the threats table may float past the short Section 5.7 heading
+\input{chapters/sections/ch5-earlier}
+\FloatBarrier
 
 \cleardoublepage

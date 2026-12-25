@@ -7,37 +7,54 @@
 %   campaign plan of 24 December 2026 (workloads per engine).
 
 A workload is a pair: the number of prompt tokens and the number of output tokens.  Every
-engine receives the same token ids, generates exactly the requested number of tokens with greedy
-selection, and serves one request at a time.
+engine receives the same token ids and generates exactly the requested number of tokens with
+greedy selection.
 
 \paragraph{Workloads.}
-The 27 workloads fall into four groups, apart from two very short ones that only test the set-up;
+\tabref{tab:workloads} lists the groups of the 27 workloads; two very short ones only test the
 % src: K:docs/workloads.md@22d3aef l.31-38; K:configs/workloads/*.yaml@22d3aef, job -, derived, tree -
-a few pairs of lengths occur in two groups.  The \emph{prefill} group asks for one output token
-after prompts of 128 to 32768 tokens, in steps of a factor of two or four, and measures the time
-% src: K:docs/workloads.md@22d3aef l.31-38 (128, 512, 1024, 2048, 4096, 8192, 16384, 32768), job -, derived, tree -
-% recheck: C20
-to first token.  The \emph{decode} group generates 128, 512 or 2048 tokens after a short prompt
-% src: K:docs/workloads.md@22d3aef l.31-38, job -, derived, tree -
-of 128 tokens, so the KV state stays small and the weights dominate the memory traffic.  The
-% src: K:docs/workloads.md@22d3aef l.31-38, job -, derived, tree -
-\emph{depth} group generates 128 tokens after prompts of 2048, 8192 and 32768 tokens, and long
-% src: K:docs/workloads.md@22d3aef l.31-38, job -, derived, tree -
-prompts up to 65536 tokens, which shows decode with a large KV state.  A last group mixes prompt
-% src: K:docs/workloads.md@22d3aef l.31-38 (long prompts of 16384, 32768 and 65536 tokens), job -, derived, tree -
-and output lengths.  \enginename{} runs all of them with the 1B and 8B models.  The 70B model
+set-up, and a few pairs of lengths occur in two groups.  \enginename{} runs all of them with the
+1B and 8B models.  The 70B model
 and vLLM run nine: eight from the first three groups, with prompts up to 8192 tokens, and one of the mix; \lcpp{} runs
 % src: K:configs/campaigns/full.yaml@22d3aef l.140-144; campaign plan of 24 December 2026, job -, derived, tree -
 two, the decode of 128 tokens after 128 and the prompt of 2048 tokens.
 % src: campaign plan of 24 December 2026, job -, derived, tree -
 
+% T5.2
+% recheck: C20
+% src (table): K:docs/workloads.md@22d3aef l.31-38 (suites prefill-sweep, decode, depth, long-prompt, shapes); K:configs/workloads/*.yaml@22d3aef, job -, derived, tree -
+\begin{table}[htbp]
+  \centering
+  \small
+  \tabsetup
+  \begin{tabularx}{\linewidth}{P{1.3cm}P{4.4cm}P{2.3cm}Y}
+    \tabtoprule
+    \headrow
+    \headcell{Group} & \headcell{Prompt tokens} & \headcell{Output tokens} & \headcell{Shows} \\[3pt]
+    \tabheadrule
+    Prefill & 128, 512, 1024, 2048, 4096, 8192, 16384, 32768 & 1 & Time to first token \\[3pt]
+
+    \tabrowsep
+    Decode & 128 & 128, 512, 2048 & Decode with a small KV state; the weights dominate the
+      traffic \\[3pt]
+
+    \tabrowsep
+    Depth & 2048, 8192, 32768; long prompts of 16384, 32768, 65536 & 128 & Decode with a large
+      KV state \\[3pt]
+
+    \tabrowsep
+    Mix & Several & Several & Other pairs of lengths \\[3pt]
+    \tabbottomrule
+  \end{tabularx}
+  \caption{The workload groups: prompt length, output length and what each group shows.}
+  \label{tab:workloads}
+\end{table}
+
 The prompts are fixed.  A prompt of \(n\) tokens is the first \(n\) tokens of a public-domain
-novel, so shorter prompts are prefixes of longer ones, and no chat template is added.  The three
-models share one tokenizer and therefore receive identical ids.  The long prompts of the depth
-group, from 16384 tokens on, are built
-% src: K:configs/workloads/long-prompt.yaml@22d3aef (16384, 32768 and 65536 tokens), job -, derived, tree -
-from repeated filler sentences with one hidden statement and a question; the answer is not
-scored.  The end-of-sequence token is ignored, so a request never stops early.
+novel, so shorter prompts are prefixes of longer ones, and no chat template is added; the long
+prompts of the depth group are repeated filler text.  The three models share one tokenizer and
+therefore receive identical ids.  The end-of-sequence token is ignored, so a request never stops
+early.
 
 \paragraph{Timing.}
 Every request records three instants on the same clock: \(t_{\mathrm{s}}\), just before the
@@ -58,7 +75,6 @@ measured requests, reported with the smallest and the largest (\secref{sec:metho
 For the requests that run with memory counters (\secref{sec:method-instrumentation}), the bytes
 read from HBM and from DDR5 are cut to the prefill and decode windows.  Dividing them by the time
 gives the achieved bandwidth of each tier; dividing them by the tokens gives the bytes read per
-token, which can be set against the derived sizes of \chapref{chap:engine-design}.  Energy is
-the sum of the processor's package and DRAM counters over the same windows, divided by the
-tokens of the phase.  The DRAM counter covers the DDR5 modules only; the energy of HBM is not
-visible as a separate value and is not estimated.
+token, which can be set against the derived sizes of \chapref{chap:engine-design}.  The
+processor's package and DRAM energy counters are read over the same windows; the DRAM counter
+covers the DDR5 modules only, so the energy of HBM is not visible as a separate value.

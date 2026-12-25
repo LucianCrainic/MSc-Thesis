@@ -26,7 +26,7 @@
         4096 10.515 10.415 10.516 3 5950121\\
         32768 7.202 7.150 7.217 3 5950121\\
       };
-    \addlegendentry{HBM-resident (80/80)}
+    \addlegendentry{All in HBM}
     \addplot[hw bench hbm, mark=o, mark options={solid, fill=white}, densely dotted,
       error bars/.cd, y dir=both, y explicit]
       table[row sep=\\, x=context, y=median,
@@ -44,7 +44,7 @@
         4096 5.894 5.881 5.921 3 5950121\\
         32768 4.655 4.651 4.674 3 5950121\\
       };
-    \addlegendentry{DDR}
+    \addlegendentry{DDR5 alone}
     \addplot[hw bench ddr, only marks, mark=square, mark options={solid, fill=white}, forget plot,
       error bars/.cd, y dir=both, y explicit]
       table[row sep=\\, x=context, y=median,

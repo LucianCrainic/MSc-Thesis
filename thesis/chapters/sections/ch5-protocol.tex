@@ -8,8 +8,7 @@
 %   ADR-021, ADR-048); K2:configs/campaigns/config-study.yaml@2284e35, config-study-snc4.yaml and
 %   K2:docs/refactor/DECISIONS.md@2284e35 (ADR-052, proposed); campaign plan of 24 December 2026 (order of the
 %   cells, passes, rule of the settings round, cells of the Cache block);
-%   E:docs/results/hybrid-memory.md section 0.1, sections 5, 6 and 7; E:docs/results/xengine-8b.md section 8;
-%   E:docs/campaign/hybrid-memory/LEDGER.md@5ddb243.
+%   E:docs/results/hbm-ddr-70b.md@5ddb243 (Fidelity correction: the start-up stall).
 
 Every cell is measured in a process of its own, and a difference between two cells counts only
 when it is larger than what the cells show from request to request and, where this is
@@ -37,7 +36,14 @@ the engine repeats the prefill of the first 1024 tokens of the prompt, or of the
 % src: K:drivers/common/bench.c@22d3aef l.1257-1277 (first min(prompt, 1024) tokens), job -, derived, tree -
 % recheck: C21
 if it is shorter, without being timed.  It brings the threads, the clock frequency and the
-memory into their steady state and lets the stall of \secref{sec:method-instrumentation} pass.
+memory into their steady state.  It also lets a stall pass that every engine process met once in
+earlier measurements, shortly after its first pass through the model: the whole node waited in
+the operating system for 6.5 to 14\,s with the 70B model, and a timed window that overlapped
+% src: E:docs/results/hbm-ddr-70b.md@5ddb243 (Fidelity correction), jobs 5950121 and 5950963, measured, tree 5bdaa80 and b68b823; restated in E:docs/results/hybrid-memory.md@5ddb243 section 0
+the stall lost up to 46\,\% of its rate.
+% src: E:docs/results/hbm-ddr-70b.md@5ddb243 (Fidelity correction), job 5950121, measured, tree 5bdaa80
+\phtodo[CONSISTENCY]{stall duration for the 8B: about 1.5 s in the configuration reference,
+  6.5 to 14 s in the campaign ledger}
 The placement is then checked (\secref{sec:method-instrumentation}),
 one complete request is run and discarded, and 6 requests are measured, two in each
 % src: K:configs/campaigns/full.yaml@22d3aef l.12-17 (1 warm-up, 6 measured; counter groups mem, compute, none), job -, derived, tree -
@@ -48,8 +54,8 @@ of the measured requests, reported with their smallest and largest value.
 \label{sec:method-sets}
 
 The \emph{main campaign} starts every cell once on the Quadrant node and once on the SNC4 node.
-It gives the full matrix, but one start per cell: its ranges describe requests inside one
-process, not differences between starts.
+It gives the full matrix, but its ranges describe requests inside one process, not differences
+between starts.
 
 The \emph{settings round} asks whether the settings of the main campaign are the right ones.
 It runs \enginename{} only, on both Flat nodes, and changes one setting at a time against the
@@ -75,14 +81,14 @@ all three engines and has its counterparts on the Flat nodes in the main campaig
 uses three passes like the settings round, for a reason of its own: in Cache mode the physical
 pages that a start receives decide which lines compete for the same place in the cache, so the
 same case can run at different rates after different starts (\secref{sec:measured-cache}).
-The block has 58 cells and has not run.  Its last plan puts all runs of the 8B model on one Cache
+The block has 58 cells.  All runs of one model stay on one Cache node, so that a case is always
 % src: campaign plan of 24 December 2026 (Cache block: 58 cells, two Cache nodes, three passes), job -, derived, tree -
-node and all runs of the 70B model on another, so that a case is always repeated on the same
-node; a comparison of the two models in Cache mode then also compares two machines.  For the
-baseline engines the block compares Cache mode with HBM in Flat mode only, because they have no
-8B cells in DDR5.
-\phtodo[RUN]{the Cache block is postponed until Cache nodes are free; confirm the nodes and the
-  division when it runs}
+repeated on the same node; a comparison of the two models in Cache mode then also compares two
+machines.  For the baseline engines the block compares Cache mode with HBM in Flat mode only,
+because they have no 8B cells in DDR5.
+\phtodo[RUN]{the Cache block has not run and is postponed until Cache nodes are free.  Last
+  plan: two Cache nodes, all 8B runs on one and all 70B runs on the other; confirm the nodes and
+  the division when it runs}
 
 \subsection{When a difference counts}
 \label{sec:method-differences}
@@ -106,29 +112,6 @@ at most.
   (three pass medians, at least 2 per cent).  Under it the main campaign yields leads only, and so
   does Cache against Flat.  Chapter 3 treats differences below 5 per cent between sockets as
   noise; decide whether 2 per cent is right here}
-
-\subsection{Protocol of the hybrid-memory campaign}
-\label{sec:method-hybrid-protocol}
-
-The earlier campaign of \chapref{chap:hybrid-placement} grouped its cells into \emph{steps}, the
-cells that one job compares.  Each \emph{repetition} of a cell was a separate process, and
-repetition \(r\) started at cell \(r \bmod n\) of the step's \(n\) cells, so that drift was
-spread over all of them.  A cell had 3 repetitions, or 5 in the steps built for comparison in
-% src: E:docs/results/hybrid-memory.md@5ddb243 (header; section 0.1: 5 repetitions for the A/B steps), job 5950120, derived, tree 5bdaa80
-pairs, and is reported as median [min--max] of them.  Comparisons stay inside one job: a cell
-is set against a reference cell of the same step, with its \emph{paired count}, the number of
-repetitions in which it beat the reference of the same repetition, and in one step a second
-copy of the reference cell, the \emph{drift copy}, measures the drift of the job.
-% E:docs/results/hybrid-memory.md@5ddb243 section 5 (serial-b, the drift anchor)
-That campaign used two Flat nodes, one per job, and repeated no comparison on the other node,
-% E:docs/campaign/hybrid-memory/LEDGER.md@5ddb243 (P4 entries: node of every job)
-so under the rule above its differences are leads.  Each of its decode cells was also set
-against the prediction of the limits model (\secref{sec:hybrid-policy}); under the \emph{stop
-rule} a cell more than 30\,\% from its prediction halted the runs until the model or the
-% src: E:docs/plans/hbm-capacity-study.md@2c91b0c (section 6, stop rule); E:docs/results/hybrid-memory.md@5ddb243 section 7, job -, derived, tree -
-placement was corrected.
-\phtodo[CONSISTENCY]{item 1: model uses the engine's 569.1 GB/s stream rate, Chapter 3
-  553 GB/s counted.}
 
 \subsection{Threats to validity}
 \label{sec:method-threats}
@@ -157,8 +140,9 @@ placement was corrected.
 
     \tabrowsep
     \tabstripeRow
-    Cache nodes: no case ties them to the Flat nodes, and counters may be missing & Rates
-      only; three passes; Cache-mode traffic from \secref{sec:measured-cache} &
+    Cache nodes run no HBM-only or DDR5-only case that ties them to the Flat nodes; counters
+      may be missing & Rates across machines only; three passes; Cache-mode traffic from
+      \secref{sec:measured-cache} &
       \secref{sec:tiers-decode} \\[3pt]
 
     \tabrowsep
@@ -171,8 +155,7 @@ placement was corrected.
     % E:docs/results/hybrid-memory.md@5ddb243 sections 0, 0.1, 7; E:docs/results/xengine-8b.md@6be6533
     \tabstripeRow
     Start-up stall: a timed window that overlaps it loses rate & Warm phase before every
-      measurement; the cross-engine rows predate it &
-      \secref{sec:method-instrumentation}, \secref{sec:ctx-ttft} \\[3pt]
+      measurement & \secref{sec:method-cell}, \secref{sec:ctx-ttft} \\[3pt]
 
     \tabrowsep
     % T:03c (sec:measured-local-memory); E:docs/results/concurrent-tier-bandwidth.md@5ddb243 section 1
@@ -184,9 +167,10 @@ placement was corrected.
     \tabrowsep
     % E:docs/results/hybrid-memory.md@5ddb243 sections 0.1 and 7
     \tabstripeRow
-    Synthetic KV fill in the earlier campaign: may decode at another rate than a real fill &
-      Checked against a real fill at one context; guard on the slowest step &
-      \secref{sec:tiers-70b}, \secref{sec:hybrid-kv-spill} \\[3pt]
+    Earlier campaign of \chapref{chap:hybrid-placement}: another state of the engine, one node
+      per comparison, synthetic KV fills & Its differences are leads; the fill is checked against
+      a real one at one context & \secref{sec:method-hybrid-campaign},
+      \secref{sec:hybrid-kv-spill} \\[3pt]
     \tabbottomrule
   \end{tabularx}
   \caption{Threats to validity, the response in this thesis and the section that reports what

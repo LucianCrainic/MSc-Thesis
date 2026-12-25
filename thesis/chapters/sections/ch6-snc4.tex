@@ -1,24 +1,23 @@
-\section{Quadrant and SNC4}
+\section{Topology: sockets and clustering}
 \label{sec:tiers-snc4}
 
-% STATE: SKELETON (design known, no result).
+% STATE: SKELETON (design known, no result).  Joins the former sections on socket scaling and on
+%   Quadrant against SNC4 (decision D54); the placeholder F6.5 showed the cells of T6.3 and is removed.
 % Evidence: main campaign, the same matrix on the Quadrant node and on the SNC4 node; settings round for
-%   the rank unit. Chapter 3: sec:snc4-measurements, tab:snc4-locality.
+%   the rank unit. Chapter 3: sec:snc4-measurements, tab:snc4-locality, tab:flat-node-placement.
 % Blockers: main campaign running; settings round queued.
 
+\phtodo[DATA]{%
+  Socket scaling of the engine against the baseline engines: one against two sockets for every
+  model and format of the main campaign, on both Flat nodes.  \lcpp{} is one process over both
+  sockets (\secref{sec:method-baselines}); the remote-HBM and interleave results of Chapter 3
+  give the raw reference.}
 \phtodo[SNC4]{%
   The Quadrant node against the SNC4 node for decode and TTFT, HBM and DDR5, 1B, 8B and 70B, one
   and two sockets (main campaign), and ranks per domain against ranks per socket on the SNC4
   node (settings round).  The two nodes are different machines: state results for the node
   (\secref{sec:method-questions}).  \lcpp{} is one process over all domains on the SNC4 node.
   Raw reference: \secref{sec:snc4-measurements}.}
-
-% ph: id=F6.5; block=MAIN; blocker=main campaign running; source=main campaign: decode of 128 tokens after 128, hbm and ddr placements (70B: hybrid and ddr), both Flat nodes
-\phfigure{fig:quadrant-snc4-decode}{4.8cm}%
-  {Decode rate on the Quadrant node and on the SNC4 node from HBM and from DDR5: the 8B model
-   on one and two sockets in one panel, the 70B model in the other.  \enginename{} runs one rank
-   per socket on the Quadrant node and one per memory domain on the SNC4 node.}%
-  {Missing: the cells of the main campaign (running).}
 
 % ph: id=T6.3; block=MAIN; blocker=main campaign running; source=main campaign: decode of 128 tokens after 128 and TTFT of a 2048-token prompt, TinyLlama.c, both Flat nodes
 % src (table): K:docs/workloads.md@22d3aef l.31-38 (workloads named in the caption), job -, derived, tree -

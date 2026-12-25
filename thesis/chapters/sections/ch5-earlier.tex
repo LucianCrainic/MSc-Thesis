@@ -1,0 +1,45 @@
+\section{The earlier hybrid-memory campaign}
+\label{sec:method-hybrid-campaign}
+
+% STATE: DRAFT. One place for the protocol of the earlier campaign (decision D53); it replaces the
+%   paragraphs "Earlier campaigns" (5.1), 5.5.3, 5.5.4 and 5.6.4 of the previous draft.
+% Sources read: E:docs/results/hybrid-memory.md@5ddb243 (sections 0, 0.1, 5, 7; Validation record
+%   sections 2 and 3); E:docs/campaign/hybrid-memory/LEDGER.md@5ddb243 (node of every job);
+%   E:docs/configuration.md@b227bf5 (LLAMA_BENCH_PREWARM_SECONDS, LLAMA_SYNTHETIC_KV,
+%   LLAMA_VERIFY_SAMPLES); E:scripts/hybrid-campaign.sbatch@e6359cb.
+
+\chapref{chap:hybrid-placement} rests on an earlier set of measurements, the
+\emph{hybrid-memory campaign}.  It ran \enginename{} alone on the 8B and 70B models with the
+engine settings of \secref{sec:eng-earlier-settings}, and its protocol differs from the one above
+in three points.
+
+\paragraph{Cells.}
+A cell dN decodes after N positions that are filled without being timed, and a cell tN times a
+prompt of N tokens; the longest cell, d130816, allocates the model's limit of 131072 positions.
+% src: E:scripts/hybrid-campaign.sbatch@e6359cb (line 73: nominal 131072 warms 130816; ctx_for = warm + 256 capped at the limit), job -, derived, tree -
+Where the text says so, the fill is \emph{synthetic}: the positions receive a fixed pattern
+instead of the keys and values of a prompt.  Before its timed window a cell computed for 30\,s
+% src: E:docs/configuration.md@b227bf5 (LLAMA_BENCH_PREWARM_SECONDS, LLAMA_SYNTHETIC_KV_MIN_SECONDS); E:docs/results/hybrid-memory.md@5ddb243 section 3, job 5963862, derived, tree afc6c5f
+without being timed (\secref{sec:method-cell}).
+
+\paragraph{Repetitions.}
+The cells that are compared ran in one job on one Flat node.  Each \emph{repetition} of a cell
+was a separate process, and the repetitions of the cells of a job were interleaved, so that a
+drift of the node was spread over all of them.  A cell had 3 repetitions, or 5 where cells were
+% src: E:docs/results/hybrid-memory.md@5ddb243 (header; section 0.1: 5 repetitions for the A/B steps), job 5950120, derived, tree 5bdaa80
+compared in pairs, and is reported as median [min--max] of them.  No comparison was repeated on
+% E:docs/campaign/hybrid-memory/LEDGER.md@5ddb243 (P4 entries: node of every job; two Flat nodes, one per job)
+a second node, so every difference is a lead or a loss, never a win
+(\secref{sec:method-differences}).
+
+\paragraph{Counters and checks.}
+One counter session covered each run and was read every 100\,ms; no run went without counters.
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 0.1; Validation record section 2), job 5950120, measured, tree 5bdaa80
+A run entered the medians when a check found every region, the written KV pages and every
+worker team where the plan put them, in a sample of 16384 pages per region, and when all runs
+% src: E:docs/results/hybrid-memory.md@5ddb243 (Validation record sections 2 and 3: LLAMA_VERIFY_SAMPLES=16384, --allow-sampled); E:docs/configuration.md@b227bf5 (LLAMA_VERIFY_SAMPLES, Planned placement), job 5950120, derived, tree 5bdaa80
+of one model, socket count and kernel set produced the same token sequence.
+% E:docs/results/hybrid-memory.md@5ddb243 (Validation record section 3, Token traces)
+% jobs 5968583 and 5962597
+\phtodo[RUN]{two correctness jobs have no recorded result; record or rerun (numbers in the
+  source comment)}
