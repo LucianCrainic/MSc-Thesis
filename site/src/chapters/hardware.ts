@@ -12,7 +12,7 @@ import { allTiles, type Flow, type TimedRead } from "../scene/traffic";
 import { CORE_STOPS, GIB_STOPS, type HardwareId, type State } from "../state";
 import {
   BOTH_SOCKETS, MAP, S0, V, anyOf, base, idleLook, pick, range, reading, src,
-  FLAT, ONE, QUADRANT, type Control, type Fact, type Stat, type View,
+  FLAT, ONE, QUADRANT, type Control, type Stat, type View,
 } from "../view";
 
 /* ---- 2. Two sockets ------------------------------------------------------------ */
@@ -269,8 +269,6 @@ function cacheMode(s: State): View {
 const OTHER_NODE = "Quadrant and SNC4 were measured on two different nodes, so part of any difference may come from the "
   + "node and not from the mode.";
 
-const TWO_NODES: Fact = { icon: "warning", text: "Measured on different nodes", warn: true };
-
 function domainLabels(cluster: State["cluster"]): Label[] {
   if (cluster === "quad") {
     return [{ id: "dom-q", title: "One domain", detail: "56 cores, 64 GiB HBM, 8 DDR5 channels", at: V(S0, 0, 3.85), below: true }];
@@ -317,7 +315,7 @@ function clustering(s: State): View {
             printed(`quad.${t}.${l}`), printed(`snc4.${t}.${l}`),
           ])),
         },
-        facts: [FLAT, TWO_NODES],
+        facts: [FLAT],
         note: `${SLOWED} The path is drawn for the core’s own tile; under Quadrant a read can go to any of the four. ${OTHER_NODE}`,
         sources: src(`quad.hbm.${s.load}`, `quad.ddr.${s.load}`, `snc4.hbm.${s.load}`, `snc4.ddr.${s.load}`),
       },
@@ -363,7 +361,7 @@ function clustering(s: State): View {
       }],
       stats: [],
       finding: findings[`${s.tier}${n}`],
-      facts: [FLAT, TWO_NODES],
+      facts: [FLAT],
       note: `Flat mode in both. ${OTHER_NODE}`,
       sources: src(key("quad"), key("snc4")),
     },
@@ -503,7 +501,7 @@ function compare(s: State): View {
           ["Cache mode, 128 GiB of data, GB/s", whole(cacheRow(128).lookups), "not measured"],
         ],
       },
-      facts: [ONE, TWO_NODES],
+      facts: [ONE],
       note: `Three different nodes, one per configuration. ${OTHER_NODE}`,
       sources: src("quad.hbm.read56", "quad.ddr.read56", "snc4.hbm.read56", "snc4.ddr.read56", "quad.hbm.both", "snc4.hbm.both"),
     },

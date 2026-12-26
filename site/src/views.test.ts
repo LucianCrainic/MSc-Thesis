@@ -70,8 +70,6 @@ suite("every reachable state", () => {
     for (const [s, v] of all) {
       if (s.chapter !== "clustering" && s.chapter !== "compare") continue;
       expect(v.panel.note).toMatch(/two different nodes/);
-      // The full sentence is folded away, so the short form has to be in sight.
-      expect(v.panel.facts.some((f) => f.warn && /different nodes/.test(f.text))).toBe(true);
     }
   });
 

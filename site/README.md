@@ -70,11 +70,12 @@ A placeholder is the bytes read per token over the read rates of part 1.
 - In the engine part, solid is weights and pale is KV cache: in the layers (`src/scene/deck.ts`), in the traffic and
   inside the memories. Dotted lines (`src/scene/homes.ts`) join the current layer to the memory that holds it.
 - The logo and the browser icon in `public/` are copies of those in [`assets/brand`](../assets/brand).
+  `favicon.ico` is `icon.svg` rendered at 16, 32 and 48 px, for browsers that do not take an SVG icon.
 - Icons come from [Lucide](https://lucide.dev) (ISC); those of the machine are drawn in
   `src/ui/icons.ts`. The GitHub mark is from [Octicons](https://github.com/primer/octicons) (MIT).
   Their notices ship with the site in `public/icon-licences.txt`.
 - Orange is HBM and blue is DDR5, as in the thesis figures.
 - One dot per second is 5 GB/s. Timed reads run at 100 ns per second.
-- Quadrant and SNC4 were measured on different nodes; every comparison says so.
+- Quadrant and SNC4 were measured on different nodes; the note under every comparison says so.
 - Nodes are named by role, never by host name.
 - The model is schematic: ownership and paths are accurate, sizes and positions are not.
