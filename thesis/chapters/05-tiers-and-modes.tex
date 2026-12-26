@@ -2,7 +2,7 @@
 \label{chap:tiers-and-modes}
 
 This chapter reports how much the memory tier, the way HBM is managed and the topology of the
-node change decode and prefill, for the cases in which decode reads all its weights from HBM:
+node change decode and prefill, also as the prompt grows, for the cases in which decode reads all its weights from HBM:
 the 1B and 8B models on one socket and on two, and the 70B model with Q8\_0 weights on two
 sockets (\secref{sec:eng-plan-70b}).  It answers \ref{rq:tier} and \ref{rq:topology}; the cases
 that exceed HBM follow in \chapref{chap:hybrid-placement}.

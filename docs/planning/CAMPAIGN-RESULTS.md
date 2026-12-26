@@ -11,6 +11,7 @@ Branch `docs/campaign-results`, started from `docs/chapters-4-9-skeleton`. The e
 | Plots | `scripts/campaign_plots.py` draws all eight figures and their data files. The look is in `thesis/plot-styles.tex`: the style of the drawings, for plots. The key `hw bench axis` of older plots is unchanged. |
 | Colours | Orange and blue mean HBM and DDR5 only. Engines are burgundy and two greys, each with its own marker. |
 | Differences | Decided by the author on 26 December 2026: a difference in TTFT or prefill rate counts from 11 per cent when one of the two cells is a single start; the rule is in Section 5.6.3. The decode rate keeps 2 per cent, which the author has still to confirm. |
+| Chapter 8 dropped | Decided by the author on 26 December 2026: the chapter "Prefill, Context Length and Concurrency" is removed and the conclusion becomes Chapter 8. Decode against context length moves to Section 6.2, TTFT and the gap to vLLM to Section 6.3. Concurrency is no longer a section: the engine serves one request at a time, which is a paragraph in the limitations with the modelled values of batched decode. The placeholders F8.3 and T8.1 are gone. The files `ch9-*.tex` are now `ch8-*.tex`, `08-conclusion.tex` is `07-conclusion.tex`, and the check scripts cover Chapters 4-8. |
 
 ## Where each metric is shown
 
@@ -29,6 +30,6 @@ Replace `hw bench axis` by `memlines` or `memrows` in `figures/hybrid/*.tex`, `f
 
 ## Joining this branch with the Cache-mode edits
 
-Six files differ on both sides. Two merge by themselves apart from one line block: in `05-tiers-and-modes.tex` keep one draft-status note, in `07-prefill-context-concurrency.tex` nothing is needed. In `ch6-decode.tex` keep the filled `tab:tier-8b`, the text and the two figures of this branch, and drop the placeholder `fig:cache-against-flat`, which moved to `ch6-cache.tex`. In `data/thesis/ledger/ch6.csv` keep the rows of both sides. `NUMBERS-LEDGER.csv` and `TODO-REGISTER.md` are generated: run the two scripts again.
+Six files differ on both sides. Two merge by themselves apart from one line block: in `05-tiers-and-modes.tex` keep one draft-status note, `07-prefill-context-concurrency.tex` is deleted here, so accept the deletion (the other side changed one comment). The other side edits `ch9-answers.tex`, which is `ch8-answers.tex` here: carry over its comment on `fig:cache-against-flat` and `sec:tiers-cache`. In `ch6-decode.tex` keep the filled `tab:tier-8b`, the text and the two figures of this branch, and drop the placeholder `fig:cache-against-flat`, which moved to `ch6-cache.tex`. In `data/thesis/ledger/ch6.csv` keep the rows of both sides. `NUMBERS-LEDGER.csv` and `TODO-REGISTER.md` are generated: run the two scripts again.
 
 After the merge, recount the TTFT comparisons in `ch6-cache.tex` (slower in ten of 21, tied in seven, faster in four): they used 2 per cent, and the Flat side is a single start, so 11 per cent applies.

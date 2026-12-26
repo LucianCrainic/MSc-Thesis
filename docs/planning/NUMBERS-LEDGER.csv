@@ -168,34 +168,34 @@ value,unit,file:line,source,job,kind,tree,note
 128,prompt and output tokens,thesis/chapters/sections/ch6-overview.tex:59,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 50,percentile,thesis/chapters/sections/ch6-overview.tex:28,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 99,percentile,thesis/chapters/sections/ch6-overview.tex:29,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-1.5,"ratio HBM/DDR5, smallest group median, Quadrant node",thesis/chapters/sections/ch6-decode.tex:53,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-1.9,"ratio HBM/DDR5, largest group median, Quadrant node",thesis/chapters/sections/ch6-decode.tex:53,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-1.7,"ratio HBM/DDR5, smallest group median, SNC4 node",thesis/chapters/sections/ch6-decode.tex:55,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-2.3,"ratio HBM/DDR5, largest group median, SNC4 node",thesis/chapters/sections/ch6-decode.tex:55,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-209,comparisons,thesis/chapters/sections/ch6-decode.tex:58,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-1.45,"ratio HBM/DDR5, smallest",thesis/chapters/sections/ch6-decode.tex:58,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-2.40,"ratio HBM/DDR5, largest",thesis/chapters/sections/ch6-decode.tex:58,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-35.6,ms TPOT DDR5,thesis/chapters/sections/ch6-decode.tex:60,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-18.9,ms TPOT HBM,thesis/chapters/sections/ch6-decode.tex:60,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-128,prompt and output tokens,thesis/chapters/sections/ch6-decode.tex:46,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-110,"workloads shared with vLLM, both nodes",thesis/chapters/sections/ch6-decode.tex:75,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-1.1,"ratio TinyLlama.c/vLLM, smallest group median",thesis/chapters/sections/ch6-decode.tex:75,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-2.8,"ratio TinyLlama.c/vLLM, largest group median",thesis/chapters/sections/ch6-decode.tex:75,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-90,percentile,thesis/chapters/sections/ch6-decode.tex:84,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-99,percentile,thesis/chapters/sections/ch6-decode.tex:84,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-109,workloads with a shorter 99th percentile,thesis/chapters/sections/ch6-decode.tex:84,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-0.51,"% of intervals above 1.2 x median, TinyLlama.c",thesis/chapters/sections/ch6-decode.tex:86,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-1.2,multiple of the median,thesis/chapters/sections/ch6-decode.tex:88,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-0.11,"% of intervals above 1.2 x median, vLLM",thesis/chapters/sections/ch6-decode.tex:88,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-0.042,"% of intervals above 2 x median, TinyLlama.c",thesis/chapters/sections/ch6-decode.tex:90,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-0.006,"% of intervals above 2 x median, vLLM",thesis/chapters/sections/ch6-decode.tex:90,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-0.99,"ratio of prefill rates HBM/DDR5, smallest group median, Quadrant node",thesis/chapters/sections/ch6-prefill.tex:11,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-1.04,"ratio, largest group median, Quadrant node",thesis/chapters/sections/ch6-prefill.tex:11,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-1.02,"ratio, smallest group median, SNC4 node",thesis/chapters/sections/ch6-prefill.tex:13,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-1.11,"ratio, largest group median, SNC4 node",thesis/chapters/sections/ch6-prefill.tex:13,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-69,comparisons on the SNC4 node,thesis/chapters/sections/ch6-prefill.tex:15,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-1024,prompt tokens,thesis/chapters/sections/ch6-prefill.tex:26,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-4096,prompt tokens,thesis/chapters/sections/ch6-prefill.tex:28,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.5,"ratio HBM/DDR5, smallest group median, Quadrant node",thesis/chapters/sections/ch6-decode.tex:54,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.9,"ratio HBM/DDR5, largest group median, Quadrant node",thesis/chapters/sections/ch6-decode.tex:54,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.7,"ratio HBM/DDR5, smallest group median, SNC4 node",thesis/chapters/sections/ch6-decode.tex:56,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+2.3,"ratio HBM/DDR5, largest group median, SNC4 node",thesis/chapters/sections/ch6-decode.tex:56,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+209,comparisons,thesis/chapters/sections/ch6-decode.tex:59,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.45,"ratio HBM/DDR5, smallest",thesis/chapters/sections/ch6-decode.tex:59,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+2.40,"ratio HBM/DDR5, largest",thesis/chapters/sections/ch6-decode.tex:59,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+35.6,ms TPOT DDR5,thesis/chapters/sections/ch6-decode.tex:61,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+18.9,ms TPOT HBM,thesis/chapters/sections/ch6-decode.tex:61,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+128,prompt and output tokens,thesis/chapters/sections/ch6-decode.tex:47,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+110,"workloads shared with vLLM, both nodes",thesis/chapters/sections/ch6-decode.tex:101,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.1,"ratio TinyLlama.c/vLLM, smallest group median",thesis/chapters/sections/ch6-decode.tex:101,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+2.8,"ratio TinyLlama.c/vLLM, largest group median",thesis/chapters/sections/ch6-decode.tex:101,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+90,percentile,thesis/chapters/sections/ch6-decode.tex:110,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+99,percentile,thesis/chapters/sections/ch6-decode.tex:110,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+109,workloads with a shorter 99th percentile,thesis/chapters/sections/ch6-decode.tex:110,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+0.51,"% of intervals above 1.2 x median, TinyLlama.c",thesis/chapters/sections/ch6-decode.tex:112,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.2,multiple of the median,thesis/chapters/sections/ch6-decode.tex:114,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+0.11,"% of intervals above 1.2 x median, vLLM",thesis/chapters/sections/ch6-decode.tex:114,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+0.042,"% of intervals above 2 x median, TinyLlama.c",thesis/chapters/sections/ch6-decode.tex:116,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+0.006,"% of intervals above 2 x median, vLLM",thesis/chapters/sections/ch6-decode.tex:116,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+0.99,"ratio of prefill rates HBM/DDR5, smallest group median, Quadrant node",thesis/chapters/sections/ch6-prefill.tex:12,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.04,"ratio, largest group median, Quadrant node",thesis/chapters/sections/ch6-prefill.tex:12,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.02,"ratio, smallest group median, SNC4 node",thesis/chapters/sections/ch6-prefill.tex:14,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.11,"ratio, largest group median, SNC4 node",thesis/chapters/sections/ch6-prefill.tex:14,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+69,comparisons on the SNC4 node,thesis/chapters/sections/ch6-prefill.tex:16,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1024,prompt tokens,thesis/chapters/sections/ch6-prefill.tex:27,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+4096,prompt tokens,thesis/chapters/sections/ch6-prefill.tex:29,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 11.89,"decode tok/s (two values), TTFT s (two values)",thesis/chapters/sections/ch6-70b.tex:41,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
 14.69,"decode tok/s (two values), TTFT s (two values)",thesis/chapters/sections/ch6-70b.tex:41,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
 6.80,"decode tok/s (two values), TTFT s (two values)",thesis/chapters/sections/ch6-70b.tex:41,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
@@ -293,13 +293,46 @@ value,unit,file:line,source,job,kind,tree,note
 348,"W per socket, smallest",thesis/chapters/sections/ch6-efficiency.tex:33,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 367,"W per socket, largest",thesis/chapters/sections/ch6-efficiency.tex:33,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 350,W design power of the processor (Chapter 3),thesis/chapters/sections/ch6-efficiency.tex:33,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-2048,prompt tokens of the TTFT rows,thesis/chapters/sections/ch6-decode.tex:47,experiment design; E:docs/results/xengine-8b.md@6be6533,5892201;5892202;5892196,derived,4432ede,Headline: TTFT in seconds (2048-token prompt); row labels and caption
+2048,prompt tokens of the TTFT rows,thesis/chapters/sections/ch6-decode.tex:48,experiment design; E:docs/results/xengine-8b.md@6be6533,5892201;5892202;5892196,derived,4432ede,Headline: TTFT in seconds (2048-token prompt); row labels and caption
 2048,tokens,thesis/chapters/sections/ch6-snc4.tex:115,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,prompt length of the TTFT cell named in the caption of the table shell
-9,comparisons on the SNC4 node at or above 11 %,thesis/chapters/sections/ch6-prefill.tex:15,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+9,comparisons on the SNC4 node at or above 11 %,thesis/chapters/sections/ch6-prefill.tex:16,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 40,FP32 comparisons at or above 11 %,thesis/chapters/sections/ch6-snc4.tex:31,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 75,FP32 comparisons of the prefill rate,thesis/chapters/sections/ch6-snc4.tex:31,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 62,Q8_0 comparisons below 11 %,thesis/chapters/sections/ch6-snc4.tex:35,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 72,Q8_0 comparisons of the prefill rate,thesis/chapters/sections/ch6-snc4.tex:35,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+0.68,s TTFT,thesis/chapters/sections/ch6-prefill.tex:42,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+184,s TTFT,thesis/chapters/sections/ch6-prefill.tex:42,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+65536,prompt tokens,thesis/chapters/sections/ch6-prefill.tex:42,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+270,ratio of TTFT,thesis/chapters/sections/ch6-prefill.tex:42,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+64,ratio of prompt lengths,thesis/chapters/sections/ch6-prefill.tex:42,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1506,tokens/s prefill,thesis/chapters/sections/ch6-prefill.tex:44,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+356,tokens/s prefill,thesis/chapters/sections/ch6-prefill.tex:44,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.8,"ratio 1S/2S TTFT, smallest",thesis/chapters/sections/ch6-prefill.tex:46,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+2.1,"ratio 1S/2S TTFT, largest",thesis/chapters/sections/ch6-prefill.tex:46,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+0.42,"ratio of prefill rates TinyLlama.c/vLLM, smallest group median, Quadrant node",thesis/chapters/sections/ch6-prefill.tex:61,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+0.63,"ratio, largest group median, Quadrant node",thesis/chapters/sections/ch6-prefill.tex:61,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+0.43,"ratio, smallest group median, SNC4 node",thesis/chapters/sections/ch6-prefill.tex:61,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+0.94,"ratio, largest group median, SNC4 node",thesis/chapters/sections/ch6-prefill.tex:61,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.2,"ratio of prefill rates TinyLlama.c/llama.cpp, smallest",thesis/chapters/sections/ch6-prefill.tex:65,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+5.4,"ratio of prefill rates TinyLlama.c/llama.cpp, largest",thesis/chapters/sections/ch6-prefill.tex:65,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+8192,prompt tokens,thesis/chapters/sections/ch6-prefill.tex:54,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+128,prompt tokens,thesis/chapters/sections/ch6-prefill.tex:54,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+2048,prompt tokens,thesis/chapters/sections/ch6-prefill.tex:54,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+52.9,tokens/s,thesis/chapters/sections/ch6-decode.tex:77,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+128,prompt tokens,thesis/chapters/sections/ch6-decode.tex:47,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+26.7,tokens/s,thesis/chapters/sections/ch6-decode.tex:79,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+65536,prompt tokens,thesis/chapters/sections/ch6-decode.tex:79,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+28.1,tokens/s,thesis/chapters/sections/ch6-decode.tex:79,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+14.6,tokens/s,thesis/chapters/sections/ch6-decode.tex:79,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.88,ratio HBM/DDR5,thesis/chapters/sections/ch6-decode.tex:82,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.83,ratio HBM/DDR5,thesis/chapters/sections/ch6-decode.tex:82,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.89,ratio HBM/DDR5,thesis/chapters/sections/ch6-decode.tex:82,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.69,ratio HBM/DDR5,thesis/chapters/sections/ch6-decode.tex:82,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+2.27,ratio HBM/DDR5,thesis/chapters/sections/ch6-decode.tex:84,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+2.12,ratio HBM/DDR5,thesis/chapters/sections/ch6-decode.tex:84,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+2.36,ratio HBM/DDR5,thesis/chapters/sections/ch6-decode.tex:84,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.97,ratio HBM/DDR5,thesis/chapters/sections/ch6-decode.tex:84,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+58,comparisons of the prefill rate with vLLM,thesis/chapters/sections/ch6-prefill.tex:63,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 6.19,decode tok/s,thesis/chapters/sections/ch7-snc4.tex:57,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
 6.64,decode tok/s,thesis/chapters/sections/ch7-snc4.tex:57,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
 5.96,decode tok/s,thesis/chapters/sections/ch7-snc4.tex:57,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
@@ -415,41 +448,8 @@ value,unit,file:line,source,job,kind,tree,note
 3,"repetitions per decode cell (c1, c2; c2 at 130816)",thesis/chapters/sections/ch7-kv-spill.tex:22,experiment design; E:docs/results/hybrid-memory.md@5ddb243,5950121;5962577,derived,5bdaa80;9496baf,section 2 table n = 3
 34.5,"% of counted decode bytes read from DDR, planner layout at d130816",thesis/chapters/sections/ch7-kv-spill.tex:36,E:docs/results/hybrid-memory.md@5ddb243,5962577,measured,9496baf,"section 4.2 serial-w80, row labelled 131072 (warm 130816): 34.5% (modelled 34.9%)"
 65536,positions: first context at which the HBM-resident layout is not admitted (figure caption),thesis/chapters/sections/ch7-kv-spill.tex:53,E:docs/results/hybrid-memory.md@5ddb243,5962575,derived,9496baf,section 2 Reading; Validation record section 1
-0.68,s TTFT,thesis/chapters/sections/ch8-ttft.tex:10,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-1024,prompt tokens,thesis/chapters/sections/ch8-ttft.tex:10,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-184,s TTFT,thesis/chapters/sections/ch8-ttft.tex:10,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-65536,prompt tokens,thesis/chapters/sections/ch8-ttft.tex:10,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-270,ratio of TTFT,thesis/chapters/sections/ch8-ttft.tex:10,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-64,ratio of prompt lengths,thesis/chapters/sections/ch8-ttft.tex:12,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-1506,tokens/s prefill,thesis/chapters/sections/ch8-ttft.tex:12,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-356,tokens/s prefill,thesis/chapters/sections/ch8-ttft.tex:12,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-1.8,"ratio 1S/2S TTFT, smallest",thesis/chapters/sections/ch8-ttft.tex:15,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-2.1,"ratio 1S/2S TTFT, largest",thesis/chapters/sections/ch8-ttft.tex:15,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-0.42,"ratio of prefill rates TinyLlama.c/vLLM, smallest group median, Quadrant node",thesis/chapters/sections/ch8-ttft.tex:18,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-0.63,"ratio, largest group median, Quadrant node",thesis/chapters/sections/ch8-ttft.tex:18,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-0.43,"ratio, smallest group median, SNC4 node",thesis/chapters/sections/ch8-ttft.tex:20,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-0.94,"ratio, largest group median, SNC4 node",thesis/chapters/sections/ch8-ttft.tex:20,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-1.2,"ratio of prefill rates TinyLlama.c/llama.cpp, smallest",thesis/chapters/sections/ch8-ttft.tex:24,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-5.4,"ratio of prefill rates TinyLlama.c/llama.cpp, largest",thesis/chapters/sections/ch8-ttft.tex:24,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-8192,prompt tokens,thesis/chapters/sections/ch8-ttft.tex:34,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-128,prompt tokens,thesis/chapters/sections/ch8-ttft.tex:34,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-2048,prompt tokens,thesis/chapters/sections/ch8-ttft.tex:34,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-52.9,tokens/s,thesis/chapters/sections/ch8-decode-context.tex:11,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-128,prompt tokens,thesis/chapters/sections/ch8-decode-context.tex:11,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-26.7,tokens/s,thesis/chapters/sections/ch8-decode-context.tex:11,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-65536,prompt tokens,thesis/chapters/sections/ch8-decode-context.tex:11,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-28.1,tokens/s,thesis/chapters/sections/ch8-decode-context.tex:13,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-14.6,tokens/s,thesis/chapters/sections/ch8-decode-context.tex:13,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-1.88,ratio HBM/DDR5,thesis/chapters/sections/ch8-decode-context.tex:17,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-1.83,ratio HBM/DDR5,thesis/chapters/sections/ch8-decode-context.tex:17,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-1.89,ratio HBM/DDR5,thesis/chapters/sections/ch8-decode-context.tex:17,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-1.69,ratio HBM/DDR5,thesis/chapters/sections/ch8-decode-context.tex:17,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-2.27,ratio HBM/DDR5,thesis/chapters/sections/ch8-decode-context.tex:19,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-2.12,ratio HBM/DDR5,thesis/chapters/sections/ch8-decode-context.tex:19,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-2.36,ratio HBM/DDR5,thesis/chapters/sections/ch8-decode-context.tex:19,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-1.97,ratio HBM/DDR5,thesis/chapters/sections/ch8-decode-context.tex:19,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-1,concurrent requests,thesis/chapters/sections/ch8-concurrency.tex:35,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: row label of T8.1 (batch size N of the model)
-2,concurrent requests,thesis/chapters/sections/ch8-concurrency.tex:39,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: row label of T8.1
-4,concurrent requests,thesis/chapters/sections/ch8-concurrency.tex:43,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: row label of T8.1
-8,concurrent requests,thesis/chapters/sections/ch8-concurrency.tex:47,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: row label of T8.1
-58,comparisons of the prefill rate with vLLM,thesis/chapters/sections/ch8-ttft.tex:22,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+2048,prompt tokens,thesis/chapters/sections/ch8-limitations.tex:23,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: context of the modelled case
+2.2,"ratio of the total decode rate, 8 requests to 1, AVX-512",thesis/chapters/sections/ch8-limitations.tex:23,E:docs/research/batched-decode-design.md@6be6533,5875687,modelled,-,section 3.3: 97.4/44.5
+2.9,"ratio of the total decode rate, 8 requests to 1, AMX-INT8",thesis/chapters/sections/ch8-limitations.tex:23,E:docs/research/batched-decode-design.md@6be6533,5875687,modelled,-,section 3.3: 131.9/44.8
+2.7,"ratio of the time per token, 8 requests to 1, AMX-INT8",thesis/chapters/sections/ch8-limitations.tex:25,E:docs/research/batched-decode-design.md@6be6533,5875687,modelled,-,section 3.3: 60.6/22.3
+3.7,"ratio of the time per token, 8 requests to 1, AVX-512",thesis/chapters/sections/ch8-limitations.tex:25,E:docs/research/batched-decode-design.md@6be6533,5875687,modelled,-,section 3.3: 82.1/22.5

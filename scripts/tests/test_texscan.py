@@ -64,7 +64,7 @@ class MacroTests(unittest.TestCase):
 class ChapterFileTests(unittest.TestCase):
     def test_chapter_number(self):
         self.assertEqual(texscan.chapter_number("thesis/chapters/03-engine-design.tex"), 4)
-        self.assertEqual(texscan.chapter_number("thesis/chapters/08-conclusion.tex"), 9)
+        self.assertEqual(texscan.chapter_number("thesis/chapters/07-conclusion.tex"), 8)
         self.assertEqual(texscan.chapter_number("thesis/chapters/sections/ch6-x.tex"), 6)
         with self.assertRaises(ValueError):
             texscan.chapter_number("thesis/chapters/02-experimental-platform.tex")

@@ -10,7 +10,7 @@ with ``--keep-intermediates``:
 
 The table of contents gives the page on which a chapter starts, so a chapter's
 size is the distance to the next chapter in whole pages, blank pages included.
-The script fails when the body (Chapters 1-9), Chapters 4-9 together or the
+The script fails when the body (Chapters 1-8), Chapters 4-8 together or the
 appendices exceed their caps; a single chapter above its own budget is a
 warning, since the caps are what the thesis must meet.
 """
@@ -22,8 +22,9 @@ import re
 import sys
 from pathlib import Path
 
-#: Plan v2, section 2 (docs/planning/future-chapters-plan-v2.md).
-CHAPTER_BUDGET = {"4": 8.5, "5": 5.5, "6": 10.5, "7": 12.0, "8": 5.5, "9": 4.5}
+#: Plan v2, section 2 (docs/planning/future-chapters-plan-v2.md).  The former Chapter 8 joined
+#: Chapter 6 with its budget less the 2 pages of the dropped concurrency section.
+CHAPTER_BUDGET = {"4": 8.5, "5": 5.5, "6": 14.0, "7": 12.0, "8": 4.5}
 BODY_CAP = 78
 RESULT_CHAPTERS_CAP = 48
 APPENDIX_CAP = 8
@@ -80,8 +81,8 @@ def main() -> int:
     appendices = sum(size for num, size in sizes.items() if num.isalpha())
     errors = []
     for label, value, cap in (
-        ("body, Chapters 1-9", body, BODY_CAP),
-        ("Chapters 4-9", results, RESULT_CHAPTERS_CAP),
+        ("body, Chapters 1-8", body, BODY_CAP),
+        ("Chapters 4-8", results, RESULT_CHAPTERS_CAP),
         ("appendices", appendices, APPENDIX_CAP),
     ):
         print(f"{label}: {value} pages (cap {cap})")

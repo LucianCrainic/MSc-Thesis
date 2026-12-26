@@ -5,7 +5,7 @@ Engine*, in 3D and in two parts on the same model:
 
 1. **The hardware** (Chapter 3): the processor, the two-socket node, Flat and Cache mode, Quadrant
    and SNC4, with the measured bandwidth and response times drawn as traffic.
-2. **The engine** (Chapters 4 to 9): how TinyLlama.c places a language model in HBM and DDR5, reads
+2. **The engine** (Chapters 4 to 8): how TinyLlama.c places a language model in HBM and DDR5, reads
    them one after the other or together, and splits the work over sockets and SNC4 domains.
    Its speeds are placeholders for now.
 

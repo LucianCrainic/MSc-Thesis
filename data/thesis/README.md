@@ -1,6 +1,6 @@
 # Thesis data
 
-This directory holds the data behind the numbers and figures of Chapters 4-9.
+This directory holds the data behind the numbers and figures of Chapters 4-8.
 
 - `ledger/` contains the numbers ledger, one CSV fragment per chapter (see `ledger/README.md`).
 - `<chapter>/<name>.csv` holds the data of one figure, for example `ch5/rate.csv`. Each file is the transcription of one results table from the source repository.

@@ -2,7 +2,8 @@
 \label{sec:tiers-decode}
 
 % STATE: SKELETON (no result).
-% Evidence: main campaign (Flat columns), Cache block (Cache columns).
+% Evidence: main campaign (Flat columns; depth group and long prompts for the context length), Cache
+%   block (Cache columns).
 % Chapter 3: \tabref{tab:flat-memory-references}, \figref{fig:flat-read-scaling}.
 % Removed on 25 December 2026 (decision D54): the interim values of the cross-engine campaign
 %   (E:docs/results/xengine-8b.md@6be6533, jobs 5892201, 5892202, 5892196) and the placeholder F6.1,
@@ -69,6 +70,31 @@ TPOT falls from 35.6 to 18.9\,ms.
     logarithmic, so the length of a grey bar is the speed-up printed beside it.
   }
   \label{fig:decode-by-tier}
+\end{figure}
+
+\paragraph{Against the context length.} Every new token reads the weights and the KV state of all
+tokens before it, so decode slows down as the context grows. \figref{fig:decode-8b-context} shows
+it for the 8B model in Q8\_0. From HBM on one Quadrant socket the rate falls from 52.9\,tokens/s
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+after 128 tokens to 26.7 after 65536, and TPOT doubles. From DDR5 it falls from 28.1 to 14.6.
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+Both tiers slow down by nearly the same factor, so HBM keeps most of its advantage. On one
+Quadrant socket the ratio goes from 1.88 to 1.83 for Q8\_0 and from 1.89 to 1.69 for FP32; on the
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+SNC4 node it goes from 2.27 to 2.12 and from 2.36 to 1.97. The 70B model beyond the HBM of two
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+sockets is a different case, because there part of the KV state moves to DDR5
+(\secref{sec:hybrid-kv-spill}).
+
+\begin{figure}[tbp]
+  \centering
+  \input{figures/campaign/decode-8b-context}
+  \caption[Decode rate and TPOT against context length]{Decode of the 8B model in Q8\_0 against the length of the prompt before it, 128 output tokens,
+    % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+\enginename{}. Left axis: decode rate; right axis: the same values as TPOT. Both axes are
+    logarithmic, so parallel lines mean a constant ratio between the tiers.
+  }
+  \label{fig:decode-8b-context}
 \end{figure}
 
 \paragraph{Against the baseline engines.} From HBM \enginename{} decodes faster than vLLM in all

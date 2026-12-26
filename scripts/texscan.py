@@ -15,8 +15,8 @@ from typing import Iterable, Optional, Sequence
 Span = tuple[int, int]
 
 CHAPTER_GLOBS = (
-    "thesis/chapters/0[3-8]-*.tex",
-    "thesis/chapters/sections/ch[4-9]-*.tex",
+    "thesis/chapters/0[3-7]-*.tex",
+    "thesis/chapters/sections/ch[4-8]-*.tex",
 )
 
 
@@ -28,19 +28,19 @@ def default_root() -> Path:
 
 
 def chapter_number(rel: str) -> int:
-    """Chapter (4-9) a repository-relative chapter file belongs to."""
+    """Chapter (4-8) a repository-relative chapter file belongs to."""
     path = Path(rel)
-    match = re.match(r"ch([4-9])-", path.name)
+    match = re.match(r"ch([4-8])-", path.name)
     if match and path.parent.name == "sections":
         return int(match.group(1))
-    match = re.match(r"0([3-8])-", path.name)
+    match = re.match(r"0([3-7])-", path.name)
     if match:
         return int(match.group(1)) + 1
-    raise ValueError(f"not a Chapter 4-9 file: {rel}")
+    raise ValueError(f"not a Chapter 4-8 file: {rel}")
 
 
 def chapter_files(root: Path) -> list[str]:
-    """Repository-relative paths of the Chapter 4-9 files, in document order."""
+    """Repository-relative paths of the Chapter 4-8 files, in document order."""
     found: set[str] = set()
     for pattern in CHAPTER_GLOBS:
         for path in root.glob(pattern):

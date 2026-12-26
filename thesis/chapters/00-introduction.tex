@@ -116,7 +116,7 @@ serves one request at a time and selects tokens greedily, and the
 measured quantities are the time to first token and the decode rate
 (\secref{sec:method-workloads}).  The KV state therefore grows with the
 context length alone: concurrent requests are not measured
-(\secref{sec:ctx-concurrency}).
+(\secref{sec:concl-limitations}).
 
 Four things are outside the scope:
 
@@ -151,14 +151,13 @@ decides and verifies where each tensor lies.
 \chapref{chap:experimental-method} fixes the nodes, engines, models and
 workloads, and the rule by which a difference counts.
 
-Three chapters report the results.  \chapref{chap:tiers-and-modes}
+Two chapters report the results.  \chapref{chap:tiers-and-modes}
 answers \ref{rq:tier} and \ref{rq:topology}: it compares HBM with DDR5,
-one socket with two, and the Quadrant node with the SNC4 node.
+one socket with two, and the Quadrant node with the SNC4 node, and it
+follows the time to first token and the decode rate as the context grows.
 \chapref{chap:hybrid-placement} answers \ref{rq:capacity} for a model
-that exceeds HBM.  \chapref{chap:prefill-context-concurrency} follows the
-time to first token and the decode rate as the context grows, which
-completes \ref{rq:tier} along the context length.
+that exceeds HBM.
 \chapref{chap:conclusion} answers the three questions, states the
 limitations and names future work.
-\phtodo[ORG]{author: recheck this section when the titles of Chapters 6
-and 8 are decided.}
+\phtodo[ORG]{author: recheck this section when the title of Chapter 6
+is decided.}
