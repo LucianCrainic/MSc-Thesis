@@ -107,7 +107,23 @@ or on one node only; every difference of the main campaign alone is at most a le
 a \emph{loss} is a win or lead of the other cell, always reported with its size.  A Cache cell
 set against its Flat counterpart compares three starts with one, so such a difference is a lead
 at most.
-\phtodo[DECIDE]{author: confirm this rule.  It joins the rule of the earlier campaign (ranges
+
+The time to first token needs a higher threshold where a cell is a single start.  The requests of
+one start agree closely, but the next start can settle elsewhere: under the rule above, two starts
+of the same configuration of \enginename{} would count as different in 28 of 171 pairs at prompts
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+of 1024 and 2048 tokens, against 3 of 86 pairs for the decode rate.  A difference in time to first
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+token or prefill rate therefore counts from 11\,\% when one of the two cells is a single start,
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+which is just above the largest difference between two starts of \enginename{} for prompts of 1024
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+tokens and more.
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+The 1B model in Q8\_0 varies more; it is compared only from 4096 tokens.
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+\phtodo[DECIDE]{author: confirm the rest of this rule; the threshold for the time to first token is
+  settled.  It joins the rule of the earlier campaign (ranges
   must not overlap; a second node for a win) with the rule planned for the settings round
   (three pass medians, at least 2 per cent).  Under it the main campaign yields leads only, and so
   does Cache against Flat.  Chapter 3 treats differences below 5 per cent between sockets as

@@ -17,9 +17,11 @@ TTFT by a factor of 1.8 to 2.1 over this range.
 
 Prefill is where \enginename{} trails. Its prefill rate is 0.42 to 0.63 times that of vLLM on the
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
-Quadrant node and 0.43 to 0.94 times on the SNC4 node, in the median of each configuration. It is
+Quadrant node and 0.43 to 0.94 times on the SNC4 node, in the median of each configuration.
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
-1.2 to 5.4 times that of \lcpp{}. The tier does not close this gap: \secref{sec:tiers-prefill}
+Of the 58 comparisons on the two nodes only one is a tie, the 1B model in Q8\_0 on two sockets of
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+the SNC4 node. Against \lcpp{} the rate is 1.2 to 5.4 times as high. The tier does not close this gap: \secref{sec:tiers-prefill}
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
 shows that HBM hardly changes the prefill rate, and \secref{sec:tiers-efficiency} that prefill is
 not limited by memory bandwidth. This points to the computation and not to the placement.

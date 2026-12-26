@@ -3,13 +3,13 @@
 
 Generated with `python3 scripts/todo_register.py`; verified with `python3 scripts/todo_register.py --check`.
 
-47 rows. Items counts individual cells or values for DATA and RUN rows.
+46 rows. Items counts individual cells or values for DATA and RUN rows.
 
 | Tag | Rows | Items |
 | --- | --- | --- |
 | CONSISTENCY | 8 | 8 |
 | DATA | 6 | 46 |
-| DECIDE | 13 | 13 |
+| DECIDE | 12 | 12 |
 | FIG | 3 | 3 |
 | LIT | 1 | 1 |
 | NOTE | 1 | 1 |
@@ -20,7 +20,7 @@ Generated with `python3 scripts/todo_register.py`; verified with `python3 script
 | --- | --- |
 | 4 | 3 |
 | 5 | 10 |
-| 6 | 15 |
+| 6 | 14 |
 | 7 | 8 |
 | 8 | 4 |
 | 9 | 7 |
@@ -38,7 +38,7 @@ Generated with `python3 scripts/todo_register.py`; verified with `python3 script
 | TODO-5-1 | thesis/chapters/sections/ch5-platform.tex:26 | DATA | compiler and Linux kernel versions of the runs: take them from the build and environment records of the campaign | — | — | — |
 | TODO-5-1 | thesis/chapters/sections/ch5-protocol.tex:45 | CONSISTENCY | stall duration for the 8B: about 1.5 s in the configuration reference, 6.5 to 14 s in the campaign ledger | — | — | — |
 | TODO-5-2 | thesis/chapters/sections/ch5-protocol.tex:89 | RUN | the Cache block has not run and is postponed until Cache nodes are free. Last plan: two Cache nodes, all 8B runs on one and all 70B runs on the other; confir... | — | — | — |
-| TODO-5-3 | thesis/chapters/sections/ch5-protocol.tex:110 | DECIDE | author: confirm this rule. It joins the rule of the earlier campaign (ranges must not overlap; a second node for a win) with the rule planned for the setting... | — | — | — |
+| TODO-5-3 | thesis/chapters/sections/ch5-protocol.tex:125 | DECIDE | author: confirm the rest of this rule; the threshold for the time to first token is settled. It joins the rule of the earlier campaign (ranges must not overl... | — | — | — |
 | TODO-5-1 | thesis/chapters/sections/ch5-questions.tex:103 | DECIDE | author: attribute Quadrant against SNC4 to the node (default used here) or to the mode; Chapter 3 is not touched | — | — | — |
 | TODO-6-1 | thesis/chapters/05-tiers-and-modes.tex:9 | RUN | draft status: the values of the main campaign are entered. Still open: the settings round (running) and Cache mode, whose values are on the branch of Chapter... | — | — | — |
 | TODO-6-2 | thesis/chapters/05-tiers-and-modes.tex:11 | DECIDE | chapter title: sec:tiers-70b covers the 70B model, whose original copies stay in DDR5; candidates ``Memory Tiers and Modes'' or `` When the Weights Fit in HB... | — | — | — |
@@ -51,10 +51,9 @@ Generated with `python3 scripts/todo_register.py`; verified with `python3 script
 | TODO-6-1 | thesis/chapters/sections/ch6-efficiency.tex:8 | CONSISTENCY | Reference read rate of the efficiency ratios: the Chapter 3 counted rate and the engine-harness rate differ (item 1). On the SNC4 node the benchmark records... | — | — | — |
 | F6.7 | thesis/chapters/sections/ch6-efficiency.tex:53 | FIG | Missing: the settings round (queued). Proposed as one compact figure of small panels. | ROUND2 | settings round queued, not started | settings round: three passes on each Flat node (K2:configs/campaigns/config-study.yaml@2284e35) |
 | TODO-6-2 | thesis/chapters/sections/ch6-efficiency.tex:59 | DECIDE | author: place of fig:settings-round: here, or one panel each in the sections it concerns (sec:tiers-snc4 for the rank unit, sec:ctx-ttft for the prefill batch) | — | — | — |
-| TODO-6-1 | thesis/chapters/sections/ch6-overview.tex:89 | DECIDE | author: confirm the threshold of 11 per cent for TTFT. The 2 per cent of sec:method-differences is too small for it: two starts of one configuration would co... | — | — | — |
-| TODO-6-2 | thesis/chapters/sections/ch6-overview.tex:93 | RUN | no decode cell of vLLM was started twice, so the spread of its decode rate is assumed to be that of ; the extra vLLM runs on the Quadrant node add repeats | — | — | — |
-| TODO-6-1 | thesis/chapters/sections/ch6-prefill.tex:33 | RUN | caution from the engine's own study: an 8B prefill run lands in a fast or a slow mode, and a prefill comparison should have at least 15 repetitions per cell.... | — | — | — |
-| TODO-6-1 | thesis/chapters/sections/ch6-snc4.tex:54 | SNC4 | ranks per domain against ranks per socket on the SNC4 node come from the settings round (running); without them the gain cannot be divided between the node a... | — | — | — |
+| TODO-6-1 | thesis/chapters/sections/ch6-overview.tex:91 | RUN | no decode cell of vLLM was started twice, so the spread of its decode rate is assumed to be that of ; the extra vLLM runs on the Quadrant node add repeats | — | — | — |
+| TODO-6-1 | thesis/chapters/sections/ch6-prefill.tex:34 | RUN | caution from the engine's own study: an 8B prefill run lands in a fast or a slow mode, and a prefill comparison should have at least 15 repetitions per cell.... | — | — | — |
+| TODO-6-1 | thesis/chapters/sections/ch6-snc4.tex:58 | SNC4 | ranks per domain against ranks per socket on the SNC4 node come from the settings round (running); without them the gain cannot be divided between the node a... | — | — | — |
 | TODO-7-1 | thesis/chapters/06-hybrid-placement.tex:18 | RUN | draft status: the main campaign uses the split of the packed copies (sec:eng-packed-split) for the 70B model on one and two sockets on both Flat nodes; its r... | — | — | — |
 | TODO-7-1 | thesis/chapters/sections/ch7-bandwidth.tex:31 | CONSISTENCY | item 1: 569.1 GB/s is the stream bench's own HBM-only reference; Chapter 3 counts 553 GB/s (tab:flat-memory-references) | — | — | — |
 | TODO-7-2 | thesis/chapters/sections/ch7-bandwidth.tex:77 | CONSISTENCY | item 9: Chapter 3 reports about 350 W, the November hw-bench search 362--363 W; the power limit of the two campaigns may differ | — | — | — |
@@ -66,7 +65,7 @@ Generated with `python3 scripts/todo_register.py`; verified with `python3 script
 | TODO-8-1 | thesis/chapters/sections/ch8-concurrency.tex:9 | DECIDE | Concurrency is covered by no run: every engine serves one request at a time in the main campaign, the settings round and the Cache block. The only data are C... | — | — | — |
 | F8.3 | thesis/chapters/sections/ch8-concurrency.tex:16 | FIG | Not covered by any run: the campaigns serve one request at a time. Only Cache-mode points of an older vLLM exist. | NONE | no run planned: one request at a time in every campaign | B:results/tables/backend_selection/curve_summary.csv (Cache mode, vLLM 0.30.0) |
 | T8.1:Q1 | thesis/chapters/sections/ch8-concurrency.tex:35 | DATA | 15 cells marked TBD in table tab:batched-decode-model (lines 35-51) | Q1 | modelled values, engine decodes one stream | E:docs/research/batched-decode-design.md sections 3-5 (job 5875687) |
-| TODO-8-1 | thesis/chapters/sections/ch8-ttft.tex:38 | RUN | effect of the prefill batch (256 to 2048 tokens) and of BF16 arithmetic for FP32: settings round (running). The benchmark records TTFT as one value; a split... | — | — | — |
+| TODO-8-1 | thesis/chapters/sections/ch8-ttft.tex:40 | RUN | effect of the prefill batch (256 to 2048 tokens) and of BF16 arithmetic for FP32: settings round (running). The benchmark records TTFT as one value; a split... | — | — | — |
 | TODO-9-1 | thesis/chapters/08-conclusion.tex:5 | DECIDE | Chapter introduction (one paragraph) is written with the chapter. | — | — | — |
 | TODO-9-1 | thesis/chapters/sections/ch9-answers.tex:27 | DECIDE | One paragraph per research question, rq:tier to rq:capacity, each written from the contrasts of sec:method-questions that answer it and from the final result... | — | — | — |
 | TODO-9-1 | thesis/chapters/sections/ch9-future-work.tex:16 | DECIDE | Future work written from the final results; literature entries still missing. | — | — | — |

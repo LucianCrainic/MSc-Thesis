@@ -53,3 +53,9 @@ value,unit,file,source,job,kind,tree,note
 1,tokens,thesis/chapters/sections/ch5-workloads.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,output length of the prefill group (tab:workloads)
 30,s,thesis/chapters/sections/ch5-protocol.tex,K:configs/campaigns/full.yaml@22d3aef l.12-15,-,derived,-,shortest duration of the warm phase of a cell
 90,percentile,thesis/chapters/sections/ch5-workloads.tex,docs/planning/DECISIONS.md D56,-,derived,-,experiment design: percentile reported for the time between tokens
+28,"pairs of starts that the 2 % rule calls different, TTFT",thesis/chapters/sections/ch5-protocol.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+171,"pairs of starts, TTFT",thesis/chapters/sections/ch5-protocol.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+3,"pairs of starts that the 2 % rule calls different, decode rate",thesis/chapters/sections/ch5-protocol.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+86,"pairs of starts, decode rate",thesis/chapters/sections/ch5-protocol.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+11,% threshold for TTFT and prefill rate,thesis/chapters/sections/ch5-protocol.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+4096,prompt tokens,thesis/chapters/sections/ch5-protocol.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign

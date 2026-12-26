@@ -194,3 +194,8 @@ value,unit,file,source,job,kind,tree,note
 350,W design power of the processor (Chapter 3),thesis/chapters/sections/ch6-efficiency.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 2048,prompt tokens of the TTFT rows,thesis/chapters/sections/ch6-decode.tex,experiment design; E:docs/results/xengine-8b.md@6be6533,5892201;5892202;5892196,derived,4432ede,Headline: TTFT in seconds (2048-token prompt); row labels and caption
 2048,tokens,thesis/chapters/sections/ch6-snc4.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,prompt length of the TTFT cell named in the caption of the table shell
+9,comparisons on the SNC4 node at or above 11 %,thesis/chapters/sections/ch6-prefill.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+40,FP32 comparisons at or above 11 %,thesis/chapters/sections/ch6-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+75,FP32 comparisons of the prefill rate,thesis/chapters/sections/ch6-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+62,Q8_0 comparisons below 11 %,thesis/chapters/sections/ch6-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+72,Q8_0 comparisons of the prefill rate,thesis/chapters/sections/ch6-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign

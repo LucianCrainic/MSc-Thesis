@@ -28,15 +28,19 @@ limit of the SNC4 node is 1.24 times that of the Quadrant node for HBM and 1.02 
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
 (\tabref{tab:quadrant-snc4-references}). Prefill does not follow it. FP32 prompts run 1.06 to
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
-1.17 times as fast on the SNC4 node, while Q8\_0 prompts range from 0.86 to 1.03 times.
+1.17 times as fast on the SNC4 node in the median of a configuration, and 40 of the 75
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+comparisons are above the threshold for a lead. Q8\_0 prompts range from 0.86 to 1.03 times, a
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+tie in 62 of 72 comparisons.
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
 
 \paragraph{The baseline engines.} vLLM also decodes faster on the SNC4 node, by 1.13 to 1.44
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
 times. Its prefill in Q8\_0 on two sockets, however, reaches only 0.56 to 0.68 times the rate of
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
-the Quadrant node. \lcpp{} is below its Quadrant rate in every cell of both phases, although in
-some of them by less than two starts can differ. It is one process over all domains, and more
+the Quadrant node. \lcpp{} is below its Quadrant rate in every cell of both phases, although
+three of its nine prefill differences are ties. It is one process over all domains, and more
 domains mean more reads from another domain, which is a likely reason.
 
 \begin{figure}[tbp]

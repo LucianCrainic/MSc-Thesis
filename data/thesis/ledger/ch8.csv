@@ -36,3 +36,4 @@ value,unit,file,source,job,kind,tree,note
 2,concurrent requests,thesis/chapters/sections/ch8-concurrency.tex,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: row label of T8.1
 4,concurrent requests,thesis/chapters/sections/ch8-concurrency.tex,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: row label of T8.1
 8,concurrent requests,thesis/chapters/sections/ch8-concurrency.tex,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: row label of T8.1
+58,comparisons of the prefill rate with vLLM,thesis/chapters/sections/ch8-ttft.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign

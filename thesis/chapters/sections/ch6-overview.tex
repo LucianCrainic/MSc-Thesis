@@ -72,11 +72,13 @@ changes. Two starts of \enginename{} differ by at most 3.2\,\% in decode rate. T
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
 by up to 10\,\% for prompts of 1024 tokens and more, and by up to 46\,\% for the 1B model in
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
-Q8\_0 with prompts of 1024 and 2048 tokens. A difference in TTFT or prefill rate below 11\,\% is
+Q8\_0 with prompts of 1024 and 2048 tokens. This is why a
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
-therefore called a tie here. Shorter prompts, and the 1B model in Q8\_0 below 4096 tokens, are
+difference in TTFT or prefill rate below 11\,\% is called a tie
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
-measured but not compared.
+(\secref{sec:method-differences}). Shorter prompts, and the 1B model in Q8\_0 below 4096 tokens,
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+are measured but not compared.
 
 \paragraph{The baseline engine.} vLLM is the stronger of the two baseline engines. Its prefill
 rate is 1.9 to 14.0 times that of \lcpp{} over both nodes, and it decodes faster in 18 of the 22
@@ -86,9 +88,5 @@ leads in three and one is a tie. Comparisons with a baseline engine therefore me
 \lcpp{} is named; \lcpp{} stays in the figures as the engine that runs one process over all
 memory domains.
 
-\phtodo[DECIDE]{author: confirm the threshold of 11 per cent for TTFT.  The 2 per cent of
-  \secref{sec:method-differences} is too small for it: two starts of one configuration would
-  count as different in 28 of 171 pairs at prompts of 1024 and 2048 tokens, against 3 of 86 for
-  the decode rate.  If confirmed, the rule belongs in \secref{sec:method-differences}}
 \phtodo[RUN]{no decode cell of vLLM was started twice, so the spread of its decode rate is assumed
   to be that of \enginename{}; the extra vLLM runs on the Quadrant node add repeats}
