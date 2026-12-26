@@ -74,11 +74,12 @@ A placeholder is the bytes read per token over the read rates of part 1.
 - “Inside a rank” follows the engine’s order of work and its sizes; its pace is an illustration. Pink is a partial
   sum, green is complete, and the height of a bar (`src/scene/vectors.ts`) is the share of the ranks already in it.
 - The logo and the browser icon in `public/` are copies of those in [`assets/brand`](../assets/brand).
+  `favicon.ico` is `icon.svg` rendered at 16, 32 and 48 px, for browsers that do not take an SVG icon.
 - Icons come from [Lucide](https://lucide.dev) (ISC); those of the machine are drawn in
   `src/ui/icons.ts`. The GitHub mark is from [Octicons](https://github.com/primer/octicons) (MIT).
   Their notices ship with the site in `public/icon-licences.txt`.
 - Orange is HBM and blue is DDR5, as in the thesis figures.
 - One dot per second is 5 GB/s. Timed reads run at 100 ns per second.
-- Quadrant and SNC4 were measured on different nodes; every comparison says so.
+- Quadrant and SNC4 were measured on different nodes; the note under every comparison says so.
 - Nodes are named by role, never by host name.
 - The model is schematic: ownership and paths are accurate, sizes and positions are not.
