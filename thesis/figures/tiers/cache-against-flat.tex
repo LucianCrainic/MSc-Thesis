@@ -1,43 +1,52 @@
-% fig:cache-against-flat -- PREPARED SHELL, no measured value. Not included in the thesis yet:
-% the text holds a \phfigure placeholder until the Cache block has run.
+% fig:cache-against-flat -- decode rate of TinyLlama.c in Cache mode and with the best Flat placement,
+% relative to Flat mode with everything in DDR5 (the dashed line at 1).
 % Horizontal: weight memory that one decode step of TinyLlama.c reads per socket (GiB), derived from
-% the public model dimensions (see the data file). Vertical: decode rate relative to Flat mode with
-% everything in DDR5 (the dashed line at 1). The marks on the reference line show where the seven
-% cases lie; the two series (Cache mode; best Flat placement) are added with the results.
+% the public model dimensions. Error bars: lowest and highest of the start medians in Cache mode.
+% src: data/thesis/ch6/cache-mode-cells.csv (cells and job numbers), measured
 % data: data/thesis/ch6/cache-against-flat.csv
 \begin{tikzpicture}
   \begin{semilogxaxis}[
-    hw bench axis, width=.88\linewidth, height=5.4cm,
-    log basis x=2, xmin=2.8, xmax=180, ymin=0, ymax=2.5,
+    hw bench axis, width=.92\linewidth, height=6.2cm,
+    log basis x=2, xmin=2.8, xmax=190, ymin=0, ymax=2.75,
     xtick={4,8,16,32,64,128}, xticklabels={4,8,16,32,64,128},
     ytick distance=0.5,
     xlabel={Weights read per decode step and socket (GiB)},
     ylabel={Decode rate relative to Flat DDR5},
-    clip=false,
+    legend style={at={(0.02,0.04)}, anchor=south west}, legend cell align=left,
   ]
-    % reference: Flat mode, everything in DDR5
-    \draw[black!55, dashed] (axis cs:2.8,1) -- (axis cs:180,1);
-    % size of the cache: the HBM of one socket
-    \draw[cHBM, densely dotted, line width=0.9pt] (axis cs:64,0) -- (axis cs:64,2.5);
-    \node[font=\sffamily\scriptsize, anchor=south west, rotate=90] at (axis cs:64,0.05) {HBM of one socket};
-    % positions of the seven cases (no measured value yet)
-    \addplot[only marks, mark=|, mark size=4pt, black!70, forget plot]
-      table[row sep=\\, x=weights, y=ref] {
-        weights ref\\
-        3.93 1\\
-        7.86 1\\
-        13.98 1\\
-        27.96 1\\
-        36.41 1\\
-        72.82 1\\
-        129.46 1\\
+    \draw[black!55, dashed] (axis cs:2.8,1) -- (axis cs:190,1);
+    \draw[cHBM, densely dotted, line width=0.9pt] (axis cs:64,0) -- (axis cs:64,2.3);
+    \addplot[black!65, thick, mark=square*, mark size=1.8pt]
+      table[row sep=\\, x=weights, y=flat] {
+        weights flat\\
+        3.93 1.820\\
+        7.86 1.883\\
+        13.98 1.886\\
+        27.96 1.892\\
+        36.41 1.932\\
+        72.82 1.961\\
+        129.46 1.000\\
       };
-    \node[font=\sffamily\tiny, anchor=north, align=center] at (axis cs:3.93,0.93) {8B Q8\_0\\2S};
-    \node[font=\sffamily\tiny, anchor=north, align=center] at (axis cs:7.86,0.93) {8B Q8\_0\\1S};
-    \node[font=\sffamily\tiny, anchor=north, align=center] at (axis cs:13.98,0.93) {8B FP32\\2S};
-    \node[font=\sffamily\tiny, anchor=north, align=center] at (axis cs:26.2,0.93) {8B FP32\\1S};
-    \node[font=\sffamily\tiny, anchor=north, align=center] at (axis cs:38.8,0.93) {70B Q8\_0\\2S};
-    \node[font=\sffamily\tiny, anchor=north, align=center] at (axis cs:78,0.93) {70B Q8\_0\\1S};
-    \node[font=\sffamily\tiny, anchor=north, align=center] at (axis cs:129.46,0.93) {70B FP32\\2S};
+    \addlegendentry{Flat mode, best placement}
+    \addplot[figcol, thick, mark=*, mark size=1.9pt, error bars/.cd, y dir=both, y explicit]
+      table[row sep=\\, x=weights, y=cache,
+        y error plus expr=\thisrow{max}-\thisrow{cache}, y error minus expr=\thisrow{cache}-\thisrow{min}] {
+        weights cache min max\\
+        3.93 1.593 1.582 1.617\\
+        7.86 1.677 1.666 1.685\\
+        13.98 1.543 1.541 1.567\\
+        27.96 1.291 1.272 1.294\\
+        36.41 1.056 1.040 1.103\\
+        72.82 0.568 0.535 0.616\\
+        129.46 0.321 0.320 0.322\\
+      };
+    \addlegendentry{Cache mode}
+    \node[font=\sffamily\tiny, anchor=north, align=center] at (axis cs:3.93,2.70) {8B Q8\_0\\2S};
+    \node[font=\sffamily\tiny, anchor=north, align=center] at (axis cs:7.86,2.70) {8B Q8\_0\\1S};
+    \node[font=\sffamily\tiny, anchor=north, align=center] at (axis cs:13.98,2.70) {8B FP32\\2S};
+    \node[font=\sffamily\tiny, anchor=north, align=center] at (axis cs:26.2,2.70) {8B FP32\\1S};
+    \node[font=\sffamily\tiny, anchor=north, align=center] at (axis cs:39.5,2.70) {70B Q8\_0\\2S};
+    \node[font=\sffamily\tiny, anchor=north, align=center] at (axis cs:74,2.70) {70B Q8\_0\\1S};
+    \node[font=\sffamily\tiny, anchor=north, align=center] at (axis cs:137,2.70) {70B FP32\\2S};
   \end{semilogxaxis}
 \end{tikzpicture}

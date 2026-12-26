@@ -93,7 +93,7 @@ one node (128\,GiB), with the decode bounds derived in
 \tabheadrule
 \tabstripeRow
 8B BF16 & 15.0 & One socket; one SNC4 domain only without KV state
-  & 34 & 20 & 16 & 14 \\[3pt]
+  & 34 & 23 & 16 & 15 \\[3pt]
 \tabrowsep
 \tabplainRow
 8B Q8\_0 & 7.9 & One SNC4 domain & 65 & 41 & 31 & 27 \\[3pt]
@@ -103,7 +103,7 @@ one node (128\,GiB), with the decode bounds derived in
 \tabrowsep
 \tabplainRow
 70B BF16 & 131 & None: exceeds the node's 128\,GiB &
-  \multicolumn{2}{r}{\tabmuted{does not fit}} & 1.8 & 1.6 \\[3pt]
+  \multicolumn{2}{r}{\tabmuted{does not fit}} & 1.8 & 1.7 \\[3pt]
 \tabrowsep
 \tabstripeRow
 70B Q8\_0 & 69.8 & Both sockets, split between them &
@@ -118,7 +118,7 @@ one node (128\,GiB), with the decode bounds derived in
 against HBM capacity, and two decode bounds of one socket on each tier.  Both follow \eqnref{eq:token-bound} with \(D_W=M_W\) and
 \(D_{\mathrm{KV}}=0\).  The Read columns use the measured read ceilings, 553
 and 261\,GB/s.  The Proj.\ columns use the rate that the \(m=1\)
-projections drew (\secref{sec:measured-projections}): 323 and 226\,GB/s for BF16,
+projections drew (\secref{sec:measured-projections}): 362 and 244\,GB/s for BF16,
 349 and 231\,GB/s for the two quantised formats.  One SNC4 domain holds
 16\,GiB, which only its own 14 cores read at local latency
 (\secref{sec:clustering-modes}); KV state and runtime buffers compete
@@ -129,9 +129,9 @@ the only 70B format that fits the HBM of one socket.}
 \end{table}
 % Weights: parameters x bits per weight / 8, in GiB (16.06, 8.53, 4.91,
 % 141.1, 74.96 and 43.12 GB).  Bounds: 553 or 261 GB/s divided by the
-% weights in GB.  Projection-rate bounds: 322.7 and 225.6 GB/s (BF16) or
+% weights in GB.  Projection-rate bounds: 362.4 and 243.7 GB/s (BF16) or
 % 349.1 and 230.9 GB/s (INT8, used for Q8_0 and Q4_K_M) divided by the
-% weights in GB (hw-bench:principal_gemm.csv@3865c21, m = 1); recomputed
+% weights in GB (hw-bench:projection_rooflines.csv, prepacked, m = 1); recomputed
 % by scripts/platform_estimates.py.  With the interface peaks of 1,638.4 and 307.2 GB/s the
 % bounds would be 2.96 and 1.18 times higher.
 
@@ -184,7 +184,7 @@ lookups change the real traffic.  The HBM bound exceeds
 the DDR bound by the measured ratio, about 2.1 rather than the nominal
 5.3 (the nominal ceilings would raise the HBM bounds 3.0 times and the
 DDR bounds 1.2 times), and this is not a demonstrated placement gain: the oneDNN \(m=1\)
-projections gained only \(1.43\times\) and \(1.51\times\) from HBM.
+projections gained only \(1.49\times\) and \(1.51\times\) from HBM.
 The second bound of \tabref{tab:token-bounds} is therefore the more
 realistic one.  It divides the rate that those projections drew from
 each tier by the same weights, and on it HBM leads DDR5 by about 1.5,
@@ -346,7 +346,7 @@ Another domain's HBM, 14 cores (GB/s; own domain: 222) &
 \tabrowsep
 \tabstripeRow
 Projection at \(m=1\), HBM / DDR5 (\% of read ceiling) &
-  58--63 / 86--88 & \tabmuted{not measured} &
+  63--66 / 88--93 & \tabmuted{not measured} &
   \secref{sec:measured-projections} \\[3pt]
 \tabrowsep
 \tabplainRow

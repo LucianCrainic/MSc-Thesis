@@ -84,11 +84,9 @@ same case can run at different rates after different starts (\secref{sec:measure
 The block has 58 cells.  All runs of one model stay on one Cache node, so that a case is always
 % src: campaign plan of 24 December 2026 (Cache block: 58 cells, two Cache nodes, three passes), job -, derived, tree -
 repeated on the same node; a comparison of the two models in Cache mode then also compares two
-machines.  For the baseline engines the block compares Cache mode with HBM in Flat mode only,
+machines.  The decode cases of the 70B model run three more passes on the other Cache node,
+which makes six starts on two nodes.  For the baseline engines the block compares Cache mode with HBM in Flat mode only,
 because they have no 8B cells in DDR5.
-\phtodo[RUN]{the Cache block has not run and is postponed until Cache nodes are free.  Last
-  plan: two Cache nodes, all 8B runs on one and all 70B runs on the other; confirm the nodes and
-  the division when it runs}
 
 \subsection{When a difference counts}
 \label{sec:method-differences}

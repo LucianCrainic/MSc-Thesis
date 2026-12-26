@@ -27,9 +27,9 @@ reads 7.85\,GB, whatever the size of the batch, so a full batch reads about
 In the terms of \secref{sec:roofline} a larger batch means more arithmetic per byte read, which
 moves a product from the memory limit towards the compute limit.  How far it moves was measured in
 \secref{sec:measured-projections}: the INT8 product crosses the HBM ridge at 256 positions and
-% src: T:03c-hardware-measurements.tex l.657-658 (INT8 crosses the HBM ridge at m = 256 and stays below the DDR ridge; measured up to m = 4096), job -, measured, tree -
+% src: T:03c-hardware-measurements.tex l.664 (INT8 crosses the HBM ridge at m = 256 and stays below the DDR ridge; measured up to m = 4096), job -, measured, tree -
 stays below the DDR5 ridge up to 4096.  Whether the tier that holds the weights still matters in
-% src: T:03c-hardware-measurements.tex l.654-658, job -, measured, tree -
+% src: T:03c-hardware-measurements.tex l.662-666, job -, measured, tree -
 prefill is therefore a question for the measurements of \chapref{chap:tiers-and-modes}.
 
 \paragraph{Arithmetic.}

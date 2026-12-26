@@ -31,8 +31,9 @@ when the weights spill and three when the KV state spills.
 
 \phtodo[RUN]{%
   Whether the rule holds for the split of the packed copies (main campaign,
-  \secref{sec:hybrid-spill-packed}) and whether hardware-managed HBM changes it for the spill
-  cases (Cache block).}
+  \secref{sec:hybrid-spill-packed}).  Hardware-managed HBM does not change it for the
+  70B model in Q8\_0 on one socket: Cache mode is slower than DDR5 alone
+  (\tabref{tab:cache-70b}).}
 
 \phtodo[SNC4]{%
   Whether reading per memory domain on the SNC4 node changes the rule

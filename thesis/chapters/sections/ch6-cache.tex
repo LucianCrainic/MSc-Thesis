@@ -1,0 +1,170 @@
+\section{Cache mode against Flat mode}
+\label{sec:tiers-cache}
+
+% STATE: DRAFT (measured). Values: data/thesis/ch6/cache-mode-cells.csv (medians, ranges, job numbers).
+% Added on 26 December 2026 at the author's request: Cache mode as the subject, Flat mode as the
+%   comparison, only the results that carry the argument. All other cells stay in the data file.
+% Every difference below is a "lead" under sec:method-differences: Flat cells have one start.
+
+\textbf{Cache mode runs any model that fits in the DDR5 without a placement plan, but it decodes
+more slowly than the best placement in Flat mode in every case measured.}  In Cache mode the
+hardware decides what HBM holds, so software uses it without being changed.  This section asks
+what that convenience costs.  Cache mode is slower in all 37 decode comparisons with the best
+% src: data/thesis/ch6/cache-mode-cells.csv, job see ledger, derived, tree 4339eb0
+Flat placement that ran, over three engines, both models, both weight formats, one and two
+sockets and prompts of 128 to 32\,768 tokens, though not in every combination.  The section includes the cases in which the weights exceed HBM, because
+% src: K:docs/workloads.md@22d3aef, job -, derived, tree -
+there the two modes differ most; how Flat mode divides such a model is the subject of
+\chapref{chap:hybrid-placement}.
+
+\phtodo[DECIDE]{author: place of this section.  It belongs to \ref{rq:tier}, but two of its
+  seven cases exceed HBM, which is the subject of Chapter 7}
+
+\paragraph{What Cache mode offers.}
+Software sees only the DDR5, so a model may take up to the 512\,GiB of each socket, about
+% src: thesis Chapter 2, sec:cache-mode, job -, derived, tree -
+1\,TiB on the node.  The 70B model in FP32 reads 259\,GiB of weights per token, twice the HBM of
+% src: public model dimensions; data/thesis/ch6/cache-against-flat.csv; thesis Chapter 2, sec:cache-mode, job -, derived, tree -
+the node, and all three engines ran it unchanged and without a plan.  This is
+convenience and not extra capacity: a node in Flat mode has the same DDR5 and can use its HBM as
+additional memory (\secref{sec:cache-mode}).  What Flat mode asks for in return is a decision on
+where the data go, taken by the engine, by a binding from outside or by a changed worker
+(\secref{sec:method-baselines}).
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/tiers/cache-against-flat}
+  \caption[Cache mode and the best Flat placement against DDR5]{Decode rate of \enginename{} in
+    Cache mode and with the best placement in Flat mode, each relative to Flat mode with
+    everything in DDR5 (dashed line), against the weight memory that one decode step reads per
+    socket; 128 output tokens after a prompt of 128.  The dotted line marks the 64\,GiB of HBM of
+    % src: thesis Chapter 2, sec:cache-mode, job -, derived, tree -
+    one socket, 1S and 2S are one and two sockets.  Cache mode: median and range of three starts
+    (8B) or six (70B).  Flat mode: one start.  The 70B model in FP32 ran in Flat mode in DDR5
+    only, so its best placement is the reference itself.}
+  \label{fig:cache-against-flat}
+\end{figure}
+
+\paragraph{When the model fits in HBM.}
+For the 8B model the cache does its work.  \enginename{} decodes 1.29 to 1.68 times as fast as
+% src: data/thesis/ch6/cache-mode-cells.csv, job see ledger, derived, tree 4339eb0
+from DDR5 in Flat mode, without any change (\figref{fig:cache-against-flat}).  It still stays 11
+% src: data/thesis/ch6/cache-mode-cells.csv, job see ledger, derived, tree 4339eb0
+to 32\,\% below the same engine with its data placed in HBM.  The baseline engines lose as well:
+% src: data/thesis/ch6/cache-mode-cells.csv, job see ledger, derived, tree 4339eb0
+vLLM 22 to 42\,\% and \lcpp{} 3 to 32\,\% against their HBM cells in Flat mode.  The gain over
+% src: data/thesis/ch6/cache-mode-cells.csv, job see ledger, derived, tree 4339eb0
+DDR5 already shrinks before the weights reach the size of HBM.  At 36\,GiB per socket, the 70B
+% src: public model dimensions; data/thesis/ch6/cache-against-flat.csv, job -, derived, tree -
+model in Q8\_0 on two sockets, Cache mode is only 6\,\% faster than DDR5, where the plan of the
+% src: data/thesis/ch6/cache-mode-cells.csv, job see ledger, derived, tree 4339eb0
+engine in Flat mode is 1.93 times as fast.
+% src: data/thesis/ch6/cache-mode-cells.csv, job see ledger, derived, tree 4339eb0
+
+\paragraph{When the model exceeds HBM.}
+Beyond the size of HBM, Cache mode is slower than not using HBM at all
+(\tabref{tab:cache-70b}).  On one socket the 70B model in Q8\_0 reads 73\,GiB per token.
+% src: public model dimensions; data/thesis/ch6/cache-against-flat.csv, job -, derived, tree -
+\enginename{} decodes it at 1.80\,tokens/s in Cache mode, 43\,\% less than from DDR5 alone and 71\,\%
+% src: data/thesis/ch6/cache-mode-cells.csv, job see ledger, derived, tree 4339eb0
+less than with the weights divided over both tiers.  In FP32 all three engines are slower in
+Cache mode than in DDR5: they keep 32\,\% (\enginename{}), 52\,\% (vLLM) and 77\,\% (\lcpp{}) of
+% src: data/thesis/ch6/cache-mode-cells.csv, job see ledger, derived, tree 4339eb0
+the rate.
+
+% ph: id=T6.4; block=FLAT-DDR; blocker=queued on 26 December 2026 behind the settings round; source=vLLM (unchanged) in DDR5 on the Flat Quadrant node: 8B Q8_0 and FP32, 70B Q8_0, 1S and 2S, decode 128x128 and TTFT 2048
+% src (table): data/thesis/ch6/cache-mode-cells.csv, rows 70B 128x128, jobs in the file, measured
+\begin{table}[htbp]
+  \centering
+  \small
+  \tabsetup
+  \begin{tabularx}{\linewidth}{P{4.2cm}NNN}
+    \tabtoprule
+    \headrow
+    \headcell{Case and engine} & \headcell{Cache mode} & \headcell{Flat, DDR5 only} &
+      \headcell{Flat, with HBM} \\[3pt]
+    \tabheadrule
+    Q8\_0, 1S: \enginename{} & \tabkey{1.80} & 3.16 & \tabkey{6.19} \\[3pt]
+    \phantom{Q8\_0, 1S: }vLLM & 2.62 & \leavevmode\tbd[FLAT-DDR] & 5.10 \\[3pt]
+    \phantom{Q8\_0, 1S: }\lcpp{} & 1.90 & -- & 4.44 \\[3pt]
+
+    \tabrowsep
+    Q8\_0, 2S: \enginename{} & 6.50 & 6.15 & 11.9 \\[3pt]
+    \phantom{Q8\_0, 2S: }vLLM & 5.04 & \leavevmode\tbd[FLAT-DDR] & 10.7 \\[3pt]
+    \phantom{Q8\_0, 2S: }\lcpp{} & 2.39 & -- & 2.59 \\[3pt]
+
+    \tabrowsep
+    FP32, 2S: \enginename{} & 0.57 & 1.77 & \tabmuted{exceeds HBM} \\[3pt]
+    \phantom{FP32, 2S: }vLLM & 0.52 & 1.00 & \tabmuted{exceeds HBM} \\[3pt]
+    \phantom{FP32, 2S: }\lcpp{} & 0.76 & 0.98 & \tabmuted{exceeds HBM} \\[3pt]
+    \tabbottomrule
+  \end{tabularx}
+  \caption[Decode of the 70B model in Cache mode and in Flat mode]{Decode rate (tokens/s) of the
+    70B model in Cache mode and in Flat mode on the Quadrant node, 128 output tokens after a
+    prompt of 128.  With HBM: on one socket the weights are divided over HBM and DDR5, by the plan
+    of \enginename{} or by alternating pages (vLLM with the changed worker, \lcpp{}); on two
+    sockets \enginename{} decodes from HBM and the baseline engines are placed in HBM as a whole.  Cache
+    mode: median of six starts on two nodes.  Flat mode: one
+    start.  --~not run.  Highlighted: the same engine without and with explicit placement.}
+  \label{tab:cache-70b}
+\end{table}
+
+\phtodo[DATA]{vLLM in DDR5 only in Flat mode has not run for the 8B model and for the 70B model
+  in Q8\_0.  It would show for a second engine where Cache mode falls below DDR5; today only the
+  FP32 rows show it for all three.  Cells: 8B in Q8\_0 and FP32 and 70B in Q8\_0, one and two
+  sockets; queued, one start}
+\phtodo[DATA]{the Flat values are single starts against three to six in Cache mode, so every
+  difference in this section is a lead.  Two more starts of the Flat cells of
+  \tabref{tab:cache-70b} are queued; the 8B cells stay at one}
+
+\paragraph{Why it falls below DDR5.}
+Cache mode does not turn into plain DDR5 when the model is too large.  A miss reads the line from
+DDR5 and also writes it to HBM, and up to eight lines of DDR5 compete for each place in the cache
+(\secref{sec:measured-cache}).  The read sweep of \chapref{chap:experimental-platform} shows the
+same loss without an engine: with a working set of 128\,GiB a socket reads 82\,GB/s in Cache mode
+% src: thesis Chapter 3, sec:measured-cache, job see ledger, measured, tree -
+against 261\,GB/s from DDR5 in Flat mode, a ratio of 0.31.  \enginename{} reaches a ratio of 0.32
+% src: data/thesis/ch6/cache-mode-cells.csv; thesis Chapter 3, sec:measured-cache, job see ledger, derived/measured, tree 4339eb0
+with 129\,GiB of weights per socket.  The baseline engines keep a larger share, but of a DDR5 rate
+% src: public model dimensions; data/thesis/ch6/cache-against-flat.csv, job -, derived, tree -
+that is little more than half of that of \enginename{}.  The hit rate was not counted in the engine
+runs, so the link to the sweep is an inference.
+
+\paragraph{The order of the engines changes.}
+Cache mode also hides what an engine can do.  On one socket vLLM decodes the 70B model in Q8\_0
+faster than \enginename{} in Cache mode, 2.62 against 1.80\,tokens/s.  With explicit placement in
+% src: data/thesis/ch6/cache-mode-cells.csv, job see ledger, measured, tree 4339eb0
+Flat mode the order is reversed, 5.10 against 6.19\,tokens/s.  All three engines gain from
+% src: data/thesis/ch6/cache-mode-cells.csv, job see ledger, measured, tree 4339eb0
+placement, by a factor of 1.95 (vLLM), 2.33 (\lcpp{}) and 3.45 (\enginename{}); the engine that
+% src: data/thesis/ch6/cache-mode-cells.csv, job see ledger, derived, tree 4339eb0
+plans its own placement gains most.  The factors include what else differs between the cells of
+an engine: vLLM leaves one core free in Flat mode only (\secref{sec:method-baselines}).
+
+\paragraph{Prefill does not follow this pattern.}
+In the time to first token of a 2048-token prompt, Cache mode is slower in ten of 21
+% src: K:docs/workloads.md@22d3aef l.31-38; data/thesis/ch6/cache-mode-cells.csv, job see ledger, derived, tree 4339eb0
+comparisons, tied in seven and faster in four, all four with vLLM.  For
+\enginename{} in Q8\_0 the modes differ by at most 4\,\%.  The case for explicit placement rests
+% src: data/thesis/ch6/cache-mode-cells.csv, job see ledger, derived, tree 4339eb0
+on decode.
+
+\paragraph{Spread between starts.}
+The physical pages of a start decide which lines compete, so one start says little about the
+next.  The medians of the starts in \tabref{tab:cache-70b} lie within 16\,\% of each other in every
+% src: data/thesis/ch6/cache-mode-cells.csv, job see ledger, derived, tree 4339eb0
+case.  Two further starts of \enginename{} with the 70B model in Q8\_0 on one socket, made before
+the three passes on nodes that had been idle, gave 3.62 and 1.22\,tokens/s; both lie outside the
+% src: cluster results 2026-12-cache-test-hbm15, summary.json; cluster results 2026-12-cache-test-hbm16, summary.json, job see ledger, measured, tree -
+range of the six starts, 1.69 to 1.95.  They are not part of the values above.  In Flat mode the
+% src: data/thesis/ch6/cache-mode-cells.csv, job see ledger, measured, tree 4339eb0
+placement is verified at every start.
+\phtodo[NOTE]{the cause of the two early starts is not known.  The state of the free memory after
+  idle days would fit, as for the one launch at 56\,GiB in \secref{sec:measured-cache}, but it was
+  not recorded}
+
+\paragraph{Conclusion.}
+Cache mode is the choice when a model has to run without any work on its placement.  It
+then uses HBM as far as the cache holds the weights, and gives up part of its speed.  For
+\enginename{} the loss grows from about a tenth, with weights small against HBM, to more than
+two thirds beyond it, where the unmanaged cache is worse than leaving HBM unused.

@@ -589,75 +589,129 @@ not repeated under SNC4, so the ridges and decode bounds of
 \section{Measured projection Rooflines}
 \label{sec:measured-projections}
 
-\textbf{At low \(m\), projections use about 60\% of the HBM ceiling
-but almost 90\% of the DDR5 ceiling.}  On socket~0 of the Flat node at 1.99\,GHz, native AMX loops with no memory traffic
+\textbf{At low \(m\), projections use about two thirds of the HBM ceiling
+but about 90\% of the DDR5 ceiling.}  On socket~0 of the Flat node at 1.99\,GHz, native AMX loops with no memory traffic
 sustained 112.95\,TFLOP/s in BF16 and 225.92\,TOP/s in INT8, about 99\%
 of their per-cycle references.
-This is the \textbf{register-only AMX ceiling}.  The oneDNN tests sweep
+This is the \textbf{register-only AMX ceiling}.  The same loops written
+with AVX-512 instructions reached 8.8\,TFLOP/s in FP32, 4.2\,TFLOP/s in
+BF16 and, with VNNI, 35.9\,TOP/s in INT8.  The oneDNN tests sweep
 \(m=1\)--\(4096\) input rows (\eqnref{eq:weights-activations}) for one
 matrix product of the shape of a Llama~3.1-8B feed-forward
 up-projection (\(d_{\mathrm{in}}=4096\), \(d_{\mathrm{out}}=14336\)),
 called a projection below, over a weight pool
 larger than the last-level cache.
 
+\subsection{Flat mode}
+\label{sec:measured-projections-flat}
+
 \figref{fig:measured-projection-rooflines} divides \(2m\,d_{\mathrm{in}}d_{\mathrm{out}}\) operations
 per call by counted DDR and HBM bytes (\eqnref{eq:roofline}).  With the
 counted rates of \tabref{tab:flat-memory-references}, the HBM and DDR
 ridges lie at 204 and 432\,FLOP/byte in BF16 and 409 and 864 integer
-operations/byte in INT8.  BF16 weights are in oneDNN's plain layout and
-INT8 weights are prepacked (\secref{sec:parallel-execution}); no
-prepacked BF16 run exists.  The two panels differ in data type and in
-weight layout, so differences between them cannot be attributed to
-precision alone.
+operations/byte in INT8.  Both panels use prepacked weights
+(\secref{sec:parallel-execution}).
 
 \begin{figure}[htbp]
   \centering
   \input{figures/hw-characterisation/projection-rooflines}
   \caption[Flat BF16 and INT8 projection Rooflines]{Measured oneDNN
-    projections on 56 cores of the Flat node.  Solid and dashed slopes use the
-    HBM and DDR counted read rates.  The horizontal line marks the
-    register-only AMX ceiling.  BF16 weights are in oneDNN's plain
-    layout, INT8 weights prepacked.}
+    projections with prepacked weights on 56 cores of the Flat node.
+    Solid and dashed slopes use the HBM and DDR counted read rates.
+    Horizontal lines mark the register-only ceilings of AMX and of the
+    AVX-512 instructions; the dotted line is the best projection.}
   \label{fig:measured-projection-rooflines}
 \end{figure}
 
 At \(m=1\) both projections lie far below their ridges, at about
-1.01\,FLOP/byte and 2.04 integer operations/byte, so the supply of bytes
+1.02\,FLOP/byte and 2.04 integer operations/byte, so the supply of bytes
 bounds them.  Throughput divided by intensity is the rate at which a
-projection draws those bytes.  On DDR it is 226\,GB/s in BF16 and
-231\,GB/s in INT8, 86\% and 88\% of the read ceiling; on HBM it is 323
-and 349\,GB/s, 58\% and 63\%.  HBM therefore raised throughput by
-\(1.43\times\) in BF16 (0.229 to 0.327\,TFLOP/s) and \(1.51\times\) in
+projection draws those bytes.  On DDR it is 244\,GB/s in BF16 and
+231\,GB/s in INT8, 93\% and 88\% of the read ceiling; on HBM it is 362
+and 349\,GB/s, 66\% and 63\%.  HBM therefore raised throughput by
+\(1.49\times\) in BF16 (0.249 to 0.371\,TFLOP/s) and \(1.51\times\) in
 INT8 (0.471 to 0.713\,TOP/s), not by the 2.1 of the read ceilings: the
-projections leave about 40\% of the HBM bandwidth unused while they
-nearly saturate DDR.  The HBM rate is almost flat from \(m=1\) to
-\(m=16\) (323 to 311\,GB/s in BF16, 349 to 345 in INT8) and falls only
-beyond, to 45--48\% of the ceiling at \(m=64\), so the shortfall does
+projections leave about a third of the HBM bandwidth unused while they
+nearly saturate DDR.  The HBM rate changes little from \(m=1\) to
+\(m=16\) (362 to 394\,GB/s in BF16, 345 to 353 in INT8) and falls only
+beyond, to 48--55\% of the ceiling at \(m=64\), so the shortfall does
 not come from rising arithmetic intensity.  Its cause was not tested.
 Candidates are too few outstanding misses per core (the read stream
 held about 33 lines per core at 549\,GB/s,
 \secref{sec:measured-local-memory}), hardware prefetching that restarts
 on each thread's short slice of the weights, synchronisation between
 calls, and the power-limited uncore clock.
-% src: hw-bench:data/processed/thesis/principal_gemm.csv@3865c21, column
-%  measured_gbs (counted bytes per second, uncore_cas), as a share of
-%  read_reference_gbs (552.99 HBM, 261.38 DDR), for m = 1, 4, 16, 32, 64:
-%  BF16 HBM 322.7 322.1 311.3 292.6 246.3 GB/s = 58.3 58.2 56.3 52.9 44.5%
-%  BF16 DDR 225.6 224.8 226.6 218.3 211.8 GB/s = 86.3 86.0 86.7 83.5 81.0%
+% src: hw-bench:data/processed/thesis/projection_rooflines.csv (exported
+%  26 December 2026, after 60050ce9; memory_mode flat, prepacked weights,
+%  flat-ugemmconv-20261020T201733Z), column measured_gbs (counted bytes per
+%  second, uncore_cas), as a share of reference_gbs (552.99 HBM, 261.38 DDR),
+%  for m = 1, 4, 16, 32, 64:
+%  BF16 HBM 362.4 394.2 375.8 337.5 301.4 GB/s = 65.5 71.3 68.0 61.0 54.5%
+%  BF16 DDR 243.7 240.1 239.9 233.0 218.5 GB/s = 93.2 91.9 91.8 89.2 83.6%
 %  INT8 HBM 349.1 349.6 344.6 314.2 265.8 GB/s = 63.1 63.2 62.3 56.8 48.1%
 %  INT8 DDR 230.9 230.3 226.8 211.7 193.4 GB/s = 88.3 88.1 86.8 81.0 74.0%
-% Recomputed by scripts/platform_estimates.py.
+%  m = 2 on HBM: 390.7 (BF16) and 353.1 (INT8) GB/s.
+%  Recomputed by scripts/platform_estimates.py.  Until 26 December 2026 the
+%  BF16 panel showed the plain layout (principal_gemm.csv@3865c21).
+% Compute ceilings: flat-isa-20261011T225342Z.
 
-At \(m=4096\) the HBM gains narrowed to 7\% and 0.4\%, and oneDNN
-reached about 35\% (BF16) and 31\% (INT8) of the AMX ceiling.
-
-BF16 first crosses the HBM and DDR ridges at \(m=512\) and \(1024\);
+\textbf{At large \(m\) memory bandwidth no longer sets the limit.}
+On HBM the projections pass the AVX-512 FP32 ceiling from \(m=32\) and
+the VNNI ceiling from \(m=128\), rates that need AMX, but the best of
+them reached only 40\% (BF16, 45.3\,TFLOP/s) and 31\% (INT8,
+70.5\,TOP/s) of the AMX ceiling.  At \(m=4096\) the HBM gains had
+narrowed to 8\% and 0.4\%.  BF16 first crosses the HBM and DDR ridges at \(m=256\) and \(1024\);
 INT8 crosses the HBM ridge at \(m=256\) and stays below the DDR ridge.
-Right of a ridge the Roofline bound is the compute ceiling, yet the
-projections stay near a third of it.  At \(m=4096\) the BF16
-projection on HBM moves 3.7 times the bytes of one pass over each tensor
-(486 against 1{,}792\,FLOP/byte); the counters do not separate rereads,
+Right of a ridge the Roofline bound is the compute ceiling, so the
+remaining gap is not explained by bandwidth.  At \(m=4096\) the BF16
+projection on HBM moves 3.1 times the bytes of one pass over each tensor
+(577 against 1{,}792\,FLOP/byte); the counters do not separate rereads,
 packing and scratch traffic.  End-to-end inference also depends on KV
 traffic, other operators and inter-socket synchronisation.
+
+\subsection{Cache mode}
+\label{sec:measured-projections-cache}
+
+\textbf{In Cache mode the size of the weight pool matters at low \(m\)
+and not at \(m=4096\).}  \figref{fig:cache-projection-rooflines} repeats the
+projection on a Cache node with two weight pools: 16\,GiB, which fits in
+the socket's HBM, and 96\,GiB, which does not.  Intensity here counts
+lookup bytes.  At \(m=1\) the larger pool lowered throughput from 0.277
+to 0.132\,TFLOP/s in BF16 and from 0.557 to 0.301\,TOP/s in INT8, a
+factor of 2.1 and 1.8; at \(m=4096\) the two pools agree within 1\%.
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/hw-characterisation/projection-rooflines-cache}
+  \caption[Cache-mode projection Rooflines]{The projections in Cache
+    mode, 56 cores, at \(m=1\), 16, 64, 256 and 4096.  BF16 weights are in
+    oneDNN's plain layout, unlike in
+    \figref{fig:measured-projection-rooflines}; INT8 weights are
+    prepacked.  The solid slope is the read rate at 16\,GiB, the dashed
+    slope the Triad rate at 96\,GiB, both in lookup bytes.  The compute
+    ceilings were measured on a second Cache node.}
+  \label{fig:cache-projection-rooflines}
+\end{figure}
+
+INT8, prepacked in both modes, allows a direct comparison with the Flat
+node.  At \(m=1\) the 16\,GiB pool reached 78\% of the Flat HBM rate and
+the 96\,GiB pool 64\% of the Flat DDR5 rate, so weights that exceed HBM
+were read more slowly through the cache than from DDR5 alone, as in the
+read sweep (\secref{sec:measured-cache}).  At \(m=4096\) all four rates
+agree within 1\%.  The BF16 panels of the two figures differ in weight layout as well as in
+mode, because no Cache-mode run with prepacked BF16 weights counted lookups.
+The dashed slope is a reference and not a
+ceiling: the read sweep reached only 97\,GB/s of lookups at 96\,GiB,
+less than the 133 and 151\,GB/s that the projections drew at \(m=1\).
+% src: hw-bench:data/processed/thesis/projection_rooflines.csv (exported
+%  26 December 2026, after 60050ce9; memory_mode cache), two campaigns pooled:
+%  cache-uatlas-20261031T192329Z and cache-ugemm-20261031T192309Z (hbm13).
+%  m = 1, 16 / 96 GiB: BF16 0.2768 / 0.1321 TFLOP/s, INT8 0.5566 / 0.3011
+%  TOP/s; m = 4096: 38.21 / 37.97 and 70.51 / 70.42.  Lookup rates at m = 1,
+%  96 GiB: 132.9 and 150.7 GB/s.  Flat INT8 at m = 1: 0.7134 HBM, 0.4713 DDR
+%  (78.0% and 63.9%); at m = 4096: 70.48 and 70.21.
+% Slopes: cache-ucapacity-20261031T192305Z (read, 517.15 GB/s at 16 GiB,
+%  97.39 at 96 GiB; Triad 175 GB/s at 96 GiB).
+% Compute ceilings: cache-isa-20261011T225344Z (hbm01).
 
 \endgroup

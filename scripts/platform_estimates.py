@@ -55,10 +55,11 @@ REMOTE_QUADRANT, REMOTE_SNC4 = 46.5, 116.0
 MIXED_NODE = 1015.0
 
 #: Counted traffic of the oneDNN projections, GB/s, by m.
-#: hw-bench:data/processed/thesis/principal_gemm.csv@3865c21, column measured_gbs.
+#: Flat node, prepacked weights in both precisions.
+#: hw-bench:data/processed/thesis/projection_rooflines.csv, column measured_gbs.
 PROJECTION = {
-    ("bf16", "hbm"): {1: 322.668, 4: 322.053, 16: 311.256, 32: 292.574, 64: 246.258},
-    ("bf16", "ddr"): {1: 225.647, 4: 224.839, 16: 226.637, 32: 218.262, 64: 211.789},
+    ("bf16", "hbm"): {1: 362.356, 4: 394.177, 16: 375.833, 32: 337.475, 64: 301.443},
+    ("bf16", "ddr"): {1: 243.709, 4: 240.118, 16: 239.892, 32: 233.044, 64: 218.513},
     ("int8", "hbm"): {1: 349.142, 4: 349.634, 16: 344.643, 32: 314.183, 64: 265.758},
     ("int8", "ddr"): {1: 230.927, 4: 230.297, 16: 226.837, 32: 211.706, 64: 193.381},
 }
@@ -346,9 +347,11 @@ def check_claims(root: Path, claims: list[tuple[str, str]]) -> int:
 def check_hw_bench(repo: Path) -> int:
     """Compare the copied measurements with the hw-bench CSV files."""
     errors = 0
-    with open(repo / "data/processed/thesis/principal_gemm.csv", newline="") as fh:
+    with open(repo / "data/processed/thesis/projection_rooflines.csv", newline="") as fh:
         for row in csv.DictReader(fh):
-            key, m = (row["dtype"], row["memory_target"]), int(float(row["m"]))
+            if row["memory_mode"] != "flat":
+                continue
+            key, m = (row["dtype"], row["memory"].lower()), int(float(row["m"]))
             if m in PROJECTION.get(key, {}):
                 got, want = PROJECTION[key][m], float(row["measured_gbs"])
                 if abs(got - want) > 0.001:
