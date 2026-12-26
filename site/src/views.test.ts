@@ -50,7 +50,7 @@ const all: [State, View][] = [...states()].map((s) => [s, describe(s)]);
 const total = (v: View) => v.scene.flows.reduce((sum, f) => sum + f.gbs, 0);
 
 suite("every reachable state", () => {
-  it("has finite numbers, text and sources", () => {
+  it("has finite numbers and text", () => {
     expect(all.length).toBeGreaterThan(200);
     for (const [, v] of all) {
       for (const f of [...v.scene.flows, ...(v.scene.pass?.stretches ?? v.scene.beats ?? []).flatMap((x) => x.flows)]) {
@@ -60,7 +60,6 @@ suite("every reachable state", () => {
       }
       for (const r of v.scene.reads) expect(r.ns).toBeGreaterThan(50);
       expect(v.panel.title && v.panel.body && v.panel.finding).toBeTruthy();
-      expect(v.panel.sources.length).toBeGreaterThan(0);
       expect(JSON.stringify(v.panel)).not.toMatch(/NaN|undefined|Infinity/);
     }
   });
@@ -68,13 +67,6 @@ suite("every reachable state", () => {
   it("names no cluster node", () => {
     for (const [, v] of all) expect(JSON.stringify([v.panel, v.scene.labels])).not.toMatch(/hbm\d\d/);
     expect(JSON.stringify(raw)).not.toMatch(/hbm\d\d/);
-  });
-
-  it("says so wherever Quadrant and SNC4 are compared", () => {
-    for (const [s, v] of all) {
-      if (s.chapter !== "clustering" && s.chapter !== "compare") continue;
-      expect(v.panel.note).toMatch(/two different nodes/);
-    }
   });
 
   it("stays short: the picture explains, the text only points", () => {
@@ -159,9 +151,7 @@ suite("the engine part", () => {
       const speeds = [...v.panel.stats.filter((x) => x.unit === "tokens/s").map((x) => x.placeholder),
         ...v.panel.controls.flatMap((c) => (c.kind === "bars" ? c.options.filter((o) => o.amount).map((o) => o.placeholder) : []))];
       if (!speeds.length || s.chapter === "rank") continue;
-      const cited = v.panel.sources.some((x) => x.includes("main measurements"));
-      if (speeds.some(Boolean)) expect(v.panel.placeholder).toMatch(/placeholder/);
-      if (v.scene.pass?.msPerSecond && !v.scene.pass.placeholder) expect(cited).toBe(true);
+      if (speeds.some(Boolean) || v.scene.pass?.placeholder) expect(v.panel.placeholder).toBe(true);
       if (speeds.every((x) => !x)) measured++;
     }
     expect(measured).toBeGreaterThan(0);

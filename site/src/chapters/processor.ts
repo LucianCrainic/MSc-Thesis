@@ -12,11 +12,11 @@ import type { Hit, SocketLook } from "../scene/socket";
 import type { Label, SceneView } from "../scene/stage";
 import type { State } from "../state";
 import type { IconName } from "../ui/icons";
-import { ONE_SOCKET, S0, THREE_QUARTER, V, base, idleLook, src, type Control, type Stat, type Trail, type View } from "../view";
+import { ONE_SOCKET, S0, THREE_QUARTER, V, base, idleLook, type Control, type Stat, type Trail, type View } from "../view";
 
 type Kind = Exclude<State["part"], "all">;
 type Shot = Pick<SceneView, "box" | "direction" | "labels"> & { look: Partial<SocketLook> };
-interface Text { title: string; body: string; finding: string; stats: Stat[]; note?: string }
+interface Text { title: string; body: string; finding: string; stats: Stat[] }
 interface Level extends Text { shot: Shot }
 
 interface Part {
@@ -78,7 +78,6 @@ function oneCore(core: number): Level {
     title: `Inside core ${core}`,
     body: "Two private caches, L2 and the small L1, stand between the shared cache and the units that compute.",
     finding: "Its caches hold about 2 MiB and a model needs gigabytes, so the weights stream from memory.",
-    note: "The core is drawn enlarged, and only with the units this thesis uses. It is a Golden Cove server core.",
     stats: [
       { label: "L1 data", value: "48", unit: "KiB" },
       { label: "L2", value: "2", unit: "MiB" },
@@ -104,7 +103,6 @@ function oneStack(t: number): Level {
     title: `HBM stack of tile ${t}`,
     body: "Memory dies lie on top of each other on a base die, and vertical connections run through all of them.",
     finding: "Stacking makes the path wide and short, but a stack ends at 16 GiB.",
-    note: "The stacks are HBM2e. The number of dies and connections in the drawing is schematic.",
     stats: [
       { label: "Capacity", value: "16", unit: "GiB", tone: "hbm" },
       { label: "Interface peak", value: "410", unit: "GB/s", tone: "hbm" },
@@ -132,7 +130,6 @@ function oneModule(m: number): Level {
     title: `DDR5 module ${m}`,
     body: "Memory chips side by side on a small board, in a slot outside the package. The module has a channel of its own.",
     finding: "All eight modules together have less than a fifth of the HBM interface peak, but eight times the space.",
-    note: "The modules are DDR5-4800. The number of chips in the drawing is schematic.",
     stats: [
       { label: "Capacity", value: "64", unit: "GiB", tone: "ddr" },
       { label: "Interface peak", value: "38.4", unit: "GB/s", tone: "ddr" },
@@ -155,7 +152,6 @@ export const PARTS: Record<Kind, Part> = {
     all: {
       title: "56 cores", body: "Every core has its own caches, two vector units and a matrix unit (AMX). All 56 share one last-level cache.",
       finding: "The same core sits in the machine 56 times. Open one to see what it is made of.",
-      note: "The shared cache is spread over the tiles and is not drawn.",
       stats: [
         { label: "Per tile", value: "14", unit: "cores", icon: "tiles" },
         { label: "L2 per core", value: "2", unit: "MiB" },
@@ -199,7 +195,6 @@ export const PARTS: Record<Kind, Part> = {
       title: "High-bandwidth memory",
       body: "Four stacks of memory dies, one per tile. Small, but with more than five times the interface bandwidth of DDR5.",
       finding: "Reads reach 34% of the interface peak on HBM and 85% on DDR5.",
-      note: "The stacks are HBM2e.",
       stats: [
         { label: "Capacity", value: "64", unit: "GiB", tone: "hbm" },
         { label: "Interface peak", value: "1,638", unit: "GB/s", tone: "hbm" },
@@ -221,7 +216,6 @@ export const PARTS: Record<Kind, Part> = {
       title: "DDR5 memory",
       body: "Eight channels, one module each. Slower to stream from, but larger, and quicker to answer when the machine is idle.",
       finding: "Reads reach 85% of the interface peak on DDR5 and 34% on HBM.",
-      note: "The modules are DDR5-4800.",
       stats: [
         { label: "Capacity", value: "512", unit: "GiB", tone: "ddr" },
         { label: "Interface peak", value: "307", unit: "GB/s", tone: "ddr" },
@@ -366,9 +360,6 @@ export function processor(s: State): View {
       stats: level.stats,
       finding: level.finding,
       facts: [{ icon: "distance", text: "Not to scale" }],
-      note: `${level.note ? `${level.note} ` : ""}Schematic: which tile owns what is accurate, sizes and positions are not to scale.`,
-      sources: ["Thesis, sections “The Xeon CPU Max 9480 processor” and “The memory subsystem”",
-        ...(kind === "hbm" || kind === "ddr" ? src("quad.hbm.read56", "quad.ddr.read56") : [])],
     },
   };
 }

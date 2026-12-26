@@ -23,19 +23,8 @@ const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
 /** Milliseconds of engine time that last one second on screen. */
 const MS_PER_SECOND: Record<State["model"], number> = { "8b": 10, "70b": 60 };
 
-const THESIS = {
-  engine: "Thesis, chapter “Design of a Memory-Placement-Aware CPU Inference Engine”",
-  planner: "Thesis, section “Placement planner and hybrid mechanism”; the arithmetic is that of the engine’s planner",
-  hybrid: "Thesis, chapter “Hybrid HBM+DDR Placement and Concurrent Tier Reads under Capacity Pressure”",
-  bound: "Placeholder speeds: bytes read per token over the read rates of part 1, after the thesis’s bound on decode",
-  ranks: "TinyLlama.c, docs/research/snc4-design.md, sections 4.3 to 4.6",
-  exchange: "TinyLlama.c, docs/architecture.md, section 8",
-};
-const PLACEHOLDER = "A speed marked as a placeholder is an estimate, because the thesis did not measure that configuration. It comes from the "
-  + "memory rates in part 1, or from HBM alone where a plan reads the same bytes. What goes where is the engine’s real planning.";
-/** The placeholder text if any of these speeds needs it, and where all of them come from. */
-const marks = (...list: Speed[]) => (list.every((v) => v.source) ? undefined : PLACEHOLDER);
-const origins = (...list: Speed[]) => [...new Set(list.map((v) => v.source ?? THESIS.bound))];
+/** Whether any of these speeds is an estimate, because the thesis did not measure that configuration. */
+const estimated = (...list: Speed[]) => list.some((v) => !v.source);
 
 const MODEL_8B: Fact = { icon: "everything", text: "Llama 3.1 8B" };
 const SHORT_TEXT: Fact = { icon: "text", text: "8,192 tokens" };
@@ -294,9 +283,6 @@ function token(given: State): View {
         ],
         finding: "Each weight is read once and used 1,024 times. The cores set the pace, not the memory.",
         facts: [MODEL_8B, ONE],
-        note: "The cores compute with their matrix units (AMX). The motion only illustrates the order of work; its speed is not a "
-          + "measurement.",
-        sources: [THESIS.engine, "TinyLlama.c, docs/configuration.md: LLAMA_PREFILL_BATCH"],
       },
     };
   }
@@ -315,11 +301,8 @@ function token(given: State): View {
       finding: s.context > 32768
         ? "A long text costs as much as the model itself: its KV cache is read back for every token."
         : "Little to compute and a lot to fetch: memory sets the pace.",
-      placeholder: marks(v),
+      placeholder: estimated(v),
       facts: [MODEL_8B, ONE],
-      note: "TinyLlama.c is the engine built for this thesis. Llama 3.1 8B with 8-bit weights, in the HBM of one socket. In the "
-        + "text above the model, a word stands for a token.",
-      sources: [THESIS.engine, ...origins(v)],
     },
   };
 }
@@ -355,10 +338,8 @@ function placement(given: State): View {
       stats: writes(p, v),
       capacity: capacity(p),
       finding: placementFinding(p),
-      placeholder: p.fits ? marks(v) : undefined,
+      placeholder: p.fits && estimated(v),
       facts: [ONE, QUADRANT],
-      note: "One socket, Quadrant clustering, 8-bit weights.",
-      sources: [THESIS.planner, ...origins(v)],
     },
   };
 }
@@ -392,10 +373,8 @@ function together(given: State): View {
       ],
       stats: [],
       finding: togetherFinding(s, p),
-      placeholder: marks(...shown),
+      placeholder: estimated(...shown),
       facts: [{ icon: "everything", text: "Llama 3.1 70B" }, ONE],
-      note: "One socket. In the row split only the weights are shared; the KV cache stays in HBM and is read by all cores afterwards.",
-      sources: [THESIS.planner, THESIS.hybrid, ...origins(...shown)],
     },
   };
 }
@@ -435,11 +414,8 @@ function exchange(given: State): View {
         : s.model === "70b"
           ? `${Math.round(p.ddrShare * 100)}% of the weights do not fit in this socket’s HBM. With two sockets, all of them do.`
           : "The 8B fits here. The question is only how fast 56 cores can read it.",
-      placeholder: marks(v),
+      placeholder: estimated(v),
       facts: [QUADRANT, SHORT_TEXT],
-      note: "Quadrant clustering, a text of 8,192 tokens. Part 1 showed why the weights stay at home: across the links, HBM is more "
-        + "than ten times slower. The pale dots show the path of the partial sums, not their number.",
-      sources: [THESIS.exchange, THESIS.engine, ...origins(v)],
     },
   };
 }
@@ -489,19 +465,8 @@ function ranks(given: State): View {
         : snc
           ? "No weight leaves its tile. The price: each rank must fit in a quarter of the HBM."
           : "Simple, with all of the HBM in one pool, but reads go to all four tiles.",
-      reference: {
-        head: ["Layout", "Ranks per socket", "Cores", "HBM budget"],
-        rows: [
-          ["Quadrant", "1", "56", "56 GiB"],
-          ["SNC4, a rank is a domain", "4", "14", "14 GiB"],
-          ["SNC4, a rank is a socket", "1", "56", "56 GiB, spread"],
-        ],
-      },
-      placeholder: marks(v),
+      placeholder: estimated(v),
       facts: [MODEL_8B, SHORT_TEXT],
-      note: "Llama 3.1 8B, a text of 8,192 tokens. The pale dots are partial sums between ranks; with several ranks per socket, "
-        + "they are added inside each socket first, so the links carry no more than before.",
-      sources: [THESIS.ranks, THESIS.exchange, ...origins(v)],
     },
   };
 }
@@ -517,7 +482,7 @@ function results(s: State): View {
   };
   const shown = (["quad", "snc4"] as const).flatMap((cluster) => all.map((use) => outcome({ ...s, use, cluster })))
     .filter((o) => o.p.fits).map((o) => o.v);
-  const placeholder = marks(...shown);
+  const placeholder = estimated(...shown);
   return {
     scene: engineScene(s, p, v),
     panel: {
@@ -531,13 +496,11 @@ function results(s: State): View {
       capacity: capacity(p),
       finding: placementOrSplit(s, p),
       table: {
-        head: ["Tokens per second", "Quadrant", "SNC4"],
+        head: [`Tokens per second${placeholder ? " (* placeholder)" : ""}`, "Quadrant", "SNC4"],
         rows: all.map((use) => [USES[use].label, cell(use, "quad"), cell(use, "snc4")]),
       },
-      placeholder: placeholder && `${placeholder} Placeholders carry a star in the table and a hatched bar.`,
+      placeholder,
       facts: [{ icon: "flat", text: "Flat mode" }],
-      note: "Flat mode, 8-bit weights. The memory shown is that of one socket.",
-      sources: [THESIS.planner, THESIS.ranks, THESIS.hybrid, ...origins(v), ...(placeholder && v.source ? [THESIS.bound] : [])],
     },
   };
 }

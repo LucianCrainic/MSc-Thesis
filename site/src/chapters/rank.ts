@@ -29,13 +29,6 @@ export const PARTS_OF_LAYER = [
 ] as const;
 const [QKV, ATTENTION, WO, ADD, FFN, W2, ADD_AGAIN] = range(PARTS_OF_LAYER.length);
 
-const SOURCES = {
-  team: "TinyLlama.c, src/system/workers.c: team_run, worker_main",
-  layer: "TinyLlama.c, src/model/tp.c: forward_q8, project_reduce_fn",
-  sum: "TinyLlama.c, src/system/workers.c: exchange_reduce_two_level_flags, exchange_reduce_add_flags",
-  design: "TinyLlama.c, docs/research/snc4-design.md, section 4.4; docs/architecture.md, sections 6 and 8",
-};
-
 /* ---- Who is where -------------------------------------------------------------- */
 
 const everyRank = (l: Layout) => range(l.ranks);
@@ -412,9 +405,6 @@ export function rank(given: State): View {
       controls: [STEP, ...LAYOUT],
       facts: [{ icon: "everything", text: "Llama 3.1 8B" }, { icon: "write", text: "Writing one token" },
         { icon: s.cluster === "snc4" ? "snc4" : "quadrant", text: s.cluster === "snc4" ? "SNC4" : "Quadrant" }],
-      note: "The motion shows the order of work, not its speed: the additions take far less time than the reading. While the engine "
-        + "reads a prompt, the ranks meet at the same two points, with the numbers of many tokens at once.",
-      sources: [SOURCES.team, SOURCES.layer, SOURCES.sum, SOURCES.design],
     },
   };
 }

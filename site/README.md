@@ -66,9 +66,9 @@ tests use, so its counts of layers differ from those on the page.
 ## Rules the site follows
 
 - A number that is not measured is marked as a placeholder wherever it appears.
-- The text stays short, and a test counts the words. Conditions of a number are chips (`facts`); the
-  full wording (`note`) is folded under “Method and sources”. A condition that changes how numbers
-  compare is a warning chip, always in sight.
+- The text stays short, and a test counts the words. Conditions of a number are chips (`facts`); one
+  that changes how numbers compare is a warning chip.
+- The page shows no sources. Every measured number keeps its own in `src`, in the two data files.
 - The colours are those of the banner in the README. They exist twice, light and dark: in
   `src/styles.css`, also for the backdrop of the model, and in `MOODS` in `src/palette.ts`.
 - Every part of the processor opens on a choice or a click (`src/chapters/processor.ts`): package, kind of
@@ -85,6 +85,6 @@ tests use, so its counts of layers differ from those on the page.
   Their notices ship with the site in `public/icon-licences.txt`.
 - Orange is HBM and blue is DDR5, as in the thesis figures.
 - One dot per second is 5 GB/s. Timed reads run at 100 ns per second.
-- Quadrant and SNC4 were measured on different nodes; the note under every comparison says so.
+- Quadrant and SNC4 were measured on different nodes. The page does not say so.
 - Nodes are named by role, never by host name.
 - The model is schematic: ownership and paths are accurate, sizes and positions are not.

@@ -1,7 +1,7 @@
 /** The text side.  Controls keep their DOM nodes while their options stay the same, so focus survives. */
 import type { State } from "../state";
 import type { Control, PanelView, Stat } from "../view";
-import { capacityBars, chartTable, dataTable, lineChart } from "./chart";
+import { capacityBars, dataTable, lineChart } from "./chart";
 import { h } from "./dom";
 import { icon } from "./icons";
 import { splitFigure } from "./split";
@@ -16,13 +16,10 @@ export class Panel {
   private readonly result = h("div", { class: "result", "aria-live": "polite" });
   private readonly evidence = h("div", { class: "evidence" });
   private readonly facts = h("ul", { class: "facts", "aria-label": "Conditions" });
-  private readonly details = h("details", {}, h("summary", {}, icon("info"), "Method and sources"));
-  private readonly sources = h("div");
   private mounted: Mounted[] = [];
 
   constructor(host: HTMLElement, private readonly change: Change) {
-    this.details.append(this.sources);
-    host.append(this.title, this.body, this.controls, this.result, this.facts, this.evidence, this.details);
+    host.append(this.title, this.body, this.controls, this.result, this.facts, this.evidence);
   }
 
   focus() {
@@ -59,12 +56,6 @@ export class Panel {
     this.facts.replaceChildren(
       ...(view.placeholder ? [h("li", { class: "placeholder" }, icon("placeholder"), "Includes placeholder speeds")] : []),
       ...view.facts.map((f) => h("li", { class: f.warn ? "warn" : undefined }, icon(f.icon), f.text)),
-    );
-    this.sources.replaceChildren(
-      ...[view.placeholder, view.note].filter(Boolean).map((text) => h("p", {}, text)),
-      ...(view.reference ? [dataTable(view.reference.head, view.reference.rows)] : []),
-      ...(view.chart ? [chartTable(view.chart)] : []),
-      h("ul", {}, ...view.sources.map((s) => h("li", {}, s))),
     );
   }
 
