@@ -4,6 +4,7 @@ import type { Control, PanelView, Stat } from "../view";
 import { capacityBars, chartTable, dataTable, lineChart } from "./chart";
 import { h } from "./dom";
 import { icon } from "./icons";
+import { splitFigure } from "./split";
 
 type Change = (key: keyof State, value: string | number) => void;
 interface Mounted { shape: string; node: HTMLElement; sync: (control: Control, state: State) => void }
@@ -51,6 +52,7 @@ export class Panel {
       h("p", { class: "finding" }, icon("finding"), h("span", {}, view.finding)),
     );
     this.evidence.replaceChildren(
+      ...(view.split ? [splitFigure(view.split)] : []),
       ...(view.chart ? [lineChart(view.chart)] : []),
       ...(view.table ? [dataTable(view.table.head, view.table.rows)] : []),
     );
@@ -95,15 +97,17 @@ export class Panel {
   }
 
   /** Both the segmented choice and the bar list are radio groups. */
-  private radios(first: Extract<Control, { kind: "choice" | "bars" }>) {
+  private radios(first: Extract<Control, { kind: "choice" | "bars" | "steps" }>) {
     const name = `${first.key}-${first.kind}`;
-    const rows = first.options.map((option) => {
+    const rows = first.options.map((option, i) => {
       const input = h("input", {
         type: "radio", name, value: option.value, onchange: () => this.change(first.key, option.value),
       });
       const bar = h("i", { class: "bar" });
       const value = h("b");
-      const label = h("label", {}, input, "icon" in option && option.icon ? icon(option.icon) : null, h("span", {}, option.label),
+      const label = h("label", {}, input, "icon" in option && option.icon ? icon(option.icon) : null,
+        first.kind === "steps" ? h("i", { class: "step" }, String(i + 1)) : null, h("span", {}, option.label),
+        "where" in option ? h("small", {}, option.where) : null,
         ...(first.kind === "bars" ? [h("span", { class: "track" }, bar), value] : []));
       return { input, bar, value, label };
     });

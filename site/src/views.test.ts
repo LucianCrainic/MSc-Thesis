@@ -7,7 +7,10 @@ import { Vector3 } from "three";
 import { targetOf } from "./chapters/hardware";
 import { choose, clicked } from "./chapters/processor";
 import type { Hit } from "./scene/socket";
-import { CHAPTERS, CONTEXT_STOPS, CORE_STOPS, DDR_CORE_STOPS, GIB_STOPS, initial, isHardware, type State } from "./state";
+import { FANOUT, PARTS_OF_LAYER, flatRatio, wokenBy } from "./chapters/rank";
+import { crossingBytes, layoutOf, MODELS } from "./engine/plan";
+import { GBS_PER_DOT, MAX_SIGNALS } from "./scene/traffic";
+import { CHAPTERS, CONTEXT_STOPS, CORE_STOPS, DDR_CORE_STOPS, GIB_STOPS, STEPS, initial, isHardware, type State } from "./state";
 import type { View } from "./view";
 import { describe } from "./views";
 
@@ -30,6 +33,7 @@ function* states(): Generator<State> {
       ...models, model: ["70b"] },
     exchange: { sockets: ["1", "2"], model: ["8b", "70b"] },
     ranks: { cluster: ["quad", "snc4"], unit: ["domain", "socket"], sockets: ["1", "2"], use: ["hbm", "ddr"] },
+    rank: { step: STEPS, cluster: ["quad", "snc4"], sockets: ["1", "2"] },
     results: { ...models, cluster: ["quad", "snc4"], unit: ["domain", "socket"], sockets: ["1", "2"],
       use: ["hbm", "ddr", "layers", "rows"], ddrCores: [4, 14] },
   };
@@ -49,7 +53,7 @@ suite("every reachable state", () => {
   it("has finite numbers, text and sources", () => {
     expect(all.length).toBeGreaterThan(200);
     for (const [, v] of all) {
-      for (const f of [...v.scene.flows, ...(v.scene.pass?.stretches.flatMap((x) => x.flows) ?? [])]) {
+      for (const f of [...v.scene.flows, ...(v.scene.pass?.stretches ?? v.scene.beats ?? []).flatMap((x) => x.flows)]) {
         expect(f.gbs).toBeGreaterThan(0);
         expect(f.gbs).toBeLessThan(700);
         for (const from of f.from) expect(f.to(from).index).toBeLessThan(CORES);
@@ -270,6 +274,82 @@ suite("layout", () => {
       const view = describe({ ...initial, chapter: "distance", target: targetOf(0, tile) });
       expect(view.scene.flows[0].from[0]).toEqual({ socket: 0, tile });
       expect(hbmCentre(0, tile).x).toBeLessThan(0);
+    }
+  });
+});
+
+suite("inside a rank", () => {
+  const views = all.filter(([s]) => s.chapter === "rank");
+  const ranksOf = (s: State) => layoutOf({ ...s, unit: "domain" });
+  const socketAt = (x: number) => (x < 0 ? 0 : 1);
+  const beats = (change: Partial<State>) => describe({ ...initial, chapter: "rank", cluster: "snc4", sockets: "2", ...change }).scene.beats!;
+
+  it("wakes every thread once, through the heads of the groups", () => {
+    for (const [s, v] of views) {
+      if (s.step !== "wake") continue;
+      const { coresPerRank } = ranksOf(s);
+      const hops = v.scene.beats!.map((b) => b.signals.length);
+      expect(hops.reduce((a, b) => a + b)).toBe(coresPerRank - 1);
+      for (let t = 1; t < coresPerRank; t++) expect(wokenBy(t) % FANOUT).toBe(0);
+    }
+    expect([1, 8, 9, 13, 16, 17].map(wokenBy)).toEqual([0, 0, 8, 8, 0, 16]);
+  });
+
+  it("uses the UPI links only to add up, and only with two sockets", () => {
+    for (const [s, v] of views) for (const b of v.scene.beats!) {
+      const crosses = b.signals.some((x) => socketAt(x.path.points[0].x) !== socketAt(x.path.points.at(-1)!.x));
+      expect(crosses).toBe(b.upi);
+      if (b.upi) expect([PARTS_OF_LAYER[b.part].meets, s.sockets]).toEqual([true, "2"]);
+      // Weights and KV cache never leave their socket, nor their domain.
+      for (const f of b.flows) for (const from of f.from) for (let i = 0; i < 20; i++) {
+        const to = f.to(from);
+        expect(to.socket).toBe(from.socket);
+        if (s.cluster === "snc4") expect(Math.floor(to.index / 14)).toBe(from.tile);
+      }
+    }
+  });
+
+  it("crosses twice in a whole layer", () => {
+    expect(beats({ step: "layer" }).filter((b) => b.upi).map((b) => PARTS_OF_LAYER[b.part].name)).toEqual(["Add up", "Add up"]);
+    expect(beats({ step: "layer", sockets: "1" }).some((b) => b.upi)).toBe(false);
+  });
+
+  it("ends every layer with the complete sum on every rank", () => {
+    for (const [s, v] of views) {
+      if (s.step !== "layer") continue;
+      const l = ranksOf(s);
+      const last = v.scene.beats!.at(-1)!;
+      for (let r = 0; r < l.ranks; r++) for (let j = 0; j < l.perSocket; j++) expect(last.sums(r, j)).toBe(1);
+    }
+  });
+
+  it("never loses a partial sum on the way", () => {
+    // From the moment a rank has written its part, a slice only gains.
+    for (const step of ["socket", "upi", "copy"] as const) {
+      const list = beats({ step });
+      for (let r = 0; r < 8; r++) for (let j = 0; j < 4; j++) {
+        list.slice(1).forEach((b, i) => expect(b.sums(r, j)).toBeGreaterThanOrEqual(list[i].sums(r, j)));
+      }
+    }
+    expect(beats({ step: "socket" }).at(-1)!.sums(5, 1)).toBe(4 / 8);
+    expect(beats({ step: "upi" }).at(-1)!.sums(5, 1)).toBe(1);
+    expect(beats({ step: "upi" }).at(-1)!.sums(5, 0)).toBe(1 / 8);
+  });
+
+  it("agrees with the engine's own arithmetic", () => {
+    // docs/research/snc4-design.md, section 4.4: 32 KiB per reduction, against 512 KiB with every rank reading all partials.
+    expect(crossingBytes(MODELS["8b"]) / (2 * MODELS["8b"].layers)).toBe(32 * 1024);
+    expect(flatRatio(layoutOf({ sockets: "2", cluster: "snc4", unit: "domain" }))).toBe(16);
+  });
+
+  it("fits its messages into the picture and into their beats", () => {
+    for (const [, v] of views) {
+      expect(v.scene.beats!.some((b) => b.still)).toBe(true);
+      for (const b of v.scene.beats!) {
+        expect(b.signals.length).toBeLessThanOrEqual(MAX_SIGNALS);
+        for (const x of b.signals) expect(x.at + x.seconds).toBeLessThanOrEqual(b.seconds + 1e-9);
+        expect(b.flows.every((f) => f.gbs > GBS_PER_DOT)).toBe(true);
+      }
     }
   });
 });

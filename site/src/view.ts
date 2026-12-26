@@ -10,6 +10,8 @@ import type { IconName } from "./ui/icons";
 
 export type Control =
   | { kind: "choice"; key: keyof State; label: string; options: { value: string; label: string; icon?: IconName }[] }
+  /** The steps of a process, in order. */
+  | { kind: "steps"; key: keyof State; label: string; options: { value: string; label: string; where: string }[] }
   | { kind: "slider"; key: keyof State; label: string; stops: number[]; text: string; ends?: [string, string] }
   | { kind: "bars"; key: keyof State; label: string; unit: string;
       options: { value: string; label: string; amount: number; text: string; tone: Tier;
@@ -36,6 +38,9 @@ export interface Chart {
   marker?: number;
 }
 
+/** How a matrix is shared out: a band of rows or of columns for each rank, and rows of that band for each thread. */
+export interface Split { by: "rows" | "columns"; ranks: number; threads: number; title: string; result: string }
+
 export interface Table { head: string[]; rows: string[][] }
 
 export interface PanelView {
@@ -48,6 +53,7 @@ export interface PanelView {
   /** Set while any speed on the panel is not a measurement: shows a mark, and this text with the sources. */
   placeholder?: string;
   chart?: Chart;
+  split?: Split;
   table?: Table;
   /** Background, folded away with the sources. */
   reference?: Table;

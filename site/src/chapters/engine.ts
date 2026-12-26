@@ -1,6 +1,7 @@
 /** Part 2, the engine: how TinyLlama.c uses the two memories.  Pure functions of the state. */
 import { Box3 } from "three";
 import { GIB, crossingBytes, kvRead, layoutOf, plan, sum, weightBytes, type Holding, type Plan } from "../engine/plan";
+import { rank } from "./rank";
 import { ddrTeam, speed, type Speed } from "../engine/speed";
 import { DECK, KV_Z, layerX, type DeckView } from "../scene/deck";
 import { CORES, CORES_PER_TILE, DIMM, HBM_LAYERS, sideX, sideZ, socketX } from "../scene/layout";
@@ -543,6 +544,7 @@ export function describeEngine(s: State, chapter: EngineId): View {
     case "together": return together(s);
     case "exchange": return exchange(s);
     case "ranks": return ranks(s);
+    case "rank": return rank(s);
     case "results": return results(s);
   }
 }

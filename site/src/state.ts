@@ -18,6 +18,7 @@ export const CHAPTERS = [
   { id: "together", part: "engine", name: "Both memories", icon: "together" },
   { id: "exchange", part: "engine", name: "Two sockets", icon: "twoSockets" },
   { id: "ranks", part: "engine", name: "Ranks and domains", icon: "snc4" },
+  { id: "rank", part: "engine", name: "Inside a rank", icon: "cores" },
   { id: "results", part: "engine", name: "Try it", icon: "choose" },
 ] as const satisfies readonly { id: string; part?: string; name: string; icon: IconName }[];
 type Chapter = (typeof CHAPTERS)[number];
@@ -37,6 +38,9 @@ export const CONTEXT_STOPS = {
 };
 /** Cores of a socket that read DDR5 in the row split. */
 export const DDR_CORE_STOPS = [4, 8, 14, 20, 28];
+
+export const STEPS = ["wake", "read", "part", "socket", "upi", "copy", "layer"] as const;
+export type Step = (typeof STEPS)[number];
 
 export interface State {
   chapter: ChapterId;
@@ -67,6 +71,8 @@ export interface State {
   sockets: "1" | "2";
   /** SNC4: a rank is one domain or a whole socket. */
   unit: "domain" | "socket";
+  /** Inside a rank: one step of a layer, or all of them in a row. */
+  step: Step;
 }
 
 export const initial: State = {
@@ -93,6 +99,7 @@ export const initial: State = {
   ddrCores: 14,
   sockets: "1",
   unit: "domain",
+  step: "wake",
 };
 
 /** Settings a chapter opens with, so that it starts on the case it explains. */
@@ -102,6 +109,7 @@ export const OPENING: Partial<Record<ChapterId, Partial<State>>> = {
   together: { model: "70b", use: "layers", context: 4096, cluster: "quad" },
   exchange: { sockets: "2" },
   ranks: { model: "8b", use: "hbm", context: 4096, cluster: "snc4", unit: "domain", sockets: "1" },
+  rank: { model: "8b", use: "hbm", context: 4096, cluster: "snc4", unit: "domain", sockets: "2", step: "wake" },
   results: { model: "70b", sockets: "1", use: "layers", context: 4096, cluster: "quad", unit: "domain" },
 };
 

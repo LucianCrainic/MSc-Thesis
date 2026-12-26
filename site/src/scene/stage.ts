@@ -16,9 +16,12 @@ import { Homes } from "./homes";
 import { approach } from "./parts";
 import type { Tier } from "./routes";
 import { Socket, setDim, type Hit, type SocketLook } from "./socket";
-import { Traffic, type Exchange, type Flow, type TimedRead } from "./traffic";
+import { Traffic, type Exchange, type Flow, type Signal, type TimedRead } from "./traffic";
+import { Vectors, type Sums, type VectorView } from "./vectors";
 
 export interface Label { id: string; at: Vector3; title: string; detail?: string; tone?: "hbm" | "ddr"; below?: boolean;
+  /** Only a number, on the piece itself. */
+  small?: boolean;
   /** Which side of its point the label hangs to: 0 right, 0.5 centred, 1 left. */
   lean?: number }
 
@@ -31,6 +34,22 @@ export interface Pass {
   /** Reading a prompt: fills the KV cache with all tokens at once. */
   fills?: boolean;
   stretches: { from: number; to: number; seconds: number; flows: Flow[]; cores: (socket: number) => SocketLook["cores"] }[];
+}
+
+/** One moment of a scripted scene.  The beats of a scene run in order and start over. */
+export interface Beat {
+  /** The part of a layer it belongs to, for the timeline. */
+  part: number;
+  caption: string;
+  seconds: number;
+  flows: Flow[];
+  signals: Signal[];
+  cores: (socket: number) => SocketLook["cores"];
+  sums: Sums;
+  /** Data cross between the sockets. */
+  upi: boolean;
+  /** The one to show while the picture stands still. */
+  still?: boolean;
 }
 
 export interface SceneView {
@@ -53,6 +72,9 @@ export interface SceneView {
   deck?: DeckView;
   pass?: Pass;
   exchange?: Exchange;
+  /** Instead of a pass: a script, and the vector that it adds up. */
+  beats?: Beat[];
+  vectors?: VectorView;
   /** The engine part: what each memory of a socket holds, in words. */
   holds?: Record<Tier, string>;
 }
@@ -98,6 +120,10 @@ export class Stage {
   private readonly columns = new Columns();
   private readonly decks = new Decks();
   private readonly homes = new Homes();
+  private readonly vectors = new Vectors();
+  private readonly linkMaterial = new MeshStandardMaterial({
+    color: COLOURS.metal, roughness: 0.3, metalness: 0.7, emissive: COLOURS.sums, emissiveIntensity: 0,
+  });
   private readonly sun = new DirectionalLight("#fffaf2", 2.3);
   /** The backdrop's own colours: warm from behind, cool from the front. */
   private readonly warm = new DirectionalLight("#ffa04a", 1.1);
@@ -184,9 +210,8 @@ export class Stage {
     floor.receiveShadow = true;
     scene.add(floor);
 
-    const linkMaterial = new MeshStandardMaterial({ color: COLOURS.metal, roughness: 0.3, metalness: 0.7 });
     for (const z of [-0.18, -0.06, 0.06, 0.18]) {
-      const link = new Mesh(new BoxGeometry(2 * SOCKET_HALF - PACKAGE.w, 0.05, 0.07), linkMaterial);
+      const link = new Mesh(new BoxGeometry(2 * SOCKET_HALF - PACKAGE.w, 0.05, 0.07), this.linkMaterial);
       link.position.set(0, 0.12, z);
       link.castShadow = true;
       this.links.add(link);
@@ -194,7 +219,7 @@ export class Stage {
     this.sockets[1].group.add(this.links);
     scene.add(
       this.sockets[0].group, this.sockets[1].group, this.domains.group, this.columns.group,
-      this.decks.group, this.homes.mesh, this.traffic.group, this.tale,
+      this.decks.group, this.homes.mesh, this.vectors.group, this.traffic.group, this.tale,
     );
     this.tale.visible = false;
     this.traffic.onArrive = (core, tier) => this.sockets[core.socket].arrive(core.index, tier);
@@ -202,7 +227,8 @@ export class Stage {
 
   show(view: SceneView) {
     const moved = this.view?.shot !== view.shot;
-    const room = Boolean(this.view?.pass) !== Boolean(view.pass);
+    const above = (v: SceneView | null) => Boolean(v?.pass || v?.beats);
+    const room = above(this.view) !== above(view);
     this.view = view;
     if (room) this.frameModel(false);
     this.light();
@@ -212,12 +238,14 @@ export class Stage {
     this.columns.set(view.columns);
     this.decks.set(view.deck ?? null);
     this.homes.set(view.deck ?? null);
-    const first = view.pass?.stretches[0];
+    this.vectors.set(view.vectors ?? null);
     // A still picture shows a layer at work, not the moment before the first one.
+    this.stretch = this.playing ? 0 : Math.max(0, view.beats?.findIndex((b) => b.still) ?? 0);
+    const first = this.run?.[this.stretch];
     this.clock = this.playing || !first ? 0 : first.seconds * 0.4;
-    this.stretch = 0;
     if (first) this.sockets.forEach((s, i) => s.light(first.cores(i)));
     this.traffic.set(first?.flows ?? view.flows, view.reads, view.exchange);
+    this.enter();
     if (!this.playing) this.traffic.settle();
     this.setLabels(view.labels);
     if (moved || (room && !this.free)) this.fly();
@@ -315,7 +343,7 @@ export class Stage {
         this.labels.set(label.id, object);
         this.scene.add(object);
       }
-      object.element.className = `label${label.tone ? ` label--${label.tone}` : ""}`;
+      object.element.className = `label${label.tone ? ` label--${label.tone}` : ""}${label.small ? " label--small" : ""}`;
       object.element.children[0].textContent = label.title;
       object.element.children[1].textContent = label.detail ?? "";
       object.center.set(label.lean ?? 0.5, label.below ? 0 : 1);
@@ -371,7 +399,7 @@ export class Stage {
     // The camera frames the part between the margins, and the picture simply goes on beyond it.
     const size = width < SMALL.width || height < SMALL.height ? "small" : "wide";
     const bottom = MARGIN[size].bottom + (this.view?.pass && size === "small" ? 18 : 0);
-    const top = MARGIN[size].top + (this.view?.pass ? TEXT[size] : 0);
+    const top = MARGIN[size].top + (this.view?.pass || this.view?.beats ? TEXT[size] : 0);
     const clear = Math.max(80, height - top - bottom);
     this.camera.aspect = width / clear;
     this.camera.setViewOffset(width, clear, 0, -top, width, height);
@@ -430,7 +458,7 @@ export class Stage {
 
   /** Move through the current token; its next stretch may read from another memory. */
   private advance(dt: number) {
-    const stretches = this.view!.pass?.stretches;
+    const stretches = this.run;
     if (!stretches) return;
     this.clock += dt;
     let next = this.stretch;
@@ -438,13 +466,37 @@ export class Stage {
     while (clock >= stretches[next].seconds) {
       clock -= stretches[next].seconds;
       next = (next + 1) % stretches.length;
-      if (next === 0) this.onToken();
+      if (next === 0 && this.view!.pass) this.onToken();
     }
     this.clock = clock;
+    const beat = this.view!.beats?.[next];
+    if (beat) this.traffic.cue(beat.signals, clock);
     if (next === this.stretch) return;
     this.stretch = next;
     this.sockets.forEach((s, i) => s.light(stretches[next].cores(i)));
     this.traffic.stream(stretches[next].flows);
+    this.enter();
+  }
+
+  /** What runs on the clock: the stretches of a token, or the beats of a script. */
+  private get run() {
+    return this.view?.pass?.stretches ?? this.view?.beats;
+  }
+
+  /** The present beat begins. */
+  private enter() {
+    const beat = this.view?.beats?.[this.stretch];
+    if (!beat) return;
+    this.vectors.pour(beat.sums);
+    this.traffic.cue(beat.signals, this.clock);
+  }
+
+  /** The links light up while data cross them. */
+  private shineLinks(dt: number) {
+    const goal = this.view?.beats?.[this.stretch].upi ? 1.1 : 0;
+    const before = this.linkMaterial.emissiveIntensity;
+    this.linkMaterial.emissiveIntensity = approach(before, goal, dt, 6);
+    return before !== this.linkMaterial.emissiveIntensity;
   }
 
   get moment(): Moment {
@@ -488,6 +540,8 @@ export class Stage {
     moving = this.domains.update(step) || moving;
     moving = this.columns.update(step) || moving;
     moving = this.dim(step) || moving;
+    moving = this.vectors.update(step) || moving;
+    moving = this.shineLinks(step) || moving;
     if (this.playing) {
       this.advance(dt);
       this.watched += dt;

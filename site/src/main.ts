@@ -9,6 +9,7 @@ import { LINKS } from "./links";
 import { doing, kindOf } from "./live";
 import { Live } from "./ui/live";
 import { Panel } from "./ui/panel";
+import { Timeline } from "./ui/timeline";
 import { Tokens } from "./ui/tokens";
 import { theme, watchTheme } from "./theme";
 import { h } from "./ui/dom";
@@ -28,9 +29,11 @@ const panel = new Panel($("panel-content"), (key, value) =>
   update(key === "zoom" && value === "one" ? zoomIn(state) : choose(key, value)));
 const live = new Live($("live"));
 const tokens = new Tokens($("tokens"));
+const timeline = new Timeline($("timeline"));
 const tick = (now: Moment) => {
   live.tick(now);
   tokens.tick(now.layer);
+  timeline.tick(now.stretch);
 };
 const tabs = CHAPTERS.map((c) => h("a", { href: `#${c.id}` }, icon(c.icon), c.name));
 $("chapters").append(...tabs);
@@ -107,6 +110,7 @@ function render() {
   $("play").hidden = kindOf(scene) === "none";
   $("follow").hidden = !stage || !["flows", "pass"].includes(kindOf(scene));
   tokens.show(pass);
+  timeline.show(scene);
   if (stage) tick(stage.moment);
 }
 

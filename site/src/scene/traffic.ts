@@ -35,6 +35,9 @@ export interface Exchange {
   pair: () => [{ socket: number; index: number }, { socket: number; index: number }];
 }
 
+/** One message of a scripted scene: leaves `at` seconds into its beat and takes `seconds`. */
+export interface Signal { path: Path; at: number; seconds: number }
+
 export interface TimedRead { name: string; ns: number; device: Device; core: { socket: number; index: number } }
 
 interface Dot { path: Path; distance: number; colour: Color; stale: boolean;
@@ -50,7 +53,9 @@ const TRAIL = 9;
 /** Spheres behind the head of a request, each smaller than the one before. */
 const TAIL = 5;
 const TAIL_STEP = 0.085;
-const HALOS = MAX_DOTS + 8;
+/** Messages of one beat. */
+export const MAX_SIGNALS = 160;
+const HALOS = MAX_DOTS + MAX_SIGNALS + 8;
 /** Seconds that a followed read takes, and rests at its core. */
 const FOLLOW_SECONDS = 5;
 const FOLLOW_REST = 1.6;
@@ -85,10 +90,13 @@ export class Traffic {
   private dueSums = 0;
   private timed: { ns: number; out: Path; back: Path; tier: Tier }[] = [];
   private clock = 0;
+  private signals: Signal[] = [];
+  /** Seconds into the beat that the signals belong to. */
+  private beat = 0;
 
   constructor() {
     const material = new MeshBasicMaterial({ toneMapped: false });
-    this.dots = new InstancedMesh(new SphereGeometry(0.066, 10, 8), material, MAX_DOTS * TAIL);
+    this.dots = new InstancedMesh(new SphereGeometry(0.066, 10, 8), material, (MAX_DOTS + MAX_SIGNALS) * TAIL);
     this.reads = new InstancedMesh(new SphereGeometry(0.15, 16, 12), material.clone(), MAX_READS * TRAIL);
     for (const mesh of [this.dots, this.reads]) {
       mesh.frustumCulled = false;
@@ -136,13 +144,14 @@ export class Traffic {
   }
 
   get active() {
-    return this.live.length > 0 || this.flows.length > 0 || this.exchange !== null || this.timed.length > 0;
+    return this.live.length > 0 || this.flows.length > 0 || this.exchange !== null || this.timed.length > 0 || this.signals.length > 0;
   }
 
   set(flows: Flow[], reads: TimedRead[], exchange: Exchange | null = null) {
     for (const dot of this.live) dot.stale = true;
     this.stream(flows);
     this.exchange = exchange;
+    this.signals = [];
     this.timed = reads.slice(0, MAX_READS).map((r) => {
       const back = route(r.device, r.core);
       return { ns: r.ns, out: reversed(back), back, tier: r.device.tier };
@@ -155,6 +164,12 @@ export class Traffic {
   stream(flows: Flow[]) {
     this.flows = flows;
     this.due = flows.map(() => 0);
+  }
+
+  /** The messages of the next beat; where they are follows from its clock alone. */
+  cue(signals: Signal[], beat: number) {
+    this.signals = signals;
+    this.beat = beat;
   }
 
   /** Fill the paths at once, so that a paused view still shows its traffic. */
@@ -252,6 +267,17 @@ export class Traffic {
         this.dots.setMatrixAt(k, matrix.makeScale(size, size, size).setPosition(point));
         this.dots.setColorAt(k++, dot.colour);
         if (tail === 0 && !this.followed) shine(point, dot.colour);
+      }
+    }
+    for (const { path, at, seconds } of this.signals) {
+      const distance = ((this.beat - at) / seconds) * path.length;
+      if (distance < 0 || distance > path.length) continue;
+      for (let tail = 0; tail < TAIL; tail++) {
+        pointOn(path, Math.max(0, distance - tail * TAIL_STEP), point);
+        const size = 1.25 * (1 - tail / TAIL);
+        this.dots.setMatrixAt(k, matrix.makeScale(size, size, size).setPosition(point));
+        this.dots.setColorAt(k++, SUMS);
+        if (tail === 0) shine(point, SUMS);
       }
     }
     this.dots.count = k;

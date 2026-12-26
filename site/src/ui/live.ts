@@ -20,7 +20,8 @@ export class Live {
   show(scene: SceneView, pace: string) {
     this.scene = scene;
     const kind = kindOf(scene);
-    this.host.hidden = kind === "none";
+    // A script has its own line of text above the picture.
+    this.host.hidden = kind === "none" || kind === "beats";
     this.host.dataset.kind = kind;
     if (kind === "flows") {
       this.title.textContent = "Read while you watch";

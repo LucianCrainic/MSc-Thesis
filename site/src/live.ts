@@ -6,9 +6,9 @@ import type { Tier } from "./scene/routes";
 export const MEMORY: Record<Tier, string> = { hbm: "HBM", ddr: "DDR5" };
 const TIERS: Tier[] = ["hbm", "ddr"];
 
-export type LiveKind = "flows" | "reads" | "pass" | "none";
+export type LiveKind = "flows" | "reads" | "pass" | "beats" | "none";
 export const kindOf = (scene: SceneView): LiveKind =>
-  scene.pass ? "pass" : scene.reads.length ? "reads" : scene.flows.length ? "flows" : "none";
+  scene.pass ? "pass" : scene.beats ? "beats" : scene.reads.length ? "reads" : scene.flows.length ? "flows" : "none";
 
 /** Measured rate of each memory that is being read, over all streams. */
 export const ratesOf = (scene: SceneView) =>
