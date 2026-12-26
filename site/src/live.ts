@@ -23,7 +23,7 @@ export function moved(gbs: number, seconds: number) {
 
 /**
  * What a part does at this moment.  Rates are given only for measured streams: the
- * engine's speeds are placeholders, so there the picture names no number.
+ * engine's traffic follows from its plan and its speed, so there the picture names no number.
  */
 export function doing(scene: SceneView, hit: Hit, cores: { hbm: number; ddr: number }): string | null {
   if (hit.part === "cores" || hit.part === "tiles") {

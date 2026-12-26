@@ -10,7 +10,7 @@ import type { Hit } from "./scene/socket";
 import { FANOUT, PARTS_OF_LAYER, flatRatio, wokenBy } from "./chapters/rank";
 import { crossingBytes, layoutOf, MODELS } from "./engine/plan";
 import { GBS_PER_DOT, MAX_SIGNALS } from "./scene/traffic";
-import { CHAPTERS, CONTEXT_STOPS, CORE_STOPS, DDR_CORE_STOPS, GIB_STOPS, STEPS, initial, isHardware, type State } from "./state";
+import { CHAPTERS, CONTEXT_STOPS, CORE_STOPS, DDR_CORE_STOPS, GIB_STOPS, OPENING, STEPS, initial, isHardware, type State } from "./state";
 import type { View } from "./view";
 import { describe } from "./views";
 
@@ -35,7 +35,7 @@ function* states(): Generator<State> {
     ranks: { cluster: ["quad", "snc4"], unit: ["domain", "socket"], sockets: ["1", "2"], use: ["hbm", "ddr"] },
     rank: { step: STEPS, cluster: ["quad", "snc4"], sockets: ["1", "2"] },
     results: { ...models, cluster: ["quad", "snc4"], unit: ["domain", "socket"], sockets: ["1", "2"],
-      use: ["hbm", "ddr", "layers", "rows"], ddrCores: [4, 14] },
+      use: ["hbm", "ddr", "layers", "rows"], ddrCores: [0, 4, 14] },
   };
   for (const { id } of CHAPTERS) {
     let list: State[] = [{ ...initial, chapter: id }];
@@ -153,12 +153,24 @@ suite("taking the processor apart", () => {
 suite("the engine part", () => {
   const engine = all.filter(([s]) => !isHardware(s.chapter));
 
-  it("marks every speed as a placeholder while nothing is measured", () => {
-    for (const [, v] of engine) {
+  it("marks every speed that is not measured, and only those", () => {
+    let measured = 0;
+    for (const [s, v] of engine) {
       const speeds = [...v.panel.stats.filter((x) => x.unit === "tokens/s").map((x) => x.placeholder),
-        ...v.panel.controls.flatMap((c) => (c.kind === "bars" ? c.options.map((o) => o.placeholder) : []))];
-      expect(speeds.every(Boolean)).toBe(true);
-      if (speeds.length && v.scene.pass) expect(v.panel.placeholder).toMatch(/placeholder/);
+        ...v.panel.controls.flatMap((c) => (c.kind === "bars" ? c.options.filter((o) => o.amount).map((o) => o.placeholder) : []))];
+      if (!speeds.length || s.chapter === "rank") continue;
+      const cited = v.panel.sources.some((x) => x.includes("main measurements"));
+      if (speeds.some(Boolean)) expect(v.panel.placeholder).toMatch(/placeholder/);
+      if (v.scene.pass?.msPerSecond && !v.scene.pass.placeholder) expect(cited).toBe(true);
+      if (speeds.every((x) => !x)) measured++;
+    }
+    expect(measured).toBeGreaterThan(0);
+  });
+
+  it("opens every chapter with a speed on a measured one, except where the thesis has none", () => {
+    for (const { id, part } of CHAPTERS) {
+      const { pass } = describe({ ...initial, ...OPENING[id], chapter: id }).scene;
+      if (part === "engine" && pass) expect([id, !!pass.placeholder]).toEqual([id, id === "together"]);
     }
   });
 
@@ -197,17 +209,17 @@ suite("weights and KV cache", () => {
     expect(holds({ use: "hbm" }).hbm.slice(0, 3)).toEqual(["weights", "kv", "rest"]);
     expect(holds({ use: "hbm" }).ddr.every((x) => x === null)).toBe(true);
     expect(holds({ use: "ddr" }).hbm.every((x) => x === null)).toBe(true);
-    // The 70B with a long text: its KV cache has left HBM.
+    // The 70B with a long text: the KV cache of a few layers fills the gap beside the weights, the rest has left HBM.
     const long = holds({ model: "70b", use: "layers", context: 65536 });
-    expect(long.hbm).not.toContain("kv");
+    expect(long.hbm.filter((x) => x === "kv").length).toBeLessThanOrEqual(1);
     expect(long.ddr).toContain("kv");
   });
 
   it("have their own traffic, in the proportion of the bytes read", () => {
     const { flows } = view({ use: "hbm", context: 32768 }).scene.pass!.stretches[0];
     const [weights, kv] = [false, true].map((k) => flows.find((f) => f.kv === k)!.gbs);
-    // 7.4 GiB of weights, 8 GiB of KV cache.
-    expect(kv / weights).toBeCloseTo(8 / 7.4, 1);
+    // 7.8 GiB of weights, 4 GiB of KV cache.
+    expect(kv / weights).toBeCloseTo(4 / 7.8, 1);
   });
 
   it("agree between the layers, the labels and the plan", () => {
@@ -235,7 +247,7 @@ suite("live information", () => {
     expect(doing(scene, { ...stack, part: "ddr" }, none)).toBe("Now: not read");
   });
 
-  it("never states a rate while the engine's speeds are placeholders", () => {
+  it("never states a memory rate for the engine, whose traffic is derived", () => {
     for (const [, v] of all) {
       if (kindOf(v.scene) !== "pass") continue;
       for (const part of ["hbm", "ddr"] as const) expect(doing(v.scene, { ...stack, part }, none) ?? "").not.toMatch(/GB\/s/);

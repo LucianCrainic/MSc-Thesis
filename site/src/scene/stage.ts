@@ -29,6 +29,8 @@ export interface Label { id: string; at: Vector3; title: string; detail?: string
 export interface Pass {
   /** What the clock means: milliseconds of the engine in one second on screen, or null for a mere illustration. */
   msPerSecond: number | null;
+  /** The pace is an estimate, not a measured speed. */
+  placeholder?: boolean;
   /** Tokens of text before the first one that is written. */
   context: number;
   /** Reading a prompt: fills the KV cache with all tokens at once. */

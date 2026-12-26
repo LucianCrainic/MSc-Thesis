@@ -106,7 +106,7 @@ function render() {
   scene = view.scene;
   const scale = `one second is ${pass?.msPerSecond} ms`;
   live.show(scene, !pass?.msPerSecond ? "Motion is an illustration"
-    : view.panel.placeholder ? `Placeholder speed, ${scale}` : `Drawn slowly: ${scale}`);
+    : pass.placeholder ? `Placeholder speed, ${scale}` : `Drawn slowly: ${scale}`);
   $("play").hidden = kindOf(scene) === "none";
   $("follow").hidden = !stage || !["flows", "pass"].includes(kindOf(scene));
   tokens.show(pass);

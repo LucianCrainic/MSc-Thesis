@@ -57,7 +57,7 @@ export class Panel {
       ...(view.table ? [dataTable(view.table.head, view.table.rows)] : []),
     );
     this.facts.replaceChildren(
-      ...(view.placeholder ? [h("li", { class: "placeholder" }, icon("placeholder"), "Speeds are placeholders")] : []),
+      ...(view.placeholder ? [h("li", { class: "placeholder" }, icon("placeholder"), "Includes placeholder speeds")] : []),
       ...view.facts.map((f) => h("li", { class: f.warn ? "warn" : undefined }, icon(f.icon), f.text)),
     );
     this.sources.replaceChildren(
