@@ -6,11 +6,8 @@ node change decode and prefill, for the cases in which decode reads all its weig
 the 1B and 8B models on one socket and on two, and the 70B model with Q8\_0 weights on two
 sockets (\secref{sec:eng-plan-70b}).  It answers \ref{rq:tier} and \ref{rq:topology}; the cases
 that exceed HBM follow in \chapref{chap:hybrid-placement}.
-\phtodo[RUN]{draft status: every cell of this chapter comes from the main campaign (running),
-the settings round (queued) and the Cache block (not run), and no value is entered yet.  The
-interim values of the earlier cross-engine campaign and the prose on them were removed on
-25 December 2026 (decision D54); the results of the hybrid-memory campaign for the 70B model
-moved to \secref{sec:hybrid-kv-spill}.}
+\phtodo[RUN]{draft status: the values of the main campaign are entered.  Still open: the settings
+round (running) and Cache mode, whose values are on the branch of Chapters 4 to 9.}
 \phtodo[DECIDE]{chapter title: \secref{sec:tiers-70b} covers the 70B model, whose original
 copies stay in DDR5; candidates ``Memory Tiers and Modes'' or ``\ldots{} When the Weights Fit in
 HBM''.}
@@ -21,6 +18,8 @@ HBM''.}
 % Blocks in the "% ph:" lines: MAIN = main campaign (both Flat nodes); ROUND2 = settings round;
 % CACHE = Cache block (designed, not run); K = one-tree ablation (not planned); NONE = no run planned.
 
+\input{chapters/sections/ch6-overview}
+\FloatBarrier
 \input{chapters/sections/ch6-decode}
 \FloatBarrier
 \input{chapters/sections/ch6-prefill}

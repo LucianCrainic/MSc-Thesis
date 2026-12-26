@@ -35,9 +35,11 @@ There are five such contrasts, and every one runs on one socket and on two.
 
 \tabref{tab:factors} lists the factors and how far each is covered.  A \textbf{cell} is one
 combination of engine, model, weight format, placement, socket count and workload on one node.
-The main campaign has 598 cells on each of its two nodes: 477 for \enginename{}, 99 for vLLM and
-% src: campaign plan of 24 December 2026 (cells selected from K:configs/campaigns/full.yaml@22d3aef, which lists more), job -, derived, tree 4339eb0
-22 for \lcpp{}.  The baseline engines run fewer workloads, and they run in DDR5 only where a
+The main campaign has 583 cells on the Quadrant node, 463 for \enginename{}, 98 for vLLM and 22
+% src: T:data/thesis/campaign/cells.csv@22d3aef (rows with in_plan=1), job in the file, derived, tree 4339eb0
+for \lcpp{}.  The SNC4 node has 578, because five long cells of \enginename{} did not run there.
+% src: T:data/thesis/campaign/cells.csv@22d3aef (rows with in_plan=1), job in the file, derived, tree 4339eb0
+The baseline engines run fewer workloads, and they run in DDR5 only where a
 % src: campaign plan of 24 December 2026, job -, derived, tree -
 model fits nowhere else, so the tier contrast is complete for \enginename{} alone.  Every engine
 serves one request at a time; concurrency is not measured (\secref{sec:ctx-concurrency}).
@@ -82,7 +84,7 @@ serves one request at a time; concurrency is not measured (\secref{sec:ctx-concu
 
     \tabrowsep
     \tabstripeRow
-    Workload & 27 pairs of prompt length and output length (\secref{sec:method-workloads})
+    Workload & 24 pairs of prompt length and output length (\secref{sec:method-workloads})
       & \enginename{} with 1B and 8B: all; 70B and vLLM: nine; \lcpp{}: two \\[3pt]
 
     \tabrowsep

@@ -1,23 +1,53 @@
 \section{Efficiency against the hardware bound}
 \label{sec:tiers-efficiency}
 
-% STATE: SKELETON (DECISIONS.md D19 Q7, D20).
+% STATE: DRAFT (main campaign; the settings round is running).
 % Evidence: E:docs/research/hybrid-limits.md:149-150; E:docs/results/concurrent-tier-bandwidth.md
 %   sections 5.2 and 6.
-% Written when unblocked: power cap and GEMV ceiling.
 
 \phtodo[CONSISTENCY]{%
   Reference read rate of the efficiency ratios: the Chapter 3 counted rate and the engine-harness
   rate differ (item 1).  On the SNC4 node the benchmark records no ceiling, so the share is
   given against the read rates of \tabref{tab:snc4-locality}.}
 
-% ph: id=F6.2; block=MAIN; blocker=main campaign running; consistency item 1; source=main campaign: requests with memory counters (two per cell), HBM and DDR5 read bytes per decode window, per socket
-\phfigure{fig:achieved-bandwidth}{5.0cm}%
-  {Read bandwidth per socket that each engine reaches in decode, by placement and node, with
-   the read rates of \tabref{tab:flat-memory-references} as horizontal lines.  Counts are per
-   socket on both nodes.}%
-  {Missing: the cells of the main campaign (running).  Reference rate to be settled (consistency
-   item 1).}
+The memory counters show why the tier changes one phase and not the other
+(\figref{fig:achieved-bandwidth}). With the 8B model on one socket, decode from DDR5 reads at 90
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+to 96\,\% of what the tier can deliver, so it is limited by that tier. Decode from HBM reads 78
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+to 86\,\% of the HBM limit. Prefill of 8192 tokens reads at most 14\,\% of the HBM limit and
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+37\,\% of the DDR5 limit; a faster memory has little to offer it.
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+
+The shares of \enginename{} hardly change from one node to the other. It takes the same part of a
+larger limit on the SNC4 node, which is the gain of \secref{sec:tiers-snc4}. vLLM uses 57 to
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+73\,\% of the HBM limit in the same cells, and \lcpp{} falls from 64 and 85\,\% on the Quadrant
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+node to 38 and 45\,\% on the SNC4 node.
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+
+Power does not tell the tiers apart. In every decode cell of the 8B and 70B models with 128
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+prompt and output tokens, the busiest socket draws 348 to 367\,W, about its limit of 350\,W,
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+whichever tier it reads. The faster tier therefore also needs less package energy per token.
+Whether the power limit is what keeps decode below the HBM limit is not shown by these
+measurements.
+
+\begin{figure}[tbp]
+  \centering
+  \input{figures/campaign/achieved-bandwidth}
+  \caption[Read bandwidth reached in decode and prefill]{Read bandwidth per socket against the read limit of the tier, for the 8B model on one socket. A
+    bar is filled up to the counted rate and ends at the limit of
+    \tabref{tab:quadrant-snc4-references}. Decode: 128 tokens after a prompt of 128; prefill: a
+    % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+    prompt of 8192 tokens.
+    % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+  }
+  \label{fig:achieved-bandwidth}
+\end{figure}
 
 % ph: id=F6.7; block=ROUND2; blocker=settings round queued, not started; source=settings round: three passes on each Flat node (K2:configs/campaigns/config-study.yaml@2284e35)
 \phfigure{fig:settings-round}{5.2cm}%

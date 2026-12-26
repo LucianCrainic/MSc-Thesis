@@ -1,8 +1,38 @@
 value,unit,file,source,job,kind,tree,note
+0.68,s TTFT,thesis/chapters/sections/ch8-ttft.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1024,prompt tokens,thesis/chapters/sections/ch8-ttft.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+184,s TTFT,thesis/chapters/sections/ch8-ttft.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+65536,prompt tokens,thesis/chapters/sections/ch8-ttft.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+270,ratio of TTFT,thesis/chapters/sections/ch8-ttft.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+64,ratio of prompt lengths,thesis/chapters/sections/ch8-ttft.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1506,tokens/s prefill,thesis/chapters/sections/ch8-ttft.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+356,tokens/s prefill,thesis/chapters/sections/ch8-ttft.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.8,"ratio 1S/2S TTFT, smallest",thesis/chapters/sections/ch8-ttft.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+2.1,"ratio 1S/2S TTFT, largest",thesis/chapters/sections/ch8-ttft.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+0.42,"ratio of prefill rates TinyLlama.c/vLLM, smallest group median, Quadrant node",thesis/chapters/sections/ch8-ttft.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+0.63,"ratio, largest group median, Quadrant node",thesis/chapters/sections/ch8-ttft.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+0.43,"ratio, smallest group median, SNC4 node",thesis/chapters/sections/ch8-ttft.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+0.94,"ratio, largest group median, SNC4 node",thesis/chapters/sections/ch8-ttft.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.2,"ratio of prefill rates TinyLlama.c/llama.cpp, smallest",thesis/chapters/sections/ch8-ttft.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+5.4,"ratio of prefill rates TinyLlama.c/llama.cpp, largest",thesis/chapters/sections/ch8-ttft.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+8192,prompt tokens,thesis/chapters/sections/ch8-ttft.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+128,prompt tokens,thesis/chapters/sections/ch8-ttft.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+2048,prompt tokens,thesis/chapters/sections/ch8-ttft.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+52.9,tokens/s,thesis/chapters/sections/ch8-decode-context.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+128,prompt tokens,thesis/chapters/sections/ch8-decode-context.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+26.7,tokens/s,thesis/chapters/sections/ch8-decode-context.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+65536,prompt tokens,thesis/chapters/sections/ch8-decode-context.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+28.1,tokens/s,thesis/chapters/sections/ch8-decode-context.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+14.6,tokens/s,thesis/chapters/sections/ch8-decode-context.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.88,ratio HBM/DDR5,thesis/chapters/sections/ch8-decode-context.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.83,ratio HBM/DDR5,thesis/chapters/sections/ch8-decode-context.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.89,ratio HBM/DDR5,thesis/chapters/sections/ch8-decode-context.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.69,ratio HBM/DDR5,thesis/chapters/sections/ch8-decode-context.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+2.27,ratio HBM/DDR5,thesis/chapters/sections/ch8-decode-context.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+2.12,ratio HBM/DDR5,thesis/chapters/sections/ch8-decode-context.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+2.36,ratio HBM/DDR5,thesis/chapters/sections/ch8-decode-context.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.97,ratio HBM/DDR5,thesis/chapters/sections/ch8-decode-context.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 1,concurrent requests,thesis/chapters/sections/ch8-concurrency.tex,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: row label of T8.1 (batch size N of the model)
 2,concurrent requests,thesis/chapters/sections/ch8-concurrency.tex,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: row label of T8.1
 4,concurrent requests,thesis/chapters/sections/ch8-concurrency.tex,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: row label of T8.1
 8,concurrent requests,thesis/chapters/sections/ch8-concurrency.tex,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: row label of T8.1
-65536,tokens,thesis/chapters/sections/ch8-decode-context.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,"longest prompt of the main campaign (1B and 8B), named in the placeholder caption"
-128,tokens,thesis/chapters/sections/ch8-ttft.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,"shortest prompt of the prefill group, named in the placeholder caption"
-32768,tokens,thesis/chapters/sections/ch8-ttft.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,"longest prompt of the prefill group, named in the placeholder caption"

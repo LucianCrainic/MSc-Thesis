@@ -1,21 +1,41 @@
 \section{TTFT and the AMX gap}
 \label{sec:ctx-ttft}
 
-% STATE: SKELETON (design known, no result).
+% STATE: DRAFT (main campaign; prefill batch waits for the settings round).
 % Evidence: main campaign, prefill group (one output token after prompts of 128 to 32768 tokens);
 %   settings round, prefill batch. Earlier: E:docs/results/hybrid-memory.md section 3 (job 5963862).
-% Blockers: main campaign running; the split of TTFT into phases is not recorded by the benchmark.
+% Open: the split of TTFT into phases is not recorded by the benchmark.
+
+TTFT grows faster than the prompt (\figref{fig:ttft-phases}). For the 8B model in Q8\_0 on one
+Quadrant socket, \enginename{} needs 0.68\,s for 1024 tokens and 184\,s for 65536, that is 270
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+times the time for 64 times the tokens. Its prefill rate falls from 1506 to 356\,tokens/s,
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+because the attention of every new token covers all tokens before it. A second socket shortens
+TTFT by a factor of 1.8 to 2.1 over this range.
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+
+Prefill is where \enginename{} trails. Its prefill rate is 0.42 to 0.63 times that of vLLM on the
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+Quadrant node and 0.43 to 0.94 times on the SNC4 node, in the median of each configuration. It is
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+1.2 to 5.4 times that of \lcpp{}. The tier does not close this gap: \secref{sec:tiers-prefill}
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+shows that HBM hardly changes the prefill rate, and \secref{sec:tiers-efficiency} that prefill is
+not limited by memory bandwidth. This points to the computation and not to the placement.
+
+\begin{figure}[tbp]
+  \centering
+  \input{figures/campaign/ttft-phases}
+  \caption[Time to first token and prefill rate against prompt length]{Prefill of the 8B model in Q8\_0 from HBM on the Quadrant node, by engine and socket count.
+    (a)~Time to first token. (b)~The prefill rate that follows from it, prompt tokens divided by
+    TTFT. vLLM ran prompts of up to 8192 tokens, \lcpp{} of 128 and 2048.
+    % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+  }
+  \label{fig:ttft-phases}
+\end{figure}
 
 \phtodo[RUN]{%
-  Time to first token against prompt length, by engine, placement and node (main campaign:
-  \enginename{} with 1B and 8B over the whole range, 70B and vLLM at four lengths, \lcpp{} at
-  one), and against the prefill batch (settings round).  The benchmark records TTFT as one
-  value; a split into phases needs the engine's own profile and is not part of the campaigns.}
-
-% ph: id=F8.1; block=MAIN,ROUND2; blocker=main campaign running; phases not recorded; source=main campaign: prefill group; settings round: prefill batch 256 to 2048 (8B, 70B)
-% src (figure caption): K:docs/workloads.md@22d3aef l.31-38 (prompt lengths), job -, derived, tree -
-\phfigure{fig:ttft-phases}{5.0cm}%
-  {Time to first token against the prompt length, from 128 to 32768 tokens, by placement and % src: K:docs/workloads.md@22d3aef l.31-38, job -, derived, tree -
-   socket count, with the prefill rate that follows from it.}%
-  {Missing: the cells of the main campaign (running).  The earlier split into phases came from
-   a cold run and is not repeated.}
+  effect of the prefill batch (256 to 2048 tokens) and of BF16 arithmetic for FP32: settings
+  round (running).  The benchmark records TTFT as one value; a split into phases needs the
+  engine's own profile and is not part of the campaigns.}
