@@ -1,0 +1,30 @@
+% fig:ttft-phases -- TTFT and prefill rate against prompt length, 8B Q8_0 in HBM, Quadrant node, by engine and socket count
+% Written by scripts/campaign_plots.py; edit the script, not this file.
+% src: data/thesis/campaign/cells.csv (cells and job numbers), measured
+% data: data/thesis/campaign/ttft-phases.csv
+\begin{tikzpicture}
+  \begin{loglogaxis}[memlines, name=p0, width=4.45cm, height=4.6cm, log basis x=2, xtick={128,1024,8192,65536}, xticklabels={128,1024,8192,65536}, xlabel={Prompt length (tokens)}, xmin=100, xmax=82000, ylabel={Seconds}, ymin=0.03, ymax=300, ytick={0.1,1,10,100}, yticklabels={0.1,1,10,100}, title={(a) Time to first token}]
+    \fill[plotink!5] (rel axis cs:0,0) rectangle ({axis cs:1024,1}|-{rel axis cs:0,1});
+    \node[plotnote, anchor=north west] at (rel axis cs:0.01,0.99) {starts differ\\too much to\\compare};
+    \addplot[englcpp, line width=1.2pt, open dot=englcpp] coordinates {(128,0.2765) (2048,4.522)};
+    \addplot[englcpp, line width=1.2pt, diamond dot=englcpp] coordinates {(128,0.3996) (2048,4.032)};
+    \addplot[engvllm, line width=1.2pt, open square dot=engvllm] coordinates {(128,0.09178) (512,0.1878) (1024,0.3424) (2048,0.6077) (8192,3.171)};
+    \addplot[engvllm, line width=1.2pt, square dot=engvllm] coordinates {(128,0.06466) (512,0.136) (1024,0.1985) (2048,0.3407) (8192,1.742)};
+    \addplot[engtl, line width=1.2pt, open dot=engtl] coordinates {(128,0.1009) (512,0.3452) (1024,0.6801) (2048,1.411) (4096,3.004) (8192,7.077) (16384,17.35) (32768,50.54) (65536,183.9)};
+    \addplot[engtl, line width=1.2pt, dot=engtl] coordinates {(128,0.06108) (512,0.1867) (1024,0.3845) (2048,0.791) (4096,1.709) (8192,3.87) (16384,9.619) (32768,26.76) (65536,87.71)};
+  \end{loglogaxis}
+  \begin{semilogxaxis}[memlines, name=p1, at={(p0.south east)}, xshift=1.75cm, width=4.45cm, height=4.6cm, log basis x=2, xtick={128,1024,8192,65536}, xticklabels={128,1024,8192,65536}, xlabel={Prompt length (tokens)}, xmin=100, xmax=82000, ylabel={Prompt tokens/s}, ymin=0, ymax=6500, ytick={0,2000,4000,6000}, title={(b) Prefill rate}]
+    \fill[plotink!5] (rel axis cs:0,0) rectangle ({axis cs:1024,1}|-{rel axis cs:0,1});
+
+    \addplot[englcpp, line width=1.2pt, open dot=englcpp] coordinates {(128,462.9) (2048,452.9)};
+    \addplot[englcpp, line width=1.2pt, diamond dot=englcpp] coordinates {(128,320.3) (2048,507.9)};
+    \addplot[engvllm, line width=1.2pt, open square dot=engvllm] coordinates {(128,1395.0) (512,2726.0) (1024,2990.0) (2048,3370.0) (8192,2583.0)};
+    \addplot[engvllm, line width=1.2pt, square dot=engvllm] coordinates {(128,1980.0) (512,3764.0) (1024,5159.0) (2048,6012.0) (8192,4704.0)};
+    \addplot[engtl, line width=1.2pt, open dot=engtl] coordinates {(128,1268.0) (512,1483.0) (1024,1506.0) (2048,1452.0) (4096,1363.0) (8192,1158.0) (16384,944.1) (32768,648.3) (65536,356.4)};
+    \addplot[engtl, line width=1.2pt, dot=engtl] coordinates {(128,2096.0) (512,2742.0) (1024,2663.0) (2048,2589.0) (4096,2397.0) (8192,2117.0) (16384,1703.0) (32768,1224.0) (65536,747.2)};
+    \node[plotvalue, anchor=west, font=\scriptsize\sffamily\bfseries, text=engvllm!80!black, xshift=4pt] at (axis cs:8192,4704.0) {vLLM};
+    \node[plotvalue, anchor=west, font=\scriptsize\sffamily\bfseries, text=engtl!80!black, xshift=4pt] at (axis cs:65536,747.2) {\enginename{}};
+    \node[plotvalue, anchor=west, font=\scriptsize\sffamily\bfseries, text=englcpp!80!black, xshift=4pt] at (axis cs:2048,507.9) {llama.cpp};
+  \end{semilogxaxis}
+  \matrix[anchor=north, column sep=11pt, inner sep=0pt, row sep=3pt] at ($(p0.south west)!0.5!(p1.south east)+(-0.3,-1.15)$) {\draw[engtl, line width=1.2pt] (0,0) -- (0.5,0); \draw plot[dot=engtl, only marks, samples at={0}] (0.25,0);\node[plotkey] at (0.62,0) {\enginename{}}; & \draw[engvllm, line width=1.2pt] (0,0) -- (0.5,0); \draw plot[square dot=engvllm, only marks, samples at={0}] (0.25,0);\node[plotkey] at (0.62,0) {vLLM}; & \draw[englcpp, line width=1.2pt] (0,0) -- (0.5,0); \draw plot[diamond dot=englcpp, only marks, samples at={0}] (0.25,0);\node[plotkey] at (0.62,0) {llama.cpp}; & \draw plot[open dot=plotink, only marks, samples at={0}] (0,0);\node[plotkey] at (0.18,0) {one socket}; & \draw plot[dot=plotink, only marks, samples at={0}] (0,0);\node[plotkey] at (0.18,0) {two sockets}; \\};
+\end{tikzpicture}

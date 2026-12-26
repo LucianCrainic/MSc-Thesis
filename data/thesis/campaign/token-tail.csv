@@ -1,0 +1,50 @@
+# source: token time stamps of the benchmark harness results, campaigns 2026-12-full-quadrant and 2026-12-full-snc4; workloads that TinyLlama.c and vLLM both ran, models in HBM (70B FP32: DDR5), both nodes
+# commit: 22d3aef (benchmark harness); engine TinyLlama.c 4339eb0
+# kind: derived
+# what: share of the intervals (per cent) longer than a multiple of the median of their cell
+engine,cells,intervals,multiple,percent_longer
+TinyLlama.c,110,252780,1,50
+TinyLlama.c,110,252780,1.02,15.59
+TinyLlama.c,110,252780,1.05,5.898
+TinyLlama.c,110,252780,1.1,1.926
+TinyLlama.c,110,252780,1.15,0.8501
+TinyLlama.c,110,252780,1.2,0.5127
+TinyLlama.c,110,252780,1.3,0.2939
+TinyLlama.c,110,252780,1.4,0.199
+TinyLlama.c,110,252780,1.5,0.1412
+TinyLlama.c,110,252780,1.75,0.07121
+TinyLlama.c,110,252780,2,0.04193
+TinyLlama.c,110,252780,2.5,0.02532
+TinyLlama.c,110,252780,3,0.01226
+TinyLlama.c,110,252780,4,0.005538
+TinyLlama.c,110,252780,5,0.004747
+vLLM,110,252780,1,50
+vLLM,110,252780,1.02,10.8
+vLLM,110,252780,1.05,3.025
+vLLM,110,252780,1.1,0.5772
+vLLM,110,252780,1.15,0.195
+vLLM,110,252780,1.2,0.1068
+vLLM,110,252780,1.3,0.04866
+vLLM,110,252780,1.4,0.036
+vLLM,110,252780,1.5,0.02413
+vLLM,110,252780,1.75,0.01147
+vLLM,110,252780,2,0.005934
+vLLM,110,252780,2.5,0.001187
+vLLM,110,252780,3,0.0007912
+vLLM,110,252780,4,0.0007912
+vLLM,110,252780,5,0.0007912
+llama.cpp,22,16764,1,50
+llama.cpp,22,16764,1.02,13.77
+llama.cpp,22,16764,1.05,6.824
+llama.cpp,22,16764,1.1,2.66
+llama.cpp,22,16764,1.15,1.098
+llama.cpp,22,16764,1.2,0.6263
+llama.cpp,22,16764,1.3,0.2983
+llama.cpp,22,16764,1.4,0.2088
+llama.cpp,22,16764,1.5,0.1312
+llama.cpp,22,16764,1.75,0.05369
+llama.cpp,22,16764,2,0.02386
+llama.cpp,22,16764,2.5,0.0179
+llama.cpp,22,16764,3,0.0179
+llama.cpp,22,16764,4,0
+llama.cpp,22,16764,5,0

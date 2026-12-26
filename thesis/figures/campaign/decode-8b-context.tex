@@ -1,0 +1,34 @@
+% fig:decode-8b-context -- decode rate and TPOT of TinyLlama.c against the prompt length, 8B Q8_0, 128 output tokens
+% Written by scripts/campaign_plots.py; edit the script, not this file.
+% src: data/thesis/campaign/cells.csv (cells and job numbers), measured
+% data: data/thesis/campaign/decode-8b-context.csv
+\begin{tikzpicture}
+  \begin{loglogaxis}[memlines, name=p0, width=4.8cm, height=5.0cm, log basis x=2, xmin=100, xmax=82000, ymin=12, ymax=140,
+    xtick={128,2048,16384,65536}, xticklabels={128,2048,16384,65536}, ytick={20,50,100}, yticklabels={20,50,100}, xlabel={Prompt length (tokens)},
+    title={(a) One socket}, ylabel={Decode rate (tokens/s)}]
+    \addplot[cHBM, line width=1.2pt, dot=cHBM] coordinates {(128,52.95) (2048,51.77) (8192,47.46) (16384,42.71) (32768,35.79) (65536,26.67)};
+    \node[plotvalue, anchor=north west, inner sep=0pt, yshift=-6pt, font=\scriptsize\sffamily\bfseries, text=cHBM!90!black] at (axis cs:128,52.95) {HBM};
+    \addplot[cHBM, line width=1.2pt, dash pattern=on 4pt off 2.5pt, open dot=cHBM] coordinates {(128,66.09) (2048,63.95) (8192,58.22) (16384,52.09) (32768,42.52) (65536,31.45)};
+    \addplot[cDDR, line width=1.2pt, dot=cDDR] coordinates {(128,28.11) (2048,27.22) (8192,25.31) (16384,22.79) (32768,19.2) (65536,14.56)};
+    \node[plotvalue, anchor=north west, inner sep=0pt, yshift=-6pt, font=\scriptsize\sffamily\bfseries, text=cDDR!90!black] at (axis cs:128,28.11) {DDR5};
+    \addplot[cDDR, line width=1.2pt, dash pattern=on 4pt off 2.5pt, open dot=cDDR] coordinates {(128,29.13) (2048,28.35) (8192,26.02) (16384,23.53) (32768,19.68) (65536,14.85)};
+    \node[plotnote, anchor=west] at (axis cs:82000,20) {50};
+    \node[plotnote, anchor=west] at (axis cs:82000,50) {20};
+    \node[plotnote, anchor=west] at (axis cs:82000,100) {10};
+  \end{loglogaxis}
+  \begin{loglogaxis}[memlines, name=p1, at={(p0.south east)}, xshift=1.55cm, width=4.8cm, height=5.0cm, log basis x=2, xmin=100, xmax=82000, ymin=12, ymax=140,
+    xtick={128,2048,16384,65536}, xticklabels={128,2048,16384,65536}, ytick={20,50,100}, yticklabels={20,50,100}, xlabel={Prompt length (tokens)},
+    title={(b) Two sockets}]
+    \addplot[cHBM, line width=1.2pt, dot=cHBM] coordinates {(128,95.79) (2048,92.77) (8192,85.36) (16384,76.91) (32768,65.36) (65536,49.33)};
+    \node[plotvalue, anchor=north west, inner sep=0pt, yshift=-6pt, font=\scriptsize\sffamily\bfseries, text=cHBM!90!black] at (axis cs:128,95.79) {HBM};
+    \addplot[cHBM, line width=1.2pt, dash pattern=on 4pt off 2.5pt, open dot=cHBM] coordinates {(128,115.9) (2048,111.4) (8192,102.5) (16384,92.58) (32768,76.8) (65536,58.35)};
+    \addplot[cDDR, line width=1.2pt, dot=cDDR] coordinates {(128,52.64) (2048,51.15) (8192,47.26) (16384,42.94) (32768,36.3) (65536,27.79)};
+    \node[plotvalue, anchor=north west, inner sep=0pt, yshift=-6pt, font=\scriptsize\sffamily\bfseries, text=cDDR!90!black] at (axis cs:128,52.64) {DDR5};
+    \addplot[cDDR, line width=1.2pt, dash pattern=on 4pt off 2.5pt, open dot=cDDR] coordinates {(128,55.21) (2048,53.53) (8192,49.27) (16384,44.78) (32768,37.72) (65536,28.66)};
+    \node[plotnote, anchor=west] at (axis cs:82000,20) {50};
+    \node[plotnote, anchor=west] at (axis cs:82000,50) {20};
+    \node[plotnote, anchor=west] at (axis cs:82000,100) {10};
+    \node[plotrow, rotate=90, font=\footnotesize\sffamily] at ([xshift=25pt]rel axis cs:1,0.5) {TPOT (ms per token)};
+  \end{loglogaxis}
+  \matrix[anchor=north, column sep=11pt, inner sep=0pt, row sep=3pt] at ($(p0.south west)!0.5!(p1.south east)+(0,-1.15)$) {\draw[plotink, line width=1.2pt] (0,0) -- (0.5,0); \draw plot[dot=plotink, only marks, samples at={0}] (0.25,0);\node[plotkey] at (0.62,0) {Quadrant node}; & \draw[plotink, line width=1.2pt, dash pattern=on 4pt off 2.5pt] (0,0) -- (0.5,0); \draw plot[open dot=plotink, only marks, samples at={0}] (0.25,0);\node[plotkey] at (0.62,0) {SNC4 node}; \\};
+\end{tikzpicture}

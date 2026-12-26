@@ -1,0 +1,102 @@
+# source: data/thesis/campaign/cells.csv, drawn by scripts/campaign_plots.py
+# commit: 22d3aef (benchmark harness); engine TinyLlama.c 4339eb0
+# kind: measured; ratios and shares derived
+# what: time between tokens by engine: 8-bit weights in HBM, 128 tokens after 128, Quadrant node; share of long intervals over all shared workloads, both nodes
+panel,series,x,y
+time between tokens,TinyLlama.c 8B 1S p90 to largest,19.6,1.0
+time between tokens,TinyLlama.c 8B 1S p90 to largest,26.1,1.0
+time between tokens,TinyLlama.c 8B 1S p10 to p90,18.4,1.0
+time between tokens,TinyLlama.c 8B 1S p10 to p90,19.6,1.0
+time between tokens,TinyLlama.c 8B 1S median,18.8,1.0
+time between tokens,TinyLlama.c 8B 1S p99,20.4,1.0
+time between tokens,TinyLlama.c 8B 1S largest,26.1,1.0
+time between tokens,vLLM 8B 1S p90 to largest,25.7,2.0
+time between tokens,vLLM 8B 1S p90 to largest,27.3,2.0
+time between tokens,vLLM 8B 1S p10 to p90,23.4,2.0
+time between tokens,vLLM 8B 1S p10 to p90,25.7,2.0
+time between tokens,vLLM 8B 1S median,24.8,2.0
+time between tokens,vLLM 8B 1S p99,26.3,2.0
+time between tokens,vLLM 8B 1S largest,27.3,2.0
+time between tokens,llama.cpp 8B 1S p90 to largest,25.4,3.0
+time between tokens,llama.cpp 8B 1S p90 to largest,42.7,3.0
+time between tokens,llama.cpp 8B 1S p10 to p90,23.2,3.0
+time between tokens,llama.cpp 8B 1S p10 to p90,25.4,3.0
+time between tokens,llama.cpp 8B 1S median,24.9,3.0
+time between tokens,llama.cpp 8B 1S p99,26.9,3.0
+time between tokens,llama.cpp 8B 1S largest,42.7,3.0
+time between tokens,TinyLlama.c 8B 2S p90 to largest,11.0,4.45
+time between tokens,TinyLlama.c 8B 2S p90 to largest,21.0,4.45
+time between tokens,TinyLlama.c 8B 2S p10 to p90,9.85,4.45
+time between tokens,TinyLlama.c 8B 2S p10 to p90,11.0,4.45
+time between tokens,TinyLlama.c 8B 2S median,10.3,4.45
+time between tokens,TinyLlama.c 8B 2S p99,12.3,4.45
+time between tokens,TinyLlama.c 8B 2S largest,21.0,4.45
+time between tokens,vLLM 8B 2S p90 to largest,17.2,5.45
+time between tokens,vLLM 8B 2S p90 to largest,18.5,5.45
+time between tokens,vLLM 8B 2S p10 to p90,15.7,5.45
+time between tokens,vLLM 8B 2S p10 to p90,17.2,5.45
+time between tokens,vLLM 8B 2S median,16.1,5.45
+time between tokens,vLLM 8B 2S p99,17.9,5.45
+time between tokens,vLLM 8B 2S largest,18.5,5.45
+time between tokens,llama.cpp 8B 2S p90 to largest,50.8,6.45
+time between tokens,llama.cpp 8B 2S p90 to largest,70.3,6.45
+time between tokens,llama.cpp 8B 2S p10 to p90,47.8,6.45
+time between tokens,llama.cpp 8B 2S p10 to p90,50.8,6.45
+time between tokens,llama.cpp 8B 2S median,49.8,6.45
+time between tokens,llama.cpp 8B 2S p99,53.2,6.45
+time between tokens,llama.cpp 8B 2S largest,70.3,6.45
+time between tokens,TinyLlama.c 70B 2S p90 to largest,84.6,7.9
+time between tokens,TinyLlama.c 70B 2S p90 to largest,99.1,7.9
+time between tokens,TinyLlama.c 70B 2S p10 to p90,83.5,7.9
+time between tokens,TinyLlama.c 70B 2S p10 to p90,84.6,7.9
+time between tokens,TinyLlama.c 70B 2S median,83.9,7.9
+time between tokens,TinyLlama.c 70B 2S p99,93.2,7.9
+time between tokens,TinyLlama.c 70B 2S largest,99.1,7.9
+time between tokens,vLLM 70B 2S p90 to largest,94.6,8.9
+time between tokens,vLLM 70B 2S p90 to largest,102.0,8.9
+time between tokens,vLLM 70B 2S p10 to p90,91.4,8.9
+time between tokens,vLLM 70B 2S p10 to p90,94.6,8.9
+time between tokens,vLLM 70B 2S median,93.8,8.9
+time between tokens,vLLM 70B 2S p99,101.0,8.9
+time between tokens,vLLM 70B 2S largest,102.0,8.9
+time between tokens,llama.cpp 70B 2S p90 to largest,389.0,9.9
+time between tokens,llama.cpp 70B 2S p90 to largest,417.0,9.9
+time between tokens,llama.cpp 70B 2S p10 to p90,382.0,9.9
+time between tokens,llama.cpp 70B 2S p10 to p90,389.0,9.9
+time between tokens,llama.cpp 70B 2S median,385.0,9.9
+time between tokens,llama.cpp 70B 2S p99,409.0,9.9
+time between tokens,llama.cpp 70B 2S largest,417.0,9.9
+share of longer intervals,llama.cpp,1.0,50.0
+share of longer intervals,llama.cpp,1.02,13.77
+share of longer intervals,llama.cpp,1.05,6.824
+share of longer intervals,llama.cpp,1.1,2.66
+share of longer intervals,llama.cpp,1.15,1.098
+share of longer intervals,llama.cpp,1.2,0.6263
+share of longer intervals,llama.cpp,1.3,0.2983
+share of longer intervals,llama.cpp,1.4,0.2088
+share of longer intervals,llama.cpp,1.5,0.1312
+share of longer intervals,llama.cpp,1.75,0.05369
+share of longer intervals,vLLM,1.0,50.0
+share of longer intervals,vLLM,1.02,10.8
+share of longer intervals,vLLM,1.05,3.025
+share of longer intervals,vLLM,1.1,0.5772
+share of longer intervals,vLLM,1.15,0.195
+share of longer intervals,vLLM,1.2,0.1068
+share of longer intervals,vLLM,1.3,0.04866
+share of longer intervals,vLLM,1.4,0.036
+share of longer intervals,vLLM,1.5,0.02413
+share of longer intervals,vLLM,1.75,0.01147
+share of longer intervals,vLLM,2.0,0.005934
+share of longer intervals,TinyLlama.c,1.0,50.0
+share of longer intervals,TinyLlama.c,1.02,15.59
+share of longer intervals,TinyLlama.c,1.05,5.898
+share of longer intervals,TinyLlama.c,1.1,1.926
+share of longer intervals,TinyLlama.c,1.15,0.8501
+share of longer intervals,TinyLlama.c,1.2,0.5127
+share of longer intervals,TinyLlama.c,1.3,0.2939
+share of longer intervals,TinyLlama.c,1.4,0.199
+share of longer intervals,TinyLlama.c,1.5,0.1412
+share of longer intervals,TinyLlama.c,1.75,0.07121
+share of longer intervals,TinyLlama.c,2.0,0.04193
+share of longer intervals,TinyLlama.c,2.5,0.02532
+share of longer intervals,TinyLlama.c,3.0,0.01226
