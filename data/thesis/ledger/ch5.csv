@@ -1,4 +1,11 @@
 value,unit,file,source,job,kind,tree,note
+583,cells,thesis/chapters/sections/ch5-questions.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
+463,cells,thesis/chapters/sections/ch5-questions.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
+98,cells,thesis/chapters/sections/ch5-questions.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
+22,cells,thesis/chapters/sections/ch5-questions.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
+578,cells,thesis/chapters/sections/ch5-questions.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
+24,pairs of prompt and output length,thesis/chapters/sections/ch5-questions.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
+99,percentile,thesis/chapters/sections/ch5-workloads.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
 100,ms perf stat interval (-I 100),thesis/chapters/sections/ch5-earlier.tex,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,Validation record section 2 (setting of every hybrid-memory job; first job named)
 200,ms perf stat interval (-I 200) in the cross-engine campaign,thesis/chapters/sections/ch5-instrumentation.tex,E:docs/results/xengine-8b.md@6be6533,5892201;5892202,derived,4432ede,Plan section 6 Instrumentation; Validation record Counter windows (wall-clock markers); in the T5.2 caption
 16384,pages sampled per region by the placement check (LLAMA_VERIFY_SAMPLES),thesis/chapters/sections/ch5-earlier.tex,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,experiment design: Validation record section 2 (setup of every cell) and section 3 (check_placement.py --planned --allow-sampled); E:docs/configuration.md@b227bf5 stratified sampling
@@ -32,11 +39,6 @@ value,unit,file,source,job,kind,tree,note
 130,GiB,thesis/chapters/sections/ch5-protocol.tex,public model dimensions of Llama 3.1 70B,-,derived,-,"weights read per decode step and socket, 70B FP32 on two sockets: layers and classifier, 69.50e9 x 4 B = 258.9 GiB / 2 = 129.5 GiB"
 64,GiB,thesis/chapters/sections/ch5-protocol.tex,T:tab:flat-numa-nodes (Chapter 3),-,derived,-,"HBM of one socket, the size of the cache in Cache mode"
 2,%,thesis/chapters/sections/ch5-protocol.tex,"campaign plan of 24 December 2026; K2:docs/refactor/DECISIONS.md@2284e35 (ADR-052, proposed)",-,derived,-,smallest difference of medians that counts
-598,cells,thesis/chapters/sections/ch5-questions.tex,"campaign plan of 24 December 2026 (selected from K:configs/campaigns/full.yaml@22d3aef, which lists more)",-,derived,4339eb0,cells of the main campaign on each node
-477,cells,thesis/chapters/sections/ch5-questions.tex,campaign plan of 24 December 2026,-,derived,4339eb0,TinyLlama.c cells per node: 16 groups x 27 workloads + 5 x 9
-99,cells,thesis/chapters/sections/ch5-questions.tex,campaign plan of 24 December 2026,-,derived,-,vLLM cells per node: 90 with the changed worker + 9 unchanged
-22,cells,thesis/chapters/sections/ch5-questions.tex,campaign plan of 24 December 2026,-,derived,-,llama.cpp cells per node: 11 groups x 2 workloads
-27,workloads,thesis/chapters/sections/ch5-questions.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,workloads of the main campaign
 27,workloads,thesis/chapters/sections/ch5-workloads.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,workloads of the main campaign
 128,tokens,thesis/chapters/sections/ch5-workloads.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,shortest prompt of the prefill group; prompt of the decode group; output length of the decode and depth groups
 512,tokens,thesis/chapters/sections/ch5-workloads.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,output length of a decode workload
@@ -51,3 +53,9 @@ value,unit,file,source,job,kind,tree,note
 1,tokens,thesis/chapters/sections/ch5-workloads.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,output length of the prefill group (tab:workloads)
 30,s,thesis/chapters/sections/ch5-protocol.tex,K:configs/campaigns/full.yaml@22d3aef l.12-15,-,derived,-,shortest duration of the warm phase of a cell
 90,percentile,thesis/chapters/sections/ch5-workloads.tex,docs/planning/DECISIONS.md D56,-,derived,-,experiment design: percentile reported for the time between tokens
+28,"pairs of starts that the 2 % rule calls different, TTFT",thesis/chapters/sections/ch5-protocol.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+171,"pairs of starts, TTFT",thesis/chapters/sections/ch5-protocol.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+3,"pairs of starts that the 2 % rule calls different, decode rate",thesis/chapters/sections/ch5-protocol.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+86,"pairs of starts, decode rate",thesis/chapters/sections/ch5-protocol.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+11,% threshold for TTFT and prefill rate,thesis/chapters/sections/ch5-protocol.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+4096,prompt tokens,thesis/chapters/sections/ch5-protocol.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign

@@ -2,17 +2,16 @@
 \label{sec:tiers-decode}
 
 % STATE: SKELETON (no result).
-% Evidence: main campaign (Flat columns), Cache block (Cache columns).
+% Evidence: main campaign (Flat columns; depth group and long prompts for the context length), Cache
+%   block (Cache columns).
 % Chapter 3: \tabref{tab:flat-memory-references}, \figref{fig:flat-read-scaling}.
 % Removed on 25 December 2026 (decision D54): the interim values of the cross-engine campaign
 %   (E:docs/results/xengine-8b.md@6be6533, jobs 5892201, 5892202, 5892196) and the placeholder F6.1,
 %   which showed the cells of T6.1.
 
 \phtodo[DATA]{%
-  Prose on the decode of the 8B model by tier, engine and socket count.  Filled by the main
-  campaign: 128 prompt tokens and 128 output tokens, HBM and DDR5, one and two sockets, FP32 and
-  Q8\_0.  Not covered: vLLM and \lcpp{} in DDR5 for the 8B model.  The Cache columns wait for
-  the Cache block.}
+  the values of \tabref{tab:tier-8b} are entered on the branch of Chapters 4 to 9 together with
+  Cache mode, and arrive here with the merge.  Not run: vLLM and \lcpp{} in DDR5 for the 8B model.}
 
 % ph: id=T6.1; block=MAIN,CACHE; blocker=main campaign running (Flat columns), Cache block not run (Cache columns); source=main campaign: 8B Q8_0, decode of 128 tokens after 128 and TTFT of a 2048-token prompt, hbm and ddr placements, 1S and 2S (TinyLlama.c all, vLLM and llama.cpp HBM only); Cache block for the Cache columns
 % src (table): K:docs/workloads.md@22d3aef l.31-38 (workloads named in the caption), job -, derived, tree -
@@ -52,14 +51,86 @@
   \label{tab:tier-8b}
 \end{table}
 
-% ph: id=F6.8; block=MAIN; blocker=main campaign running; source=main campaign: 8B Q8_0, decode of 128 tokens after 128, hbm and ddr placements, 1S and 2S (TinyLlama.c all, vLLM and llama.cpp HBM only); token stamps of the measured requests, pooled per cell
-% src (figure caption): K:docs/workloads.md@22d3aef l.31-38 (workload), job -, derived, tree -
-\phfigure{fig:token-intervals}{4.6cm}%
-  {Time between tokens of the 8B model with Q8\_0 weights, by engine, placement and socket count,
-   in the decode of 128 tokens after a prompt of 128: median, 90th percentile and largest % src: K:docs/workloads.md@22d3aef l.31-38, job -, derived, tree -
-   interval over the measured requests of a cell (\secref{sec:method-workloads}).}%
-  {Missing: the cells of the main campaign (running).  It shows whether the decode rates of
-   \tabref{tab:tier-8b} describe a steady pace.}
+\paragraph{HBM against DDR5.} \enginename{} decodes 1.5 to 1.9 times as fast from HBM as from
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+DDR5 on the Quadrant node, and 1.7 to 2.3 times on the SNC4 node (\figref{fig:decode-by-tier}).
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+These are the medians over the workloads of one model, format and socket count. HBM leads in all
+209 comparisons, with ratios from 1.45 to 2.40. For the 8B model in Q8\_0 on one Quadrant socket,
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+TPOT falls from 35.6 to 18.9\,ms.
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+
+\begin{figure}[tbp]
+  \centering
+  \input{figures/campaign/decode-by-tier}
+  \caption[Decode rate and TPOT from DDR5 and from HBM]{Decode rate of \enginename{} (lower axis) and the TPOT that is its inverse (upper axis), with all
+    memory in DDR5 and with the weights read from HBM: 128 tokens after a prompt of 128. The axes are
+    % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+    logarithmic, so the length of a grey bar is the speed-up printed beside it.
+  }
+  \label{fig:decode-by-tier}
+\end{figure}
+
+\paragraph{Against the context length.} Every new token reads the weights and the KV state of all
+tokens before it, so decode slows down as the context grows. \figref{fig:decode-8b-context} shows
+it for the 8B model in Q8\_0. From HBM on one Quadrant socket the rate falls from 52.9\,tokens/s
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+after 128 tokens to 26.7 after 65536, and TPOT doubles. From DDR5 it falls from 28.1 to 14.6.
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+Both tiers slow down by nearly the same factor, so HBM keeps most of its advantage. On one
+Quadrant socket the ratio goes from 1.88 to 1.83 for Q8\_0 and from 1.89 to 1.69 for FP32; on the
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+SNC4 node it goes from 2.27 to 2.12 and from 2.36 to 1.97. The 70B model beyond the HBM of two
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+sockets is a different case, because there part of the KV state moves to DDR5
+(\secref{sec:hybrid-kv-spill}).
+
+\begin{figure}[tbp]
+  \centering
+  \input{figures/campaign/decode-8b-context}
+  \caption[Decode rate and TPOT against context length]{Decode of the 8B model in Q8\_0 against the length of the prompt before it, 128 output tokens,
+    % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+\enginename{}. Left axis: decode rate; right axis: the same values as TPOT. Both axes are
+    logarithmic, so parallel lines mean a constant ratio between the tiers.
+  }
+  \label{fig:decode-8b-context}
+\end{figure}
+
+\paragraph{Against the baseline engines.} From HBM \enginename{} decodes faster than vLLM in all
+110 workloads that both ran, by 1.1 to 2.8 times in the median of a configuration. The lead is
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+smallest for the 70B model in Q8\_0 and largest for the 1B model in Q8\_0 on two sockets. Part of
+the gap is not placement: vLLM reads another 8-bit checkpoint and leaves a core free per group
+(\secref{sec:method-baselines}). \lcpp{} ties with \enginename{} for the 8B model in FP32 on one
+Quadrant socket and is slower everywhere else.
+
+\paragraph{Pace of the tokens.} A mean can hide a stall, so \figref{fig:token-intervals} shows
+the single intervals. The interval of \enginename{} is shorter than that of vLLM at the median
+and at the 90th percentile in all 110 shared workloads, and at the 99th percentile in 109. Its
+% src: T:data/thesis/campaign/token-tail.csv and cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+lead in TPOT is thus not the work of a few fast tokens. Its pace is less even, though: 0.51\,\%
+% src: T:data/thesis/campaign/token-tail.csv and cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+of its intervals last longer than 1.2 times the median of their cell, against 0.11\,\% for vLLM,
+% src: T:data/thesis/campaign/token-tail.csv and cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+and 0.042\,\% last longer than twice the median, against 0.006\,\%.
+% src: T:data/thesis/campaign/token-tail.csv and cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+
+\begin{figure}[tbp]
+  \centering
+  \input{figures/campaign/token-intervals}
+  \caption[Time between tokens by engine]{Time between tokens. (a)~Intervals of 8-bit models read from HBM on the Quadrant node, 128 tokens
+    % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+    after a prompt of 128; the number is the median in ms. (b)~Share of the intervals that last
+    % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+    longer than a multiple of the median of their cell, over all workloads that \enginename{} and
+    vLLM both ran on the two nodes; a line ends where fewer than five intervals remain.
+  }
+  \label{fig:token-intervals}
+\end{figure}
+
+\phtodo[NOTE]{the cause of the rare long intervals of \enginename{} is not known; the longest one
+  that exceeds three times its median is 685 ms (70B in Q8\_0, DDR5, two sockets, Quadrant node)}
 
 % ph: id=F6.6; block=CACHE,MAIN; blocker=Cache block not run, nodes not chosen; source=Cache block (58 cells, three passes) and its Flat counterparts in the main campaign; prepared: figures/tiers/cache-against-flat.tex, data/thesis/ch6/cache-against-flat.csv (x values derived, y empty)
 \phfigure{fig:cache-against-flat}{5.6cm}%

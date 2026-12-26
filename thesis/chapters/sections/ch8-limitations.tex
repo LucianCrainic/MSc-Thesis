@@ -1,0 +1,33 @@
+\section{Limitations}
+\label{sec:concl-limitations}
+
+% STATE: SKELETON, apart from the paragraph on concurrent requests.
+% Outline (comments only), updated by plan v2:
+% - Quadrant-only cells: Cache comparator (G), one-tree ablation (K), one-socket
+%   cores-by-fraction grid; SNC4 cells are a second configuration, not a replication (fallback
+%   text of R13).
+% - SMT is a TODO factor; Cache plus SNC4 is unknown (R15, R16).
+% - FP32 KV only; one model family; Cache node without counters; Flat node count unreconciled
+%   (item 11).
+% - Mixed trees in the ladders (R9).
+
+% - New campaigns: the two Flat nodes are different machines (mode against node); one start per cell in
+%   the main campaign; Cache nodes not tied to the Flat nodes; vLLM with another 8-bit checkpoint and a
+%   free core in its HBM cells; no one-tree ablation of the design steps.
+
+\paragraph{One request at a time.} \enginename{} serves a single request: it holds the KV state of
+one sequence, and its prefill batch groups tokens of one prompt, not requests.  \lcpp{} and vLLM can
+serve several requests together, but here they also received one at a time.  The thesis therefore says nothing about throughput under load, where requests share
+each read of the weights while every request adds its own KV state.  A model built from measured
+kernel times indicates the trade-off for the 8B model in Q8\_0 on one socket.  With eight requests
+at 2048 tokens of context, it puts the total decode rate at 2.2 to 2.9 times that of one request,
+% src: E:docs/research/batched-decode-design.md@6be6533 sections 1 and 3.3, job 5875687, modelled, tree -
+and the time per token of each request at 2.7 to 3.7 times, depending on the instruction set.
+% src: E:docs/research/batched-decode-design.md@6be6533 sections 1 and 3.3, job 5875687, modelled, tree -
+These values are modelled; batched decode is not implemented and is left to future work
+(\secref{sec:concl-future}).
+
+\phtodo[DECIDE]{Limitations list, written after the main campaign, the settings round and the
+  Cache block; the points fixed by the design are in \tabref{tab:threats}.}
+
+\phtodo[SNC4]{ref sec:snc4-measurements}

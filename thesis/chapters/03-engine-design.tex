@@ -5,8 +5,8 @@ This chapter presents \enginename{}, the inference engine built for this thesis 
 instrument of its measurements; \figref{fig:inference-workflow} shows the workflow it
 implements.  The engine itself, not a wrapper around it, decides which memory node holds each
 large allocation, binds the allocation there before first use and verifies where its pages
-landed.  Only then can a throughput figure in \chapref{chap:tiers-and-modes} to
-\chapref{chap:prefill-context-concurrency} be attributed to a known placement rather than to
+landed.  Only then can a throughput figure in \chapref{chap:tiers-and-modes} or
+\chapref{chap:hybrid-placement} be attributed to a known placement rather than to
 wherever the operating system put the pages.
 
 % src: E:src/model/tp.c@4339eb0 l.2737-2836 (plan before loading); E:src/system/numa.c@4339eb0 l.1512, 1566, 1574

@@ -1,6 +1,6 @@
 # Numbers ledger
 
-Every numeral in the visible text of a chapter file (prose, captions, table cells) has one row in the ledger fragment of its chapter: `ch4.csv` to `ch9.csv` in this directory. Fragments avoid merge conflicts between chapter branches.
+Every numeral in the visible text of a chapter file (prose, captions, table cells) has one row in the ledger fragment of its chapter: `ch4.csv` to `ch8.csv` in this directory. Fragments avoid merge conflicts between chapter branches.
 
 Header: `value,unit,file,source,job,kind,tree,note`
 

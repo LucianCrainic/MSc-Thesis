@@ -1,19 +1,73 @@
-\section{Prefill: effect of the memory tier}
+\section{Prefill: memory tier, prompt length and engine}
 \label{sec:tiers-prefill}
 
-% STATE: SKELETON (no result).
+% STATE: DRAFT (main campaign; prefill batch waits for the settings round).
+% Evidence: main campaign, prefill group (one output token after prompts of 128 to 65536 tokens).
 % Removed on 25 December 2026 (decision D54): the prose on the earlier campaigns
 %   (E:docs/results/hybrid-memory.md@5ddb243 sections 1.3 and 3, jobs 5950120 and 5963862;
 %   E:docs/results/bimodality.md@6568c4f section 5; E:docs/results/xengine-8b.md@6be6533).
 
-\phtodo[DATA]{%
-  TTFT by tier: the main campaign times prompts of 128 to 32768 tokens for \enginename{} with
-  the 1B and 8B models in HBM and DDR5, four prompt lengths for the 70B model and vLLM, and one
-  for \lcpp{}; the baseline engines run in HBM only for 1B and 8B.  The headline cells are the
-  TTFT rows of \tabref{tab:tier-8b}.}
+\paragraph{HBM against DDR5.} The tier hardly matters for the prompt. \figref{fig:tier-effect} sets the two phases side by
+side: from HBM the decode rate nearly doubles, while the prefill rate stays where it is. On the
+Quadrant node the prefill rate from HBM is 0.99 to 1.04 times the rate from DDR5, in the median
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+of each configuration, which is a tie everywhere. On the SNC4 node it is 1.02 to 1.11 times.
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+There HBM is ahead in all 69 comparisons, but only 9 of them reach the threshold of
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+\secref{sec:method-differences}; the others are ties.
+\secref{sec:tiers-efficiency} gives the reason: prefill asks for only a small part of the
+bandwidth of either tier.
+
+\begin{figure}[tbp]
+  \centering
+  \input{figures/campaign/tier-effect}
+  \caption[Effect of the memory tier on decode and prefill]{Rate of \enginename{} from HBM relative to DDR5, for decode and for prefill. A point is one
+    workload, a bar the median of its row. The coloured line is the ratio of the counted read limits
+    of the two tiers on that node (\tabref{tab:quadrant-snc4-references}). Prefill: prompts of 1024
+    % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+    tokens and more, for the 1B model in Q8\_0 of 4096 and more.
+    % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+  }
+  \label{fig:tier-effect}
+\end{figure}
+
 \phtodo[RUN]{%
-  caution from the earlier campaigns: with 3 repetitions per cell the TTFT of the 8B model did
-  not separate HBM from DDR5 on one or two sockets (overlapping ranges), and the engine's own
-  study found that an 8B prefill run lands in a fast or a slow mode and asks for at least 15
-  repetitions per cell in a prefill comparison.  Check the measured requests of a cell for the
-  two modes before a tier effect on prefill is claimed.}
+  caution from the engine's own study: an 8B prefill run lands in a fast or a slow mode, and a
+  prefill comparison should have at least 15 repetitions per cell.  The tie above does not depend
+  on it, but the small advantage of HBM on the SNC4 node does; repeated starts would settle it.}
+
+\paragraph{Against the prompt length.} TTFT grows faster than the prompt
+(\figref{fig:ttft-phases}). For the 8B model in Q8\_0 on one Quadrant socket, \enginename{} needs
+0.68\,s for 1024 tokens and 184\,s for 65536, that is 270 times the time for 64 times the tokens.
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+Its prefill rate falls from 1506 to 356\,tokens/s, because the attention of every new token covers
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+all tokens before it. A second socket shortens TTFT by a factor of 1.8 to 2.1 over this range.
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+
+\begin{figure}[tbp]
+  \centering
+  \input{figures/campaign/ttft-phases}
+  \caption[Time to first token and prefill rate against prompt length]{Prefill of the 8B model in Q8\_0 from HBM on the Quadrant node, by engine and socket count.
+    (a)~Time to first token. (b)~The prefill rate that follows from it, prompt tokens divided by
+    TTFT. vLLM ran prompts of up to 8192 tokens, \lcpp{} of 128 and 2048.
+    % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+  }
+  \label{fig:ttft-phases}
+\end{figure}
+
+\paragraph{Against the baseline engines.} Prefill is where \enginename{} trails. Its prefill rate is
+0.42 to 0.63 times that of vLLM on the Quadrant node and 0.43 to 0.94 times on the SNC4 node, in
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+the median of each configuration. Of the 58 comparisons on the two nodes only one is a tie, the 1B
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+model in Q8\_0 on two sockets of the SNC4 node. Against \lcpp{} the rate is 1.2 to 5.4 times as
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+high. The tier does not close the gap to vLLM, since it hardly changes the prefill rate and prefill
+is not limited by memory bandwidth (\secref{sec:tiers-efficiency}). This points to the computation and not to the placement.
+
+\phtodo[RUN]{%
+  effect of the prefill batch (256 to 2048 tokens) and of BF16 arithmetic for FP32: settings
+  round (running).  The benchmark records TTFT as one value; a split into phases needs the
+  engine's own profile and is not part of the campaigns.}

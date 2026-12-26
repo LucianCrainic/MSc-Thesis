@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the numerals of Chapters 4-9 against the numbers ledger.
+"""Check the numerals of Chapters 4-8 against the numbers ledger.
 
 Usage: python3 scripts/check_numbers.py [--root DIR] [--check] [--strict] [--explain]
 
@@ -346,7 +346,7 @@ class LedgerRow:
 def load_ledger(root: Path) -> tuple[list[LedgerRow], list[str]]:
     rows: list[LedgerRow] = []
     errors: list[str] = []
-    for n in range(4, 10):
+    for n in range(4, 9):
         rel = f"{LEDGER_DIR}/ch{n}.csv"
         path = root / rel
         if not path.exists():
@@ -415,14 +415,14 @@ def run(root: Path, strict: bool = False) -> Result:
 
 
 def explain() -> str:
-    lines = ["Numerals are extracted from the visible text of the Chapter 4-9 files.",
+    lines = ["Numerals are extracted from the visible text of the Chapter 4-8 files.",
              "Exemptions, in the order applied:"]
     lines += [f"  {i}. {e.key}: {e.doc}" for i, e in enumerate(EXEMPTIONS, 1)]
     return "\n".join(lines)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    ap = argparse.ArgumentParser(description="Check Chapter 4-9 numerals against the ledger.")
+    ap = argparse.ArgumentParser(description="Check Chapter 4-8 numerals against the ledger.")
     ap.add_argument("--root", type=Path, default=texscan.default_root())
     ap.add_argument("--check", action="store_true", help="verify only; write nothing")
     ap.add_argument("--strict", action="store_true",

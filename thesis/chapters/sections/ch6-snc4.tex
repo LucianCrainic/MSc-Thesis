@@ -1,26 +1,65 @@
 \section{Topology: sockets and clustering}
 \label{sec:tiers-snc4}
 
-% STATE: SKELETON (design known, no result).  Joins the former sections on socket scaling and on
+% STATE: DRAFT (main campaign; the rank unit waits for the settings round).  Joins the former sections on socket scaling and on
 %   Quadrant against SNC4 (decision D54); the placeholder F6.5 showed the cells of T6.3 and is removed.
 % Evidence: main campaign, the same matrix on the Quadrant node and on the SNC4 node; settings round for
 %   the rank unit. Chapter 3: sec:snc4-measurements, tab:snc4-locality, tab:flat-node-placement.
-% Blockers: main campaign running; settings round queued.
 
-\phtodo[DATA]{%
-  Socket scaling of the engine against the baseline engines: one against two sockets for every
-  model and format of the main campaign, on both Flat nodes.  \lcpp{} is one process over both
-  sockets (\secref{sec:method-baselines}); the remote-HBM and interleave results of Chapter 3
-  give the raw reference.}
+\paragraph{Two sockets against one.} \enginename{} runs one rank per socket or per domain, and
+each rank reads its own memory. Its decode rate with two sockets is 1.6 to 1.9 times that with
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+one, for the 1B and 8B models in either tier (\figref{fig:topology-effect}a). Its prefill rate
+grows by the same factors. vLLM gains less in decode, 1.2 to 1.7 times. Its prefill gains on the
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+Quadrant node, but for Q8\_0 on the SNC4 node the second socket makes the 8B model no faster.
+\lcpp{} loses: with two sockets it decodes at 0.30 to 0.73 times its rate on one, in all eight
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+cells. In these runs a second socket helps the two engines that divide the model between the
+sockets, and not the one that does not.
+
+\paragraph{The SNC4 node against the Quadrant node.} From HBM \enginename{} decodes 1.17 to 1.25
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+times as fast on the SNC4 node, and it leads there in all 101 comparisons. From DDR5 it gains
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+6\,\% at most in the median of a configuration. Both results follow the memory: the counted read
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+limit of the SNC4 node is 1.24 times that of the Quadrant node for HBM and 1.02 times for DDR5
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+(\tabref{tab:quadrant-snc4-references}). Prefill does not follow it. FP32 prompts run 1.06 to
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+1.17 times as fast on the SNC4 node in the median of a configuration, and 40 of the 75
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+comparisons are above the threshold for a lead. Q8\_0 prompts range from 0.86 to 1.03 times, a
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+tie in 62 of 72 comparisons.
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+
+\paragraph{The baseline engines.} vLLM also decodes faster on the SNC4 node, by 1.13 to 1.44
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+times. Its prefill in Q8\_0 on two sockets, however, reaches only 0.56 to 0.68 times the rate of
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+the Quadrant node. \lcpp{} is below its Quadrant rate in every cell of both phases, although
+three of its nine prefill differences are ties. It is one process over all domains, and more
+domains mean more reads from another domain, which is a likely reason.
+
+\begin{figure}[tbp]
+  \centering
+  \input{figures/campaign/topology-effect}
+  \caption[Effect of the second socket and of the SNC4 node]{Effect of the topology on the decode and the prefill rate. (a)~Two sockets relative to one,
+    for the 1B and 8B models on each node. (b)~The SNC4 node relative to the Quadrant node, on one
+    socket and on two; the coloured line is the ratio of the counted HBM read limits of the two
+    nodes. A point is one workload of one model, a bar the median of its row. The baseline rows of
+    (b) include the 70B model in Q8\_0 on two sockets, which \enginename{} runs over both tiers.
+  }
+  \label{fig:topology-effect}
+\end{figure}
+
 \phtodo[SNC4]{%
-  The Quadrant node against the SNC4 node for decode and TTFT, HBM and DDR5, 1B, 8B and 70B, one
-  and two sockets (main campaign), and ranks per domain against ranks per socket on the SNC4
-  node (settings round).  The two nodes are different machines: state results for the node
-  (\secref{sec:method-questions}).  \lcpp{} is one process over all domains on the SNC4 node.
-  Raw reference: \secref{sec:snc4-measurements}.}
+  ranks per domain against ranks per socket on the SNC4 node come from the settings round
+  (running); without them the gain cannot be divided between the node and the rank layout.}
 
-% ph: id=T6.3; block=MAIN; blocker=main campaign running; source=main campaign: decode of 128 tokens after 128 and TTFT of a 2048-token prompt, TinyLlama.c, both Flat nodes
-% src (table): K:docs/workloads.md@22d3aef l.31-38 (workloads named in the caption), job -, derived, tree -
+% src (table): T:data/thesis/campaign/cells.csv@22d3aef (suites decode and prefill-sweep; 2048 tokens: K:docs/workloads.md@22d3aef l.31-38), job in the file, measured, tree 4339eb0
 \begin{table}[htbp]
   \centering
   \small
@@ -32,43 +71,43 @@
       \headcell{TTFT, Quadrant node} & \headcell{TTFT, SNC4 node} \\[3pt]
     \tabheadrule
     \tabstripeRow
-    8B HBM, 1S & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
+    8B HBM, 1S & 52.9 & 66.1 & 1.41 & 1.45 \\[3pt]
 
     \tabrowsep
     \tabplainRow
-    8B DDR5, 1S & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
+    8B DDR5, 1S & 28.1 & 29.1 & 1.46 & 1.55 \\[3pt]
 
     \tabrowsep
     \tabstripeRow
-    8B HBM, 2S & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
+    8B HBM, 2S & 95.8 & 115.9 & 0.81 & 0.86 \\[3pt]
 
     \tabrowsep
     \tabplainRow
-    8B DDR5, 2S & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
+    8B DDR5, 2S & 52.6 & 55.2 & 0.82 & 0.98 \\[3pt]
 
     \tabrowsep
     \tabstripeRow
-    8B HBM/DDR5 ratio, 1S & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
+    8B HBM/DDR5 ratio, 1S & 1.88 & 2.27 & 0.97 & 0.93 \\[3pt]
 
     \tabrowsep
     \tabplainRow
-    8B HBM/DDR5 ratio, 2S & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
+    8B HBM/DDR5 ratio, 2S & 1.82 & 2.10 & 0.99 & 0.87 \\[3pt]
 
     \tabrowsep
     \tabstripeRow
-    70B both tiers, 1S & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
+    70B both tiers, 1S & 6.19 & 6.64 & 12.7 & 12.5 \\[3pt]
 
     \tabrowsep
     \tabplainRow
-    70B DDR5, 1S & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
+    70B DDR5, 1S & 3.16 & 3.24 & 12.7 & 13.1 \\[3pt]
 
     \tabrowsep
     \tabstripeRow
-    70B both tiers, 2S & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
+    70B both tiers, 2S & 11.89 & 14.69 & 6.80 & 7.39 \\[3pt]
 
     \tabrowsep
     \tabplainRow
-    70B DDR5, 2S & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
+    70B DDR5, 2S & 6.15 & 6.32 & 7.26 & 7.85 \\[3pt]
     \tabbottomrule
   \end{tabularx}
   \caption[The Quadrant node against the SNC4 node, decode and TTFT]{The Quadrant node against

@@ -1,28 +1,48 @@
 \section{Concurrent reads and weight spill under SNC4}
 \label{sec:hybrid-snc4}
 
-% STATE: SKELETON (design known, no result).
+% STATE: DRAFT (engine part from the main campaign; raw part open).
 % Evidence: raw part: H:docs/SNC4_FINDINGS.md@60050ce9 (one-domain and whole-socket splits of HBM and DDR5
 %   readers on the SNC4 node) and Chapter 3 (sec:snc4-measurements); engine part: main campaign, 70B Q8_0 on
 %   one socket, both Flat nodes.
-% Blockers: main campaign running; the raw measurements have no Quadrant counterpart of the same protocol.
+% Open: the raw measurements have no Quadrant counterpart of the same protocol.
+
+The 70B model in Q8\_0 does not fit in the HBM of one socket. With the split of the packed copies
+\enginename{} decodes it 1.95 times as fast as from DDR5 alone on the Quadrant node and 2.05
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+times on the SNC4 node, in the median over the workloads. The gain holds at a prompt of 8192
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+tokens (\tabref{tab:snc4-weight-spill}). The prefill rate is a tie on both nodes.
+
+The split also leads the page interleave of the baseline engines
+(\figref{fig:snc4-concurrent-tiers}a): 1.21 and 1.09 times the decode rate of vLLM, and 1.40 and
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+1.92 times that of \lcpp{}. Panel~(b) shows what differs. An interleave takes the same amount
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+from each tier, 180\,GB/s with vLLM on the Quadrant node, so the slower tier sets the pace. The
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+split gives each tier the share that it can serve in the same time: 371\,GB/s from HBM and
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+114\,GB/s from DDR5.
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+
+\begin{figure}[tbp]
+  \centering
+  \input{figures/campaign/snc4-concurrent-tiers}
+  \caption[The 70B model on one socket: decode rate and read bandwidth]{The 70B model in Q8\_0 on one socket of each Flat node, 128 tokens after a prompt of 128.
+    % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+    (a)~Decode rate by placement. (b)~The read bandwidth behind it, from HBM and from DDR5.
+  }
+  \label{fig:snc4-concurrent-tiers}
+\end{figure}
 
 \phtodo[SNC4]{%
-  Whether reading per memory domain changes the tie of \secref{sec:hybrid-bandwidth} or the gain
-  of \secref{sec:hybrid-weight-spill}.  Raw part: the concurrent HBM and DDR5 readers measured on
-  the SNC4 node (\secref{sec:snc4-measurements}).  Engine part: the 70B model on one socket with
-  the split of the packed copies on both Flat nodes (main campaign).}
+  raw counterpart: the concurrent HBM and DDR5 readers measured on the SNC4 node
+  (\secref{sec:snc4-measurements}) are not shown yet; select the points and decide whether they
+  need a figure of their own.  They have no Quadrant counterpart of the same protocol.}
 
-% ph: id=F7.6; block=MAIN; blocker=main campaign running; raw panel: data exist in H, not yet selected; source=raw: H:docs/SNC4_FINDINGS.md@60050ce9 l.159-188; engine: main campaign, 70B Q8_0, hybrid placement, 1S, both Flat nodes
-\phfigure{fig:snc4-concurrent-tiers}{4.8cm}%
-  {Concurrent reads of HBM and DDR5 on the SNC4 node: raw read bandwidth of one domain and of
-   one socket for several divisions of the cores in one panel, decode of the 70B model on one
-   socket with the split of the packed copies on both Flat nodes in the other.}%
-  {Missing: the engine cells of the main campaign (running); the raw panel needs a selection
-   from the existing measurements.}
-
-% ph: id=T7.2; block=MAIN; blocker=main campaign running; source=main campaign: 70B Q8_0 on one socket: TinyLlama.c hybrid and ddr placements, llama.cpp and vLLM mixed placement; decode of 128 tokens after 128 and after 8192 (llama.cpp: after 128 only)
-% src (table): K:docs/workloads.md@22d3aef l.31-38 (prompt lengths in the header), job -, derived, tree -
+% T7.2; source: main campaign: 70B Q8_0 on one socket: TinyLlama.c hybrid and ddr placements, llama.cpp and vLLM mixed placement; decode of 128 tokens after 128 and after 8192 (llama.cpp: after 128 only)
+% src (table): T:data/thesis/campaign/cells.csv@22d3aef (suites decode and depth; prompt lengths in the header: K:docs/workloads.md@22d3aef l.31-38), job in the file, measured, tree 4339eb0
 \begin{table}[htbp]
   \centering
   \small
@@ -34,27 +54,27 @@
       \headcell{Quadrant node, prompt 8192} & \headcell{SNC4 node, prompt 8192} \\[3pt]
     \tabheadrule
     \tabstripeRow
-    \enginename{}, split of the packed copies & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
+    \enginename{}, split of the packed copies & 6.19 & 6.64 & 5.96 & 6.32 \\[3pt]
 
     \tabrowsep
     \tabplainRow
-    \enginename{}, DDR5 & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
+    \enginename{}, DDR5 & 3.16 & 3.24 & 3.06 & 3.14 \\[3pt]
 
     \tabrowsep
     \tabstripeRow
-    \lcpp{}, page interleave & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
+    \lcpp{}, page interleave & 4.44 & 3.45 & -- & -- \\[3pt]
 
     \tabrowsep
     \tabplainRow
-    vLLM, page interleave & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
+    vLLM, page interleave & 5.10 & 6.09 & 4.97 & 5.93 \\[3pt]
 
     \tabrowsep
     \tabstripeRow
-    Split relative to DDR5 & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
+    Split relative to DDR5 & 1.96 & 2.05 & 1.95 & 2.01 \\[3pt]
     \tabbottomrule
   \end{tabularx}
   \caption[The 70B model on one socket, Quadrant node against SNC4 node]{The 70B model with 8-bit
     weights on one socket, where the weights exceed HBM: decode rate by placement on the two
-    Flat nodes, after a short and after a long prompt.}
+    Flat nodes in tokens/s, after a short and after a long prompt.  --~not run.}
   \label{tab:snc4-weight-spill}
 \end{table}

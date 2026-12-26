@@ -1,8 +1,6 @@
 value,unit,file,source,job,kind,tree,note
-1,concurrent requests,thesis/chapters/sections/ch8-concurrency.tex,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: row label of T8.1 (batch size N of the model)
-2,concurrent requests,thesis/chapters/sections/ch8-concurrency.tex,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: row label of T8.1
-4,concurrent requests,thesis/chapters/sections/ch8-concurrency.tex,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: row label of T8.1
-8,concurrent requests,thesis/chapters/sections/ch8-concurrency.tex,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: row label of T8.1
-65536,tokens,thesis/chapters/sections/ch8-decode-context.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,"longest prompt of the main campaign (1B and 8B), named in the placeholder caption"
-128,tokens,thesis/chapters/sections/ch8-ttft.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,"shortest prompt of the prefill group, named in the placeholder caption"
-32768,tokens,thesis/chapters/sections/ch8-ttft.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,"longest prompt of the prefill group, named in the placeholder caption"
+2048,prompt tokens,thesis/chapters/sections/ch8-limitations.tex,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: context of the modelled case
+2.2,"ratio of the total decode rate, 8 requests to 1, AVX-512",thesis/chapters/sections/ch8-limitations.tex,E:docs/research/batched-decode-design.md@6be6533,5875687,modelled,-,section 3.3: 97.4/44.5
+2.9,"ratio of the total decode rate, 8 requests to 1, AMX-INT8",thesis/chapters/sections/ch8-limitations.tex,E:docs/research/batched-decode-design.md@6be6533,5875687,modelled,-,section 3.3: 131.9/44.8
+2.7,"ratio of the time per token, 8 requests to 1, AMX-INT8",thesis/chapters/sections/ch8-limitations.tex,E:docs/research/batched-decode-design.md@6be6533,5875687,modelled,-,section 3.3: 60.6/22.3
+3.7,"ratio of the time per token, 8 requests to 1, AVX-512",thesis/chapters/sections/ch8-limitations.tex,E:docs/research/batched-decode-design.md@6be6533,5875687,modelled,-,section 3.3: 82.1/22.5

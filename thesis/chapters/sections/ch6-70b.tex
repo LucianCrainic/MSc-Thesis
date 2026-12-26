@@ -1,7 +1,7 @@
 \section{The 70B model on two sockets}
 \label{sec:tiers-70b}
 
-% STATE: SKELETON for the main campaign (no result).
+% STATE: DRAFT (main campaign).
 % Moved on 25 December 2026 (decision D54): the results of the hybrid-memory campaign for this
 %   model (HBM against DDR5 up to d32768, the longer contexts and fig:decode-70b-context) are in
 %   ch7-kv-spill.tex, with claim C15.
@@ -16,12 +16,17 @@ neither HBM configuration and has no tier contrast.  How the decode rate of this
 longer contexts, where the KV state no longer fits, is the subject of
 \secref{sec:hybrid-kv-spill}.
 
-\phtodo[DATA]{%
-  T6.2 is filled by the main campaign: 70B in Q8\_0 on two sockets, \enginename{} with its plan
-  over both tiers (decode reads HBM only, \secref{sec:eng-placement-planner}) and in DDR5,
-  \lcpp{} and vLLM in HBM, nine workloads (\lcpp{}: two).}
+HBM pays off for this model as it does for the smaller ones (\tabref{tab:70b-engines}).
+\enginename{} decodes 1.93 times as fast with its plan over both tiers as from DDR5 on the
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+Quadrant node, and 2.33 times on the SNC4 node. It is ahead of vLLM by 1.11 and 1.16 times. The
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+order turns around for the prompt: with 2048 tokens vLLM returns the first token 2.6 and 1.7
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+times as fast. \lcpp{}, one process over both sockets, trails in both phases. Its decode rate on
+two sockets is lower than on one (\secref{sec:tiers-snc4}).
 
-% ph: id=T6.2; block=MAIN; blocker=main campaign running; source=main campaign: 70B Q8_0, 2S, TinyLlama.c hybrid and ddr placements, llama.cpp and vLLM hbm placement; both Flat nodes
+% src (table): T:data/thesis/campaign/cells.csv@22d3aef (suites decode and prefill-sweep; 2048 tokens: K:docs/workloads.md@22d3aef l.31-38), job in the file, measured, tree 4339eb0
 \begin{table}[htbp]
   \centering
   \small
@@ -33,22 +38,23 @@ longer contexts, where the KV state no longer fits, is the subject of
       \headcell{TTFT, Quadrant node} & \headcell{TTFT, SNC4 node} \\[3pt]
     \tabheadrule
     \tabstripeRow
-    \enginename{}, plan over both tiers & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
+    \enginename{}, plan over both tiers & 11.89 & 14.69 & 6.80 & 7.39 \\[3pt]
 
     \tabrowsep
     \tabplainRow
-    \enginename{}, DDR5 & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
+    \enginename{}, DDR5 & 6.15 & 6.32 & 7.26 & 7.85 \\[3pt]
 
     \tabrowsep
     \tabstripeRow
-    \lcpp{}, HBM & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
+    \lcpp{}, HBM & 2.59 & 2.42 & 36.2 & 39.8 \\[3pt]
 
     \tabrowsep
     \tabplainRow
-    vLLM with the changed worker, HBM & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] & \leavevmode\tbd[MAIN] \\[3pt]
+    vLLM with the changed worker, HBM & 10.69 & 12.67 & 2.59 & 4.24 \\[3pt]
     \tabbottomrule
   \end{tabularx}
   \caption{The 70B model with 8-bit weights on two sockets: decode rate (tokens/s) and time to
-    first token (s) of \enginename{} and the baseline engines on the two Flat nodes.}
+    first token (s) of \enginename{} and the baseline engines on the two Flat nodes.  Decode: 128
+    tokens after a prompt of 128; TTFT: a prompt of 2048 tokens.}
   \label{tab:70b-engines}
 \end{table}

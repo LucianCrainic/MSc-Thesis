@@ -1,0 +1,85 @@
+% fig:decode-by-tier -- decode rate and TPOT of TinyLlama.c from DDR5 and from HBM, 128 tokens after a prompt of 128
+% Written by scripts/campaign_plots.py; edit the script, not this file.
+% src: data/thesis/campaign/cells.csv (cells and job numbers), measured
+% data: data/thesis/campaign/decode-by-tier.csv
+\begin{tikzpicture}
+  \begin{semilogxaxis}[memrows, name=p0, width=5.2cm, height=5.7cm, xmin=4.2, xmax=1700, ymin=0.4, ymax=10.40,
+    xtick={5,10,20,50,100,200}, title={(a) Quadrant node}, title style={yshift=17pt}, xlabel={Decode rate (tokens/s)}]
+    \filldraw[plotcard] (axis cs:4.2,0.53) rectangle (axis cs:1700,4.47);
+    \filldraw[plotcard] (axis cs:4.2,4.98) rectangle (axis cs:1700,8.92);
+    \filldraw[plotcard] (axis cs:4.2,9.43) rectangle (axis cs:1700,10.37);
+    \addplot[plotink!25, line width=3.2pt] coordinates {(161.5,1.0) (266.4,1.0)};
+    \node[plotvalue, anchor=west] at ([xshift=4pt]axis cs:266.4,1.0) {1.65\texttimes};
+    \addplot[plotink!25, line width=3.2pt] coordinates {(288.8,2.0) (450.2,2.0)};
+    \node[plotvalue, anchor=west] at ([xshift=4pt]axis cs:450.2,2.0) {1.56\texttimes};
+    \addplot[plotink!25, line width=3.2pt] coordinates {(50.38,3.0) (91.95,3.0)};
+    \node[plotvalue, anchor=west] at ([xshift=4pt]axis cs:91.95,3.0) {1.83\texttimes};
+    \addplot[plotink!25, line width=3.2pt] coordinates {(95.79,4.0) (167.5,4.0)};
+    \node[plotvalue, anchor=west] at ([xshift=4pt]axis cs:167.5,4.0) {1.75\texttimes};
+    \addplot[plotink!25, line width=3.2pt] coordinates {(28.11,5.45) (52.95,5.45)};
+    \node[plotvalue, anchor=west] at ([xshift=4pt]axis cs:52.95,5.45) {1.88\texttimes};
+    \addplot[plotink!25, line width=3.2pt] coordinates {(52.64,6.45) (95.79,6.45)};
+    \node[plotvalue, anchor=west] at ([xshift=4pt]axis cs:95.79,6.45) {1.82\texttimes};
+    \addplot[plotink!25, line width=3.2pt] coordinates {(8.411,7.45) (15.92,7.45)};
+    \node[plotvalue, anchor=west] at ([xshift=4pt]axis cs:15.92,7.45) {1.89\texttimes};
+    \addplot[plotink!25, line width=3.2pt] coordinates {(16.38,8.45) (30.88,8.45)};
+    \node[plotvalue, anchor=west] at ([xshift=4pt]axis cs:30.88,8.45) {1.89\texttimes};
+    \addplot[plotink!25, line width=3.2pt] coordinates {(6.153,9.9) (11.89,9.9)};
+    \node[plotvalue, anchor=west] at ([xshift=4pt]axis cs:11.89,9.9) {1.93\texttimes};
+    \addplot[only marks, dot=cDDR] coordinates {(161.5,1.0) (288.8,2.0) (50.38,3.0) (95.79,4.0) (28.11,5.45) (52.64,6.45) (8.411,7.45) (16.38,8.45) (6.153,9.9)};
+    \addplot[only marks, dot=cHBM] coordinates {(266.4,1.0) (450.2,2.0) (91.95,3.0) (167.5,4.0) (52.95,5.45) (95.79,6.45) (15.92,7.45) (30.88,8.45) (11.89,9.9)};
+    \node[plotnote, anchor=south, inner sep=1pt] at (axis cs:5,0.4) {200};
+    \node[plotnote, anchor=south, inner sep=1pt] at (axis cs:10,0.4) {100};
+    \node[plotnote, anchor=south, inner sep=1pt] at (axis cs:20,0.4) {50};
+    \node[plotnote, anchor=south, inner sep=1pt] at (axis cs:50,0.4) {20};
+    \node[plotnote, anchor=south, inner sep=1pt] at (axis cs:100,0.4) {10};
+    \node[plotnote, anchor=south, inner sep=1pt] at (axis cs:200,0.4) {5};
+    \node[plotnote, anchor=south west, inner sep=0pt] at ([yshift=9.5pt]axis cs:4.2,0.4) {TPOT (ms per token)};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:4.2,1.0) {Q8\_0, 1S};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:4.2,2.0) {Q8\_0, 2S};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:4.2,3.0) {FP32, 1S};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:4.2,4.0) {FP32, 2S};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:4.2,5.45) {Q8\_0, 1S};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:4.2,6.45) {Q8\_0, 2S};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:4.2,7.45) {FP32, 1S};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:4.2,8.45) {FP32, 2S};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:4.2,9.9) {Q8\_0, 2S};
+    \node[plotname, anchor=west] at ([xshift=-60pt]axis cs:4.2,2.50) {1B};
+    \node[plotname, anchor=west] at ([xshift=-60pt]axis cs:4.2,6.95) {8B};
+    \node[plotname, anchor=west] at ([xshift=-60pt]axis cs:4.2,9.90) {70B};
+  \end{semilogxaxis}
+  \begin{semilogxaxis}[memrows, name=p1, at={(p0.south east)}, xshift=0.6cm, width=5.2cm, height=5.7cm, xmin=4.2, xmax=1700, ymin=0.4, ymax=10.40,
+    xtick={5,10,20,50,100,200}, title={(b) SNC4 node}, title style={yshift=17pt}, xlabel={Decode rate (tokens/s)}]
+    \filldraw[plotcard] (axis cs:4.2,0.53) rectangle (axis cs:1700,4.47);
+    \filldraw[plotcard] (axis cs:4.2,4.98) rectangle (axis cs:1700,8.92);
+    \filldraw[plotcard] (axis cs:4.2,9.43) rectangle (axis cs:1700,10.37);
+    \addplot[plotink!25, line width=3.2pt] coordinates {(169.7,1.0) (347.1,1.0)};
+    \node[plotvalue, anchor=west] at ([xshift=4pt]axis cs:347.1,1.0) {2.05\texttimes};
+    \addplot[plotink!25, line width=3.2pt] coordinates {(307.3,2.0) (519.0,2.0)};
+    \node[plotvalue, anchor=west] at ([xshift=4pt]axis cs:519.0,2.0) {1.69\texttimes};
+    \addplot[plotink!25, line width=3.2pt] coordinates {(50.36,3.0) (120.9,3.0)};
+    \node[plotvalue, anchor=west] at ([xshift=4pt]axis cs:120.9,3.0) {2.40\texttimes};
+    \addplot[plotink!25, line width=3.2pt] coordinates {(96.94,4.0) (214.2,4.0)};
+    \node[plotvalue, anchor=west] at ([xshift=4pt]axis cs:214.2,4.0) {2.21\texttimes};
+    \addplot[plotink!25, line width=3.2pt] coordinates {(29.13,5.45) (66.09,5.45)};
+    \node[plotvalue, anchor=west] at ([xshift=4pt]axis cs:66.09,5.45) {2.27\texttimes};
+    \addplot[plotink!25, line width=3.2pt] coordinates {(55.21,6.45) (115.9,6.45)};
+    \node[plotvalue, anchor=west] at ([xshift=4pt]axis cs:115.9,6.45) {2.10\texttimes};
+    \addplot[plotink!25, line width=3.2pt] coordinates {(8.357,7.45) (19.68,7.45)};
+    \node[plotvalue, anchor=west] at ([xshift=4pt]axis cs:19.68,7.45) {2.36\texttimes};
+    \addplot[plotink!25, line width=3.2pt] coordinates {(16.3,8.45) (36.85,8.45)};
+    \node[plotvalue, anchor=west] at ([xshift=4pt]axis cs:36.85,8.45) {2.26\texttimes};
+    \addplot[plotink!25, line width=3.2pt] coordinates {(6.318,9.9) (14.69,9.9)};
+    \node[plotvalue, anchor=west] at ([xshift=4pt]axis cs:14.69,9.9) {2.33\texttimes};
+    \addplot[only marks, dot=cDDR] coordinates {(169.7,1.0) (307.3,2.0) (50.36,3.0) (96.94,4.0) (29.13,5.45) (55.21,6.45) (8.357,7.45) (16.3,8.45) (6.318,9.9)};
+    \addplot[only marks, dot=cHBM] coordinates {(347.1,1.0) (519.0,2.0) (120.9,3.0) (214.2,4.0) (66.09,5.45) (115.9,6.45) (19.68,7.45) (36.85,8.45) (14.69,9.9)};
+    \node[plotnote, anchor=south, inner sep=1pt] at (axis cs:5,0.4) {200};
+    \node[plotnote, anchor=south, inner sep=1pt] at (axis cs:10,0.4) {100};
+    \node[plotnote, anchor=south, inner sep=1pt] at (axis cs:20,0.4) {50};
+    \node[plotnote, anchor=south, inner sep=1pt] at (axis cs:50,0.4) {20};
+    \node[plotnote, anchor=south, inner sep=1pt] at (axis cs:100,0.4) {10};
+    \node[plotnote, anchor=south, inner sep=1pt] at (axis cs:200,0.4) {5};
+    \node[plotnote, anchor=south west, inner sep=0pt] at ([yshift=9.5pt]axis cs:4.2,0.4) {TPOT (ms per token)};
+  \end{semilogxaxis}
+  \matrix[anchor=north, column sep=11pt, inner sep=0pt, row sep=3pt] at ($(p0.south west)!0.5!(p1.south east)+(-0.8,-1.15)$) {\draw plot[dot=cDDR, only marks, samples at={0}] (0,0);\node[plotkey] at (0.18,0) {all memory in DDR5}; & \draw plot[dot=cHBM, only marks, samples at={0}] (0,0);\node[plotkey] at (0.18,0) {weights read from HBM}; & \draw[plotink!25, line width=3.2pt] (0,0) -- (0.5,0);\node[plotkey] at (0.62,0) {speed-up from HBM}; \\};
+\end{tikzpicture}

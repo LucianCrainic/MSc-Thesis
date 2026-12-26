@@ -1,4 +1,31 @@
 value,unit,file,source,job,kind,tree,note
+6.19,decode tok/s,thesis/chapters/sections/ch7-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
+6.64,decode tok/s,thesis/chapters/sections/ch7-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
+5.96,decode tok/s,thesis/chapters/sections/ch7-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
+6.32,decode tok/s,thesis/chapters/sections/ch7-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
+3.16,decode tok/s,thesis/chapters/sections/ch7-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
+3.24,decode tok/s,thesis/chapters/sections/ch7-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
+3.06,decode tok/s,thesis/chapters/sections/ch7-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
+3.14,decode tok/s,thesis/chapters/sections/ch7-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
+4.44,decode tok/s,thesis/chapters/sections/ch7-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
+3.45,decode tok/s,thesis/chapters/sections/ch7-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
+5.10,decode tok/s,thesis/chapters/sections/ch7-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
+6.09,decode tok/s,thesis/chapters/sections/ch7-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
+4.97,decode tok/s,thesis/chapters/sections/ch7-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
+5.93,decode tok/s,thesis/chapters/sections/ch7-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
+1.96,ratio of decode rates,thesis/chapters/sections/ch7-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+2.05,ratio of decode rates,thesis/chapters/sections/ch7-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.95,ratio of decode rates,thesis/chapters/sections/ch7-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+2.01,ratio of decode rates,thesis/chapters/sections/ch7-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+8192,prompt tokens,thesis/chapters/sections/ch7-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.21,"ratio of decode rates split/vLLM, Quadrant node",thesis/chapters/sections/ch7-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.09,"ratio of decode rates split/vLLM, SNC4 node",thesis/chapters/sections/ch7-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.40,"ratio of decode rates split/llama.cpp, Quadrant node",thesis/chapters/sections/ch7-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.92,"ratio of decode rates split/llama.cpp, SNC4 node",thesis/chapters/sections/ch7-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+180,"GB/s from each tier, vLLM",thesis/chapters/sections/ch7-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+371,"GB/s from HBM, split",thesis/chapters/sections/ch7-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+114,"GB/s from DDR5, split",thesis/chapters/sections/ch7-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+128,prompt and output tokens,thesis/chapters/sections/ch7-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 56,cores per socket (team size of the stream bench),thesis/chapters/sections/ch7-bandwidth.tex,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5916195 (inferred),derived,5968de4,"experiment design: E1 c_h + c_d = 56 (section 4); also 56 HBM cores, HBM not saturated at 56 (section 6 item 4)"
 569.1,"GB/s best timed HBM-only read, one socket (median)",thesis/chapters/sections/ch7-bandwidth.tex,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5916195 (inferred),measured,5968de4,section 1 item 1; section 3; consistency item 1 (Chapter 3: 553)
 554.2,GB/s min of the HBM-only reference,thesis/chapters/sections/ch7-bandwidth.tex,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5916195 (inferred),measured,5968de4,section 1 item 1
@@ -69,8 +96,6 @@ value,unit,file,source,job,kind,tree,note
 15.6,"ms per token attention grows under the 14-core split, d32768",thesis/chapters/sections/ch7-weight-spill.tex,E:docs/results/hybrid-memory.md@5ddb243,5962626,derived,c26a7b9,"section 5 Reading: 114.4 to 130.0 ms (profile, one run per cell)"
 14,DDR cores of the recommended split (kvmatch c14),thesis/chapters/sections/ch7-policy.tex,E:docs/results/hybrid-memory.md@5ddb243,5962626,derived,c26a7b9,section 5 cells
 20,DDR cores of kvmatch c20; % rows-auto-c20 below serial at d32768,thesis/chapters/sections/ch7-policy.tex,E:docs/results/hybrid-memory.md@5ddb243,5962626,derived,c26a7b9,section 5 cells; -20.0% (2.767 against 3.460)
-128,tokens,thesis/chapters/sections/ch7-snc4.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,prompt length of the short decode workload in the header of the table shell
-8192,tokens,thesis/chapters/sections/ch7-snc4.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,prompt length of the longest 70B depth workload in the header of the table shell
 0,layers in HBM (hyb-0),thesis/chapters/sections/ch7-fits.tex,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,experiment design: section 1 cells
 0.6,"percentage points, measured DDR share against modelled byte fraction (largest)",thesis/chapters/sections/ch7-fits.tex,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,"sections 1.1, 1.2 share columns: 96.0 against 96.6% (1S d32768 hyb-0); the section 1.4 Reading prints 0.5"
 0.8,% serial cell faster than the byte-additive interpolation (lower end),thesis/chapters/sections/ch7-fits.tex,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,section 1.4 Reading; table min 1.008

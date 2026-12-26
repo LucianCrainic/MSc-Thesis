@@ -11,7 +11,6 @@
 %   KV spills (no split won in the c4g grid); a loss for mismatched layouts. The old 'hybrid
 %   wins' narrative is restricted to weight spill at short context.
 % - Context: KV traffic overtakes weight traffic for 70B at long context.
-% - Concurrency: baselines only (Q1); the engine decodes one stream.
 % - SNC4: open cell, whether per-tile reading changes the tie (S3) or the weight-spill gain (S4);
 %   stated as measured or as not run.
 
@@ -22,9 +21,9 @@
 % - RQ1 Tier: the Tier, Context and Mode-ladder points above.
 % - RQ2 Topology: the Sockets and SNC4 points above.
 % - RQ3 Capacity: the Capacity-and-placement point above.
-% - Concurrency is not a question; it moves to sec:concl-limitations.
+% - Concurrency is not a question; it is a limitation (sec:concl-limitations).
 
 \phtodo[DECIDE]{%
   One paragraph per research question, \ref{rq:tier} to \ref{rq:capacity}, each written from
   the contrasts of \secref{sec:method-questions} that answer it and from the final results of
-  Chapters 6 to 8; blocked by every open block of those chapters.}
+  Chapters 6 and 7; blocked by every open block of those chapters.}
