@@ -16,6 +16,8 @@
   --hbm-end: #f7b145;
   --ddr: #2f66c4;
   --ddr-end: #6aa7f0;
+  --done: #2f9c74;
+  --partial: #e8637a;
   --lift: 0 1px 2px rgb(74 13 30 / 0.08), 0 6px 20px rgb(74 13 30 / 0.09);
   --band: radial-gradient(46rem 15rem at 88% -60%, rgb(255 154 60 / 0.5), transparent), radial-gradient(38rem 13rem at 30% 190%, rgb(74 127 224 / 0.55), transparent), linear-gradient(100deg, #2a0a18, #54122a 55%, #7a2032);
   --day: radial-gradient(60% 75% at 82% 8%, rgb(255 179 71 / 0.6), transparent), radial-gradient(65% 70% at 12% 100%, rgb(127 176 245 / 0.6), transparent), linear-gradient(135deg, #fff6e9, #fbe6d3 55%, #f3c9b8);
@@ -44,6 +46,8 @@
   --hbm-end: #ffc866;
   --ddr: #4c88e6;
   --ddr-end: #8fbcff;
+  --done: #74d3ae;
+  --partial: #ff7f93;
   --lift: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.28);
   --day: radial-gradient(60% 75% at 82% 6%, rgb(255 154 60 / 0.42), transparent), radial-gradient(65% 75% at 10% 100%, rgb(74 127 224 / 0.45), transparent), linear-gradient(135deg, #230814, #4a1026 55%, #702338);
   --night: radial-gradient(60% 70% at 84% 6%, rgb(255 138 50 / 0.28), transparent), radial-gradient(65% 75% at 10% 100%, rgb(66 112 214 / 0.36), transparent), linear-gradient(135deg, #10050f, #220a1b 55%, #3b1323);
@@ -134,12 +138,23 @@ body[data-part="engine"] #stage::before { opacity: 1; }
 .token-count { grid-area: 1 / 3 / 3 / 4; display: grid; justify-items: end; line-height: 1.25; font-variant-numeric: tabular-nums; }
 .token-count b { font-size: 1.5rem; font-weight: 600; }
 .token-count span { font-size: 0.8rem; color: #ecd0cb; }
-.unavailable #tokens, .unavailable #live, .unavailable #stage-tools { display: none; }
+/* A scripted scene: the parts of a layer, what happens now, and the links between the sockets. */
+#timeline { position: absolute; z-index: 1; inset: 0.75rem 0.75rem auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.5rem 1rem; padding: 0.65rem 1rem; border: 1px solid rgb(255 241 230 / 0.16); border-radius: var(--radius); background: rgb(24 7 18 / 0.72); color: #fff1e6; pointer-events: none; }
+#timeline ol { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
+#timeline li { display: flex; align-items: center; justify-content: center; gap: 0.35rem; min-inline-size: 0; border-radius: 5px; background: rgb(255 241 230 / 0.13); font-size: 0.85rem; line-height: 1.75rem; white-space: nowrap; color: #ecd0cb; }
+#timeline li.now { background: #fff1e6; color: #4a0d1e; font-weight: 600; }
+#timeline[data-sockets="1"] li .icon { display: none; }
+#timeline p { font-size: 1rem; line-height: 1.35; font-weight: 500; min-block-size: 1.35em; }
+.links-state { display: flex; align-items: center; justify-content: center; gap: 0.4rem; min-inline-size: 7.5rem; padding: 0.15rem 0.6rem; border: 1px solid rgb(255 241 230 / 0.3); border-radius: 5px; font-size: 0.85rem; white-space: nowrap; color: #dcb4b4; }
+.links-state b { font-weight: 600; }
+.links-state.on { border-color: transparent; background: #fff1d6; color: #4a0d1e; }
+.unavailable #tokens, .unavailable #timeline, .unavailable #live, .unavailable #stage-tools { display: none; }
 
 .label, #tip { background: var(--veil); color: var(--ink); border-radius: 6px; line-height: 1.25; font-size: 0.8rem; white-space: nowrap; box-shadow: var(--lift); }
 .label { padding: 0.3rem 0.6rem; border-block-end: 3px solid var(--ink); }
 /* A narrow picture has room for names only. */
 @container (max-width: 47rem) { .label:not(.tale) span { display: none; } }
+.label--small { padding: 0; border: 0; background: none; box-shadow: none; color: #3a0d1c; font-size: 0.75rem; transform-origin: center; }
 .label--hbm { border-color: var(--hbm); }
 .label--ddr { border-color: var(--ddr); }
 .label b, #tip b { display: block; font-weight: 600; }
@@ -225,8 +240,8 @@ output { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums
 .choice.of-3 label { flex-direction: column; gap: 0.2rem; padding-block: 0.45rem; }
 .choice label:hover { background: var(--rule); }
 .choice label:has(:checked) { background: linear-gradient(120deg, var(--accent), var(--accent-end)); color: var(--on-accent); }
-.choice input, .bars input { position: absolute; inset: 0; opacity: 0; margin: 0; inline-size: 100%; block-size: 100%; cursor: pointer; }
-.choice label:has(:focus-visible), .bars label:has(:focus-visible) { outline: 2px solid var(--mark); outline-offset: 2px; }
+.choice input, .bars input, .steps input { position: absolute; inset: 0; opacity: 0; margin: 0; inline-size: 100%; block-size: 100%; cursor: pointer; }
+.choice label:has(:focus-visible), .bars label:has(:focus-visible), .steps label:has(:focus-visible) { outline: 2px solid var(--mark); outline-offset: 2px; }
 
 /* "Response time" and its icon set the width that a pair of options needs. */
 @container (max-width: 23rem) {
@@ -238,6 +253,15 @@ output { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums
   .choice.of-3 .options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .choice.of-3 label { white-space: normal; line-height: 1.2; }
 }
+
+.steps .options { display: grid; gap: 2px; }
+.steps label { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.6rem; min-block-size: 44px; padding-inline: 0.6rem; margin-inline: -0.6rem; border-radius: var(--radius); cursor: pointer; }
+.steps label:hover { background: var(--wash); }
+.steps label:has(:checked) { background: linear-gradient(120deg, var(--accent), var(--accent-end)); color: var(--on-accent); font-weight: 600; }
+.steps small { font-size: 0.85rem; font-weight: 400; color: var(--soft); }
+.steps label:has(:checked) small { color: inherit; }
+.step { display: grid; place-items: center; inline-size: 1.6rem; block-size: 1.6rem; border: 1px solid var(--rule); border-radius: 50%; font-style: normal; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.steps label:has(:checked) .step { border-color: currentcolor; }
 
 .bars .options { display: grid; gap: 2px; }
 .bars label { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.2rem 0.75rem; align-items: baseline; padding: 0.45rem 0.6rem 0.6rem; margin-inline: -0.6rem; border-radius: var(--radius); cursor: pointer; }
@@ -288,14 +312,7 @@ input[type="range"]::-moz-range-thumb { box-sizing: border-box; inline-size: 22p
 .capacity p b { color: var(--ink); font-weight: 600; }
 .finding { display: flex; gap: 0.7rem; padding: 0.85rem 1rem; border-radius: var(--radius); background: linear-gradient(120deg, color-mix(in srgb, var(--hbm-end) 26%, var(--card)), color-mix(in srgb, var(--mark) 12%, var(--card))); font-weight: 500; font-size: 1.02rem; line-height: 1.45; }
 .finding .icon { inline-size: 1.3em; block-size: 1.3em; margin-block-start: 0.08em; color: var(--mark); }
-details, footer { font-size: 0.85rem; color: var(--soft); }
-summary { display: flex; align-items: center; gap: 0.4rem; cursor: pointer; min-block-size: 44px; list-style: none; }
-summary::-webkit-details-marker { display: none; }
-summary::after { content: ""; inline-size: 0.45em; block-size: 0.45em; margin-inline-start: 0.2rem; border: solid currentcolor; border-width: 0 1.5px 1.5px 0; rotate: 45deg; translate: 0 -0.15em; }
-details[open] summary::after { rotate: 225deg; translate: 0 0.1em; }
-summary:hover { color: var(--ink); }
-details p, details table { margin-block-end: 0.75rem; }
-details ul { list-style: none; display: grid; gap: 0.4rem; overflow-wrap: anywhere; margin-block-start: 0.5rem; }
+footer { font-size: 0.85rem; color: var(--soft); }
 
 .chart figcaption { font-size: 0.9rem; font-weight: 600; }
 .chart figcaption small { font-weight: 400; color: var(--soft); margin-inline-start: 0.5rem; }
@@ -309,6 +326,19 @@ details ul { list-style: none; display: grid; gap: 0.4rem; overflow-wrap: anywhe
 .chart .reference-label { fill: var(--ink); }
 .chart .line { fill: none; stroke: var(--tone); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .chart .dot { fill: var(--tone); stroke: var(--paper); stroke-width: 2; }
+
+.split figcaption { font-size: 0.9rem; font-weight: 600; margin-block-end: 0.35rem; }
+.split svg { display: block; inline-size: 100%; block-size: auto; }
+.split text { font-size: 11.5px; fill: var(--soft); }
+.split .matrix { fill: var(--wash); stroke: var(--rule); }
+.split .own, .split .strip { fill: var(--hbm); }
+.split .strip { stroke: var(--card); stroke-width: 0.5; }
+.split .odd { fill: var(--hbm-end); }
+.split .cut { stroke: var(--soft); stroke-width: 0.5; }
+.split .lens { stroke: var(--soft); stroke-dasharray: 3 3; }
+.split .arrow { fill: none; stroke: var(--soft); stroke-width: 1.5; }
+.split .whole { fill: var(--done); }
+.split .partial { fill: var(--partial); }
 
 table { inline-size: 100%; border-collapse: collapse; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 th, td { padding: 0.4rem 0; padding-inline-end: 0.75rem; text-align: start; font-weight: 400; vertical-align: top; }
@@ -384,6 +414,11 @@ th:last-child, td:last-child { padding-inline-end: 0; }
   #tokens > b { font-size: 0.75rem; }
   .chip, .chips i { font-size: 0.8rem; line-height: 1.4rem; padding-inline: 0.35rem; }
   .chip.more { font-size: 0.75rem; line-height: calc(1.4rem - 2px); }
+  #timeline { inset: 0.4rem 0.4rem auto; gap: 0.3rem 0.5rem; padding: 0.4rem 0.5rem; }
+  #timeline li { font-size: 0.68rem; line-height: 1.4rem; }
+  #timeline li .icon { display: none; }
+  #timeline p { font-size: 0.8rem; }
+  .links-state { min-inline-size: 5.6rem; padding-inline: 0.35rem; font-size: 0.72rem; }
   .token-count b { font-size: 1.05rem; }
   .token-count span { font-size: 0.7rem; }
   body[data-part="engine"] #stage-tools { inset-block-start: 4.6rem; flex-direction: column; }

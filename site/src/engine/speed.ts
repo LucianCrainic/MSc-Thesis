@@ -2,6 +2,7 @@
  * How fast one configuration writes: a measured rate when there is one, and until
  * then a PLACEHOLDER, which the page marks as such wherever it appears.
  *
+ * Measured rates are those of the thesis's main measurements (scripts/build_engine_results.py).
  * The placeholder is the thesis's bandwidth bound (bytes read per token over the read
  * rate of each memory) with the rates measured in part 1.  It moves in the right
  * direction when a control changes, and it is not a result of the engine.
@@ -16,7 +17,7 @@ type Run = Pick<State, "model" | "context" | "use" | "sockets" | "cluster" | "un
 
 export const cellOf = (s: Run) => [
   s.model, `${s.sockets}s`, s.cluster === "quad" ? "quad" : `snc4-${s.unit}`,
-  s.use === "rows" ? `rows-c${s.ddrCores}` : s.use, `d${s.context}`,
+  s.use === "rows" ? `rows-${s.ddrCores ? `c${s.ddrCores}` : "auto"}` : s.use, `d${s.context}`,
 ].join("-");
 
 function along(curve: [number, number][], x: number) {
@@ -26,7 +27,15 @@ function along(curve: [number, number][], x: number) {
 }
 
 /** The engine's rule: the given number of a socket's 56 cores, scaled to the team, at least one. */
-export const ddrTeam = (ddrCores: number, team: number) => Math.max(1, Math.floor((ddrCores * team + 28) / 56));
+const scaled = (ddrCores: number, team: number) => Math.max(1, Math.floor((ddrCores * team + 28) / 56));
+
+/** Cores of one rank that read DDR5 in the row split.  Zero asks for the engine's own choice, which follows the share. */
+export function ddrTeam(ddrCores: number, { layout, ddrShare }: Pick<Plan, "layout" | "ddrShare">) {
+  const team = layout.coresPerRank;
+  if (!ddrShare) return 0;
+  if (ddrCores) return scaled(ddrCores, team);
+  return Math.floor(team * (layout.perSocket === 4 ? 0.3 + 0.5 * ddrShare : 0.155 + 0.7 * ddrShare) + 0.5);
+}
 
 /** GB/s that one rank reads from each memory with the given numbers of cores. */
 function rates(plan: Plan, cluster: State["cluster"], hbmCores: number, ddrCores: number) {
@@ -68,19 +77,21 @@ export function speed(s: Run, p: Plan, results: Record<string, Measured> = raw.c
   const team = p.layout.coresPerRank;
   const { layers } = p.model;
   const whole = { hbm: rates(p, s.cluster, team, 0).hbm * 1e9, ddr: rates(p, s.cluster, 0, team).ddr * 1e9 };
-  const nd = ddrTeam(s.ddrCores, team);
+  // A row split that needs no DDR5 is the plan with everything in HBM.
+  const split = p.ddrShare > 0;
+  const nd = ddrTeam(s.ddrCores, p);
   const shared = rates(p, s.cluster, team - nd, nd);
 
   const weights = (p.read.weightsHbm + p.read.weightsDdr) / layers;
   const kv = (p.read.kvHbm + p.read.kvDdr) / layers;
-  const edges = [...new Set([0, p.use === "rows" ? layers : p.weightLayers, p.kvLayers, layers])].sort((a, b) => a - b);
+  const edges = [...new Set([0, p.weightLayers, p.kvLayers, layers])].sort((a, b) => a - b);
   const stretches = edges.slice(1).map((to, i): Stretch => {
     const from = edges[i];
-    const share = p.use === "rows" ? p.ddrShare : from < p.weightLayers ? 0 : 1;
+    const share = split ? p.ddrShare : from < p.weightLayers ? 0 : 1;
     const kvHbm = from < p.kvLayers ? kv : 0;
     const wh = weights * (1 - share);
     const wd = weights * share;
-    const time = (p.use === "rows"
+    const time = (split
       ? Math.max(wh / (shared.hbm * 1e9), wd / (shared.ddr * 1e9)) : wh / whole.hbm + wd / whole.ddr)
       + kvHbm / whole.hbm + (kv - kvHbm) / whole.ddr;
     return {
@@ -90,12 +101,15 @@ export function speed(s: Run, p: Plan, results: Record<string, Measured> = raw.c
     };
   });
   const bound = 1 / stretches.reduce((t, x) => t + x.seconds, 0);
-  const known = results[cellOf(s)];
-  if (!known) return { tokensPerSecond: bound, source: null, stretches };
+  const known = results[cellOf(s.use === "rows" && !split ? { ...s, use: "layers" } : s)];
+  // A plan that reads nothing from DDR5 reads what HBM alone would: that measured rate is the better estimate.
+  const twin = p.read.weightsDdr + p.read.kvDdr === 0 ? results[cellOf({ ...s, use: "hbm" })] : undefined;
+  const rate = (known ?? twin)?.tokensPerSecond;
+  if (!rate) return { tokensPerSecond: bound, source: null, stretches };
   // A measured rate also sets the pace of the animation.
-  const slower = bound / known.tokensPerSecond;
+  const slower = bound / rate;
   return {
-    tokensPerSecond: known.tokensPerSecond, source: known.src,
+    tokensPerSecond: rate, source: known?.src ?? null,
     stretches: stretches.map((x) => ({
       ...x, seconds: x.seconds * slower,
       hbm: x.hbm / slower, ddr: x.ddr / slower, kvHbm: x.kvHbm / slower, kvDdr: x.kvDdr / slower,

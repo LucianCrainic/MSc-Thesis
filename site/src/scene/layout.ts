@@ -29,6 +29,9 @@ export const HBM_TOP = PACKAGE.h + HBM.base + HBM_LAYERS * HBM.layer;
 /** Height at which requests travel, just above the cores. */
 export const LANE = CORE_TOP + 0.12;
 
+/** The vector that a rank adds up, on the board beyond its memory: behind the package for tiles 0 and 1, else in front. */
+export const SUM = { h: 1.35, d: 0.22, z: 3.98, width: (slices: number) => (slices === 1 ? 3.8 : 1.96 / slices) };
+
 export const socketX = (socket: number) => (socket === 0 ? -SOCKET_HALF : SOCKET_HALF);
 /** Tiles 0 1 in the back row, 2 3 in the front row. */
 export const sideX = (tile: number) => (tile % 2 === 0 ? -1 : 1);
@@ -67,4 +70,16 @@ export function coreCentre(socket: number, index: number) {
   centre.x += -sideX(tile) * (column - 1.5) * CORE.pitch;
   centre.z += (row - 1.5) * CORE.pitch;
   return centre;
+}
+
+/** Foot of slice `slice` of the vector of rank `rank`; with one rank per socket, the vector is one piece. */
+export function sliceCentre(perSocket: number, rank: number, slice: number) {
+  const socket = Math.floor(rank / perSocket);
+  if (perSocket === 1) return new Vector3(socketX(socket), 0.02, SUM.z);
+  const tile = rank % perSocket;
+  // The stacks hide the board right behind them.
+  return new Vector3(
+    tileCentre(socket, tile).x + (slice - (perSocket - 1) / 2) * SUM.width(perSocket),
+    sideZ(tile) < 0 ? 0.34 : 0.02, sideZ(tile) * SUM.z,
+  );
 }

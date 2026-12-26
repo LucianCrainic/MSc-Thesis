@@ -1,4 +1,229 @@
 {
-  "about": "Measured decode rates of the engine. A cell that is missing here is shown as a placeholder. Keys come from cellOf() in src/engine/speed.ts, for example 70b-1s-quad-rows-c14-d4096.",
-  "cells": {}
+  "about": "Measured decode rates of the engine, written by scripts/build_engine_results.py. A cell that is missing here is shown as a placeholder. Keys come from cellOf() in src/engine/speed.ts.",
+  "cells": {
+    "70b-1s-quad-ddr-d2048": {
+      "tokensPerSecond": 3.14,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 2,048, Quadrant node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240360"
+    },
+    "70b-1s-quad-ddr-d8192": {
+      "tokensPerSecond": 3.06,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 8,192, Quadrant node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240361"
+    },
+    "70b-1s-quad-rows-auto-d2048": {
+      "tokensPerSecond": 6.07,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 2,048, Quadrant node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240360"
+    },
+    "70b-1s-quad-rows-auto-d8192": {
+      "tokensPerSecond": 5.96,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 8,192, Quadrant node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240361"
+    },
+    "70b-1s-snc4-domain-ddr-d2048": {
+      "tokensPerSecond": 3.22,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 2,048, SNC4 node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240374"
+    },
+    "70b-1s-snc4-domain-ddr-d8192": {
+      "tokensPerSecond": 3.14,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 8,192, SNC4 node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240375"
+    },
+    "70b-1s-snc4-domain-rows-auto-d2048": {
+      "tokensPerSecond": 6.56,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 2,048, SNC4 node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240374"
+    },
+    "70b-1s-snc4-domain-rows-auto-d8192": {
+      "tokensPerSecond": 6.32,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 8,192, SNC4 node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240375"
+    },
+    "70b-2s-quad-ddr-d2048": {
+      "tokensPerSecond": 6.09,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 2,048, Quadrant node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240360"
+    },
+    "70b-2s-quad-ddr-d8192": {
+      "tokensPerSecond": 5.95,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 8,192, Quadrant node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240361"
+    },
+    "70b-2s-quad-layers-d2048": {
+      "tokensPerSecond": 11.72,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 2,048, Quadrant node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240360"
+    },
+    "70b-2s-quad-layers-d8192": {
+      "tokensPerSecond": 11.43,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 8,192, Quadrant node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240361"
+    },
+    "70b-2s-snc4-domain-ddr-d2048": {
+      "tokensPerSecond": 6.27,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 2,048, SNC4 node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240374"
+    },
+    "70b-2s-snc4-domain-ddr-d8192": {
+      "tokensPerSecond": 6.12,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 8,192, SNC4 node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240375"
+    },
+    "70b-2s-snc4-domain-layers-d2048": {
+      "tokensPerSecond": 14.47,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 2,048, SNC4 node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240374"
+    },
+    "70b-2s-snc4-domain-layers-d8192": {
+      "tokensPerSecond": 14.03,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 8,192, SNC4 node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240375"
+    },
+    "8b-1s-quad-ddr-d16384": {
+      "tokensPerSecond": 22.79,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 16,384, Quadrant node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240360"
+    },
+    "8b-1s-quad-ddr-d2048": {
+      "tokensPerSecond": 27.22,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 2,048, Quadrant node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240360"
+    },
+    "8b-1s-quad-ddr-d32768": {
+      "tokensPerSecond": 19.2,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 32,768, Quadrant node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240361"
+    },
+    "8b-1s-quad-ddr-d65536": {
+      "tokensPerSecond": 14.56,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 65,536, Quadrant node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240362"
+    },
+    "8b-1s-quad-ddr-d8192": {
+      "tokensPerSecond": 25.31,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 8,192, Quadrant node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240360"
+    },
+    "8b-1s-quad-hbm-d16384": {
+      "tokensPerSecond": 42.71,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 16,384, Quadrant node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240360"
+    },
+    "8b-1s-quad-hbm-d2048": {
+      "tokensPerSecond": 51.77,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 2,048, Quadrant node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240360"
+    },
+    "8b-1s-quad-hbm-d32768": {
+      "tokensPerSecond": 35.79,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 32,768, Quadrant node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240361"
+    },
+    "8b-1s-quad-hbm-d65536": {
+      "tokensPerSecond": 26.67,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 65,536, Quadrant node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240362"
+    },
+    "8b-1s-quad-hbm-d8192": {
+      "tokensPerSecond": 47.46,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 8,192, Quadrant node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240360"
+    },
+    "8b-1s-snc4-domain-ddr-d16384": {
+      "tokensPerSecond": 23.53,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 16,384, SNC4 node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240374"
+    },
+    "8b-1s-snc4-domain-ddr-d2048": {
+      "tokensPerSecond": 28.35,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 2,048, SNC4 node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240374"
+    },
+    "8b-1s-snc4-domain-ddr-d32768": {
+      "tokensPerSecond": 19.68,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 32,768, SNC4 node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240375"
+    },
+    "8b-1s-snc4-domain-ddr-d65536": {
+      "tokensPerSecond": 14.85,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 65,536, SNC4 node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240376"
+    },
+    "8b-1s-snc4-domain-ddr-d8192": {
+      "tokensPerSecond": 26.02,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 8,192, SNC4 node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240374"
+    },
+    "8b-1s-snc4-domain-hbm-d16384": {
+      "tokensPerSecond": 52.09,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 16,384, SNC4 node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240374"
+    },
+    "8b-1s-snc4-domain-hbm-d2048": {
+      "tokensPerSecond": 63.95,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 2,048, SNC4 node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240374"
+    },
+    "8b-1s-snc4-domain-hbm-d32768": {
+      "tokensPerSecond": 42.52,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 32,768, SNC4 node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240375"
+    },
+    "8b-1s-snc4-domain-hbm-d65536": {
+      "tokensPerSecond": 31.45,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 65,536, SNC4 node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240376"
+    },
+    "8b-1s-snc4-domain-hbm-d8192": {
+      "tokensPerSecond": 58.22,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 8,192, SNC4 node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240374"
+    },
+    "8b-2s-quad-ddr-d16384": {
+      "tokensPerSecond": 42.94,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 16,384, Quadrant node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240360"
+    },
+    "8b-2s-quad-ddr-d2048": {
+      "tokensPerSecond": 51.15,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 2,048, Quadrant node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240360"
+    },
+    "8b-2s-quad-ddr-d32768": {
+      "tokensPerSecond": 36.3,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 32,768, Quadrant node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240360"
+    },
+    "8b-2s-quad-ddr-d65536": {
+      "tokensPerSecond": 27.79,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 65,536, Quadrant node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240361"
+    },
+    "8b-2s-quad-ddr-d8192": {
+      "tokensPerSecond": 47.26,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 8,192, Quadrant node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240360"
+    },
+    "8b-2s-quad-hbm-d16384": {
+      "tokensPerSecond": 76.91,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 16,384, Quadrant node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240360"
+    },
+    "8b-2s-quad-hbm-d2048": {
+      "tokensPerSecond": 92.77,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 2,048, Quadrant node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240359"
+    },
+    "8b-2s-quad-hbm-d32768": {
+      "tokensPerSecond": 65.36,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 32,768, Quadrant node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240360"
+    },
+    "8b-2s-quad-hbm-d65536": {
+      "tokensPerSecond": 49.33,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 65,536, Quadrant node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240361"
+    },
+    "8b-2s-quad-hbm-d8192": {
+      "tokensPerSecond": 85.36,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 8,192, Quadrant node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240360"
+    },
+    "8b-2s-snc4-domain-ddr-d16384": {
+      "tokensPerSecond": 44.78,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 16,384, SNC4 node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240374"
+    },
+    "8b-2s-snc4-domain-ddr-d2048": {
+      "tokensPerSecond": 53.53,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 2,048, SNC4 node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240374"
+    },
+    "8b-2s-snc4-domain-ddr-d32768": {
+      "tokensPerSecond": 37.72,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 32,768, SNC4 node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240374"
+    },
+    "8b-2s-snc4-domain-ddr-d65536": {
+      "tokensPerSecond": 28.66,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 65,536, SNC4 node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240375"
+    },
+    "8b-2s-snc4-domain-ddr-d8192": {
+      "tokensPerSecond": 49.27,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 8,192, SNC4 node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240374"
+    },
+    "8b-2s-snc4-domain-hbm-d16384": {
+      "tokensPerSecond": 92.58,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 16,384, SNC4 node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240374"
+    },
+    "8b-2s-snc4-domain-hbm-d2048": {
+      "tokensPerSecond": 111.36,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 2,048, SNC4 node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240373"
+    },
+    "8b-2s-snc4-domain-hbm-d32768": {
+      "tokensPerSecond": 76.8,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 32,768, SNC4 node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240374"
+    },
+    "8b-2s-snc4-domain-hbm-d65536": {
+      "tokensPerSecond": 58.35,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 65,536, SNC4 node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240375"
+    },
+    "8b-2s-snc4-domain-hbm-d8192": {
+      "tokensPerSecond": 102.47,
+      "src": "Thesis, main measurements: 128 tokens after a prompt of 8,192, SNC4 node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240374"
+    }
+  }
 }

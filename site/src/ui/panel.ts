@@ -1,9 +1,10 @@
 /** The text side.  Controls keep their DOM nodes while their options stay the same, so focus survives. */
 import type { State } from "../state";
 import type { Control, PanelView, Stat } from "../view";
-import { capacityBars, chartTable, dataTable, lineChart } from "./chart";
+import { capacityBars, dataTable, lineChart } from "./chart";
 import { h } from "./dom";
 import { icon } from "./icons";
+import { splitFigure } from "./split";
 
 type Change = (key: keyof State, value: string | number) => void;
 interface Mounted { shape: string; node: HTMLElement; sync: (control: Control, state: State) => void }
@@ -15,13 +16,10 @@ export class Panel {
   private readonly result = h("div", { class: "result", "aria-live": "polite" });
   private readonly evidence = h("div", { class: "evidence" });
   private readonly facts = h("ul", { class: "facts", "aria-label": "Conditions" });
-  private readonly details = h("details", {}, h("summary", {}, icon("info"), "Method and sources"));
-  private readonly sources = h("div");
   private mounted: Mounted[] = [];
 
   constructor(host: HTMLElement, private readonly change: Change) {
-    this.details.append(this.sources);
-    host.append(this.title, this.body, this.controls, this.result, this.facts, this.evidence, this.details);
+    host.append(this.title, this.body, this.controls, this.result, this.facts, this.evidence);
   }
 
   focus() {
@@ -51,18 +49,13 @@ export class Panel {
       h("p", { class: "finding" }, icon("finding"), h("span", {}, view.finding)),
     );
     this.evidence.replaceChildren(
+      ...(view.split ? [splitFigure(view.split)] : []),
       ...(view.chart ? [lineChart(view.chart)] : []),
       ...(view.table ? [dataTable(view.table.head, view.table.rows)] : []),
     );
     this.facts.replaceChildren(
-      ...(view.placeholder ? [h("li", { class: "placeholder" }, icon("placeholder"), "Speeds are placeholders")] : []),
+      ...(view.placeholder ? [h("li", { class: "placeholder" }, icon("placeholder"), "Includes placeholder speeds")] : []),
       ...view.facts.map((f) => h("li", { class: f.warn ? "warn" : undefined }, icon(f.icon), f.text)),
-    );
-    this.sources.replaceChildren(
-      ...[view.placeholder, view.note].filter(Boolean).map((text) => h("p", {}, text)),
-      ...(view.reference ? [dataTable(view.reference.head, view.reference.rows)] : []),
-      ...(view.chart ? [chartTable(view.chart)] : []),
-      h("ul", {}, ...view.sources.map((s) => h("li", {}, s))),
     );
   }
 
@@ -95,15 +88,17 @@ export class Panel {
   }
 
   /** Both the segmented choice and the bar list are radio groups. */
-  private radios(first: Extract<Control, { kind: "choice" | "bars" }>) {
+  private radios(first: Extract<Control, { kind: "choice" | "bars" | "steps" }>) {
     const name = `${first.key}-${first.kind}`;
-    const rows = first.options.map((option) => {
+    const rows = first.options.map((option, i) => {
       const input = h("input", {
         type: "radio", name, value: option.value, onchange: () => this.change(first.key, option.value),
       });
       const bar = h("i", { class: "bar" });
       const value = h("b");
-      const label = h("label", {}, input, "icon" in option && option.icon ? icon(option.icon) : null, h("span", {}, option.label),
+      const label = h("label", {}, input, "icon" in option && option.icon ? icon(option.icon) : null,
+        first.kind === "steps" ? h("i", { class: "step" }, String(i + 1)) : null, h("span", {}, option.label),
+        "where" in option ? h("small", {}, option.where) : null,
         ...(first.kind === "bars" ? [h("span", { class: "track" }, bar), value] : []));
       return { input, bar, value, label };
     });

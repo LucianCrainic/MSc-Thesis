@@ -6,9 +6,9 @@ import type { Tier } from "./scene/routes";
 export const MEMORY: Record<Tier, string> = { hbm: "HBM", ddr: "DDR5" };
 const TIERS: Tier[] = ["hbm", "ddr"];
 
-export type LiveKind = "flows" | "reads" | "pass" | "none";
+export type LiveKind = "flows" | "reads" | "pass" | "beats" | "none";
 export const kindOf = (scene: SceneView): LiveKind =>
-  scene.pass ? "pass" : scene.reads.length ? "reads" : scene.flows.length ? "flows" : "none";
+  scene.pass ? "pass" : scene.beats ? "beats" : scene.reads.length ? "reads" : scene.flows.length ? "flows" : "none";
 
 /** Measured rate of each memory that is being read, over all streams. */
 export const ratesOf = (scene: SceneView) =>
@@ -23,7 +23,7 @@ export function moved(gbs: number, seconds: number) {
 
 /**
  * What a part does at this moment.  Rates are given only for measured streams: the
- * engine's speeds are placeholders, so there the picture names no number.
+ * engine's traffic follows from its plan and its speed, so there the picture names no number.
  */
 export function doing(scene: SceneView, hit: Hit, cores: { hbm: number; ddr: number }): string | null {
   if (hit.part === "cores" || hit.part === "tiles") {

@@ -67,10 +67,12 @@ export function lineChart(chart: Chart) {
   });
   plot.addEventListener("pointerleave", () => read(rest));
 
-  return h("figure", { class: "chart" }, h("figcaption", {}, chart.title, h("small", {}, chart.y.label)), reading, plot);
+  return h("figure", { class: "chart" }, h("figcaption", {}, chart.title, h("small", {}, chart.y.label)), reading, plot,
+    h("div", { class: "unseen" }, chartTable(chart)));
 }
 
-export function chartTable(chart: Chart) {
+/** The curve in numbers, for screen readers. */
+function chartTable(chart: Chart) {
   return dataTable(
     [chart.x.label, ...chart.series.map((s) => `${s.name}, ${chart.y.label}`)],
     chart.series[0].points.map(([x], i) => [String(x), ...chart.series.map((s) => whole(s.points[i][1]))]),

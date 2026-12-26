@@ -11,7 +11,7 @@ import type { Label } from "../scene/stage";
 import { allTiles, type Flow, type TimedRead } from "../scene/traffic";
 import { CORE_STOPS, GIB_STOPS, type HardwareId, type State } from "../state";
 import {
-  BOTH_SOCKETS, MAP, S0, V, anyOf, base, idleLook, pick, range, reading, src,
+  BOTH_SOCKETS, MAP, S0, V, anyOf, base, idleLook, pick, range, reading,
   FLAT, ONE, QUADRANT, type Control, type Stat, type View,
 } from "../view";
 
@@ -75,9 +75,6 @@ function node(s: State): View {
       stats: [],
       finding: place.finding,
       facts: [FLAT, QUADRANT],
-      note: "Measured on the Flat node with Quadrant clustering. Reading only the other socket’s HBM uses about 24% of what the "
-        + "links could carry in one direction. With both sockets, the two cases use the same 112 threads and 16 GiB of HBM.",
-      sources: src(...Object.values(PLACES).map((p) => p.key)),
     },
   };
 }
@@ -113,7 +110,6 @@ const TIER: Control = {
   kind: "choice", key: "tier", label: "Read from",
   options: [{ value: "hbm", label: "HBM", icon: "hbm" }, { value: "ddr", label: "DDR5", icon: "ddr" }],
 };
-const SLOWED = "Reads are slowed down: one second on screen is 100 ns.";
 
 /* ---- 3. Flat or Cache ---------------------------------------------------------- */
 
@@ -152,9 +148,6 @@ function flatMode(s: State): View {
           ? "On an idle machine DDR5 answers first. HBM is about bandwidth, not speed of reply."
           : "Under load the order flips: DDR5 is full and its response time more than triples.",
         facts: [ONE, QUADRANT, { icon: "cores", text: "One core timed" }],
-        note: `${SLOWED} One core follows a chain of reads. Under load, each memory was tested while the other 55 cores `
-          + "streamed from that same memory.",
-        sources: src("quad.hbm.idle", "quad.ddr.idle", "quad.hbm.loaded", "quad.ddr.loaded"),
       },
     };
   }
@@ -195,10 +188,6 @@ function flatMode(s: State): View {
         marker: s.cores,
       },
       facts: [ONE, QUADRANT],
-      note: `Flat node, Quadrant clustering. This sweep reached 542 GB/s; the thesis uses `
-        + `${printed("quad.hbm.read56")} GB/s, counted at the memory controllers in a later run.`,
-      sources: ["Thesis figure flat-read-scaling.tex (campaign flat-bandwidth2-20261011T230637Z)",
-        ...src("quad.hbm.read56", "quad.ddr.read56")],
     },
   };
 }
@@ -257,17 +246,11 @@ function cacheMode(s: State): View {
         marker: s.gib,
       },
       facts: [ONE, QUADRANT, { icon: "warning", text: "Flat line: another node", warn: true }],
-      note: "Cache node, 56 cores of one socket, Quadrant clustering. Eight lines of DDR5 share each place in the cache. The read rate is the traffic of requests to the HBM "
-        + "cache; the share found in HBM is estimated from the controllers’ counters. The Flat reference is another node.",
-      sources: ["Thesis figure cache-working-set.tex (campaign cache-ucapacity-20261031T192305Z)", ...src("quad.ddr.read56")],
     },
   };
 }
 
 /* ---- 4. Quadrant or SNC4 ------------------------------------------------------- */
-
-const OTHER_NODE = "Quadrant and SNC4 were measured on two different nodes, so part of any difference may come from the "
-  + "node and not from the mode.";
 
 function domainLabels(cluster: State["cluster"]): Label[] {
   if (cluster === "quad") {
@@ -316,8 +299,6 @@ function clustering(s: State): View {
           ])),
         },
         facts: [FLAT],
-        note: `${SLOWED} The path is drawn for the core’s own tile; under Quadrant a read can go to any of the four. ${OTHER_NODE}`,
-        sources: src(`quad.hbm.${s.load}`, `quad.ddr.${s.load}`, `snc4.hbm.${s.load}`, `snc4.ddr.${s.load}`),
       },
     };
   }
@@ -362,8 +343,6 @@ function clustering(s: State): View {
       stats: [],
       finding: findings[`${s.tier}${n}`],
       facts: [FLAT],
-      note: `Flat mode in both. ${OTHER_NODE}`,
-      sources: src(key("quad"), key("snc4")),
     },
   };
 }
@@ -441,8 +420,6 @@ function distance(s: State): View {
             ? "Across the links, the same cores get less than a fifth of the local rate."
             : "Leaving the tile costs 36 to 46% of the bandwidth, even inside the same package.",
       facts: [FLAT, { icon: "snc4", text: "SNC4" }, { icon: "cores", text: timed ? "One core timed" : "14 cores" }],
-      note: `${timed ? `${SLOWED} ` : ""}SNC4 node, Flat mode. The rate from the other socket is that of one stack, not the limit of the links. The positions of domains 1 to 3 are inferred from these response times.`,
-      sources: src(...ids.map(key)),
     },
   };
 }
@@ -502,8 +479,6 @@ function compare(s: State): View {
         ],
       },
       facts: [ONE],
-      note: `Three different nodes, one per configuration. ${OTHER_NODE}`,
-      sources: src("quad.hbm.read56", "quad.ddr.read56", "snc4.hbm.read56", "snc4.ddr.read56", "quad.hbm.both", "snc4.hbm.both"),
     },
   };
 }

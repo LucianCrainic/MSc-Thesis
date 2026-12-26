@@ -6,7 +6,6 @@ export type Key = keyof typeof raw.values;
 export const measured = (key: Key): Measurement => raw.values[key];
 export const curves = raw.curves as unknown as Record<keyof typeof raw.curves, [number, number][]>;
 export const cache = raw.cache;
-export const sources = raw.sources;
 
 /** Interface peaks of one socket (thesis, table of nominal peaks). */
 export const PEAK = { hbm: 1638.4, ddr: 307.2, upi: 192 };
