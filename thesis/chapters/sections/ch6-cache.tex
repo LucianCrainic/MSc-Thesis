@@ -142,9 +142,11 @@ plans its own placement gains most.  The factors include what else differs betwe
 an engine: vLLM leaves one core free in Flat mode only (\secref{sec:method-baselines}).
 
 \paragraph{Prefill does not follow this pattern.}
-In the time to first token of a 2048-token prompt, Cache mode is slower in ten of 21
+In the time to first token of a 2048-token prompt, Cache mode is slower in six of 21
 % src: K:docs/workloads.md@22d3aef l.31-38; data/thesis/ch6/cache-mode-cells.csv, job see ledger, derived, tree 4339eb0
-comparisons, tied in seven and faster in four, all four with vLLM.  For
+comparisons, tied in the other 15 and faster in none, because a difference counts from 11\,\%
+% src: data/thesis/ch6/cache-mode-cells.csv; rule of sec:method-differences (decision D62), job see ledger, derived, tree 4339eb0
+where one cell is a single start (\secref{sec:method-differences}).  For
 \enginename{} in Q8\_0 the modes differ by at most 4\,\%.  The case for explicit placement rests
 % src: data/thesis/ch6/cache-mode-cells.csv, job see ledger, derived, tree 4339eb0
 on decode.

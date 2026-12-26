@@ -264,7 +264,9 @@ value,unit,file,source,job,kind,tree,note
 2.33,x,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6249450;6249673;6250050;6258155;6258159;6258227,derived,4339eb0,llama.cpp 70B Q8_0 1S: Flat HBM+DDR5 over Cache
 3.45,x,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6249450;6249755;6250050;6258159;6258218;6258227,derived,4339eb0,TinyLlama.c 70B Q8_0 1S: Flat HBM+DDR5 over Cache
 2048,tokens,thesis/chapters/sections/ch6-cache.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,prompt length of the TTFT cells
-21,comparisons,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,per cell in the source file,derived,4339eb0,"TTFT cells with a Flat counterpart: 10 slower, 7 tied, 4 faster"
+21,comparisons,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,per cell in the source file,derived,4339eb0,"TTFT cells with a Flat counterpart: 6 slower, 15 tied, 0 faster (threshold 11 % of the Flat time)"
+15,comparisons,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,per cell in the source file,derived,4339eb0,TTFT cells tied with the best Flat placement
+11,%,thesis/chapters/sections/ch6-cache.tex,docs/planning/DECISIONS.md D62,-,derived,-,threshold for TTFT where one cell is a single start
 4,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,per cell in the source file,derived,4339eb0,"largest TTFT difference of TinyLlama.c in Q8_0 to the best Flat placement (8B 2S, 3.4)"
 16,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6249450;6249755;6250050;6258159;6258218;6258227,derived,4339eb0,"largest spread of start medians in tab:cache-70b, highest over lowest (TinyLlama.c Q8_0 1S, 15.1)"
 3.62,tok/s,thesis/chapters/sections/ch6-cache.tex,"cluster results 2026-12-cache-test-hbm15, summary.json",6249436,measured,-,single start before the passes; TinyLlama.c 70B Q8_0 1S in Cache mode
