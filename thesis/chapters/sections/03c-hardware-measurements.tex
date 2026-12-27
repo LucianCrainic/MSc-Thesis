@@ -547,6 +547,15 @@ both tiers (\tabref{tab:quadrant-snc4-references}), close to the
 The AMX and oneDNN runs of \secref{sec:measured-projections} were
 not repeated under SNC4, so the ridges and decode bounds of
 \secref{sec:platform-token-bounds} keep the Quadrant ceilings.
+With the counted HBM rate of the SNC4 node and the AMX ceilings of the
+Flat node, the HBM ridges would move from 204 to about 164\,FLOP/byte in
+BF16 and from 409 to about 329 integer operations/byte in INT8; the DDR5
+ridges would hardly move.
+% Derived, not measured: AMX ceilings 112.9453 TFLOP/s and 225.9239 TOP/s
+%  (flat-isa-20261011T225342Z, Flat node) over the counted SNC4 reads
+%  687.11 HBM / 265.76 DDR GB/s (hw-bench:data/processed/two_modes/cases.csv
+%  @cfb95f76): HBM 164.4 and 328.8, DDR 425.0 and 850.1 (Quadrant 432.1 and
+%  864.3).
 
 % Triad row (useful rate, 24 B per element, ordinary stores):
 %  src: hw-bench:data/processed/thesis/principal_memory.csv@3865c21
