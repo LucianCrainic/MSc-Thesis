@@ -3,24 +3,23 @@
 
 Generated with `python3 scripts/todo_register.py`; verified with `python3 scripts/todo_register.py --check`.
 
-44 rows. Items counts individual cells or values for DATA and RUN rows.
+38 rows. Items counts individual cells or values for DATA and RUN rows.
 
 | Tag | Rows | Items |
 | --- | --- | --- |
 | CONSISTENCY | 8 | 8 |
 | DATA | 7 | 11 |
-| DECIDE | 11 | 11 |
-| FIG | 1 | 1 |
+| DECIDE | 10 | 10 |
 | LIT | 1 | 1 |
 | NOTE | 2 | 2 |
-| RUN | 9 | 9 |
-| SNC4 | 5 | 5 |
+| RUN | 6 | 6 |
+| SNC4 | 4 | 4 |
 
 | Chapter | Rows |
 | --- | --- |
 | 4 | 3 |
-| 5 | 9 |
-| 6 | 17 |
+| 5 | 8 |
+| 6 | 12 |
 | 7 | 8 |
 | 8 | 7 |
 
@@ -29,7 +28,6 @@ Generated with `python3 scripts/todo_register.py`; verified with `python3 script
 | TODO-4-1 | thesis/chapters/sections/ch4-placement-planner.tex:113 | DATA | replace ``a little more than a quarter'' with the share that the plan of the 70B one-socket runs reports | — | — | — |
 | TODO-4-1 | thesis/chapters/sections/ch4-requirements.tex:47 | CONSISTENCY | Chapter 3 (tab:model-dimensions) lists the 8B and 70B models only; the measurements also use Llama 3.2 1B. Chapter 3 is closed: add the model there or say he... | — | — | — |
 | TODO-4-2 | thesis/chapters/sections/ch4-requirements.tex:53 | LIT | karpathy2023llama2c: no bibliography key for llama2.c; none for the engine repository either; add both | — | — | — |
-| TODO-5-1 | thesis/chapters/04-experimental-method.tex:12 | RUN | status on 26 December 2026: the main campaign is running, the settings round is queued, the Cache block is done; no result of the three is used in Chapters 4... | — | — | — |
 | TODO-5-1 | thesis/chapters/sections/ch5-baselines.tex:38 | DECIDE | author: the HBM cells of vLLM leave one core free per group, its DDR5 and Cache cells do not; a comparison of these cells also compares core counts. Rerun th... | — | — | — |
 | TODO-5-1 | thesis/chapters/sections/ch5-earlier.tex:44 | RUN | two correctness jobs have no recorded result; record or rerun (numbers in the source comment) | — | — | — |
 | TODO-5-1 | thesis/chapters/sections/ch5-instrumentation.tex:37 | CONSISTENCY | item 11: Chapter 3 reports privileged counter data from a Cache node, the cross-engine Cache job had none; by the available records these were two nodes with... | — | — | — |
@@ -38,7 +36,7 @@ Generated with `python3 scripts/todo_register.py`; verified with `python3 script
 | TODO-5-1 | thesis/chapters/sections/ch5-protocol.tex:45 | CONSISTENCY | stall duration for the 8B: about 1.5 s in the configuration reference, 6.5 to 14 s in the campaign ledger | — | — | — |
 | TODO-5-2 | thesis/chapters/sections/ch5-protocol.tex:123 | DECIDE | author: confirm the rest of this rule; the threshold for the time to first token is settled. It joins the rule of the earlier campaign (ranges must not overl... | — | — | — |
 | TODO-5-1 | thesis/chapters/sections/ch5-questions.tex:103 | DECIDE | author: attribute Quadrant against SNC4 to the node (default used here) or to the mode; Chapter 3 is not touched | — | — | — |
-| TODO-6-1 | thesis/chapters/05-tiers-and-modes.tex:10 | RUN | draft status: the values of the main campaign and of the Cache block are entered. Still open: the settings round (running) and vLLM in DDR5 only (queued). | — | — | — |
+| TODO-6-1 | thesis/chapters/05-tiers-and-modes.tex:10 | RUN | draft status: the values of the main campaign, the settings round and the Cache block are entered. Still open: vLLM in DDR5 only. | — | — | — |
 | TODO-6-2 | thesis/chapters/05-tiers-and-modes.tex:12 | DECIDE | chapter title: sec:tiers-70b covers the 70B model, whose original copies stay in DDR5; candidates ``Memory Tiers and Modes'' or `` When the Weights Fit in HB... | — | — | — |
 | TODO-6-1 | thesis/chapters/sections/ch6-cache.tex:20 | DECIDE | author: place of this section. It belongs to rq:tier, but two of its seven cases exceed HBM, which is the subject of Chapter 7 | — | — | — |
 | tab:cache-70b:FLAT-DDR | thesis/chapters/sections/ch6-cache.tex:88 | DATA | 2 cells marked TBD in table tab:cache-70b (lines 88-93) | FLAT-DDR | — | — |
@@ -49,12 +47,7 @@ Generated with `python3 scripts/todo_register.py`; verified with `python3 script
 | tab:tier-8b:FLAT-DDR | thesis/chapters/sections/ch6-decode.tex:34 | DATA | 4 cells marked TBD in table tab:tier-8b (lines 34-43) | FLAT-DDR | — | — |
 | TODO-6-2 | thesis/chapters/sections/ch6-decode.tex:132 | NOTE | the cause of the rare long intervals of is not known; the longest one that exceeds three times its median is 685 ms (70B in Q8_0, DDR5, two sockets, Quadrant... | — | — | — |
 | TODO-6-1 | thesis/chapters/sections/ch6-efficiency.tex:8 | CONSISTENCY | Reference read rate of the efficiency ratios: the Chapter 3 counted rate and the engine-harness rate differ (item 1). On the SNC4 node the benchmark records... | — | — | — |
-| F6.7 | thesis/chapters/sections/ch6-efficiency.tex:53 | FIG | Missing: the settings round (queued). Proposed as one compact figure of small panels. | ROUND2 | settings round queued, not started | settings round: three passes on each Flat node (K2:configs/campaigns/config-study.yaml@2284e35) |
-| TODO-6-2 | thesis/chapters/sections/ch6-efficiency.tex:59 | DECIDE | author: place of fig:settings-round: here, or one panel each in the sections it concerns (sec:tiers-snc4 for the rank unit, sec:tiers-prefill for the prefill... | — | — | — |
 | TODO-6-1 | thesis/chapters/sections/ch6-overview.tex:91 | RUN | no decode cell of vLLM was started twice, so the spread of its decode rate is assumed to be that of ; the extra vLLM runs on the Quadrant node add repeats | — | — | — |
-| TODO-6-1 | thesis/chapters/sections/ch6-prefill.tex:35 | RUN | caution from the engine's own study: an 8B prefill run lands in a fast or a slow mode, and a prefill comparison should have at least 15 repetitions per cell.... | — | — | — |
-| TODO-6-2 | thesis/chapters/sections/ch6-prefill.tex:70 | RUN | effect of the prefill batch (256 to 2048 tokens) and of BF16 arithmetic for FP32: settings round (running). The benchmark records TTFT as one value; a split... | — | — | — |
-| TODO-6-1 | thesis/chapters/sections/ch6-snc4.tex:58 | SNC4 | ranks per domain against ranks per socket on the SNC4 node come from the settings round (running); without them the gain cannot be divided between the node a... | — | — | — |
 | TODO-7-1 | thesis/chapters/06-hybrid-placement.tex:18 | RUN | draft status: the main campaign uses the split of the packed copies (sec:eng-packed-split) for the 70B model on one and two sockets on both Flat nodes; its r... | — | — | — |
 | TODO-7-1 | thesis/chapters/sections/ch7-bandwidth.tex:31 | CONSISTENCY | item 1: 569.1 GB/s is the stream bench's own HBM-only reference; Chapter 3 counts 553 GB/s (tab:flat-memory-references) | — | — | — |
 | TODO-7-2 | thesis/chapters/sections/ch7-bandwidth.tex:77 | CONSISTENCY | item 9: Chapter 3 reports about 350 W, the November hw-bench search 362--363 W; the power limit of the two campaigns may differ | — | — | — |

@@ -1,9 +1,9 @@
 \section{Efficiency against the hardware bound}
 \label{sec:tiers-efficiency}
 
-% STATE: DRAFT (main campaign; the settings round is running).
+% STATE: DRAFT (main campaign and settings round).
 % Evidence: E:docs/research/hybrid-limits.md:149-150; E:docs/results/concurrent-tier-bandwidth.md
-%   sections 5.2 and 6.
+%   sections 5.2 and 6; data/thesis/campaign/settings-cells.csv (settings round, three starts per cell).
 
 \phtodo[CONSISTENCY]{%
   Reference read rate of the efficiency ratios: the Chapter 3 counted rate and the engine-harness
@@ -49,13 +49,32 @@ measurements.
   \label{fig:achieved-bandwidth}
 \end{figure}
 
-% ph: id=F6.7; block=ROUND2; blocker=settings round queued, not started; source=settings round: three passes on each Flat node (K2:configs/campaigns/config-study.yaml@2284e35)
-\phfigure{fig:settings-round}{5.2cm}%
-  {Decode rate and time to first token of \enginename{} when one setting is changed, relative to
-   the setting of the main campaign: cores per rank, prefill batch, rank unit on the SNC4 node
-   and BF16 prefill for FP32.  One small panel per setting and node; each point is the median of
-   three pass medians with their range.}%
-  {Missing: the settings round (queued).  Proposed as one compact figure of small panels.}
-\phtodo[DECIDE]{author: place of \figref{fig:settings-round}: here, or one panel each in the
-  sections it concerns (\secref{sec:tiers-snc4} for the rank unit, \secref{sec:tiers-prefill} for the
-  prefill batch)}
+\paragraph{The settings of the engine.} \figref{fig:settings-round} changes one setting of
+\enginename{} at a time. Decode from HBM uses every core: with 48 of the 56 cores of a socket the 8B
+% src: T:data/thesis/campaign/settings-cells.csv@2284e35, job in the file, derived, tree 4339eb0
+model keeps 93 to 96\,\% of its rate, with 28 cores 70 to 78\,\%. Decode from DDR5 is as fast with 28
+% src: T:data/thesis/campaign/settings-cells.csv@2284e35, job in the file, derived, tree 4339eb0
+cores as with 56, as expected of a phase that the tier limits. The cores of the socket are thus one
+% src: T:data/thesis/campaign/settings-cells.csv@2284e35, job in the file, derived, tree 4339eb0
+limit of decode from HBM and not of decode from DDR5. Prefill slows down with fewer cores in either tier,
+to 0.61 to 0.63 times its rate with 28 cores. The prefill batch does not affect decode, and no batch
+% src: T:data/thesis/campaign/settings-cells.csv@2284e35, job in the file, derived, tree 4339eb0
+from 256 to 2048 tokens is faster than the 1024 of the main campaign by enough to count. For Q8\_0 no
+% src: T:data/thesis/campaign/settings-cells.csv@2284e35, job in the file, derived, tree 4339eb0
+other core count or batch is better in either phase, so the main campaign ran at the best of the tested values.
+
+\begin{figure}[tbp]
+  \centering
+  \input{figures/campaign/settings-round}
+  \caption[Effect of the settings of the engine]{Decode and prefill rate of \enginename{} with one
+    setting changed, relative to the setting of the main campaign (grey, left): cores per socket,
+    prefill batch in tokens, ranks per socket instead of per domain on the SNC4 node, and BF16 instead
+    of FP32 arithmetic in prefill. A point is one configuration of the 8B or the 70B model, the median
+    of three starts, and a line behind it their range. Cores, batch and rank unit: Q8\_0 weights; BF16:
+    the 8B model in FP32, whose prefill gain lies outside the axis. Prompts of 2048 tokens; batch
+    % src: T:data/thesis/campaign/settings-cells.csv@2284e35, job in the file, derived, tree 4339eb0
+    and rank unit with the 8B model also of 8192.
+    % src: T:data/thesis/campaign/settings-cells.csv@2284e35, job in the file, derived, tree 4339eb0
+  }
+  \label{fig:settings-round}
+\end{figure}

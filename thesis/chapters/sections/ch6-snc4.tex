@@ -1,7 +1,7 @@
 \section{Topology: sockets and clustering}
 \label{sec:tiers-snc4}
 
-% STATE: DRAFT (main campaign; the rank unit waits for the settings round).  Joins the former sections on socket scaling and on
+% STATE: DRAFT (main campaign; settings round for the rank unit).  Joins the former sections on socket scaling and on
 %   Quadrant against SNC4 (decision D54); the placeholder F6.5 showed the cells of T6.3 and is removed.
 % Evidence: main campaign, the same matrix on the Quadrant node and on the SNC4 node; settings round for
 %   the rank unit. Chapter 3: sec:snc4-measurements, tab:snc4-locality, tab:flat-node-placement.
@@ -35,6 +35,19 @@ comparisons are above the threshold for a lead. Q8\_0 prompts range from 0.86 to
 tie in 62 of 72 comparisons.
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
 
+\paragraph{The rank unit.} The gain in decode depends on one rank per domain. With one rank per socket
+on the same SNC4 node, \enginename{} decodes at 0.61 to 0.70 times that rate
+% src: T:data/thesis/campaign/settings-cells.csv@2284e35, job in the file, derived, tree 4339eb0
+(\figref{fig:settings-round}), and at only 0.75 to 0.78 times the rate of the Quadrant node. A rank
+% src: T:data/thesis/campaign/settings-cells.csv@2284e35, job in the file, derived, tree 4339eb0
+that spans the socket spreads its memory over the HBM of all four domains, so most of its reads leave
+% src: K2:configs/placements/snc4-hbm-1s-sock.yaml@2284e35 (a socket rank interleaves over the four domains), job -, measured, tree -
+the domain of the core. For the 8B model on one socket the counters show 340\,GB/s from HBM instead of
+% src: T:data/thesis/campaign/settings-cells.csv@2284e35, job in the file, derived, tree 4339eb0
+540\,GB/s. Prefill changes little, by a factor of 0.93 to 1.06. For \enginename{} the SNC4 node is thus
+% src: T:data/thesis/campaign/settings-cells.csv@2284e35, job in the file, derived, tree 4339eb0
+the faster or the slower of the two nodes in decode, depending on whether its ranks follow the domains.
+
 \paragraph{The baseline engines.} vLLM also decodes faster on the SNC4 node, by 1.13 to 1.44
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
 times. Its prefill in Q8\_0 on two sockets, however, reaches only 0.56 to 0.68 times the rate of
@@ -54,10 +67,6 @@ domains mean more reads from another domain, which is a likely reason.
   }
   \label{fig:topology-effect}
 \end{figure}
-
-\phtodo[SNC4]{%
-  ranks per domain against ranks per socket on the SNC4 node come from the settings round
-  (running); without them the gain cannot be divided between the node and the rank layout.}
 
 % src (table): T:data/thesis/campaign/cells.csv@22d3aef (suites decode and prefill-sweep; 2048 tokens: K:docs/workloads.md@22d3aef l.31-38), job in the file, measured, tree 4339eb0
 \begin{table}[htbp]

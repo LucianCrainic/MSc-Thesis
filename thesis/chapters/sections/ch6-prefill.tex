@@ -1,8 +1,11 @@
 \section{Prefill: memory tier, prompt length and engine}
 \label{sec:tiers-prefill}
 
-% STATE: DRAFT (main campaign; prefill batch waits for the settings round).
+% STATE: DRAFT (main campaign; settings round for the repeated case and BF16).
 % Evidence: main campaign, prefill group (one output token after prompts of 128 to 65536 tokens).
+%   Settings round: data/thesis/campaign/settings-cells.csv (three starts per cell).
+%   The benchmark records TTFT as one value; a split into phases needs the engine's own profile
+%   and is not part of the campaigns.
 % Removed on 25 December 2026 (decision D54): the prose on the earlier campaigns
 %   (E:docs/results/hybrid-memory.md@5ddb243 sections 1.3 and 3, jobs 5950120 and 5963862;
 %   E:docs/results/bimodality.md@6568c4f section 5; E:docs/results/xengine-8b.md@6be6533).
@@ -11,11 +14,17 @@
 side: from HBM the decode rate nearly doubles, while the prefill rate stays where it is. On the
 Quadrant node the prefill rate from HBM is 0.99 to 1.04 times the rate from DDR5, in the median
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
-of each configuration, which is a tie everywhere. On the SNC4 node it is 1.02 to 1.11 times.
+of each configuration, which is a tie everywhere between single starts. On the SNC4 node it is 1.02 to 1.11 times.
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
 There HBM is ahead in all 69 comparisons, but only 9 of them reach the threshold of
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
 \secref{sec:method-differences}; the others are ties.
+The settings round repeats one of these cases with three starts per tier, the 8B model in Q8\_0 on
+% src: T:data/thesis/campaign/settings-cells.csv@2284e35, job in the file, derived, tree 4339eb0
+one socket with a prompt of 2048 tokens. There HBM is ahead by 3\,\% on the Quadrant node and by
+% src: T:data/thesis/campaign/settings-cells.csv@2284e35, job in the file, derived, tree 4339eb0
+11\,\% on the SNC4 node, and the starts do not overlap. HBM therefore wins this case, by little.
+% src: T:data/thesis/campaign/settings-cells.csv@2284e35, job in the file, derived, tree 4339eb0
 \secref{sec:tiers-efficiency} gives the reason: prefill asks for only a small part of the
 bandwidth of either tier.
 
@@ -31,11 +40,6 @@ bandwidth of either tier.
   }
   \label{fig:tier-effect}
 \end{figure}
-
-\phtodo[RUN]{%
-  caution from the engine's own study: an 8B prefill run lands in a fast or a slow mode, and a
-  prefill comparison should have at least 15 repetitions per cell.  The tie above does not depend
-  on it, but the small advantage of HBM on the SNC4 node does; repeated starts would settle it.}
 
 \paragraph{Against the prompt length.} TTFT grows faster than the prompt
 (\figref{fig:ttft-phases}). For the 8B model in Q8\_0 on one Quadrant socket, \enginename{} needs
@@ -67,7 +71,14 @@ model in Q8\_0 on two sockets of the SNC4 node. Against \lcpp{} the rate is 1.2 
 high. The tier does not close the gap to vLLM, since it hardly changes the prefill rate and prefill
 is not limited by memory bandwidth (\secref{sec:tiers-efficiency}). This points to the computation and not to the placement.
 
-\phtodo[RUN]{%
-  effect of the prefill batch (256 to 2048 tokens) and of BF16 arithmetic for FP32: settings
-  round (running).  The benchmark records TTFT as one value; a split into phases needs the
-  engine's own profile and is not part of the campaigns.}
+\paragraph{BF16 arithmetic for FP32 checkpoints.} With FP32 weights the gap to vLLM closes when
+\enginename{} reads the prompt in BF16 on the matrix registers (\secref{sec:eng-prefill}). For
+the 8B model the prefill rate is then 4.1 to 5.0 times as high, and the decode rate does not change
+% src: T:data/thesis/campaign/settings-cells.csv@2284e35, job in the file, derived, tree 4339eb0
+(\figref{fig:settings-round}). A prompt of 2048 tokens on one Quadrant socket takes 2.17\,s instead
+% src: T:data/thesis/campaign/settings-cells.csv@2284e35, job in the file, derived, tree 4339eb0
+of 9.54\,s; vLLM, which computes this cell in FP32, takes 6.08\,s. The two engines then no longer use
+% src: T:data/thesis/campaign/settings-cells.csv@2284e35 (2.17, 9.54); T:data/thesis/campaign/cells.csv@22d3aef (vLLM 6.08), job in the file, measured, tree 4339eb0
+the same arithmetic, and the output can change: in three of the four cells the generated text departs
+from that of FP32 after 38 tokens. The main campaign keeps FP32 for this reason.
+% src: T:data/thesis/campaign/settings-cells.csv@2284e35, job in the file, derived, tree 4339eb0

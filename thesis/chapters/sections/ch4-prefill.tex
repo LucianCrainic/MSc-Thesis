@@ -44,7 +44,7 @@ checkpoint is multiplied in AVX-512 in batches of 128 tokens on one rank and 64 
 % src: E:src/model/engine.c@4339eb0 l.88-94, job -, derived, tree 4339eb0
 engine can convert the weights and activations of an FP32 checkpoint to BF16 and use the matrix
 registers for it as well, but only on request, because the conversion changes the arithmetic;
-the settings round tests it (\secref{sec:method-protocol}).
+the settings round tests it (\secref{sec:tiers-prefill}).
 
 \paragraph{Attention and ranks.}
 The attention of a batch compares every token of the batch with all earlier positions, the

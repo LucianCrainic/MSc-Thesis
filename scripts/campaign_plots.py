@@ -92,8 +92,9 @@ def rnd(x: float, digits: int = 4) -> float:
 class Figure:
     """Collects TikZ code and, for the CSV, every value that is plotted."""
 
-    def __init__(self, name: str, what: str):
-        self.name, self.what, self.code, self.data = name, what, [], []
+    def __init__(self, name: str, what: str, source: str = "cells.csv", commit: str = "22d3aef (benchmark harness)"):
+        self.name, self.what, self.code, self.data, self.printed = name, what, [], [], []
+        self.source, self.commit = f"data/thesis/campaign/{source}", commit
 
     def add(self, *lines: str):
         self.code += lines
@@ -107,10 +108,11 @@ class Figure:
     def write(self, root: Path):
         rel = f"data/thesis/campaign/{self.name}.csv"
         with open(root / rel, "w", encoding="utf-8") as f:
-            f.write("# source: data/thesis/campaign/cells.csv, drawn by scripts/campaign_plots.py\n"
-                    "# commit: 22d3aef (benchmark harness); engine TinyLlama.c 4339eb0\n"
+            f.write(f"# source: {self.source}, drawn by scripts/campaign_plots.py\n"
+                    f"# commit: {self.commit}; engine TinyLlama.c 4339eb0\n"
                     "# kind: measured; ratios and shares derived\n"
                     f"# what: {self.what}\n")
+            f.writelines(f"# printed as a number, not drawn: {x}\n" for x in self.printed)
             w = csv.writer(f, lineterminator="\n")
             w.writerow(["panel", "series", "x", "y"])
             w.writerows(self.data)
@@ -119,7 +121,7 @@ class Figure:
         (out / f"{self.name}.tex").write_text(
             f"% fig:{self.name} -- {self.what}\n"
             "% Written by scripts/campaign_plots.py; edit the script, not this file.\n"
-            "% src: data/thesis/campaign/cells.csv (cells and job numbers), measured\n"
+            f"% src: {self.source} (cells and job numbers), measured\n"
             f"% data: {rel}\n\\begin{{tikzpicture}}\n" + "\n".join(self.code) + "\n\\end{tikzpicture}\n",
             encoding="utf-8")
 
@@ -480,7 +482,70 @@ def decode_context(c: Campaign) -> Figure:
     return f
 
 
-FIGURES = (decode_by_tier, tier_effect, token_intervals, achieved_bandwidth, topology_effect, one_socket_70b, ttft_phases, decode_context)
+def settings_round(c: Campaign) -> Figure:
+    f = Figure("settings-round", "decode and prefill rate of TinyLlama.c with one setting changed, relative to the setting of the main campaign; medians and ranges of three starts",
+               "settings-cells.csv", "2284e35 (benchmark harness, settings round)")
+    lines = [x for x in (c.folder / "settings-cells.csv").read_text(encoding="utf-8").splitlines() if not x.startswith("#")]
+    starts = defaultdict(list)
+    for r in csv.DictReader(lines):
+        case = tuple(r[k] for k in ("node", "model", "weights", "tier", "sockets", "prompt"))
+        value = {"cores": r["cores_per_socket"], "prefill batch": r["prefill_batch"]}.get(r["setting"], "")
+        starts[case, r["setting"], value].append((float(r["decode"]), 1 / float(r["ttft"])))
+    groups = [("Cores", "main: 56", [("cores", n, n) for n in ("52", "48", "40", "28")]),
+              ("Batch", "main: 1024", [("prefill batch", n, n) for n in ("256", "512", "2048")]),
+              ("Rank per", "main: domain", [("rank unit", "", "socket")]),
+              ("Prefill", "main: FP32", [("BF16 prefill", "", "BF16")])]
+    y, rows, spans = 0.0, [], []
+    for name, main, changes in groups:
+        first = y + 1
+        for setting, value, label in changes:
+            y += 1
+            rows.append((rnd(y), setting, value, label))
+        spans.append((name, main, first, y))
+        y += 0.55
+    ymax, lo, hi = rnd(y), 0.55, 1.1
+    ticks = [0.6, 0.7, 0.8, 0.9, 1]
+    colour = lambda tier, sockets: {"ddr": "cDDR", "hbm": "cHBM"}.get(tier, "cHBM" if sockets == "2" else "plotink")
+    for i, title in enumerate(("Decode rate", "Prefill rate")):
+        place = "" if not i else "at={(p0.south east)}, xshift=0.6cm, "
+        f.add(rf"  \begin{{axis}}[memrows, name=p{i}, {place}width=4.75cm, height=6.0cm, xmin={lo}, xmax={hi}, ymin=0.4, ymax={ymax},",
+              rf"    xtick={{{','.join(map(str, ticks))}}}, xticklabels={{{','.join(f'{v:g}' + chr(92) + 'texttimes' for v in ticks)}}}, title={{({'ab'[i]}) {title}}}, xlabel={{Relative to the main setting}}]",
+              *cards({n: (a, b) for n, _, a, b in spans}, lo, hi),
+              rf"    \draw[plotref] (axis cs:1,0.4) -- (axis cs:1,{ymax});")
+        dots = defaultdict(list)
+        for y, setting, value, label in rows:
+            beyond = []
+            for (case, s, v), got in sorted(starts.items()):
+                if (s, v) != (setting, value):
+                    continue
+                node, _, _, tier, sockets, _ = case
+                base = st.median(x[i] for x in starts[case, "main", ""])
+                rates = sorted(x[i] / base for x in got)
+                if rates[0] > hi:
+                    beyond.append(st.median(rates))
+                    f.printed.append(f"{title}, {label} {' '.join(case)}: {rnd(beyond[-1])}")
+                    continue
+                at, col = rnd(y + (0.18 if node == "snc4" else -0.18)), colour(tier, sockets)
+                f.plot(title, f"{label} {' '.join(case)} range", f"{col}!45, line width=0.9pt", [(rnd(rates[0]), at), (rnd(rates[-1]), at)])
+                dots[node, col].append((rnd(st.median(rates)), at))
+            if beyond:
+                f.add(rf"    \draw[plotink!75, line width=0.8pt, -{{Stealth[length=4pt]}}] (axis cs:1.02,{y}) -- (axis cs:{hi - 0.012},{y});",
+                      rf"    \node[plotvalue, anchor=east] at (axis cs:0.99,{y}) {{{min(beyond):.1f}\texttimes{{}} to {max(beyond):.1f}\texttimes}};")
+        for (node, col), points in sorted(dots.items()):
+            f.plot(title, f"{NODE[node]} {col}", f"only marks, {'dot' if node == 'quadrant' else 'open dot'}={col}", points)
+        if not i:
+            f.add(*[rf"    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:{lo},{y}) {{{label}}};" for y, _, _, label in rows])
+            for name, main, a, b in spans:
+                f.add(rf"    \node[plotname, anchor=west] at ([xshift=-90pt, yshift=4.5pt]axis cs:{lo},{(a + b) / 2:.2f}) {{{name}}};",
+                      rf"    \node[plotnote, anchor=west, inner sep=0pt] at ([xshift=-90pt, yshift=-5pt]axis cs:{lo},{(a + b) / 2:.2f}) {{{main}}};")
+        f.add(r"  \end{axis}")
+    f.add(*key_row([(dot_key("dot=cHBM"), 0.18, "decode from HBM"), (dot_key("dot=cDDR"), 0.18, "from DDR5"), (dot_key("dot=plotink"), 0.18, "from both"),
+                    (dot_key("dot=plotink!55") + r"\draw plot[open dot=plotink!55, only marks, samples at={0}] (0.55,0);", 0.73, "Quadrant, SNC4 node")],
+                   "$(p0.south west)!0.5!(p1.south east)+(-1.0,-1.15)$"))
+    return f
+
+
+FIGURES = (decode_by_tier, tier_effect, token_intervals, achieved_bandwidth, topology_effect, one_socket_70b, ttft_phases, decode_context, settings_round)
 
 
 def main() -> None:
