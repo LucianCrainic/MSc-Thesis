@@ -7,8 +7,8 @@
 % Evidence: E:docs/results/concurrent-tier-bandwidth.md sections 1 to 6 (jobs 5916195, 5916213,
 %   5923181, 5924010, 5924011, 5925935).
 % Chapter 3: \secref{sec:measured-placement} for the non-additivity of the tiers.
-% Written by the chapter writer: full prose; the reference value is flagged inline (consistency
-%   item 1).
+% Rates are relative to the HBM-only read of the same test; 553 GB/s is the one HBM limit of the
+%   thesis and 350 W the one power value (decision D65).
 % Open: item 6 residual, the Chapter 3 sentence contrasts two pools of different size (Chapter 3
 % owner).
 % Sources read: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (sections 1-9, Validation
@@ -24,17 +24,18 @@ Two sockets read HBM and DDR5 together in \chapref{chap:experimental-platform} w
 their bandwidths (\secref{sec:measured-placement}).  A second test asks the same of one socket of
 a Flat node with Quadrant clustering, with a stream benchmark of the engine's repository in which
 every worker is pinned to its own core and reads regions whose pages were verified on their
-node.  The reference is the best timed HBM-only read of the socket's 56 cores,
+node.  The reference is the best timed HBM-only read of the socket's 56 cores in the same test,
 % src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (section 4, E1), job 5916195 (inferred), derived, tree 5968de4
-569.1 [554.2--571.2]\,GB/s.%
-% src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (sections 1 item 1, 3, 4 E1), job 5916195 (inferred), measured, tree 5968de4
-\phtodo[CONSISTENCY]{item 1: 569.1\,GB/s is the stream bench's own HBM-only reference;
-  Chapter 3 counts 553\,GB/s (\tabref{tab:flat-memory-references})}
+and every rate of this section is given relative to it.  This benchmark sums the rates of the
+workers and does not count at the memory controllers; its reference is 3\,\% above the
+% src: derived, 569.1 [554.2-571.2] GB/s (E:docs/results/concurrent-tier-bandwidth.md@5ddb243, section 1 item 1) against 552.99 GB/s (tab:flat-memory-references) = 1.029, job 5916195 (inferred), derived, tree 5968de4
+553\,GB/s that the thesis uses as the read limit of HBM (\secref{sec:measured-local-memory}).
+% src: T:thesis/chapters/sections/03c-hardware-measurements.tex (tab:flat-memory-references), job -, measured, tree -
 
-No mixed form exceeds this reference.  With \emph{split teams}, in which some cores read DDR5
-and the others HBM, the best split is 1.2\,\% below it, and the combined rate falls as more
+No mixed form is clearly faster than HBM alone.  With \emph{split teams}, in which some cores read DDR5
+and the others HBM, the best split is 1.2\,\% below the reference, and the combined rate falls as more
 % src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (section 1, item 1: 562.4 against 569.1), job 5916195 (inferred), derived, tree 5968de4
-cores move to DDR5 (\figref{fig:concurrent-raw-bandwidth}).  With \emph{shared cores}, in which
+cores move to DDR5 (\figref{fig:concurrent-raw-bandwidth}a).  With \emph{shared cores}, in which
 every core reads both tiers in a fixed byte ratio, the best ratio is 1.4\,\% below.
 % src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (section 1, item 1: 561.2 against 569.1), job 5916195 (inferred), derived, tree 5968de4
 A region whose pages alternate between the tiers reads about 1 to 3\,\% more than an all-HBM
@@ -43,20 +44,18 @@ region of the same kind, which is within the spread of 3\,\% that the reference 
 % src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (section 1, item 1; the spread also in section 9), job 5916195 (inferred), derived, tree 5968de4
 to run.  In the terms of \secref{sec:method-differences} every mixed form ties with HBM alone or
 loses to it, and the vendor's tuning guide recommends binding an application that fits to
-HBM~\cite{intelmaxtuning}.
+HBM~\cite{intelmaxtuning}.  The SNC4 node (\figref{fig:concurrent-raw-bandwidth}b) is the subject
+of \secref{sec:hybrid-snc4}.
 
 % F7.1
 \begin{figure}[htbp]
   \centering
   \input{figures/hybrid/concurrent-raw-bandwidth}
   \caption[Concurrent HBM and DDR5 reads on one socket]{Combined read rate of one socket when
-    some of its 56 cores read DDR5 and the others HBM (split teams; medians and min--max of 7 % src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (sections 1, 4), job 5916195 (inferred), derived, tree 5968de4
-    repetitions, one Flat node, 2\,MiB pages), against the timed HBM-only reference (solid line
-    and band).
-    The dashed line is a barrier-synchronised HBM-only read with staggered stripes, a different
-    kind of read; no split exceeds either reference.
-    The y axis starts at 200\,GB/s. % src: data/thesis/ch7/concurrent-raw-bandwidth.csv (axis minimum of the figure), job -, derived, tree -
-  }
+    some of its 56 cores read DDR5 and the others HBM, relative to HBM alone in the same test. % src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (sections 1, 4), job 5916195 (inferred), derived, tree 5968de4
+    (a)~Quadrant node, medians of 7 repetitions. (b)~SNC4 node, medians of 3 to 6 starts of another % src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (section 4) and data/thesis/ch7/snc4-raw-split.csv (launches), job 5916195 (inferred), derived, tree 5968de4
+    benchmark; the DDR5 readers are the last cores of each domain or every fourth core.
+    Vertical lines: lowest to highest run, where longer than the marker.}
   \label{fig:concurrent-raw-bandwidth}
 \end{figure}
 
@@ -69,13 +68,9 @@ within \(\pm\)1.3\,\% of the read from HBM alone.
 % src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (section 5.2: with 2 MiB pages the best split is within +-1.3 % of the best all-HBM point), jobs 5923181, 5924010 and 5924011 (inferred), derived, tree fb50e13 and 6c24146
 This is an upper bound for a decode step, of which the weight stream is only one part.
 
-Two quantities measured in every window bear on the cause.  The package power of the socket is
-348 to 355\,W in HBM-only, split and DDR5-only windows alike, at the part's design power of
-% src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (section 6, item 1), job 5916195 (inferred), measured, tree 5968de4
-350\,W.%
-% src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (section 6, item 1: the part's TDP is 350 W), job -, published (nominal), tree -
-\phtodo[CONSISTENCY]{item 9: Chapter 3 reports about 350\,W, the November hw-bench search
-  362--363\,W; the power limit of the two campaigns may differ}
+Two quantities measured in every window bear on the cause.  The package of the socket runs
+within 2\,\% of its 350\,W power limit in HBM-only, split and DDR5-only windows alike.
+% src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (section 6, item 1: 348 to 355 W in every window; the part's TDP is 350 W), job 5916195 (inferred), derived, tree 5968de4
 The core clock, averaged over the socket's cores, is 2.28\,GHz in the DDR5-only window and 1.17
 % src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (section 4, E1 core GHz column, row 0 + 56 and every row with HBM cores; section 6, item 2), job 5916195 (inferred), measured, tree 5968de4
 to 1.75\,GHz in the windows in which cores read HBM.

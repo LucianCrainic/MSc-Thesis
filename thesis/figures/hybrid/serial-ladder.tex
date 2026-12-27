@@ -1,37 +1,37 @@
-% Serial layer ladder of the 8B model at 4096 positions against the DDR share of the bytes read.
-% src: hybrid-memory.md@5ddb243 sections 1.1, 1.2, job 5950120, tree 5bdaa80, one Flat node (Quadrant).
-% Measured: medians with min-max of 3 repetitions (hyb-32 to hyb-0). The two dashed lines of the
-% limits model (tools/hybrid_limits.py, modelled) were removed on 25 December 2026 (decision D55).
-% data: data/thesis/ch7/serial-ladder.csv
+% fig:serial-ladder -- decode rate of the 8B model with 32 to 0 whole layers in HBM against the DDR5 share of the bytes read
+% Written by scripts/hybrid_plots.py; edit the script, not this file.
+% src: data/thesis/ch7/serial-ladder.csv and data/thesis/ch7/serial-ladder-32768.csv, measured
+% data: data/thesis/ch7/plot-serial-ladder.csv
 \begin{tikzpicture}
-  \begin{axis}[
-    hw bench axis, width=.88\linewidth, height=5.0cm,
-    xmin=0, xmax=100, ymin=0, ymax=90,
-    xtick distance=20, ytick distance=20,
-    xlabel={DDR5 share of bytes read (\%)}, ylabel={Decode rate (tok/s)},
-    legend pos=north east, legend columns=2, legend cell align=left,
-  ]
-    \addplot[black!65, thick, mark=*, mark size=1.7pt, error bars/.cd, y dir=both, y explicit]
-      table[row sep=\\, x=share, y=median,
-        y error plus expr=\thisrow{max}-\thisrow{median}, y error minus expr=\thisrow{median}-\thisrow{min}] {
-        share median min max layers n sockets\\
-        0.1 44.036 43.928 44.178 32 3 1\\
-        23.5 38.112 38.069 38.318 24 3 1\\
-        47.0 33.781 33.674 33.842 16 3 1\\
-        70.3 29.764 29.496 29.983 8 3 1\\
-        93.7 26.694 26.585 26.740 0 3 1\\
-      };
-    \addlegendentry{1 socket}
-    \addplot[figcol, thick, mark=square*, mark size=1.7pt, error bars/.cd, y dir=both, y explicit]
-      table[row sep=\\, x=share, y=median,
-        y error plus expr=\thisrow{max}-\thisrow{median}, y error minus expr=\thisrow{median}-\thisrow{min}] {
-        share median min max layers n sockets\\
-        0.1 74.755 74.599 74.824 32 3 2\\
-        23.5 66.141 66.077 66.220 24 3 2\\
-        46.9 59.450 59.172 59.483 16 3 2\\
-        70.3 54.809 54.537 54.837 8 3 2\\
-        93.7 47.101 46.948 47.285 0 3 2\\
-      };
-    \addlegendentry{2 sockets}
+  \begin{axis}[memlines, name=p0, width=5.35cm, height=4.6cm, xmin=-3, xmax=100, ymin=0, ymax=86,
+    xtick={0,25,50,75,100}, ytick={0,20,40,60,80}, xlabel={DDR5 share of the bytes read (\%)},
+    title={(a) Context of 4096}, ylabel={Decode rate (tokens/s)}]
+    \addplot[engtl, line width=1.2pt, dot=engtl] coordinates {(0.1,74.755) (23.5,66.141) (46.9,59.45) (70.3,54.809) (93.7,47.101)};
+    \node[plotnote, anchor=south, inner sep=0pt, yshift=6pt] at (axis cs:0.1,74.755) {32};
+    \node[plotnote, anchor=south, inner sep=0pt, yshift=6pt] at (axis cs:23.5,66.141) {24};
+    \node[plotnote, anchor=south, inner sep=0pt, yshift=6pt] at (axis cs:46.9,59.45) {16};
+    \node[plotnote, anchor=south, inner sep=0pt, yshift=6pt] at (axis cs:70.3,54.809) {8};
+    \addplot[engtl, line width=1.2pt, open dot=engtl] coordinates {(0.1,44.036) (23.5,38.112) (47.0,33.781) (70.3,29.764) (93.7,26.694)};
+    \node[plotnote, anchor=north, inner sep=0pt, yshift=-6pt] at (axis cs:0.1,44.036) {32};
+    \node[plotnote, anchor=north, inner sep=0pt, yshift=-6pt] at (axis cs:23.5,38.112) {24};
+    \node[plotnote, anchor=north, inner sep=0pt, yshift=-6pt] at (axis cs:47.0,33.781) {16};
+    \node[plotnote, anchor=north, inner sep=0pt, yshift=-6pt] at (axis cs:70.3,29.764) {8};
+    \node[plotnote, anchor=north, inner sep=0pt, yshift=-6pt] at (axis cs:93.7,26.694) {0};
   \end{axis}
+  \begin{axis}[memlines, name=p1, at={(p0.south east)}, xshift=1.1cm, width=5.35cm, height=4.6cm, xmin=-3, xmax=100, ymin=0, ymax=86,
+    xtick={0,25,50,75,100}, ytick={0,20,40,60,80}, xlabel={DDR5 share of the bytes read (\%)},
+    title={(b) Context of 32768}]
+    \addplot[engtl, line width=1.2pt, dot=engtl] coordinates {(0.1,39.45) (24.1,35.957) (48.1,32.305) (72.1,29.501) (96.1,26.543)};
+    \node[plotnote, anchor=south, inner sep=0pt, yshift=6pt] at (axis cs:0.1,39.45) {32};
+    \node[plotnote, anchor=south, inner sep=0pt, yshift=6pt] at (axis cs:24.1,35.957) {24};
+    \node[plotnote, anchor=south, inner sep=0pt, yshift=6pt] at (axis cs:48.1,32.305) {16};
+    \node[plotnote, anchor=south, inner sep=0pt, yshift=6pt] at (axis cs:72.1,29.501) {8};
+    \addplot[engtl, line width=1.2pt, open dot=engtl] coordinates {(0.1,21.935) (24.1,19.841) (48.1,17.774) (72.0,16.041) (96.0,14.325)};
+    \node[plotnote, anchor=north, inner sep=0pt, yshift=-6pt] at (axis cs:0.1,21.935) {32};
+    \node[plotnote, anchor=north, inner sep=0pt, yshift=-6pt] at (axis cs:24.1,19.841) {24};
+    \node[plotnote, anchor=north, inner sep=0pt, yshift=-6pt] at (axis cs:48.1,17.774) {16};
+    \node[plotnote, anchor=north, inner sep=0pt, yshift=-6pt] at (axis cs:72.0,16.041) {8};
+    \node[plotnote, anchor=north, inner sep=0pt, yshift=-6pt] at (axis cs:96.0,14.325) {0};
+  \end{axis}
+  \matrix[anchor=north, column sep=11pt, inner sep=0pt, row sep=3pt] at ($(p0.south west)!0.5!(p1.south east)+(0,-1.15)$) {\draw[engtl, line width=1.2pt] (0,0) -- (0.5,0); \draw plot[dot=engtl, only marks, samples at={0}] (0.25,0);\node[plotkey] at (0.62,0) {two sockets}; & \draw[engtl, line width=1.2pt] (0,0) -- (0.5,0); \draw plot[open dot=engtl, only marks, samples at={0}] (0.25,0);\node[plotkey] at (0.62,0) {one socket}; & \node[plotkey] at (0,0) {small number: layers in HBM, of 32}; \\};
 \end{tikzpicture}

@@ -4,22 +4,23 @@
 % are unchanged.
 \chaptermark{Hybrid HBM+DDR Placement and Concurrent Tier Reads}
 
-This chapter answers \ref{rq:capacity}: what to do when a model does not fit in HBM.  It asks
-whether reading the HBM and the DDR5 of a socket at once raises decode throughput, and when a
-concurrent split of the weight rows is better than the placement of whole layers, which reads
-one tier after the other and is called the \emph{serial layout} here
-(\secref{sec:eng-placement-strategies}).  Sections~\ref{sec:hybrid-bandwidth}
-to~\ref{sec:hybrid-policy} report the earlier hybrid-memory campaign on the Quadrant
-configuration (\secref{sec:method-hybrid-campaign}), with the engine settings of
-\secref{sec:eng-earlier-settings}.  They give one case in which the split leads the serial
-layout, the weights of the 70B model spilling on one socket, and none in which it wins; when the
-model fits in HBM or only its KV state spills, the best split ties with or loses to the all-HBM
-or the serial layout.%
-\phtodo[RUN]{draft status: the main campaign uses the split of the packed copies
-  (\secref{sec:eng-packed-split}) for the 70B model on one and two sockets on both Flat
-  nodes; its result enters in \secref{sec:hybrid-spill-packed} and \secref{sec:hybrid-snc4} and
-  is not compared with the earlier strategies in one run.  The Cache-mode comparison is in
-  \secref{sec:tiers-cache}.}
+This chapter answers \ref{rq:capacity}: how to divide a model between HBM and DDR5 when it does
+not fit in HBM, and what the best division gains over DDR5 alone.  Two ways of dividing it are
+compared.  The \emph{serial layout} places whole layers and so reads one tier after the other; a
+\emph{split} divides every weight matrix and reads both tiers at once
+(\secref{sec:eng-placement-strategies}).
+
+The answer depends on what does not fit.  When everything fits, HBM alone is best, because the two
+bandwidths do not add up (Sections~\ref{sec:hybrid-bandwidth} and~\ref{sec:hybrid-fits}).  When the
+weights spill, the split is best and decodes the 70B model on one socket about twice as fast as
+DDR5 alone (\secref{sec:hybrid-weight-spill}).  When only the KV state spills, whole KV layers in
+DDR5 are best (\secref{sec:hybrid-kv-spill}).  \secref{sec:hybrid-snc4} shows what is particular to
+the SNC4 node, and \secref{sec:hybrid-policy} states the result as a rule.
+
+Unless a passage names another source, the measurements are those of the earlier hybrid-memory
+campaign on the Quadrant configuration (\secref{sec:method-hybrid-campaign}), with the engine
+settings of \secref{sec:eng-earlier-settings}.  \secref{sec:hybrid-spill-packed} and
+\secref{sec:hybrid-snc4} use the later settings and both Flat nodes.
 
 % Sources read for the chapter introduction: the sections of this chapter.
 
@@ -37,8 +38,8 @@ or the serial layout.%
 \FloatBarrier
 \input{chapters/sections/ch7-kv-spill}
 \FloatBarrier
-\input{chapters/sections/ch7-policy}
-\FloatBarrier
 \input{chapters/sections/ch7-snc4}
+\FloatBarrier
+\input{chapters/sections/ch7-policy}
 
 \cleardoublepage

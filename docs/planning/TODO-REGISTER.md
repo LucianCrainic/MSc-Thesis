@@ -3,24 +3,23 @@
 
 Generated with `python3 scripts/todo_register.py`; verified with `python3 scripts/todo_register.py --check`.
 
-38 rows. Items counts individual cells or values for DATA and RUN rows.
+30 rows. Items counts individual cells or values for DATA and RUN rows.
 
 | Tag | Rows | Items |
 | --- | --- | --- |
-| CONSISTENCY | 8 | 8 |
+| CONSISTENCY | 5 | 5 |
 | DATA | 7 | 11 |
 | DECIDE | 10 | 10 |
 | LIT | 1 | 1 |
 | NOTE | 2 | 2 |
-| RUN | 6 | 6 |
-| SNC4 | 4 | 4 |
+| RUN | 3 | 3 |
+| SNC4 | 2 | 2 |
 
 | Chapter | Rows |
 | --- | --- |
 | 4 | 3 |
 | 5 | 8 |
 | 6 | 12 |
-| 7 | 8 |
 | 8 | 7 |
 
 | id | file:line | tag | what is missing | plan block | blocker | data source |
@@ -48,14 +47,6 @@ Generated with `python3 scripts/todo_register.py`; verified with `python3 script
 | TODO-6-2 | thesis/chapters/sections/ch6-decode.tex:132 | NOTE | the cause of the rare long intervals of is not known; the longest one that exceeds three times its median is 685 ms (70B in Q8_0, DDR5, two sockets, Quadrant... | — | — | — |
 | TODO-6-1 | thesis/chapters/sections/ch6-efficiency.tex:8 | CONSISTENCY | Reference read rate of the efficiency ratios: the Chapter 3 counted rate and the engine-harness rate differ (item 1). On the SNC4 node the benchmark records... | — | — | — |
 | TODO-6-1 | thesis/chapters/sections/ch6-overview.tex:91 | RUN | no decode cell of vLLM was started twice, so the spread of its decode rate is assumed to be that of ; the extra vLLM runs on the Quadrant node add repeats | — | — | — |
-| TODO-7-1 | thesis/chapters/06-hybrid-placement.tex:18 | RUN | draft status: the main campaign uses the split of the packed copies (sec:eng-packed-split) for the 70B model on one and two sockets on both Flat nodes; its r... | — | — | — |
-| TODO-7-1 | thesis/chapters/sections/ch7-bandwidth.tex:31 | CONSISTENCY | item 1: 569.1 GB/s is the stream bench's own HBM-only reference; Chapter 3 counts 553 GB/s (tab:flat-memory-references) | — | — | — |
-| TODO-7-2 | thesis/chapters/sections/ch7-bandwidth.tex:77 | CONSISTENCY | item 9: Chapter 3 reports about 350 W, the November hw-bench search 362--363 W; the power limit of the two campaigns may differ | — | — | — |
-| TODO-7-1 | thesis/chapters/sections/ch7-kv-spill.tex:28 | CONSISTENCY | item 1 (the ratio of 2.1): HBM ceiling 553 GB/s counted in Chapter 3 against the engine harness's 569.1 GB/s. Items 13 and 14: the weights arena and the thre... | — | — | — |
-| TODO-7-1 | thesis/chapters/sections/ch7-policy.tex:32 | RUN | Whether the rule holds for the split of the packed copies (main campaign, sec:hybrid-spill-packed). Hardware-managed HBM does not change it for the 70B model... | — | — | — |
-| TODO-7-2 | thesis/chapters/sections/ch7-policy.tex:38 | SNC4 | Whether reading per memory domain on the SNC4 node changes the rule (sec:hybrid-snc4). | — | — | — |
-| TODO-7-1 | thesis/chapters/sections/ch7-snc4.tex:39 | SNC4 | raw counterpart: the concurrent HBM and DDR5 readers measured on the SNC4 node (sec:snc4-measurements) are not shown yet; select the points and decide whethe... | — | — | — |
-| TODO-7-1 | thesis/chapters/sections/ch7-weight-spill.tex:75 | RUN | New result enters here: the main campaign runs the 70B model in Q8_0 on one socket with the split of the packed copies (nine workloads, both Flat nodes), aga... | — | — | — |
 | TODO-8-1 | thesis/chapters/07-conclusion.tex:5 | DECIDE | Chapter introduction (one paragraph) is written with the chapter. | — | — | — |
 | TODO-8-1 | thesis/chapters/sections/ch8-answers.tex:27 | DECIDE | One paragraph per research question, rq:tier to rq:capacity, each written from the contrasts of sec:method-questions that answer it and from the final result... | — | — | — |
 | TODO-8-1 | thesis/chapters/sections/ch8-future-work.tex:16 | DECIDE | Future work written from the final results; literature entries still missing. | — | — | — |

@@ -1,0 +1,16 @@
+# source: hw-bench:data/processed/two_modes/cases.csv
+# commit: cfb95f76
+# kind: measured
+# job: campaign snc4-twomodes, blocks ghybrid (last cores), gfill (42 + 14, both layouts) and q3 (DDR5 alone)
+# node: the SNC4 node, socket 0, 56 cores, four domains, pseudo-random data, package clipped in every row
+# table: gbs, low and high of the cases named in the column case; reference is the HBM-only anchor of the same block (block q3: the anchor of ghybrid)
+# layout: last = the DDR5 readers are the last CPUs of each domain; fourth = every fourth CPU of the socket reads DDR5
+layout,ddr_cores,median,min,max,reference,launches,case
+last,0,696.367,690.008,706.560,696.367,3,anchor_ghybrid_read_hbm_k14_d4_random
+last,4,694.079,688.463,701.400,696.367,3,ghybrid_read_h13_k14_d4_random
+last,8,668.776,663.683,673.071,696.367,3,ghybrid_read_h12_k14_d4_random
+last,14,537.633,524.310,551.530,693.915,6,gfill_read_h42_contiguous_d4_random
+last,16,531.710,527.026,545.163,696.367,3,ghybrid_read_h10_k14_d4_random
+last,28,521.743,519.131,530.771,696.367,3,ghybrid_read_h07_k14_d4_random
+last,56,266.660,265.623,267.009,696.367,3,q3_read_ddr_k14_d4_spread_random
+fourth,14,720.989,717.271,722.292,693.915,6,gfill_read_h42_striped_d4_random

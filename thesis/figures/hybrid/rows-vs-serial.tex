@@ -1,73 +1,49 @@
-% Best concurrent row split relative to its serial or HBM-only reference, per placement case.
-% src: hybrid-memory.md@5ddb243 sections 1.1, 1.2, 4.1, 4.2, 4.4, 5; jobs 5950120 (tree 5bdaa80), 5962577 (9496baf),
-% 5962626 (c26a7b9), 5963869 (71cef31); one Flat node (Quadrant) per job. Measured; percentages as the document prints.
-% Reference: hbm-only (8B), serial 80/80 (70B 2S 32768), planner serial layout (weight and KV spill).
-% Context labels are the positions filled (decision D34): the source tables print 131072 for the
-% 130816 cells (allocated context 131072 = filled + 256, capped at the model's limit).
-% data: data/thesis/ch7/rows-vs-serial.csv
+% fig:rows-vs-serial -- decode rate of the best row split relative to its reference, per case
+% Written by scripts/hybrid_plots.py; edit the script, not this file.
+% src: data/thesis/ch7/rows-vs-serial.csv, measured
+% data: data/thesis/ch7/plot-rows-vs-serial.csv
 \begin{tikzpicture}
-  \begin{axis}[
-    hw bench axis, width=.88\linewidth, height=5.4cm,
-    ybar, bar width=.5, clip=false, ymajorgrids=true, xmajorgrids=false,
-    axis x line*=bottom, xtick style={draw=none},
-    xmin=0.4, xmax=15.6, enlarge x limits=false, ymin=-25, ymax=16,
-    ytick={-20,-10,0,10}, extra y ticks={0}, extra y tick labels={},
-    extra y tick style={grid=major, grid style={black!65, thin}},
-    xtick={1,2,3,4,5,6.5,7.5,8.5,9.5,11,12,13,14,15},
-    xticklabels={
-      {8B\\1S\\4096},
-      {8B\\1S\\32768},
-      {8B\\2S\\4096},
-      {8B\\2S\\32768},
-      {70B\\2S\\32768},
-      {kvm},
-      {auto},
-      {kvm},
-      {auto},
-      {split},
-      {split},
-      {grid},
-      {split},
-      {grid}},
-    xticklabel style={align=center, font=\fontsize{6}{6.5}\selectfont, text width=.8cm, inner sep=0pt},
-    ylabel={Row split against reference (\%)},
-    nodes near coords, nodes near coords align={vertical},
-    every node near coord/.append style={font=\tiny, /pgf/number format/.cd, fixed, zerofill, precision=1, showpos},
-    legend pos=south east, area legend, legend cell align=left,
-  ]
-    \addplot[fill=hbmcol, draw=none, bar shift=0pt, point meta=y]
-      table[row sep=\\, x=x, y=pct] {
-        x pct context sockets ref split n job\\
-        1 -3.2 4096 1 44.128 42.727 3 5950120\\
-        2 -0.7 32768 1 21.924 21.760 3 5950120\\
-        3 -3.5 4096 2 74.754 72.163 3 5950120\\
-        4 -1.7 32768 2 39.846 39.182 3 5950120\\
-        5 -0.8 32768 2 7.199 7.140 5 5962577\\
-      };
-    \addlegendentry{Fits in HBM}
-    \addplot[fill=ddrcol, draw=none, bar shift=0pt, point meta=y]
-      table[row sep=\\, x=x, y=pct] {
-        x pct context sockets ref split n job\\
-        6.5 10.4 4096 1 4.969 5.483 5 5962626\\
-        7.5 8.6 4096 1 4.969 5.395 5 5962626\\
-        8.5 2.4 32768 1 3.460 3.544 5 5962626\\
-        9.5 -20.0 32768 1 3.460 2.767 5 5962626\\
-      };
-    \addlegendentry{Weight spill}
-    \addplot[fill=figcol, draw=none, bar shift=0pt, point meta=y]
-      table[row sep=\\, x=x, y=pct] {
-        x pct context sockets ref split n job\\
-        11 -0.2 65536 2 5.295 5.284 5 5962577\\
-        12 -3.6 98304 2 4.186 4.035 5 5962577\\
-        13 -0.6 98304 2 4.177 4.152 5 5963869\\
-        14 -3.3 130816 2 3.420 3.307 5 5962577\\
-        15 -0.7 130816 2 3.430 3.406 5 5963869\\
-      };
-    \addlegendentry{KV spill}
-    \node[anchor=north, align=center, font=\fontsize{6}{6.5}\selectfont, inner sep=0pt, yshift=-5mm] at (axis cs:7,-25) {70B 1S\\4096};
-    \node[anchor=north, align=center, font=\fontsize{6}{6.5}\selectfont, inner sep=0pt, yshift=-5mm] at (axis cs:9,-25) {70B 1S\\32768};
-    \node[anchor=north, align=center, font=\fontsize{6}{6.5}\selectfont, inner sep=0pt, yshift=-5mm] at (axis cs:11,-25) {70B 2S\\65536};
-    \node[anchor=north, align=center, font=\fontsize{6}{6.5}\selectfont, inner sep=0pt, yshift=-5mm] at (axis cs:12.5,-25) {70B 2S\\98304};
-    \node[anchor=north, align=center, font=\fontsize{6}{6.5}\selectfont, inner sep=0pt, yshift=-5mm] at (axis cs:14.5,-25) {70B 2S\\130816};
+  \begin{axis}[memrows, name=p0, width=8.2cm, height=8.0cm, xmin=-26, xmax=17, ymin=0.2, ymax=18.90, /pgf/bar width=7pt, xbar, /pgf/bar shift=0pt,
+    xtick={-20,-10,0,10}, xticklabels={$-$20,$-$10,0,+10}, xlabel={Decode rate of the row split against its reference (\%)}]
+    \filldraw[plotcard] (axis cs:-26,0.35) rectangle (axis cs:17,6.60);
+    \filldraw[plotcard] (axis cs:-26,6.95) rectangle (axis cs:17,12.20);
+    \filldraw[plotcard] (axis cs:-26,12.55) rectangle (axis cs:17,18.80);
+    \addplot[membar=plotink] coordinates {(-3.2,2.0) (-0.7,3.0) (-3.5,4.0) (-1.7,5.0) (-0.8,6.0) (-20.0,11.6) (-0.2,14.2) (-3.6,15.2) (-0.6,16.2) (-3.3,17.2) (-0.7,18.2)};
+    \addplot[membar strong=engtl] coordinates {(10.4,8.6) (8.6,9.6) (2.4,10.6)};
+    \draw[plotink, line width=0.8pt] (axis cs:0,0.35) -- (axis cs:0,18.80);
+    \node[plotname, anchor=west] at ([xshift=-143pt]axis cs:-26,1.00) {Everything fits in HBM};
+    \node[plotnote, anchor=west] at ([xshift=2pt]axis cs:-26,1.00) {against all in HBM};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:-26,2.00) {8B, 1S, 4096};
+    \node[plotvalue, anchor=east] at ([xshift=-2pt]axis cs:-3.2,2.00) {$-$3.2};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:-26,3.00) {8B, 1S, 32768};
+    \node[plotvalue, anchor=east] at ([xshift=-2pt]axis cs:-0.7,3.00) {$-$0.7};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:-26,4.00) {8B, 2S, 4096};
+    \node[plotvalue, anchor=east] at ([xshift=-2pt]axis cs:-3.5,4.00) {$-$3.5};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:-26,5.00) {8B, 2S, 32768};
+    \node[plotvalue, anchor=east] at ([xshift=-2pt]axis cs:-1.7,5.00) {$-$1.7};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:-26,6.00) {70B, 2S, 32768};
+    \node[plotvalue, anchor=east] at ([xshift=-2pt]axis cs:-0.8,6.00) {$-$0.8};
+    \node[plotname, anchor=west] at ([xshift=-143pt]axis cs:-26,7.60) {The weights spill};
+    \node[plotnote, anchor=west] at ([xshift=2pt]axis cs:-26,7.60) {70B, 1S, against whole layers};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:-26,8.60) {4096, KV as in the serial layout};
+    \node[plotvalue, anchor=west] at ([xshift=2pt]axis cs:10.4,8.60) {+10.4};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:-26,9.60) {4096, all KV in HBM};
+    \node[plotvalue, anchor=west] at ([xshift=2pt]axis cs:8.6,9.60) {+8.6};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:-26,10.60) {32768, KV as in the serial layout};
+    \node[plotvalue, anchor=west] at ([xshift=2pt]axis cs:2.4,10.60) {+2.4};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:-26,11.60) {32768, all KV in HBM};
+    \node[plotvalue, anchor=east] at ([xshift=-2pt]axis cs:-20.0,11.60) {$-$20.0};
+    \node[plotname, anchor=west] at ([xshift=-143pt]axis cs:-26,13.20) {Only the KV state spills};
+    \node[plotnote, anchor=west] at ([xshift=2pt]axis cs:-26,13.20) {70B, 2S, against whole layers};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:-26,14.20) {65536, all KV in HBM};
+    \node[plotvalue, anchor=east] at ([xshift=-2pt]axis cs:-0.2,14.20) {$-$0.2};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:-26,15.20) {98304, KV as in the serial layout};
+    \node[plotvalue, anchor=east] at ([xshift=-2pt]axis cs:-3.6,15.20) {$-$3.6};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:-26,16.20) {98304, more KV in HBM};
+    \node[plotvalue, anchor=east] at ([xshift=-2pt]axis cs:-0.6,16.20) {$-$0.6};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:-26,17.20) {130816, KV as in the serial layout};
+    \node[plotvalue, anchor=east] at ([xshift=-2pt]axis cs:-3.3,17.20) {$-$3.3};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:-26,18.20) {130816, more KV in HBM};
+    \node[plotvalue, anchor=east] at ([xshift=-2pt]axis cs:-0.7,18.20) {$-$0.7};
   \end{axis}
 \end{tikzpicture}

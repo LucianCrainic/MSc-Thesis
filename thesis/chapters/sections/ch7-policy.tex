@@ -1,40 +1,33 @@
 \section{A placement rule}
 \label{sec:hybrid-policy}
 
-% STATE: MIXED. Shortened on 25 December 2026 (decision D55). Removed: the limits model (agreement
-%   section, table T7.1 of measured against modelled rates) and the modelled placeholder F7.5.
+% STATE: DRAFT.  Last section of the chapter since 27 December 2026 (decision D64).
 % Evidence: E:docs/results/hybrid-memory.md@5ddb243 sections 4.1, 4.2, 4.4 and 5;
+%   E:docs/results/packed-split.md@4339eb0; main campaign (cells.csv);
 %   docs/planning/LITERATURE-GAPS.md row C5 (intelmaxtuning).
 
-The results of the earlier campaign on the Quadrant configuration support a rule with three
-cases.
+The results support a rule with three cases.
 
 \begin{enumerate}
   \item \textbf{Everything fits.}  Weights and KV state go to HBM: no row split reached the
     all-HBM rate (\secref{sec:hybrid-fits}), and the vendor guide recommends the same binding
     for an application that fits~\cite{intelmaxtuning}.
   \item \textbf{Only the KV state spills.}  Every weight layer stays in HBM and the KV layers
-    that do not fit go to DDR5 (\secref{sec:hybrid-kv-spill}).  A split that moves weight rows to
-    DDR5 in order to keep the KV state in HBM is not part of the rule.
-  \item \textbf{The weights spill.}  The weight rows are split and read from both tiers at once,
-    weights before KV state: with the KV layers of the serial layout and 14 DDR5 cores the split
-    % src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, rows-kvmatch-c14), job 5962626, derived, tree c26a7b9
-    leads the serial layout by a margin that shrinks with context
-    (\secref{sec:hybrid-weight-spill}).  The number of DDR5 cores matters: with 20 of them the
-    % src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, rows-kvmatch-c20), job 5962626, derived, tree c26a7b9
-    same split ties with the serial layout at d32768.
+    that do not fit go to DDR5 (\secref{sec:hybrid-kv-spill}).  At the longest context this decodes
+    1.25 times as fast as DDR5 alone, and no split of the weight rows improved on it.
+    % src: derived from E:docs/results/hybrid-memory.md@5ddb243 sections 2 and 4.2 (3.420/2.739), job 5962577, derived, tree 9496baf
+  \item \textbf{The weights spill.}  Every weight matrix is split, with as few rows in DDR5 as the
+    HBM budget allows, and both parts are read at once (\secref{sec:hybrid-weight-spill}).  The split
+    of the packed copies decodes about twice as fast as DDR5 alone and leads whole layers on
+    both nodes, by a margin that shrinks with the context.
 \end{enumerate}
 
-The rule rests on one node per job and one model per spill case, the 70B model, at two contexts
-when the weights spill and three when the KV state spills.
-% src: E:docs/results/hybrid-memory.md@5ddb243 (sections 4.2 and 5: d4096 and d32768 on one socket; d65536, d98304 and d130816 on two), jobs 5962577 and 5962626, derived, tree 9496baf and c26a7b9
+In the third case the number of cores on the DDR5 rows matters as much as the split itself: it has to
+grow with the share of the rows in DDR5, and a split with too few of them falls behind whole layers
+(\secref{sec:hybrid-spill-auto}).
 
-\phtodo[RUN]{%
-  Whether the rule holds for the split of the packed copies (main campaign,
-  \secref{sec:hybrid-spill-packed}).  Hardware-managed HBM does not change it for the
-  70B model in Q8\_0 on one socket: Cache mode is slower than DDR5 alone
-  (\tabref{tab:cache-70b}).}
-
-\phtodo[SNC4]{%
-  Whether reading per memory domain on the SNC4 node changes the rule
-  (\secref{sec:hybrid-snc4}).}
+The third case holds on both Flat nodes, the second was measured on the Quadrant node only.  Both
+rest on one model, the 70B, and on few contexts: up to 32768 positions when the weights spill, and
+% src: E:docs/results/packed-split.md@4339eb0 (section Decode), jobs 6226605 and 6226606, derived, tree badc154
+three contexts from 65536 on when the KV state spills.
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2: d65536, d98304 and d130816 on two sockets), job 5962577, derived, tree 9496baf

@@ -24,16 +24,14 @@ times at d32768, with real KV fills and disjoint ranges over 3 repetitions each
 (\figref{fig:decode-70b-context}).  Both layouts read the same counted bytes per token, so each
 ratio is the ratio of the read rates that the two tiers sustain; both lie below 2.1, the ratio
 % src: T:thesis/chapters/sections/03b-platform-llm.tex (tab:token-bounds, 553 / 261 = 2.12; text 'about 2.1'), job -, derived, tree -
-of the counted read ceilings of the two tiers (\tabref{tab:token-bounds}).%
-\phtodo[CONSISTENCY]{item 1 (the ratio of 2.1): HBM ceiling 553\,GB/s counted in Chapter 3
-  against the engine harness's 569.1\,GB/s.  Items 13 and 14: the weights arena and the
-  three-part KV state of this campaign against the Q8\_0 footprint and the BF16 KV state of
-  \secref{sec:platform-capacity}.}
+of the counted read ceilings of the two tiers (\tabref{tab:token-bounds}).  The sizes behind this section are those of
+\secref{sec:eng-earlier-settings}, a slightly smaller checkpoint and a larger KV state than in
+\secref{sec:platform-capacity}.
 
 From d65536 the model no longer fits HBM with its whole KV state.  The planner then keeps every
 weight layer in HBM and admits fewer KV layers the longer the context
 (\secref{sec:eng-earlier-settings}); this is the serial layout of this case, and the
-\emph{planner's layout} of \figref{fig:decode-70b-context}.  At d130816 it reads 34.5\,\% of its counted
+third layout of \figref{fig:decode-70b-context}.  At d130816 it reads 34.5\,\% of its counted
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2, serial-w80, row labelled 131072; warm 130816 per hybrid-limits.md:565), job 5962577, measured, tree 9496baf
 bytes from DDR5.  These cells use a synthetic KV fill, which at d32768 decodes within 0.8\,\% of
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 2, Reading: synthetic fill, 7.259/7.202; clean cells: job 5962577 on the same node as job 5950121), job 5962577, derived, tree 9496baf
@@ -48,11 +46,12 @@ placement, with disjoint ranges over 5 and 3 repetitions.
   \input{figures/tiers/decode-70b-context}
   \caption[70B decode against context on two sockets]{Decode rate of the 70B model on two sockets
     against context length in the earlier campaign, for the all-HBM layout (all weight and KV
-    layers in HBM, packed copies in DDR5), the planner's layout and DDR5 alone; medians of 3 % src: E:docs/results/hybrid-memory.md@5ddb243 (sections 2 and 4.2), jobs 5950121 and 5962577, derived, tree 5bdaa80, 9496baf
-    repetitions (5 for the planner's layout), whose min--max ranges are smaller than the markers. % src: E:docs/results/hybrid-memory.md@5ddb243 (sections 2 and 4.2), jobs 5950121 and 5962577, derived, tree 5bdaa80, 9496baf
-    The all-HBM layout is not admitted from 65536 positions on, so the planner's layout, % src: E:docs/results/hybrid-memory.md@5ddb243 (section 2, Reading), job 5962575, derived, tree 9496baf
+    layers in HBM, packed copies in DDR5), the serial layout and DDR5 alone; medians of 3 % src: E:docs/results/hybrid-memory.md@5ddb243 (sections 2 and 4.2), jobs 5950121 and 5962577, derived, tree 5bdaa80, 9496baf
+    repetitions (5 for the serial layout), whose min--max ranges are smaller than the markers. % src: E:docs/results/hybrid-memory.md@5ddb243 (sections 2 and 4.2), jobs 5950121 and 5962577, derived, tree 5bdaa80, 9496baf
+    The all-HBM layout is not admitted from 65536 positions on (shaded), so the serial layout, % src: E:docs/results/hybrid-memory.md@5ddb243 (section 2, Reading), job 5962575, derived, tree 9496baf
     which keeps part of the KV layers in DDR5, is a different placement.
-    Hollow markers use a synthetic KV fill and are not joined to real points.}
+    Hollow markers use a synthetic KV fill and are not joined to real points; the small numbers
+    count the KV layers in HBM.}
   \label{fig:decode-70b-context}
 \end{figure}
 
@@ -87,3 +86,12 @@ With the most KV layers that the planner then admits they measured 0.6 to 1.0\,\
 serial layout, and none of the eight split cells beat the serial cell in any of the 5
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.4), job 5963869, derived, tree 71cef31
 repetitions.
+
+Two limits apply.  No split used more than 20 DDR5 cores, while 71\,\% of the rows would call for
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2, cells and rows-auto-c20), job 5962577, derived, tree 9496baf
+about 36 by the line of \secref{sec:eng-packed-split}, so the large loss at d98304 may be one of
+% src: derived, (0.155 + 0.70 x 0.711) x 56 = 36.5 (E:src/model/tp.c@4339eb0 l.2649-2653), job -, derived, tree 4339eb0
+core count (\secref{sec:hybrid-spill-auto}).  And the case itself has moved: with the BF16 KV state
+of the main measurements, a third of the size, weights and KV state of the 70B model together fill
+the HBM of two sockets only close to the model's limit of 131072 positions.
+% src: derived, (112 GiB budget of two sockets - 71.7 packed copies - 1.1 classifier) / (80 layers x 4 KiB) = 128,000 positions, working memory neglected; sizes as in sec:eng-plan-70b, job -, derived, tree 4339eb0

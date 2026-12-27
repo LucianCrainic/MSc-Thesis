@@ -34,9 +34,9 @@ set by how many bytes are read from there.
 \begin{figure}[htbp]
   \centering
   \input{figures/hybrid/serial-ladder}
-  \caption[Serial layer ladder of the 8B model]{Decode rate of the 8B model at d4096 on one and
-    two sockets against the measured DDR5 share of the counted bytes, with 32, 24, 16, 8 and 0 % src: E:docs/results/hybrid-memory.md@5ddb243 (sections 1.1, 1.2), job 5950120, derived, tree 5bdaa80
-    layers in HBM (medians and min--max of 3 repetitions, one Flat node).
+  \caption[Serial layer ladder of the 8B model]{Decode rate of the 8B model at (a)~d4096 and
+    (b)~d32768 against the measured DDR5 share of the counted bytes, with 32, 24, 16, 8 and 0 % src: E:docs/results/hybrid-memory.md@5ddb243 (sections 1.1, 1.2), job 5950120, derived, tree 5bdaa80
+    layers in HBM (medians of 3 repetitions, whose ranges are smaller than the markers; one Flat node).
     % src: E:docs/results/hybrid-memory.md@5ddb243 (section 0.1), job 5950120, derived, tree 5bdaa80
   }
   \label{fig:serial-ladder}
@@ -63,11 +63,11 @@ cores given to DDR5 add less than they remove from HBM.
   \input{figures/hybrid/rows-vs-serial}
   \caption[Concurrent row split against its reference, by case]{Best concurrent row split per
     case against its reference, in per cent: the all-HBM layout when the model fits, the
-    serial layout when the weights (70B 1S) or the KV state (70B 2S from d65536) spill.
-    Each bar is the best split cell of its table, chosen after the run, except \emph{auto} (every
-    KV layer in HBM, 20 DDR5 cores, the fraction the planner then needs); \emph{kvm} keeps the % src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, cells), job 5962626, derived, tree c26a7b9
-    serial layout's KV layers with 14 DDR5 cores, \emph{split} is the best split set against % src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, cells), job 5962626, derived, tree c26a7b9
-    the serial layout and \emph{grid} the best of the splits that free HBM for more KV layers.
+    serial layout of whole layers when the weights or the KV state spill.  1S and 2S are one and
+    two sockets; the number is the context in positions.
+    Each bar is the best split cell of its table, chosen after the run.  When the weights spill,
+    the bars with the KV layers of the serial layout use 14 DDR5 cores and those with all KV % src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, cells), job 5962626, derived, tree c26a7b9
+    layers in HBM 20.  \emph{More KV in HBM}: splits that move weight rows to free HBM for KV layers. % src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, cells), job 5962626, derived, tree c26a7b9
     8B cells have 3 repetitions and 70B cells 5, one Flat node per job; the 70B 1S cells at % src: data/thesis/ch7/rows-vs-serial.csv (n column; E:docs/results/hybrid-memory.md@5ddb243 sections 0.1, 1, 4, 5), jobs 5950120, 5962577, 5962626, 5963869, derived, tree 5bdaa80, 9496baf, c26a7b9, 71cef31
     d32768 and every KV-spill cell use a synthetic KV fill.}
   \label{fig:rows-vs-serial}

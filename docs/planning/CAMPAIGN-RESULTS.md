@@ -15,4 +15,4 @@ The decisions on the main campaign are D58 to D63 in `DECISIONS.md`. This file k
 
 ## Older plots that can move to the new look
 
-Replace `hw bench axis` by `memlines` or `memrows` in `figures/hybrid/*.tex`, `figures/tiers/*.tex` and `figures/hw-characterisation/*.tex`, and drop the boxed legends.
+Replace `hw bench axis` by `memlines` or `memrows` in `figures/tiers/cache-against-flat.tex` and `figures/hw-characterisation/*.tex`, and drop the boxed legends.

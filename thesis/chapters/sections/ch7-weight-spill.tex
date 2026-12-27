@@ -1,9 +1,10 @@
 \section{Weight spill: the 70B model on one socket}
 \label{sec:hybrid-weight-spill}
 
-% STATE: MIXED. Earlier campaign: prose shortened on 25 December 2026 (decision D55; the profile is
+% STATE: DRAFT. Earlier campaign: prose shortened on 25 December 2026 (decision D55; the profile is
 %   two sentences, the placeholder F7.4 for a sweep of the DDR5 cores is removed, no run planned).
-% Evidence: E:docs/results/hybrid-memory.md@5ddb243 section 5 (jobs 5962578, 5962626); sections 4.3, 6, 7.
+% Evidence: E:docs/results/hybrid-memory.md@5ddb243 section 5 (jobs 5962578, 5962626); sections 4.3, 6, 7;
+%   E:docs/results/packed-split.md@4339eb0 (three strategies, both Flat nodes); main campaign (70B Q8_0, 1S).
 % The weight size (73.9 GB in the result document, 70.6 GB in Chapter 3; item 13) is not used.
 % Lead/tie/loss below: derived from the printed ranges of section 5 (kvmatch c14 5.483
 %   [5.462-5.487] and 3.544 [3.525-3.554] against serial 4.969 [4.935-4.975] and 3.460
@@ -65,16 +66,151 @@ at d4096 and 64\,\% of them at d32768, where 49\,\% of the bytes come from DDR5 
 for the serial layout; the 20 DDR5 cores then limit the step.
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, Reading), job 5962626, derived, tree c26a7b9
 The same order holds within the serial layouts: forcing every KV layer into HBM
-loses 2.6\,\% at d4096 and 14.1\,\% at d32768, so when the weights do not fit, weights come
+loses 2.6\,\% at d4096 and 14.1\,\% at d32768.
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, serial-kv80), job 5962626, derived, tree c26a7b9
-first.
+In the serial layout, then, weights come before KV state.  For the split the loss is a matter of
+core count: in the later comparison of \secref{sec:hybrid-spill-packed}, a row split with every KV
+layer in HBM is 22\,\% slower than whole layers with 14 DDR5 cores after 32768 tokens, and 9\,\%
+% src: E:docs/results/packed-split.md@4339eb0 and data/packed-split.tsv (Quadrant, decode after 32768: row split 14 cores 3.201 against whole layers 4.114 of the neighbouring job; 29 cores 4.489 against 4.131), jobs 6226565, 6226587 and 6226605, derived, tree 03edc06 and badc154
+faster with 29.
+% src: E:docs/results/data/packed-split.tsv@4339eb0 (row split 29 against whole layers, both badc154), job 6226605, derived, tree badc154
 
 \subsection{The split of the packed copies}
 \label{sec:hybrid-spill-packed}
 
-\phtodo[RUN]{%
-  New result enters here: the main campaign runs the 70B model in Q8\_0 on one socket with the
-  split of the packed copies (nine workloads, both Flat nodes), against DDR5 alone and against
-  the page interleave of the baseline engines.  It contains no cell with whole layers or with
-  the split of the original copies, so the strategies of this section and the new one are not
-  compared in one run.  The Cache-mode comparison for this case is in \tabref{tab:cache-70b}.}
+The engine's later strategy splits the packed copies, keeps every KV layer in HBM and lets the
+number of DDR5 cores follow the DDR5 share (\secref{sec:eng-packed-split}).
+
+\paragraph{Against the other strategies.}
+One comparison ran whole layers, the row split and the split of the packed copies with the same
+weights and the same BF16 KV state (\tabref{tab:split-strategies}).  The split of the packed
+copies decodes 1.14 to 1.28 times as fast as whole layers on the Quadrant node and 1.06 to 1.22
+% src: E:docs/results/packed-split.md@4339eb0 (section Decode, column Against layers), jobs 6226605 and 6226606, derived, tree badc154
+times on the SNC4 node, with disjoint ranges in every row.  Part of this comes from reading both
+tiers at once and part from the faster kernel of the packed copies: the row split, which has the
+first alone, is 8 to 15\,\% faster than whole layers once its core count is set by hand.
+% src: derived from E:docs/results/packed-split.md@4339eb0 (section Decode: 5.61/4.88, 5.39/4.70, 4.49/4.13, 6.10/5.49, 5.89/5.25, 4.88/4.52), jobs 6226587, 6226588, 6226605 and 6226606, derived, tree 03edc06 and badc154
+The gain again shrinks with the context, because the growing KV state pushes more weight rows to
+DDR5.  Each cell ran twice on each node, so these are leads.  The time to first token does not gain:
+for a prompt of 2048 tokens it is 5.6\,\% longer than with whole layers on the Quadrant node and
+% src: E:docs/results/packed-split.md@4339eb0 (section Time to first token: 13.27 against 12.56 s; a second job measured +3.0 %), job 6226562, derived, tree 03edc06
+0.9\,\% longer on the SNC4 node.
+% src: E:docs/results/packed-split.md@4339eb0 (section Time to first token: 12.50 against 12.39 s), job 6226563, derived, tree 03edc06
+
+% T7.1
+% src (table): E:docs/results/packed-split.md@4339eb0 (section Decode) and E:docs/results/data/packed-split.tsv@4339eb0, jobs 6226587, 6226588, 6226605 and 6226606, measured (ratio derived), tree 03edc06 and badc154
+\begin{table}[htbp]
+  \centering
+  \small
+  \tabsetup
+  \begin{tabularx}{\linewidth}{P{3.9cm}NNNNN}
+    \tabtoprule
+    \headrow
+    \headcell{Node, tokens before decode} & \headcell{DDR5 share (\%)} & \headcell{Whole layers} &
+      \headcell{Row split} & \headcell{Packed split} & \headcell{Packed split / layers} \\[3pt]
+    \tabheadrule
+    \tabstripeRow
+    Quadrant, short prompt & 24.3 & 4.88 & 5.61 & 6.22 & 1.28 \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Quadrant, 8192 & 27.8 & 4.70 & 5.39 & 5.94 & 1.26 \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    Quadrant, 32768 & 52.4 & 4.13 & 4.49 & 4.71 & 1.14 \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    SNC4, short prompt & 25.0 & 5.49 & 6.10 & 6.69 & 1.22 \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    SNC4, 8192 & 29.1 & 5.25 & 5.89 & 6.29 & 1.20 \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    SNC4, 32768 & 53.6 & 4.52 & 4.88 & 4.81 & 1.06 \\[3pt]
+    \tabbottomrule
+  \end{tabularx}
+  \caption[Three ways to divide the 70B model on one socket]{The 70B model with 8-bit weights on
+    one socket: decode rate (tokens/s, medians of 2 runs) by the way in which the weights are
+    divided.  DDR5 share: rows of the packed copies in DDR5.  The row split uses the best of the
+    core counts tried by hand, the packed split the count that the engine chooses; three cells of
+    the row split come from neighbouring jobs.  The rows at 32768 reserve a context of 65536.}
+  \label{tab:split-strategies}
+\end{table}
+
+\paragraph{Against DDR5 alone and page interleave.}
+This is what the best division gains over DDR5: in the main campaign the split of the packed
+copies decodes the model 1.95 times as fast as from DDR5 alone on the Quadrant node and 2.05
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+times on the SNC4 node, in the median over the workloads.  The gain holds after a prompt of 8192
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+tokens (\tabref{tab:snc4-weight-spill}).  The time to first token is 19 and 28\,\% shorter for a
+% src: T:data/thesis/campaign/cells.csv@22d3aef (prefill-sweep, 128 tokens: 1.033 against 1.279 s and 0.953 against 1.315 s), job in the file, derived, tree 4339eb0
+prompt of 128 tokens and a tie from 1024 tokens on.
+% src: T:data/thesis/campaign/cells.csv@22d3aef (prompts of 1024, 2048 and 8192 tokens: every difference below 11 per cent, sec:method-differences), job in the file, derived, tree 4339eb0
+
+The split also leads the page interleave of the baseline engines
+(\figref{fig:snc4-concurrent-tiers}a): 1.21 and 1.09 times the decode rate of vLLM, and 1.40 and
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+1.92 times that of \lcpp{}.  Panel~(b) shows what differs.  An interleave takes the same amount
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+from each tier, 180\,GB/s with vLLM on the Quadrant node, so the slower tier sets the pace.  The
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+split gives each tier the share that it can serve in the same time: 371\,GB/s from HBM and
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+114\,GB/s from DDR5.  Together this is less than HBM alone can deliver, as in
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+\secref{sec:hybrid-bandwidth}: the split does not add bandwidth, it removes the time in which HBM
+would wait for DDR5.  Hardware-managed HBM is no alternative here, since in Cache mode the same
+model is slower than from DDR5 alone (\tabref{tab:cache-70b}).
+
+\begin{figure}[tbp]
+  \centering
+  \input{figures/campaign/snc4-concurrent-tiers}
+  \caption[The 70B model on one socket: decode rate and read bandwidth]{The 70B model in Q8\_0 on one socket of each Flat node, 128 tokens after a prompt of 128.
+    % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+    (a)~Decode rate by placement. (b)~The read bandwidth behind it, from HBM and from DDR5.
+  }
+  \label{fig:snc4-concurrent-tiers}
+\end{figure}
+
+% T7.2; source: main campaign: 70B Q8_0 on one socket: TinyLlama.c hybrid and ddr placements, llama.cpp and vLLM mixed placement; decode of 128 tokens after 128 and after 8192 (llama.cpp: after 128 only)
+% src (table): T:data/thesis/campaign/cells.csv@22d3aef (suites decode and depth; prompt lengths in the header: K:docs/workloads.md@22d3aef l.31-38), job in the file, measured, tree 4339eb0
+\begin{table}[htbp]
+  \centering
+  \small
+  \tabsetup
+  \begin{tabularx}{\linewidth}{P{4.6cm}NNNN}
+    \tabtoprule
+    \headrow
+    \headcell{Placement} & \headcell{Quadrant node, prompt 128} & \headcell{SNC4 node, prompt 128} &
+      \headcell{Quadrant node, prompt 8192} & \headcell{SNC4 node, prompt 8192} \\[3pt]
+    \tabheadrule
+    \tabstripeRow
+    \enginename{}, split of the packed copies & 6.19 & 6.64 & 5.96 & 6.32 \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    \enginename{}, DDR5 & 3.16 & 3.24 & 3.06 & 3.14 \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    \lcpp{}, page interleave & 4.44 & 3.45 & -- & -- \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    vLLM, page interleave & 5.10 & 6.09 & 4.97 & 5.93 \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    Split relative to DDR5 & 1.96 & 2.05 & 1.95 & 2.01 \\[3pt]
+    \tabbottomrule
+  \end{tabularx}
+  \caption[The 70B model on one socket, split, DDR5 and page interleave]{The 70B model with 8-bit
+    weights on one socket, where the weights exceed HBM: decode rate by placement on the two
+    Flat nodes in tokens/s, after a short and after a long prompt.  --~not run.}
+  \label{tab:snc4-weight-spill}
+\end{table}

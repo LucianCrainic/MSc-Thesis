@@ -12,4 +12,6 @@ All scripts use only the Python 3 standard library (3.10 or later), take `--root
 
 `campaign_plots.py` draws the figures of the main campaign: it reads `data/thesis/campaign/cells.csv`, `token-tail.csv` and, for the settings round, `settings-cells.csv` and writes `thesis/figures/campaign/*.tex` with one data file each. The look is in `thesis/plot-styles.tex`.
 
+`hybrid_plots.py` draws Figures 7.1, 7.2, 7.3 and 7.5 in the same look: it reads the transcribed tables in `data/thesis/ch6` and `data/thesis/ch7` and writes the figure files with the plotted values in `data/thesis/ch7/plot-<name>.csv`.
+
 Tests: `python3 -m unittest discover -s scripts/tests`.

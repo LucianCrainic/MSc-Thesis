@@ -1,42 +1,48 @@
-% Raw concurrent read bandwidth of one socket, E1 split teams (56 cores split between HBM and DDR).
-% src: concurrent-tier-bandwidth.md@5ddb243 sections 1, 3, 4; stream bench, job 5916195 (E1), commit 5968de4;
-% one Flat node (the document's node A), 2 MiB pages, medians and min-max of 7 repetitions. Measured.
-% Bands: min-max of the HBM-only references; the staggered one is a barrier-lockstep read.
-% data: data/thesis/ch7/concurrent-raw-bandwidth.csv
+% fig:concurrent-raw-bandwidth -- raw read rate of one socket when some cores read DDR5, relative to HBM alone
+% Written by scripts/hybrid_plots.py; edit the script, not this file.
+% src: data/thesis/ch7/concurrent-raw-bandwidth.csv and data/thesis/ch7/snc4-raw-split.csv, measured
+% data: data/thesis/ch7/plot-concurrent-raw-bandwidth.csv
 \begin{tikzpicture}
-  \begin{axis}[
-    hw bench axis, width=.88\linewidth, height=5.0cm,
-    xmin=0, xmax=56, ymin=200, ymax=700,
-    enlarge x limits=0.03,
-    xtick={0,8,16,24,32,40,48,56}, ytick={200,300,400,500,600,700},
-    xlabel={Cores reading DDR5 (of 56)}, ylabel={Combined read rate (GB/s)},
-    legend pos=south west, legend cell align=left,
-  ]
-    \addplot[draw=none, fill=hbmcol, fill opacity=0.10, forget plot]
-      coordinates {(0,562.1) (56,562.1) (56,595.6) (0,595.6)} \closedcycle;
-    \addplot[draw=none, fill=hbmcol, fill opacity=0.25, forget plot]
-      coordinates {(0,554.2) (56,554.2) (56,571.2) (0,571.2)} \closedcycle;
-    \addplot[figcol, thick, mark=*, mark size=1.7pt, error bars/.cd, y dir=both, y explicit]
-      table[row sep=\\, x=ddr, y=median,
-        y error plus expr=\thisrow{max}-\thisrow{median}, y error minus expr=\thisrow{median}-\thisrow{min}] {
-        ddr median min max n\\
-        0 569.1 554.2 571.2 7\\
-        2 562.4 553.9 568.0 7\\
-        4 555.9 551.8 557.5 7\\
-        8 554.8 548.2 556.8 7\\
-        12 537.1 530.9 543.9 7\\
-        16 542.2 535.9 552.4 7\\
-        20 521.2 513.6 529.1 7\\
-        24 483.4 442.7 491.4 7\\
-        28 501.1 496.9 505.4 7\\
-        32 434.7 425.9 442.2 7\\
-        40 375.1 372.8 381.2 7\\
-        56 262.5 262.1 262.8 7\\
-      };
-    \addlegendentry{Split teams}
-    \addplot[hbmcol!85!black, thick, mark=none] coordinates {(0,569.1) (56,569.1)};
-    \addlegendentry{HBM-only, timed}
-    \addplot[hbmcol!85!black, thick, dashed, mark=none] coordinates {(0,578.3) (56,578.3)};
-    \addlegendentry{HBM-only, staggered lockstep}
+  \begin{axis}[memlines, name=p0, width=5.35cm, height=4.6cm, xmin=-1.5, xmax=57.5, ymin=0.3, ymax=1.1,
+    xtick={0,14,28,42,56}, ytick={0.4,0.6,0.8,1}, yticklabels={0.4,0.6,0.8,1.0}, xlabel={Cores that read DDR5 (of 56)},
+    title={(a) Quadrant node}, ylabel={Read rate (HBM alone = 1)}]
+    \draw[plotref, cHBM] (axis cs:-1.5,1) -- (axis cs:57.5,1);
+    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(0,0.9738) (0,1.004)};
+    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(2,0.9733) (2,0.9981)};
+    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(4,0.9696) (4,0.9796)};
+    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(8,0.9633) (8,0.9784)};
+    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(12,0.9329) (12,0.9557)};
+    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(16,0.9417) (16,0.9707)};
+    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(20,0.9025) (20,0.9297)};
+    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(24,0.7779) (24,0.8635)};
+    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(28,0.8731) (28,0.8881)};
+    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(32,0.7484) (32,0.777)};
+    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(40,0.6551) (40,0.6698)};
+    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(56,0.4606) (56,0.4618)};
+    \addplot[plotink, line width=1.2pt, dot=plotink] coordinates {(0,1.0) (2,0.9882) (4,0.9768) (8,0.9749) (12,0.9438) (16,0.9527) (20,0.9158) (24,0.8494) (28,0.8805) (32,0.7638) (40,0.6591) (56,0.4613)};
+    \addplot[only marks, dot=cHBM, mark size=3pt] coordinates {(0,1.0)};
+    \addplot[only marks, dot=cDDR, mark size=3pt] coordinates {(56,0.4613)};
+    \node[plotvalue, anchor=south east, inner sep=0pt, yshift=3pt, font=\scriptsize\sffamily\bfseries, text=cHBM!90!black] at (axis cs:57.5,1) {HBM alone};
+    \node[plotvalue, anchor=east, inner sep=0pt, xshift=-6pt, font=\scriptsize\sffamily\bfseries, text=cDDR!90!black] at (axis cs:56,0.4613) {DDR5 alone};
   \end{axis}
+  \begin{axis}[memlines, name=p1, at={(p0.south east)}, xshift=1.1cm, width=5.35cm, height=4.6cm, xmin=-1.5, xmax=57.5, ymin=0.3, ymax=1.1,
+    xtick={0,14,28,42,56}, ytick={0.4,0.6,0.8,1}, yticklabels={0.4,0.6,0.8,1.0}, xlabel={Cores that read DDR5 (of 56)},
+    title={(b) SNC4 node}]
+    \draw[plotref, cHBM] (axis cs:-1.5,1) -- (axis cs:57.5,1);
+    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(0,0.9909) (0,1.015)};
+    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(4,0.9886) (4,1.007)};
+    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(8,0.9531) (8,0.9665)};
+    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(14,0.7556) (14,0.7948)};
+    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(16,0.7568) (16,0.7829)};
+    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(28,0.7455) (28,0.7622)};
+    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(56,0.3814) (56,0.3834)};
+    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(14,1.034) (14,1.041)};
+    \addplot[plotink, line width=1.2pt, dot=plotink] coordinates {(0,1.0) (4,0.9967) (8,0.9604) (14,0.7748) (16,0.7635) (28,0.7492) (56,0.3829)};
+    \addplot[only marks, dot=cHBM, mark size=3pt] coordinates {(0,1.0)};
+    \addplot[only marks, dot=cDDR, mark size=3pt] coordinates {(56,0.3829)};
+    \addplot[only marks, open dot=plotink, mark size=2.6pt] coordinates {(14,1.039)};
+    \node[plotvalue, anchor=south east, inner sep=0pt, yshift=3pt, font=\scriptsize\sffamily\bfseries, text=cHBM!90!black] at (axis cs:57.5,1) {HBM alone};
+    \node[plotvalue, anchor=east, inner sep=0pt, xshift=-6pt, font=\scriptsize\sffamily\bfseries, text=cDDR!90!black] at (axis cs:56,0.3829) {DDR5 alone};
+  \end{axis}
+  \matrix[anchor=north, column sep=11pt, inner sep=0pt, row sep=3pt] at ($(p0.south west)!0.5!(p1.south east)+(0,-1.15)$) {\draw[plotink, line width=1.2pt] (0,0) -- (0.5,0); \draw plot[dot=plotink, only marks, samples at={0}] (0.25,0);\node[plotkey] at (0.62,0) {neighbouring cores read DDR5}; & \draw plot[open dot=plotink, mark size=2.6pt, only marks, samples at={0}] (0,0);\node[plotkey] at (0.2,0) {every fourth core reads DDR5}; \\};
 \end{tikzpicture}
