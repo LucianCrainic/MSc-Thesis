@@ -4,3 +4,6 @@ thesis/sapthesis.bst    linguist-vendored
 thesis/sapthesis.layout linguist-vendored
 slides/beamerthemesintef.sty linguist-vendored
 slides/sintefcolor.sty       linguist-vendored
+
+# The website only displays the work: GitHub counts the languages of the thesis itself.
+site/** linguist-vendored
