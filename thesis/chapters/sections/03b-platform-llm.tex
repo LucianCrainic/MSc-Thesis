@@ -291,9 +291,12 @@ decision that a user would face.
   \caption[Estimated decode rate against retained positions]{Estimated
     total decode rate of sixteen sequences on one socket against the
     positions they retain in total, for the 70B model in Q4\_K\_M
-    (\eqnref{eq:two-tier-rate}).  The all-HBM curve ends where weights
-    and KV state fill the 64\,GiB of the socket.  The mixed placements
-    cross at the break-even point.}
+    (\eqnref{eq:two-tier-rate}), on a logarithmic rate axis.  Each curve
+    names what is held in HBM and ends where that fills the 64\,GiB of
+    the socket: at 78{,}100 positions for both, at 209{,}700 for the KV
+    state alone.  The heads name the fastest placement, up to the point
+    where the KV state alone exceeds HBM; the two mixed placements tie at
+    131{,}600 positions.}
   \label{fig:kv-placement}
 \end{figure}
 

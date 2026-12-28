@@ -1,0 +1,20 @@
+# source: hw-bench:data/processed/thesis (read rates: principal_memory.csv; compute ceilings: register-only loops)
+# commit: 3865c21
+# job: campaigns flat-usweep-20261020T210357Z, flat-isa-20261011T225342Z, cache-ucapacity-20261031T192305Z and cache-isa-20261011T225344Z
+# kind: measured
+# what: slopes (GB/s of counted bytes) and compute ceilings (TFLOP/s for bf16, TOP/s for int8) of the projection Rooflines, one socket, 56 cores; the 96 GiB slope is a Triad rate
+mode,dtype,kind,name,value
+flat,,slope,HBM,552.9949
+flat,,slope,DDR,261.3834
+flat,bf16,ceiling,AMX,112.9453
+flat,bf16,ceiling,AVX-512 FP32,8.8162
+flat,bf16,ceiling,AVX-512 BF16,4.1836
+flat,int8,ceiling,AMX,225.9239
+flat,int8,ceiling,VNNI,35.9068
+cache,,slope,16 GiB pool,517.1539
+cache,,slope,96 GiB pool,174.5262
+cache,bf16,ceiling,AMX,112.6559
+cache,bf16,ceiling,AVX-512 FP32,8.8029
+cache,bf16,ceiling,AVX-512 BF16,4.1754
+cache,int8,ceiling,AMX,225.2779
+cache,int8,ceiling,VNNI,35.7837

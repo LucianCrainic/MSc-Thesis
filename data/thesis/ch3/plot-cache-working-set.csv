@@ -1,0 +1,54 @@
+# source: data/thesis/ch3/cache-working-set.csv, drawn by scripts/hardware_plots.py
+# commit: 3865c21 (hw-bench)
+# kind: measured; the conflict model modelled
+# what: lookup and fill rate and hit fraction of a 56-core read in Cache mode by working set
+panel,series,x,y
+traffic,"DDR5 alone, Flat node",0,261
+traffic,"DDR5 alone, Flat node",132,261
+traffic,DDR5 fills,8,44.33
+traffic,DDR5 fills,16,78.3
+traffic,DDR5 fills,24,102.87
+traffic,DDR5 fills,32,113.46
+traffic,DDR5 fills,40,111.21
+traffic,DDR5 fills,48,77.11
+traffic,DDR5 fills,56,74.93
+traffic,DDR5 fills,64,74.44
+traffic,DDR5 fills,96,72.6
+traffic,DDR5 fills,128,71.83
+traffic,lookups,8,546.08
+traffic,lookups,16,517.15
+traffic,lookups,24,451.35
+traffic,lookups,32,386.17
+traffic,lookups,40,304.33
+traffic,lookups,48,176.89
+traffic,lookups,56,151.11
+traffic,lookups,64,134.13
+traffic,lookups,96,97.39
+traffic,lookups,128,81.66
+hits,conflict model,0,100.0
+hits,conflict model,8,89.56
+hits,conflict model,16,80.07
+hits,conflict model,24,71.46
+hits,conflict model,32,63.65
+hits,conflict model,40,56.59
+hits,conflict model,48,50.2
+hits,conflict model,56,44.45
+hits,conflict model,64,39.27
+hits,conflict model,72,34.62
+hits,conflict model,80,30.44
+hits,conflict model,88,26.71
+hits,conflict model,96,23.38
+hits,conflict model,104,20.4
+hits,conflict model,112,17.76
+hits,conflict model,120,15.42
+hits,conflict model,128,13.35
+hits,estimate from the counters,8,91.88
+hits,estimate from the counters,16,84.86
+hits,estimate from the counters,24,77.23
+hits,estimate from the counters,32,70.52
+hits,estimate from the counters,40,63.54
+hits,estimate from the counters,48,56.39
+hits,estimate from the counters,56,50.47
+hits,estimate from the counters,64,44.76
+hits,estimate from the counters,96,25.4
+hits,estimate from the counters,128,12.11

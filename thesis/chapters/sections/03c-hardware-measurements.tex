@@ -79,18 +79,6 @@ and writes a third, is reported once for comparison
 % search (November, Flat node), hw-bench 3865c21; SNC4 campaign (December,
 % SNC4 node), hw-bench cfb95f76.
 
-\begingroup
-\pgfplotsset{
-  hw bench axis/.style={
-    font=\small, tick label style={font=\scriptsize},
-    axis line style={black!55}, tick style={black!55},
-    axis lines=left, grid=major, grid style={black!13},
-    legend style={draw=none, fill=white, font=\scriptsize},
-  },
-  hw bench hbm/.style={cHBM, thick, mark=*, mark size=1.7pt},
-  hw bench ddr/.style={cDDR, thick, dashed, mark=square*, mark size=1.5pt},
-}
-
 \subsection{Local Flat bandwidth and latency}
 \label{sec:measured-local-memory}
 \label{sec:platform-concurrency}
@@ -133,25 +121,16 @@ HBM-only mode~\cite{dravai2025multigen}.
   \centering
   \input{figures/hw-characterisation/flat-read-scaling}
   \caption[Local Flat read bandwidth by core count]{Useful read
-    bandwidth for an 8\,GiB stream on socket~0.  Markers show window
-    medians and bars show within-launch standard deviations.}
+    bandwidth for an 8\,GiB stream on socket~0.  Dashed: the
+    rate of one core times the cores, which both tiers follow up to eight
+    cores.  From 28 cores DDR5 gains nothing more, while HBM still does.  Markers: medians of the timed windows.  Vertical
+    lines: lowest to highest window, where longer than the marker.}
   \label{fig:flat-read-scaling}
 \end{figure}
 
 Increasing the HBM reader from 14 to
-56 cores lowered the uncore clock from 2.50 to 1.54\,GHz.  At 56 cores
-the package ran at its 350\,W power limit (within 4\,\% in the median of
-every run), with power clipping throughout the
-measured intervals and no thermal clipping.
-% Package power medians with 56 HBM readers: 350.00 W (flat-ustreams, October), 362.33 W
-%  (ranking.csv@3865c21 s0_split_h56), 363.29 W on the SNC4 node (cases.csv@cfb95f76).  The text
-%  gives the limit, 350 W, as the one value of the thesis (decision D65).
-This is consistent with HBM
-saturating below the nominal rate because of a power-limited uncore
-clock; no run varied the power limit, so the cause is not established.
-The mechanism is documented for an earlier Xeon generation: when the
-package reaches its power limit, the processor lowers the uncore clock,
-even if a fixed uncore frequency was requested~\cite{schoene2019skylake}.
+56 cores lowered the uncore clock from 2.50 to 1.54\,GHz, with the package at its power limit.
+\secref{sec:hbm-limit} examines whether this is what limits HBM.
 
 A 1\,GiB pointer chase took 139\,ns per dependent load on idle HBM and
 116\,ns on idle DDR, rising to 209 and 373\,ns with 55 other cores
@@ -160,15 +139,102 @@ about 28 cores and HBM does not, so these loads are compared at unequal
 traffic (549 against 262\,GB/s).  Using 209\,ns as a
 latency proxy in Little's law (\eqnref{eq:little}), 549\,GB/s implies
 about 33 outstanding 64-byte lines per streaming core (55 cores).
-Sustaining Intel's quoted 1\,TB/s at 209\,ns would need about 58 lines per
-core across 56 cores (\(10^{12}\times209\times10^{-9}/64/56\)), more
-than the 48-miss L2 queue (\secref{sec:xeon-max-cores}).
 
 % data/processed/thesis/principal_memory.csv (Flat rows).
 % The paired stream rates are from report.loaded_latency.
 % Table "Single-socket Flat references" removed 22 Dec 2026: its six values
 % are in the paragraph above and in tab:quadrant-snc4-references, which now
 % carries the label tab:flat-memory-references as an alias.
+
+\subsection{Why HBM stays below 1\,TB/s}
+\label{sec:hbm-limit}
+
+\textbf{Under Quadrant clustering, no setting made one socket read HBM more than 1\,\% faster.  The
+likely limit is the power of the package.}  Intel quotes up to 1\,TB/s of HBM bandwidth per socket~\cite{intelmaxoverview}, almost twice the
+553\,GB/s measured here.  Six tests on the Flat node looked for the missing bandwidth
+(\tabref{tab:hbm-limit-tests}).  Each result is the median of three launches, compared with the plain
+56-core read of the same session; changes below 5\,\% are within the variation between days.
+% src: hw-bench:docs/HBM_CEILING.md and HBM_CEILING_VERDICT.md@0719257e (13 and 14 December 2026; jobs 6101226
+%  to 6101261 and 6110707); values in data/thesis/ch3/hbm-limit-tests.csv.  Largest gain of a read: +0.7 %
+%  (conc_56_s4).  One exception to three launches: the 120 s read with the higher minimum clock is one launch.
+% The independent review of that study is hw-bench:docs/HBM_CEILING_REVIEW.md: the values at 2.5 GHz are a
+%  range between model forms, not a confidence interval.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \tabsetup
+  \begin{tabularx}{\linewidth}{P{3.0cm}YY}
+    \tabtoprule
+    \headrow
+    \headcell{Test} & \headcell{What was changed} & \headcell{What the result shows} \\[3pt]
+    \tabheadrule
+    \tabstripeRow
+    Fewer cores & 28 to 48 of the 56 cores read & The uncore runs faster, but the remaining cores do not
+      request enough data to use it \\[3pt]
+    \tabrowsep
+    \tabplainRow
+    More requests per core & 4 or 8 streams per core, software prefetching, 256-bit loads &
+      With 56 cores, the number of requests is not the limit \\[3pt]
+    \tabrowsep
+    \tabstripeRow
+    Arrays and pages & Arrays of 1 to 16\,GiB, pages of 4\,KiB & Address translation is not the limit \\[3pt]
+    \tabrowsep
+    \tabplainRow
+    Some cores on DDR5 & 4, 8 or 14 of the 56 cores read DDR5 & A second memory adds nothing, so the limit
+      is not in HBM alone \\[3pt]
+    \tabrowsep
+    \tabstripeRow
+    Higher minimum clock & Lowest uncore clock raised from 0.8 to 2.0\,GHz & The processor goes below this
+      minimum under load \\[3pt]
+    \tabrowsep
+    \tabplainRow
+    Writes mixed in & One write per one to four reads & A copy moves 10--12\,\% more, but it is another workload \\[3pt]
+    \tabbottomrule
+  \end{tabularx}
+  \caption[Tests of the HBM limit]{Six attempts to raise the HBM bandwidth of one socket.  The measured
+    changes are in \figref{fig:hbm-limit}a.}
+  \label{tab:hbm-limit-tests}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/hw-characterisation/hbm-limit}
+  \caption[HBM limit of one socket]{HBM bandwidth of one socket.  (a)~Change against the plain 56-core read,
+    one dot per configuration; for the higher minimum clock, against the same read without it.  Grey band:
+    variation between days.  (b)~Bandwidth of 56 cores against the uncore clock.  Shaded: estimate for a
+    read above the clocks that were reached, between the two outer models.}
+  \label{fig:hbm-limit}
+\end{figure}
+
+The measurements fit one explanation, in three steps.
+\begin{enumerate}
+  \item \textbf{The power is used up.}  With 56 reading cores the package runs at its 350\,W limit and the
+    processor reduces its clocks for power, not for temperature.  The firmware locks this limit.
+  \item \textbf{The uncore slows down.}  The mesh and the memory controllers belong to the uncore, and the
+    HBM rate follows its clock almost in proportion (\figref{fig:hbm-limit}b).  With 28 cores the uncore still runs at 2.0\,GHz, but
+    these cores read 30\,\% less.
+  \item \textbf{A faster uncore cannot be forced.}  With the minimum set to 2.0\,GHz, the uncore ran at
+    1.50--1.62\,GHz whenever 42 or more cores read, and the cores ran faster instead.  The 56-core read lost 3--5\,\%
+    and the 42-core read 16\,\%.  The same priority of the power limit over a requested uncore clock is
+    documented for an earlier Xeon generation~\cite{schoene2019skylake}.
+\end{enumerate}
+% src: hw-bench:docs/HBM_CEILING_VERDICT.md@0719257e.  350 W: PL1 read back as enabled and locked
+%  (MSR_PKG_POWER_LIMIT) at the start and end; 348-350 W and 100 % power clipping in every 56-core HBM test, no
+%  thermal clipping.  Package power medians with 56 HBM readers in the other runs of this chapter: 350.00 W
+%  (flat-ustreams, October), 362.33 W (ranking.csv@3865c21 s0_split_h56), 363.29 W on the SNC4 node
+%  (cases.csv@cfb95f76).  The text gives the limit, 350 W, as the one value of the thesis (decision D65).
+
+Even the highest uncore clock, 2.5\,GHz, would probably not give 1\,TB/s.  Extending the measured relation to it
+gives 765--868\,GB/s for a read and at most 926\,GB/s for a copy.  The cores would be a second
+obstacle: at the loaded latency of 209\,ns, 1\,TB/s needs about 58 outstanding lines per core
+(\(10^{12}\times209\times10^{-9}/64/56\)), more than the 48-miss L2 queue holds
+(\secref{sec:xeon-max-cores}).  These values are estimates, because the uncore never passed 1.9\,GHz while
+56 cores read.  The power limit itself could not be changed, so it remains the likely cause and not a proven one.
+For this thesis, 553\,GB/s is therefore what one socket can read from HBM under Quadrant clustering.
+The SNC4 node reads more under the same power limit (\secref{sec:snc4-measurements}).
+% src: hw-bench:data/processed/hbm_ceiling/ceiling_model_range.csv@0719257e (read 765.2-868.4, copy 861.3-925.8);
+%  highest 56-core read interval 1.89 GHz, copy 2.02 GHz.
 
 \subsection{NUMA locality and the capacity trade-off}
 \label{sec:measured-placement}
@@ -185,8 +251,8 @@ The tiers are not additive.  With 56 readers per socket and a 16\,GiB
 pool, moving 14 of them from HBM to DDR raised the node total from
 1{,}163 to 1{,}187\,GB/s, about 2\%.  Measured separately, the 42 HBM
 readers and the 14 DDR readers reached 1{,}004 and 425\,GB/s, which
-would add to 1{,}429\,GB/s.  A shared package power
-or uncore limit would explain this; it was not tested.
+would add to 1{,}429\,GB/s.  The shared power
+limit of \secref{sec:hbm-limit} would explain this.
 % 1,004 + 425: ranking.csv@3865c21 rows s01_hbm_cores42 (1003.8) and s01_ddr_cores14 (425.3).
 % The 42/14 row is a 16 GiB pool; the 16 GiB 56/0 control s01_split_h56 gave 1,162.8.
 A 256\,GiB working set, 112\,GiB in HBM and 144\,GiB in DDR, was read
@@ -261,11 +327,12 @@ the hit fraction was already about 85\%, with 78\,GB/s of DDR fills.
 \begin{figure}[!htbp]
   \centering
   \input{figures/hw-characterisation/cache-working-set}
-  \caption[Cache read traffic and hit fraction]{Read traffic and
-    estimated hit fraction for the counted Cache-mode sweep with 56
-    cores on socket~0.  The vertical line marks the nominal 64\,GiB
-    of HBM on the socket, and the grey line the conflict model
-    \((1-w/512)^7\).}
+  \caption[Cache read traffic and hit fraction]{The counted Cache-mode
+    sweep with 56 cores on socket~0.  (a)~Lookups in the HBM cache and
+    fills from DDR5, against the DDR5 read rate of the Flat node.
+    (b)~Estimated hit fraction and the conflict model
+    \((1-w/512)^7\).  Shaded: working sets above the 64\,GiB of HBM on
+    the socket.}
   \label{fig:cache-working-set}
 \end{figure}
 
@@ -395,9 +462,10 @@ differ by up to 3.4\%.
   \caption[Read bandwidth by core count under SNC4 and Quadrant]{Useful
     read bandwidth on socket~0 of the SNC4 node and of the Flat node
     under Quadrant (medians; the Quadrant curves repeat
-    \figref{fig:flat-read-scaling}).  (a)~Cores 0 to \(k-1\): one SNC4
-    domain, with two of the eight DDR5 channels.  (b)~SNC4 readers spread over the four domains,
-    Quadrant cores 0 to \(k-1\).}
+    \figref{fig:flat-read-scaling}).  Orange: HBM; blue: DDR5.
+    (a)~Cores 0 to \(k-1\), which are one domain on the SNC4 node.
+    (b)~SNC4 readers spread over the four domains, Quadrant cores 0 to
+    \(k-1\).  The vertical scales differ.}
   \label{fig:snc4-read-scaling}
 \end{figure}
 
@@ -627,9 +695,12 @@ operations/byte in INT8.  Both panels use prepacked weights
   \input{figures/hw-characterisation/projection-rooflines}
   \caption[Flat BF16 and INT8 projection Rooflines]{Measured oneDNN
     projections with prepacked weights on 56 cores of the Flat node.
-    Solid and dashed slopes use the HBM and DDR counted read rates.
-    Horizontal lines mark the register-only ceilings of AMX and of the
-    AVX-512 instructions; the dotted line is the best projection.}
+    (a, b)~Rooflines: a point is one projection, a slope the counted
+    read rate of its tier.  Horizontal lines are register-only ceilings:
+    AMX in bold, the AVX-512 instructions (FP32, BF16 and VNNI) thin.
+    Dotted: the best projection and its share of the AMX ceiling.
+    (c, d)~The rate at which the same projections read, as a share of
+    the read ceiling of their tier.}
   \label{fig:measured-projection-rooflines}
 \end{figure}
 
@@ -642,7 +713,7 @@ and 349\,GB/s, 66\% and 63\%.  HBM therefore raised throughput by
 \(1.49\times\) in BF16 (0.249 to 0.371\,TFLOP/s) and \(1.51\times\) in
 INT8 (0.471 to 0.713\,TOP/s), not by the 2.1 of the read ceilings: the
 projections leave about a third of the HBM bandwidth unused while they
-nearly saturate DDR.  The HBM rate changes little from \(m=1\) to
+nearly saturate DDR (\figref{fig:measured-projection-rooflines}c,~d).  The HBM rate changes little from \(m=1\) to
 \(m=16\) (362 to 394\,GB/s in BF16, 345 to 353 in INT8) and falls only
 beyond, to 48--55\% of the ceiling at \(m=64\), so the shortfall does
 not come from rising arithmetic intensity.  Its cause was not tested.
@@ -698,8 +769,9 @@ factor of 2.1 and 1.8; at \(m=4096\) the two pools agree within 1\%.
     oneDNN's plain layout, unlike in
     \figref{fig:measured-projection-rooflines}; INT8 weights are
     prepacked.  The solid slope is the read rate at 16\,GiB, the dashed
-    slope the Triad rate at 96\,GiB, both in lookup bytes.  The compute
-    ceilings were measured on a second Cache node.}
+    slope the Triad rate at 96\,GiB, both in lookup bytes.  Horizontal
+    lines as in \figref{fig:measured-projection-rooflines}, with the
+    compute ceilings measured on a second Cache node.}
   \label{fig:cache-projection-rooflines}
 \end{figure}
 
@@ -723,5 +795,3 @@ less than the 133 and 151\,GB/s that the projections drew at \(m=1\).
 % Slopes: cache-ucapacity-20261031T192305Z (read, 517.15 GB/s at 16 GiB,
 %  97.39 at 96 GiB; Triad 175 GB/s at 96 GiB).
 % Compute ceilings: cache-isa-20261011T225344Z (hbm01).
-
-\endgroup

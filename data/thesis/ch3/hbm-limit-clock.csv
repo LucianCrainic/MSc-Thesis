@@ -1,0 +1,80 @@
+# source: hw-bench:data/processed/hbm_ceiling/ceiling_points.csv and hw-bench:data/processed/hbm_ceiling/floor.csv (raised minimum)
+# commit: 0719257e
+# job: flat-nocap campaigns of 13 December 2026 and floor 6110707
+# kind: measured
+# what: counted HBM rate of socket 0 with 56 cores against the uncore clock
+# series: read and copy = single launches of 6 s (120 s for two); short = median of the 11.6 ms intervals within 0.05 GHz, bins of 50 intervals or more; minimum = median of the launches with a minimum clock of 2.0 GHz
+# estimate at 2.5 GHz (ceiling_model_range.csv): read 765 to 868, copy 861 to 926; lines: 347.4 x clock (launches) and 267.1 x clock + 97.3 (short intervals, constant data)
+series,uncore,rate,n
+read,1.645,575.2,1
+read,1.640,575.8,1
+read,1.639,574.4,1
+read,1.532,531.7,1
+read,1.525,529.2,1
+read,1.529,529.5,1
+read,1.660,576.0,1
+read,1.637,574.5,1
+read,1.649,578.3,1
+read,1.545,537.6,1
+read,1.532,533.8,1
+read,1.534,530.6,1
+read,1.641,574.8,1
+read,1.537,534.4,1
+copy,1.727,639.0,1
+copy,1.726,639.8,1
+copy,1.726,639.8,1
+copy,1.634,606.0,1
+copy,1.627,599.5,1
+copy,1.621,597.0,1
+read,1.659,578.6,1
+read,1.645,577.7,1
+read,1.643,575.1,1
+read,1.578,548.6,1
+read,1.548,538.4,1
+read,1.537,534.3,1
+read,1.548,539.2,1
+read,1.526,529.2,1
+read,1.534,533.3,1
+read,1.535,526.5,1
+read,1.544,530.6,1
+read,1.527,524.8,1
+read,1.554,541.8,1
+read,1.542,537.5,1
+read,1.514,524.7,1
+read,1.545,521.7,1
+read,1.530,514.9,1
+read,1.545,519.4,1
+read,1.550,538.9,1
+read,1.550,537.6,1
+read,1.544,535.8,1
+read,1.538,527.0,1
+read,1.545,529.3,1
+read,1.540,528.2,1
+read,1.533,534.0,1
+read,1.530,532.8,1
+read,1.552,545.5,1
+read,1.528,521.9,1
+read,1.506,509.8,1
+read,1.532,523.4,1
+read,1.555,539.0,1
+read,1.540,534.6,1
+read,1.546,539.1,1
+read,1.539,534.7,1
+read,1.533,532.2,1
+read,1.540,533.4,1
+read,1.559,543.7,1
+read,1.535,534.5,1
+read,1.535,533.1,1
+short,1.40,471.1,249
+short,1.45,485.9,141
+short,1.50,502.2,2374
+short,1.55,508.1,2286
+short,1.60,539.0,1295
+short,1.65,526.5,500
+short,1.70,539.4,205
+minimum,1.601,555.9,3
+minimum,1.503,516.8,3
+minimum,1.507,517.7,3
+minimum,1.600,554.3,3
+minimum,1.503,516.9,3
+minimum,1.503,516.9,1

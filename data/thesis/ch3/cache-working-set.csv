@@ -1,0 +1,16 @@
+# source: hw-bench:data/processed/measurements.csv
+# commit: 3865c21
+# job: campaign cache-ucapacity-20261031T192305Z, part u3_read_capacity, launch with tag counters
+# kind: measured; hit fraction estimated from the counters
+# what: 56-core read of socket 0 in Cache mode by working set; medians of five windows; lookups and fills in GB/s of counted bytes, hits in per cent
+gib,lookup,fill,hit
+8,546.08,44.33,91.88
+16,517.15,78.30,84.86
+24,451.35,102.87,77.23
+32,386.17,113.46,70.52
+40,304.33,111.21,63.54
+48,176.89,77.11,56.39
+56,151.11,74.93,50.47
+64,134.13,74.44,44.76
+96,97.39,72.60,25.40
+128,81.66,71.83,12.11

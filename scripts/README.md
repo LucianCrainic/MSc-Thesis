@@ -10,8 +10,10 @@ All scripts use only the Python 3 standard library (3.10 or later), take `--root
 
 `page_budget.py` prints the pages of each chapter beside the budget of plan v2 and fails when the body (Chapters 1-8) exceeds 78 pages, Chapters 4-8 exceed 48 or the appendices exceed 8. It reads the table-of-contents file of a finished build, which Tectonic keeps only with `--keep-intermediates`: `cd thesis && tectonic --keep-logs --keep-intermediates --reruns 2 --outdir <dir> thesis.tex`, then `python3 scripts/page_budget.py --toc <dir>/thesis.toc`. It takes no `--root`.
 
-`campaign_plots.py` draws the figures of the main campaign: it reads `data/thesis/campaign/cells.csv`, `token-tail.csv` and, for the settings round, `settings-cells.csv` and writes `thesis/figures/campaign/*.tex` with one data file each. The look is in `thesis/plot-styles.tex`.
+`campaign_plots.py` draws the figures of the main campaign: it reads `data/thesis/campaign/cells.csv`, `token-tail.csv` and, for the settings round, `settings-cells.csv` and writes `thesis/figures/campaign/*.tex` with one data file each. It also draws the Cache-mode figure, `thesis/figures/tiers/cache-against-flat.tex`, from `data/thesis/ch6/cache-against-flat.csv`. The look is in `thesis/plot-styles.tex`.
 
 `hybrid_plots.py` draws Figures 7.1, 7.2, 7.3 and 7.5 in the same look: it reads the transcribed tables in `data/thesis/ch6` and `data/thesis/ch7` and writes the figure files with the plotted values in `data/thesis/ch7/plot-<name>.csv`.
+
+`hardware_plots.py` draws the plots of Chapter 3 in the same look: it reads the tables transcribed from hw-bench in `data/thesis/ch3` and writes `thesis/figures/hw-characterisation/*.tex` with the plotted values in `data/thesis/ch3/plot-<name>.csv`. The placement estimate is computed in the script.
 
 Tests: `python3 -m unittest discover -s scripts/tests`.
