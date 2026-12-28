@@ -171,7 +171,7 @@ value,unit,file,source,job,kind,tree,note
 1.02,ratio of DDR5 read limits 266/261,thesis/chapters/sections/ch6-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 1.06,"ratio SNC4/Quadrant prefill FP32, smallest group median",thesis/chapters/sections/ch6-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 1.03,"ratio SNC4/Quadrant prefill Q8_0, largest group median",thesis/chapters/sections/ch6-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-1.13,"ratio SNC4/Quadrant decode vLLM, smallest group median",thesis/chapters/sections/ch6-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.19,"ratio SNC4/Quadrant decode vLLM, smallest group median",thesis/chapters/sections/ch6-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,"main campaign; HBM only (1B Q8_0 1S, 1.187), because the DDR5 cells use every core"
 1.44,"ratio SNC4/Quadrant decode vLLM, largest group median",thesis/chapters/sections/ch6-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 0.56,"ratio SNC4/Quadrant prefill vLLM Q8_0 2S, smallest group median",thesis/chapters/sections/ch6-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 0.68,"ratio SNC4/Quadrant prefill vLLM Q8_0 2S, largest group median",thesis/chapters/sections/ch6-snc4.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
@@ -189,7 +189,6 @@ value,unit,file,source,job,kind,tree,note
 38,"% of the HBM read limit, llama.cpp, Q8_0, SNC4 node",thesis/chapters/sections/ch6-efficiency.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 45,"% of the HBM read limit, llama.cpp, FP32, SNC4 node",thesis/chapters/sections/ch6-efficiency.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 128,prompt and output tokens,thesis/chapters/sections/ch6-efficiency.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-5,% largest distance of the package power from 350 W,thesis/chapters/sections/ch6-efficiency.tex,T:data/thesis/campaign/cells.csv@22d3aef,in the file,derived,4339eb0,see the src comment in the text
 350,W design power of the processor (Chapter 3),thesis/chapters/sections/ch6-efficiency.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 2048,prompt tokens of the TTFT rows,thesis/chapters/sections/ch6-decode.tex,experiment design; E:docs/results/xengine-8b.md@6be6533,5892201;5892202;5892196,derived,4432ede,Headline: TTFT in seconds (2048-token prompt); row labels and caption
 2048,tokens,thesis/chapters/sections/ch6-snc4.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,prompt length of the TTFT cell named in the caption of the table shell
@@ -242,26 +241,25 @@ value,unit,file,source,job,kind,tree,note
 1.29,x,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6249451;6249456;6249680,derived,4339eb0,TinyLlama.c 8B FP32 1S: Cache over Flat DDR5
 1.68,x,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6249443;6249469,derived,4339eb0,TinyLlama.c 8B Q8_0 1S: Cache over Flat DDR5
 11,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240358;6249443;6249469,derived,4339eb0,TinyLlama.c 8B Q8_0 1S: Cache below Flat HBM (11.0)
-32,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6240361;6249451;6249456;6249457;6249463;6249674;6249680;6249687;6256980;6258145;6258160;6258358,derived,4339eb0,"8B FP32 1S: Cache below Flat HBM, TinyLlama.c 31.8 and llama.cpp 31.8; also share of the Flat DDR5 rate kept by TinyLlama.c, 70B FP32 2S (32.1)"
-22,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6249443;6249465;6249469,derived,4339eb0,vLLM 8B Q8_0 1S: Cache below Flat HBM (21.9)
-42,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6249443;6249465;6249690,derived,4339eb0,vLLM 8B Q8_0 2S: Cache below Flat HBM (42.4)
+32,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6240361;6249451;6249456;6249457;6249463;6249674;6249680;6249687;6256980;6258145;6258160;6258358;6258376;6258377,derived,4339eb0,"8B FP32 1S: Cache below Flat HBM, TinyLlama.c 31.8 and llama.cpp 31.8; also share of the Flat DDR5 rate kept by TinyLlama.c, 70B FP32 2S (32.1)"
+19,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6267751;6267832,derived,-,vLLM 8B Q8_0 2S: Cache below Flat HBM (18.9)
+33,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6267751,derived,-,vLLM 8B FP32 1S: Cache below Flat HBM (32.6)
 3,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6249443;6249469;6249680,derived,4339eb0,llama.cpp 8B Q8_0 2S: Cache below Flat HBM (2.7)
 36,GiB,thesis/chapters/sections/ch6-cache.tex,public model dimensions; data/thesis/ch6/cache-against-flat.csv,-,derived,-,"weights read per decode step and socket, 70B Q8_0 2S (36.41)"
-6,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6249444;6249464;6250050;6255416;6258085;6258227,derived,4339eb0,TinyLlama.c 70B Q8_0 2S: Cache above Flat DDR5 (5.6)
-1.93,x,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360,derived,4339eb0,TinyLlama.c 70B Q8_0 2S: Flat plan over both tiers against Flat DDR5
+6,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6249444;6249464;6250050;6255416;6258085;6258227;6258376;6258377,derived,4339eb0,TinyLlama.c 70B Q8_0 2S: Cache above Flat DDR5 (5.6)
+1.93,x,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6258376;6258377,derived,4339eb0,TinyLlama.c 70B Q8_0 2S: Flat plan over both tiers against Flat DDR5
 73,GiB,thesis/chapters/sections/ch6-cache.tex,public model dimensions; data/thesis/ch6/cache-against-flat.csv,-,derived,-,"weights read per decode step and socket, 70B Q8_0 1S (72.82)"
-43,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6249450;6249755;6250050;6258159;6258218;6258227,derived,4339eb0,TinyLlama.c 70B Q8_0 1S: Cache below Flat DDR5 (43.2)
-71,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6249450;6249755;6250050;6258159;6258218;6258227,derived,4339eb0,TinyLlama.c 70B Q8_0 1S: Cache below Flat HBM+DDR5 (71.0)
-52,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240361;6249462;6249673;6257478;6258082;6258155;6258251,derived,4339eb0,vLLM 70B FP32 2S: Cache as a share of Flat DDR5 (51.6)
-77,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240361;6249464;6249467;6256118;6258085;6258149;6258258,derived,4339eb0,llama.cpp 70B FP32 2S: Cache as a share of Flat DDR5 (77.4)
+43,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6249450;6249755;6250050;6258159;6258218;6258227;6258376;6258377,derived,4339eb0,TinyLlama.c 70B Q8_0 1S: Cache below Flat DDR5 (43.2)
+71,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6249450;6249755;6250050;6258159;6258218;6258227;6258376;6258377,derived,4339eb0,TinyLlama.c 70B Q8_0 1S: Cache below Flat HBM+DDR5 (71.0)
+37,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6267745;6267796;6267838;6267850;6267851;6267854,derived,-,vLLM 70B FP32 2S: Cache as a share of Flat DDR5 (37.0)
+77,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240361;6249464;6249467;6256118;6258085;6258149;6258258;6258376;6258377,derived,4339eb0,llama.cpp 70B FP32 2S: Cache as a share of Flat DDR5 (77.4)
 82,GB/s,thesis/chapters/sections/ch6-cache.tex,"thesis Chapter 3, sec:measured-cache",see Chapter 3,measured,-,"Cache mode, lookup rate at 128 GiB, 56 cores of one socket"
 261,GB/s,thesis/chapters/sections/ch6-cache.tex,"thesis Chapter 3, sec:measured-cache",see Chapter 3,measured,-,"DDR5 alone in Flat mode, one socket"
 0.31,-,thesis/chapters/sections/ch6-cache.tex,"thesis Chapter 3, sec:measured-cache",see Chapter 3,derived,-,82 / 261
-0.32,-,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240361;6249457;6249687;6256980;6258145;6258160;6258358,derived,4339eb0,TinyLlama.c 70B FP32 2S: Cache over Flat DDR5
+0.32,-,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240361;6249457;6249687;6256980;6258145;6258160;6258358;6258376;6258377,derived,4339eb0,TinyLlama.c 70B FP32 2S: Cache over Flat DDR5
 129,GiB,thesis/chapters/sections/ch6-cache.tex,public model dimensions; data/thesis/ch6/cache-against-flat.csv,-,derived,-,"weights read per decode step and socket, 70B FP32 2S (129.46)"
-1.95,x,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6249452;6249755;6255712;6258149;6258152;6258227,derived,4339eb0,"vLLM 70B Q8_0 1S: Flat HBM+DDR5 over Cache; also the highest start median of TinyLlama.c in Cache mode, tok/s (1.946)"
-2.33,x,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6249450;6249673;6250050;6258155;6258159;6258227,derived,4339eb0,llama.cpp 70B Q8_0 1S: Flat HBM+DDR5 over Cache
-3.45,x,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6249450;6249755;6250050;6258159;6258218;6258227,derived,4339eb0,TinyLlama.c 70B Q8_0 1S: Flat HBM+DDR5 over Cache
+2.33,x,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6249450;6249673;6250050;6258155;6258159;6258227;6258376;6258377,derived,4339eb0,llama.cpp 70B Q8_0 1S: Flat HBM+DDR5 over Cache
+3.45,x,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6249450;6249755;6250050;6258159;6258218;6258227;6258376;6258377,derived,4339eb0,TinyLlama.c 70B Q8_0 1S: Flat HBM+DDR5 over Cache
 2048,tokens,thesis/chapters/sections/ch6-cache.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,prompt length of the TTFT cells
 21,comparisons,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,per cell in the source file,derived,4339eb0,"TTFT cells with a Flat counterpart: 6 slower, 15 tied, 0 faster (threshold 11 % of the Flat time)"
 15,comparisons,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,per cell in the source file,derived,4339eb0,TTFT cells tied with the best Flat placement
@@ -282,9 +280,9 @@ value,unit,file,source,job,kind,tree,note
 20.1,tok/s,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6240360,measured,4339eb0,"llama.cpp 8B Q8_0 2S decode, Flat HBM"
 19.6,tok/s,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6249443;6249469;6249680,measured,4339eb0,"llama.cpp 8B Q8_0 2S decode, Cache"
 40.6,tok/s,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6240360,measured,4339eb0,"vLLM 8B Q8_0 1S decode, Flat HBM"
-31.7,tok/s,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6249443;6249465;6249469,measured,4339eb0,"vLLM 8B Q8_0 1S decode, Cache"
+32.0,tok/s,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6267751;6267832,measured,-,"vLLM 8B Q8_0 1S decode, Cache"
 61.3,tok/s,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6240360,measured,4339eb0,"vLLM 8B Q8_0 2S decode, Flat HBM"
-35.3,tok/s,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6249443;6249465;6249690,measured,4339eb0,"vLLM 8B Q8_0 2S decode, Cache"
+49.7,tok/s,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6267751;6267832,measured,-,"vLLM 8B Q8_0 2S decode, Cache"
 1.41,s,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6240358,measured,4339eb0,"TinyLlama.c 8B Q8_0 1S TTFT, Flat HBM"
 1.46,s,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6240358,measured,4339eb0,"TinyLlama.c 8B Q8_0 1S TTFT, Flat DDR5"
 1.42,s,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6249443;6249469;6249680,measured,4339eb0,"TinyLlama.c 8B Q8_0 1S TTFT, Cache"
@@ -296,29 +294,48 @@ value,unit,file,source,job,kind,tree,note
 4.03,s,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6240360,measured,4339eb0,"llama.cpp 8B Q8_0 2S TTFT, Flat HBM"
 4.16,s,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6249443;6249469,measured,4339eb0,"llama.cpp 8B Q8_0 2S TTFT, Cache"
 0.62,s,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6240360,measured,4339eb0,"vLLM 8B Q8_0 1S TTFT, Flat HBM"
-0.58,s,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6249443;6249465;6249674,measured,4339eb0,"vLLM 8B Q8_0 1S TTFT, Cache"
-0.34,s,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6240360,measured,4339eb0,"vLLM 8B Q8_0 2S TTFT, Flat HBM"
-0.60,s,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6249443;6249465;6249469,measured,4339eb0,"vLLM 8B Q8_0 2S TTFT, Cache"
+0.65,s,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6268048;6268063;6268079,measured,-,"vLLM 8B Q8_0 1S TTFT, Cache"
+0.35,s,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6268211;6268212,measured,-,"vLLM 8B Q8_0 2S TTFT, Flat HBM, median of three starts (0.349)"
+0.38,s,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6268048;6268063;6268079,measured,-,"vLLM 8B Q8_0 2S TTFT, Cache"
 1.80,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6249450;6249755;6250050;6258159;6258218;6258227,measured,4339eb0,"TinyLlama.c 70B Q8_0 1S decode, Cache"
-3.16,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360,measured,4339eb0,"TinyLlama.c 70B Q8_0 1S decode, Flat DDR5"
-6.19,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360,measured,4339eb0,"TinyLlama.c 70B Q8_0 1S decode, Flat with HBM"
+3.16,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6258376;6258377,measured,4339eb0,"TinyLlama.c 70B Q8_0 1S decode, Flat DDR5"
+6.19,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6258376;6258377,measured,4339eb0,"TinyLlama.c 70B Q8_0 1S decode, Flat with HBM"
 6.50,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6249444;6249464;6250050;6255416;6258085;6258227,measured,4339eb0,"TinyLlama.c 70B Q8_0 2S decode, Cache"
-6.15,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360,measured,4339eb0,"TinyLlama.c 70B Q8_0 2S decode, Flat DDR5"
-11.9,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360,measured,4339eb0,"TinyLlama.c 70B Q8_0 2S decode, Flat with HBM"
+6.15,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6258376;6258377,measured,4339eb0,"TinyLlama.c 70B Q8_0 2S decode, Flat DDR5"
+11.9,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6258376;6258377,measured,4339eb0,"TinyLlama.c 70B Q8_0 2S decode, Flat with HBM"
 0.57,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6249457;6249687;6256980;6258145;6258160;6258358,measured,4339eb0,"TinyLlama.c 70B FP32 2S decode, Cache"
-1.77,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240361,measured,4339eb0,"TinyLlama.c 70B FP32 2S decode, Flat DDR5"
+1.77,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240361;6258376;6258377,measured,4339eb0,"TinyLlama.c 70B FP32 2S decode, Flat DDR5"
 1.90,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6249450;6249673;6250050;6258155;6258159;6258227,measured,4339eb0,"llama.cpp 70B Q8_0 1S decode, Cache"
-4.44,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360,measured,4339eb0,"llama.cpp 70B Q8_0 1S decode, Flat with HBM"
+4.44,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6258376;6258377,measured,4339eb0,"llama.cpp 70B Q8_0 1S decode, Flat with HBM"
 2.39,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6249450;6249755;6250050;6257472;6258218;6258227,measured,4339eb0,"llama.cpp 70B Q8_0 2S decode, Cache"
-2.59,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360,measured,4339eb0,"llama.cpp 70B Q8_0 2S decode, Flat with HBM"
+2.59,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6258376;6258377,measured,4339eb0,"llama.cpp 70B Q8_0 2S decode, Flat with HBM"
 0.76,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6249464;6249467;6256118;6258085;6258149;6258258,measured,4339eb0,"llama.cpp 70B FP32 2S decode, Cache"
-0.98,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240361,measured,4339eb0,"llama.cpp 70B FP32 2S decode, Flat DDR5"
-2.62,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6249452;6249755;6255712;6258149;6258152;6258227,measured,4339eb0,"vLLM 70B Q8_0 1S decode, Cache"
-5.10,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360,measured,4339eb0,"vLLM 70B Q8_0 1S decode, Flat with HBM"
-5.04,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6249444;6250050;6255416;6257472;6258218;6258370,measured,4339eb0,"vLLM 70B Q8_0 2S decode, Cache"
-10.7,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360,measured,4339eb0,"vLLM 70B Q8_0 2S decode, Flat with HBM"
-0.52,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6249462;6249673;6257478;6258082;6258155;6258251,measured,4339eb0,"vLLM 70B FP32 2S decode, Cache"
-1.00,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240361,measured,4339eb0,"vLLM 70B FP32 2S decode, Flat DDR5"
+0.98,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240361;6258376;6258377,measured,4339eb0,"llama.cpp 70B FP32 2S decode, Flat DDR5"
+2.72,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6267750;6267796;6267925,measured,-,"vLLM 70B Q8_0 1S decode, Cache"
+6.43,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6267750;6267838;6267854,measured,-,"vLLM 70B Q8_0 2S decode, Cache"
+0.62,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6267796;6267838;6267854,measured,-,"vLLM 70B FP32 2S decode, Cache"
+1.68,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6267745;6267850;6267851,measured,-,"vLLM 70B FP32 2S decode, Flat DDR5"
+5,% largest distance of the package power from 350 W,thesis/chapters/sections/ch6-efficiency.tex,T:data/thesis/campaign/cells.csv@22d3aef,in the file,derived,4339eb0,see the src comment in the text
+1.08,x,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6267720;6267751;6267850;6267851,derived,-,vLLM 8B FP32 1S: Cache over Flat DDR5
+1.28,x,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6267720;6267751;6267832;6267850;6267851,derived,-,vLLM 8B Q8_0 1S: Cache over Flat DDR5
+3.33,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6267720;6267850;6267851,measured,-,"vLLM 70B Q8_0 1S decode, Flat DDR5 (3.334)"
+6.22,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6267720;6267850;6267851,measured,-,"vLLM 70B Q8_0 2S decode, Flat DDR5 (6.215)"
+5.09,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6258376;6258377,measured,4339eb0,"vLLM 70B Q8_0 1S decode, Flat with HBM"
+10.6,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6258376;6258377,measured,4339eb0,"vLLM 70B Q8_0 2S decode, Flat with HBM"
+18,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6267720;6267750;6267796;6267850;6267851;6267925,derived,-,vLLM 70B Q8_0 1S: Cache below Flat DDR5 (18.4)
+1.04,x,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6267720;6267750;6267838;6267850;6267851;6267854,derived,-,vLLM 70B Q8_0 2S: Cache over Flat DDR5 (1.035)
+1.71,x,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6258376;6258377;6267720;6267850;6267851,derived,-,vLLM 70B Q8_0 2S: Flat HBM over Flat DDR5
+1.06,x,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6249444;6249464;6250050;6255416;6258085;6258227;6258376;6258377,derived,4339eb0,TinyLlama.c 70B Q8_0 2S: Cache over Flat DDR5
+1.87,x,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6258376;6258377;6267750;6267796;6267925,derived,-,vLLM 70B Q8_0 1S: Flat HBM+DDR5 over Cache
+0.7,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6258376;6258377,derived,-,"largest spread of three Flat start medians, highest over lowest (vLLM 70B Q8_0 HBM 2S, 0.69)"
+25.0,tok/s,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6267720;6267850;6267851,measured,-,"vLLM 8B Q8_0 1S decode, Flat DDR5"
+41.7,tok/s,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6267720;6267850;6267851,measured,-,"vLLM 8B Q8_0 2S decode, Flat DDR5"
+0.69,s,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6268045;6268046;6268047,measured,-,"vLLM 8B Q8_0 1S TTFT, Flat DDR5"
+0.41,s,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6268045;6268046;6268047,measured,-,"vLLM 8B Q8_0 2S TTFT, Flat DDR5"
+1.5,x,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6267720;6267850;6267851,derived,-,"vLLM 8B decode, HBM over DDR5: lowest (Q8_0 2S, 1.47)"
+1.6,x,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6267720;6267850;6267851,derived,-,"vLLM 8B decode, HBM over DDR5: highest (Q8_0 1S, 1.63)"
+0.7,%,thesis/chapters/sections/ch6-overview.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6258376;6258377,derived,-,"largest spread of three starts of vLLM in decode rate over nine cells (70B Q8_0 HBM 2S, 0.69)"
+1.95,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6249450;6249755;6250050;6258159;6258218;6258227,measured,4339eb0,highest start median of TinyLlama.c 70B Q8_0 1S in Cache mode (1.946)
 48,cores,thesis/chapters/sections/ch6-efficiency.tex,T:data/thesis/campaign/settings-cells.csv@2284e35,6240525;6240526;6240527;6240529;6240530;6240531,derived,4339eb0,cores per socket in the settings round (8 reserved)
 56,cores,thesis/chapters/sections/ch6-efficiency.tex,T:data/thesis/campaign/settings-cells.csv@2284e35,6240525;6240526;6240527;6240529;6240530;6240531,derived,4339eb0,cores per socket in the main campaign
 28,cores,thesis/chapters/sections/ch6-efficiency.tex,T:data/thesis/campaign/settings-cells.csv@2284e35,6240525;6240526;6240527;6240529;6240530;6240531,derived,4339eb0,cores per socket in the settings round (half)

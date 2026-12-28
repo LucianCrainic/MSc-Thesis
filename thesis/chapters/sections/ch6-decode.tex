@@ -9,11 +9,6 @@
 %   (E:docs/results/xengine-8b.md@6be6533, jobs 5892201, 5892202, 5892196) and the placeholder F6.1,
 %   which showed the cells of T6.1.
 
-\phtodo[DATA]{%
-  Cache mode is discussed in \secref{sec:tiers-cache}.  Not run: vLLM and \lcpp{} in DDR5 for
-  the 8B model; the cells of vLLM are wanted.}
-
-% ph: id=T6.1; block=FLAT-DDR; blocker=queued on 26 December 2026 behind the settings round; source=vLLM (unchanged) in DDR5 on the Flat Quadrant node: 8B Q8_0, 1S and 2S, decode 128x128 and TTFT 2048
 % src (table): K:docs/workloads.md@22d3aef l.31-38 (workloads named in the caption), job -, derived, tree -; values: data/thesis/ch6/cache-mode-cells.csv, rows 8B q8 128x128 and 2048x1, jobs in the file, measured
 \begin{table}[htbp]
   \centering
@@ -31,7 +26,7 @@
     \lcpp{}, decode (tok/s) & 40.7 & -- & 33.6 & 20.1 & -- & 19.6 \\[3pt]
 
     \tabrowsep
-    vLLM, decode (tok/s) & 40.6 & \leavevmode\tbd[FLAT-DDR] & 31.7 & 61.3 & \leavevmode\tbd[FLAT-DDR] & 35.3 \\[3pt]
+    vLLM, decode (tok/s) & 40.6 & 25.0 & 32.0 & 61.3 & 41.7 & 49.7 \\[3pt]
 
     \tabrowsep
     \enginename{}, TTFT (s) & 1.41 & 1.46 & 1.42 & 0.81 & 0.82 & 0.84 \\[3pt]
@@ -40,13 +35,14 @@
     \lcpp{}, TTFT (s) & 4.52 & -- & 4.61 & 4.03 & -- & 4.16 \\[3pt]
 
     \tabrowsep
-    vLLM, TTFT (s) & 0.62 & \leavevmode\tbd[FLAT-DDR] & 0.58 & 0.34 & \leavevmode\tbd[FLAT-DDR] & 0.60 \\[3pt]
+    vLLM, TTFT (s) & 0.62 & 0.69 & 0.65 & 0.35 & 0.41 & 0.38 \\[3pt]
     \tabbottomrule
   \end{tabularx}
   \caption[The 8B model by engine, placement and socket count]{The 8B model with Q8\_0 weights
     by engine, placement and socket count: decode rate after a prompt of 128 tokens and time to
     first token of a prompt of 2048 tokens.  HBM and DDR5: Flat mode on the Quadrant
-    node, one start.  Cache: median of three starts on a Cache node.  vLLM runs with the changed worker in the HBM columns and
+    node, one start.  Cache: median of three starts on a Cache node.  vLLM also has three starts in
+    DDR5 and for its TTFT from HBM on two sockets; it runs with the changed worker in the HBM columns and
     reads another 8-bit checkpoint (\secref{sec:method-checkpoints}).  --~not run.}
   \label{tab:tier-8b}
 \end{table}
@@ -60,6 +56,8 @@ These are the medians over the workloads of one model, format and socket count. 
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
 TPOT falls from 35.6 to 18.9\,ms.
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+vLLM decodes the 8B model 1.5 to 1.6 times as fast from HBM as from DDR5 on the Quadrant node.
+% src: data/thesis/ch6/cache-mode-cells.csv, job see ledger, derived, tree 4339eb0
 
 \begin{figure}[tbp]
   \centering

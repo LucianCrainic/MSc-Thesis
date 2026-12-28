@@ -39,7 +39,7 @@ The main campaign has 583 cells on the Quadrant node, 463 for \enginename{}, 98 
 % src: T:data/thesis/campaign/cells.csv@22d3aef (rows with in_plan=1), job in the file, derived, tree 4339eb0
 for \lcpp{}.  The SNC4 node has 578, because five long cells of \enginename{} did not run there.
 % src: T:data/thesis/campaign/cells.csv@22d3aef (rows with in_plan=1), job in the file, derived, tree 4339eb0
-The baseline engines run fewer workloads, and they run in DDR5 only where a
+The baseline engines run fewer workloads, and in this campaign they run in DDR5 only where a
 % src: campaign plan of 24 December 2026, job -, derived, tree -
 model fits nowhere else, so the tier contrast is complete for \enginename{} alone.  Every engine
 serves one request at a time; concurrency is not measured (\secref{sec:concl-limitations}).
@@ -70,8 +70,8 @@ serves one request at a time; concurrency is not measured (\secref{sec:concl-lim
 
     \tabrowsep
     \tabplainRow
-    Placement & HBM; DDR5; both tiers & DDR5 for every \enginename{} case, for the baseline
-      engines only for 70B in FP32; both tiers for 70B in Q8\_0 \\[3pt]
+    Placement & HBM; DDR5; both tiers & DDR5 for every \enginename{} case, for vLLM with
+      8B and 70B, for \lcpp{} only for 70B in FP32; both tiers for 70B in Q8\_0 \\[3pt]
 
     \tabrowsep
     \tabstripeRow

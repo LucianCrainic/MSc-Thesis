@@ -84,9 +84,14 @@ same case can run at different rates after different starts (\secref{sec:measure
 The block has 58 cells.  All runs of one model stay on one Cache node, so that a case is always
 % src: campaign plan of 24 December 2026 (Cache block: 58 cells, two Cache nodes, three passes), job -, derived, tree -
 repeated on the same node; a comparison of the two models in Cache mode then also compares two
-machines.  The decode cases of the 70B model run three more passes on the other Cache node,
-which makes six starts on two nodes.  For the baseline engines the block compares Cache mode with HBM in Flat mode only,
-because they have no 8B cells in DDR5.
+machines.  The decode cases of the 70B model with \enginename{} and \lcpp{} run three more passes on the
+other Cache node, which makes six starts on two nodes.  Three sets of runs on the Flat Quadrant node complete the
+comparison.  vLLM runs in DDR5 alone with three starts per cell, because the main campaign has it there
+only for the 70B model in FP32 and with every core in use (\secref{sec:method-baselines}).  Its two
+cells for the time to first token from HBM with 8-bit weights on two sockets start two more times.  The decode cells of the 70B model after a prompt of 128 tokens start two
+% src: T:data/thesis/campaign/repeat-starts.csv@22d3aef, job in the file, derived, tree 4339eb0
+more times in Flat mode, so that both modes have at least three starts.  \lcpp{} has no 8B cells in
+DDR5; for this model the block compares its Cache cells with HBM only.
 
 \subsection{When a difference counts}
 \label{sec:method-differences}
@@ -104,7 +109,9 @@ or on one node only; every difference of the main campaign alone is at most a le
 \emph{tie} is every other case, an overlap of the ranges or a difference below the threshold, and
 a \emph{loss} is a win or lead of the other cell, always reported with its size.  A Cache cell
 set against its Flat counterpart compares three starts with one, so such a difference is a lead
-at most.
+at most.  The exceptions have three starts in Flat mode as well: the decode of the 70B model after a
+prompt of 128 tokens, vLLM in DDR5, and the two repeated cells of vLLM in HBM.
+% src: T:data/thesis/campaign/repeat-starts.csv@22d3aef, job in the file, derived, tree 4339eb0
 
 The time to first token needs a higher threshold where a cell is a single start.  The requests of
 one start agree closely, but the next start can settle elsewhere: under the rule above, two starts
@@ -162,7 +169,7 @@ The 1B model in Q8\_0 varies more; it is compared only from 4096 tokens.
     \tabrowsep
     \tabplainRow
     Baseline engines differ in more than placement: vLLM reads another 8-bit checkpoint and
-      leaves a core free in its HBM cells & Stated per row; the engine contrast is read within
+      leaves one core per group free & Stated per row; the engine contrast is read within
       one configuration & \secref{sec:method-baselines}, \secref{sec:tiers-decode} \\[3pt]
 
     \tabrowsep

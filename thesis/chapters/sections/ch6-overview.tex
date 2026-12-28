@@ -68,8 +68,10 @@ evenness of the pace.
 \paragraph{Reading the differences.} Every cell of the main campaign is one start, so every
 difference in this chapter is at most a lead (\secref{sec:method-differences}). Some
 configurations were started more than once, which shows how far a value moves when nothing
-changes. Two starts of \enginename{} differ by at most 3.2\,\% in decode rate. Their TTFT differs
+changes. Two starts of \enginename{} differ by at most 3.2\,\% in decode rate, and three starts of vLLM, made
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+for nine of its cells, by at most 0.7\,\%. The TTFT of \enginename{} differs
+% src: data/thesis/ch6/cache-mode-cells.csv (rows with three Flat starts), job see ledger, derived, tree 4339eb0
 by up to 10\,\% for prompts of 1024 tokens and more, and by up to 46\,\% for the 1B model in
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
 Q8\_0 with prompts of 1024 and 2048 tokens. This is why a
@@ -88,5 +90,3 @@ leads in three and one is a tie. Comparisons with a baseline engine therefore me
 \lcpp{} is named; \lcpp{} stays in the figures as the engine that runs one process over all
 memory domains.
 
-\phtodo[RUN]{no decode cell of vLLM was started twice, so the spread of its decode rate is assumed
-  to be that of \enginename{}; the extra vLLM runs on the Quadrant node add repeats}

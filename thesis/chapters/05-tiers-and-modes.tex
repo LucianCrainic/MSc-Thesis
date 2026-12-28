@@ -7,8 +7,6 @@ the 1B and 8B models on one socket and on two, and the 70B model with Q8\_0 weig
 sockets (\secref{sec:eng-plan-70b}).  It answers \ref{rq:tier} and \ref{rq:topology}; the cases
 that exceed HBM follow in \chapref{chap:hybrid-placement}, except that
 \secref{sec:tiers-cache} compares Cache mode with Flat mode over all sizes.
-\phtodo[RUN]{draft status: the values of the main campaign, the settings round and the Cache block are
-entered.  Still open: vLLM in DDR5 only.}
 \phtodo[DECIDE]{chapter title: \secref{sec:tiers-70b} covers the 70B model, whose original
 copies stay in DDR5; candidates ``Memory Tiers and Modes'' or ``\ldots{} When the Weights Fit in
 HBM''.}
@@ -17,7 +15,7 @@ HBM''.}
 % K = benchmark harness develop@22d3aef; K2 = harness, settings-round configuration@2284e35;
 % B = llm-backend-analysis; H = hw-bench@60050ce9; T = this thesis. Job numbers are Slurm job ids.
 % Blocks in the "% ph:" lines: MAIN = main campaign (both Flat nodes); ROUND2 = settings round (done);
-% CACHE = Cache block (done); FLAT-DDR = vLLM in DDR5 only (queued); K = one-tree ablation (not planned); NONE = no run planned.
+% CACHE = Cache block (done); FLAT-DDR = vLLM in DDR5 only, one core per socket left free (done); K = one-tree ablation (not planned); NONE = no run planned.
 
 \input{chapters/sections/ch6-overview}
 \FloatBarrier

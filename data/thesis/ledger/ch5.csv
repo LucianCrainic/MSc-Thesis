@@ -59,3 +59,10 @@ value,unit,file,source,job,kind,tree,note
 86,"pairs of starts, decode rate",thesis/chapters/sections/ch5-protocol.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 11,% threshold for TTFT and prefill rate,thesis/chapters/sections/ch5-protocol.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 4096,prompt tokens,thesis/chapters/sections/ch5-protocol.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+128,prompt tokens,thesis/chapters/sections/ch5-protocol.tex,T:data/thesis/campaign/repeat-starts.csv@22d3aef,6258376;6258377,derived,4339eb0,experiment design: 70B decode cells with three Flat starts
+3.34,tok/s,thesis/chapters/sections/ch5-baselines.tex,T:data/thesis/campaign/repeat-starts.csv@22d3aef,6258376,measured,-,"vLLM 70B Q8_0 decode from DDR5 with every core, 1S (3.338) and 2S (3.343)"
+3.33,tok/s,thesis/chapters/sections/ch5-baselines.tex,T:data/thesis/campaign/vllm-free-core-starts.csv@e2d53d2,6267720;6267850;6267851,measured,-,"vLLM 70B Q8_0 decode from DDR5 with one core per socket free, 1S"
+6.22,tok/s,thesis/chapters/sections/ch5-baselines.tex,T:data/thesis/campaign/vllm-free-core-starts.csv@e2d53d2,6267720;6267850;6267851,measured,-,"vLLM 70B Q8_0 decode from DDR5 with one core per socket free, 2S (6.215)"
+2048,tokens,thesis/chapters/sections/ch5-baselines.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,prompt length of the TTFT cells
+5,%,thesis/chapters/sections/ch5-baselines.tex,T:data/thesis/campaign/vllm-free-core-starts.csv@e2d53d2; T:data/thesis/campaign/repeat-starts.csv@22d3aef,6240361;6258376;6268045;6268046;6268047,derived,-,"TTFT from DDR5, one core per socket free over every core: smallest growth (70B Q8_0 1S, 4.6)"
+14,%,thesis/chapters/sections/ch5-baselines.tex,T:data/thesis/campaign/vllm-free-core-starts.csv@e2d53d2; T:data/thesis/campaign/repeat-starts.csv@22d3aef; T:data/thesis/campaign/cells.csv@22d3aef,6240361;6258376;6268045;6268046;6268047,derived,-,"TTFT from DDR5, one core per socket free over every core: largest growth (70B FP32 2S, 14.1)"
