@@ -1,0 +1,47 @@
+# source: data/thesis/ch3/projections.csv and data/thesis/ch3/roofline-references.csv, drawn by scripts/hardware_plots.py
+# commit: 3865c21 (references); the projections were exported after 60050ce9 (hw-bench)
+# kind: measured; slopes derived
+# what: oneDNN projections in Cache mode with a weight pool that fits in HBM and one that does not
+panel,series,x,y
+"(a) BF16, plain weights",AVX-512 FP32,17.02,8.8029
+"(a) BF16, plain weights",AVX-512 FP32,12000,8.8029
+"(a) BF16, plain weights",AVX-512 BF16,8.074,4.1754
+"(a) BF16, plain weights",AVX-512 BF16,12000,4.1754
+"(a) BF16, plain weights",best projection,73.88,38.2077
+"(a) BF16, plain weights",best projection,12000,38.2077
+"(a) BF16, plain weights",AMX,217.8,112.6559
+"(a) BF16, plain weights",AMX,12000,112.6559
+"(a) BF16, plain weights",16 GiB pool slope,0.7,0.362
+"(a) BF16, plain weights",16 GiB pool slope,217.8,112.6559
+"(a) BF16, plain weights",96 GiB pool slope,0.7,0.1222
+"(a) BF16, plain weights",96 GiB pool slope,645.5,112.6559
+"(a) BF16, plain weights",96 GiB pool,0.9943,0.1321
+"(a) BF16, plain weights",96 GiB pool,15.9485,2.0584
+"(a) BF16, plain weights",96 GiB pool,63.6596,9.5713
+"(a) BF16, plain weights",96 GiB pool,194.0571,21.7196
+"(a) BF16, plain weights",96 GiB pool,545.1228,37.9713
+"(a) BF16, plain weights",16 GiB pool,0.9982,0.2768
+"(a) BF16, plain weights",16 GiB pool,16.0078,4.3707
+"(a) BF16, plain weights",16 GiB pool,63.7676,14.2261
+"(a) BF16, plain weights",16 GiB pool,191.5892,26.091
+"(a) BF16, plain weights",16 GiB pool,540.0371,38.2077
+"(b) INT8, prepacked weights",VNNI,69.19,35.7837
+"(b) INT8, prepacked weights",VNNI,12000,35.7837
+"(b) INT8, prepacked weights",best projection,136.3,70.5093
+"(b) INT8, prepacked weights",best projection,12000,70.5093
+"(b) INT8, prepacked weights",AMX,435.6,225.2779
+"(b) INT8, prepacked weights",AMX,12000,225.2779
+"(b) INT8, prepacked weights",16 GiB pool slope,0.7,0.362
+"(b) INT8, prepacked weights",16 GiB pool slope,435.6,225.2779
+"(b) INT8, prepacked weights",96 GiB pool slope,0.7,0.1222
+"(b) INT8, prepacked weights",96 GiB pool slope,1291.0,225.2779
+"(b) INT8, prepacked weights",96 GiB pool,1.998,0.3011
+"(b) INT8, prepacked weights",96 GiB pool,31.9054,4.7567
+"(b) INT8, prepacked weights",96 GiB pool,126.7833,18.1946
+"(b) INT8, prepacked weights",96 GiB pool,500.148,49.1724
+"(b) INT8, prepacked weights",96 GiB pool,1307.7905,70.4237
+"(b) INT8, prepacked weights",16 GiB pool,2.0046,0.5566
+"(b) INT8, prepacked weights",16 GiB pool,32.0178,8.8582
+"(b) INT8, prepacked weights",16 GiB pool,127.3195,28.686
+"(b) INT8, prepacked weights",16 GiB pool,493.929,61.984
+"(b) INT8, prepacked weights",16 GiB pool,1305.993,70.5093

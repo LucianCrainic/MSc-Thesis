@@ -2,9 +2,10 @@
  * What fits where: the placement arithmetic of the engine's planner.
  *
  * A port of `plan_layers` and its helpers in tools/hybrid_limits.py of the engine
- * repository (revision 6be6533), which reproduce the planner's layer counts.  All
- * of it follows from model dimensions and budgets; nothing here is a measurement.
- * plan.test.ts holds it to the counts recorded in the thesis.
+ * repository (revision 6be6533), which reproduce the planner's layer counts, and of the
+ * split of the packed copies in src/model/tp.c (revision 4339eb0).  All of it follows from
+ * model dimensions and budgets; nothing here is a measurement.  plan.test.ts holds it to
+ * the plans recorded in the thesis and to the bytes counted in its measurements.
  */
 import type { State } from "../state";
 
@@ -19,8 +20,22 @@ export const MODELS: Record<State["model"], Model> = {
   "70b": { name: "70B", layers: 80, dim: 8192, hidden: 28672, heads: 64, kvHeads: 8, headDim: 128, vocab: 128256 },
 };
 
-/** Q8_0 with groups of 64: one byte per weight and one FP32 scale per group. */
-const BYTES_PER_WEIGHT = 1 + 4 / 64;
+/** How the engine stores a model, which changed between the two sets of measurements in the thesis. */
+export interface Format {
+  /** Q8_0: one byte per weight, and one FP32 scale for a group of this many weights. */
+  group: 32 | 64;
+  /** Bytes per K or V value that decode reads, and how many times that is stored. */
+  kvValue: 2 | 4;
+  kvStored: number;
+  /** Row split: which copy of the weights is split. With the packed one, all KV layers stay in HBM. */
+  split: "packed" | "originals";
+}
+/** The main measurements (engine 4339eb0), which the site shows: the KV cache is kept once, in BF16. */
+export const MAIN: Format = { group: 32, kvValue: 2, kvStored: 1, split: "packed" };
+/** The earlier hybrid-memory measurements: FP32, and a BF16 copy of it for reading prompts. */
+export const EARLIER: Format = { group: 64, kvValue: 4, kvStored: 1.5, split: "originals" };
+
+const bytesPerWeight = (f: Format) => 1 + 4 / f.group;
 /** The engine allocates this many positions beyond the filled context, up to the model's limit. */
 const HEADROOM = 256;
 const LONGEST = 131072;
@@ -54,22 +69,22 @@ const layerParams = (m: Model) => {
   const kv = m.kvHeads * m.headDim;
   return m.dim * (q + 2 * kv) + m.dim * q + 2 * m.hidden * m.dim + m.dim * m.hidden;
 };
-export const layerBytes = (m: Model, ranks: number) => (layerParams(m) * BYTES_PER_WEIGHT) / ranks;
-const vocabBytes = (m: Model, ranks: number) => (m.vocab * m.dim * BYTES_PER_WEIGHT) / ranks;
+export const layerBytes = (m: Model, ranks: number, f = MAIN) => (layerParams(m) * bytesPerWeight(f)) / ranks;
+const vocabBytes = (m: Model, ranks: number, f: Format) => (m.vocab * m.dim * bytesPerWeight(f)) / ranks;
 /** Weights read for every token: all layers and the classifier. */
-export const weightBytes = (m: Model, ranks = 1) => m.layers * layerBytes(m, ranks) + vocabBytes(m, ranks);
+export const weightBytes = (m: Model, ranks = 1, f = MAIN) => m.layers * layerBytes(m, ranks, f) + vocabBytes(m, ranks, f);
 
-/** K and V in FP32, one layer of one rank, per position. */
-const kvBytes = (m: Model, ranks: number) => (2 * m.kvHeads * m.headDim * 4) / ranks;
+/** K and V as decode reads them, one layer of one rank, per position. */
+const kvBytes = (m: Model, ranks: number, f: Format) => (2 * m.kvHeads * m.headDim * f.kvValue) / ranks;
 /** K and V that every new token reads back. */
-export const kvRead = (m: Model, context: number, ranks = 1) => m.layers * kvBytes(m, ranks) * context;
+export const kvRead = (m: Model, context: number, ranks = 1, f = MAIN) => m.layers * kvBytes(m, ranks, f) * context;
 
 /** Activations, exchange buffers and logits; fitted to plan reports for the 70B, estimated for the 8B. */
 const workBytes = (m: Model, layout: Layout, allocated: number) =>
   (m.layers === 80 ? 325.2e6 + (1976.5 * allocated * 2) / layout.sockets : 0.5 * GIB);
 
 /** The last rows of the seven matrices of every layer, in whole blocks of 32 rows. */
-function rowsInDdr(m: Model, ranks: number, fraction: number) {
+function rowsInDdr(m: Model, ranks: number, fraction: number, f: Format) {
   const q = m.heads * m.headDim;
   const kv = m.kvHeads * m.headDim;
   const shapes = [
@@ -77,7 +92,7 @@ function rowsInDdr(m: Model, ranks: number, fraction: number) {
     [m.hidden / ranks, m.dim], [m.hidden / ranks, m.dim], [m.dim, m.hidden / ranks],
   ];
   const cells = shapes.reduce((sum, [rows, columns]) => sum + Math.floor((fraction * rows) / 32) * 32 * columns, 0);
-  return cells * BYTES_PER_WEIGHT * m.layers;
+  return cells * bytesPerWeight(f) * m.layers;
 }
 
 export interface Holding { weights: number; kv: number; packed: number; work: number }
@@ -100,20 +115,19 @@ export interface Plan {
   read: { weightsHbm: number; weightsDdr: number; kvHbm: number; kvDdr: number };
 }
 
-export function plan(s: Pick<State, "model" | "context" | "use" | "sockets" | "cluster" | "unit">): Plan {
+export function plan(s: Pick<State, "model" | "context" | "use" | "sockets" | "cluster" | "unit">, f = MAIN): Plan {
   const m = MODELS[s.model];
   const layout = layoutOf(s);
   const { ranks, budget } = layout;
   const allocated = Math.min(LONGEST, s.context + HEADROOM);
 
-  const layer = layerBytes(m, ranks);
-  const vocab = vocabBytes(m, ranks);
+  const layer = layerBytes(m, ranks, f);
+  const vocab = vocabBytes(m, ranks, f);
   const norms = (2 * m.layers + 1) * m.dim * 4;
   const work = workBytes(m, layout, allocated);
-  /** K, V and the BF16 copy of both that prefill reads: three equal slices. */
-  const kvLayer = kvBytes(m, ranks) * allocated * 1.5;
+  const kvLayer = kvBytes(m, ranks, f) * allocated * f.kvStored;
   const packed = m.layers * layer;
-  const readKv = kvBytes(m, ranks) * s.context;
+  const readKv = kvBytes(m, ranks, f) * s.context;
   const all = m.layers;
 
   const build = (weightLayers: number, kvLayers: number, ddrRows: number, packedInHbm: boolean): Plan => {
@@ -144,16 +158,19 @@ export function plan(s: Pick<State, "model" | "context" | "use" | "sockets" | "c
   const kvLayers = Math.max(0, Math.min(all, Math.floor((free - weightLayers * layer) / kvLayer)));
   if (s.use === "layers") return build(weightLayers, kvLayers, 0, false);
 
-  // Row split: the same KV layers in HBM, and the smallest share of rows in DDR5 that makes room.
-  const spill = all * layer + kvLayers * kvLayer - free;
-  let rows = rowsInDdr(m, ranks, 0.2);
+  // Row split: the smallest share of rows in DDR5 that makes room.  The split of the packed copies
+  // keeps every KV layer in HBM; the earlier one kept the KV layers of the plan above, and moved
+  // a fifth of the rows even when everything fitted.
+  const keptKv = f.split === "packed" ? all : kvLayers;
+  const spill = all * layer + keptKv * kvLayer - free;
+  let rows = f.split === "packed" ? 0 : rowsInDdr(m, ranks, 0.2, f);
   if (spill > 0) {
-    for (let f = 0; f <= 0.9; f += 0.001) {
-      rows = rowsInDdr(m, ranks, f);
+    for (let x = 0; x <= 0.9; x += 0.001) {
+      rows = rowsInDdr(m, ranks, x, f);
       if (rows >= spill) break;
     }
   }
-  return build(all, kvLayers, rows, false);
+  return build(all, keptKv, rows, false);
 }
 
 export const sum = (h: Holding) => h.weights + h.kv + h.packed + h.work;

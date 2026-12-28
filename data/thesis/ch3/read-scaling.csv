@@ -1,0 +1,47 @@
+# source: hw-bench:data/processed/measurements.csv (Quadrant) and hw-bench:data/processed/two_modes/cases.csv (SNC4)
+# commit: 3865c21 (Quadrant), cfb95f76 (SNC4)
+# job: campaign flat-bandwidth2-20261011T230637Z, part bw2_read_scaling (Quadrant); cases named q1_read, q3_read and ghybrid_read (SNC4)
+# kind: measured
+# what: useful read rate of socket 0 by core count in GB/s; median and range of the timed windows
+# layout: domain = cores 0 to k-1 of one SNC4 domain; socket = SNC4 cores spread over the four domains, Quadrant cores 0 to k-1
+node,tier,layout,cores,median,low,high
+quadrant,ddr,socket,1,17.01,17.01,17.02
+quadrant,ddr,socket,2,31.01,30.96,31.04
+quadrant,ddr,socket,4,66.33,66.32,66.37
+quadrant,ddr,socket,8,129.34,129.26,129.41
+quadrant,ddr,socket,14,213.74,213.64,213.89
+quadrant,ddr,socket,28,267.83,267.51,268.23
+quadrant,ddr,socket,56,261.92,261.85,262.00
+quadrant,hbm,socket,1,16.53,16.53,16.54
+quadrant,hbm,socket,2,33.05,33.02,33.06
+quadrant,hbm,socket,4,65.25,65.25,65.29
+quadrant,hbm,socket,8,129.59,129.44,129.62
+quadrant,hbm,socket,14,223.34,222.92,223.76
+quadrant,hbm,socket,28,387.12,384.77,400.69
+quadrant,hbm,socket,56,541.86,535.25,590.82
+snc4,ddr,domain,1,19.39,18.98,19.42
+snc4,ddr,domain,2,37.39,37.24,37.78
+snc4,ddr,domain,3,39.79,39.56,39.93
+snc4,ddr,domain,4,39.78,39.53,39.90
+snc4,ddr,domain,5,52.39,52.14,52.65
+snc4,ddr,domain,6,64.61,64.25,64.82
+snc4,ddr,domain,7,68.22,68.03,68.38
+snc4,ddr,domain,10,67.66,67.62,67.68
+snc4,ddr,domain,14,67.25,66.22,67.26
+snc4,ddr,socket,16,158.75,158.08,159.33
+snc4,ddr,socket,32,271.13,270.13,271.47
+snc4,ddr,socket,56,266.66,265.62,267.01
+snc4,hbm,domain,1,18.95,18.79,19.02
+snc4,hbm,domain,2,37.58,37.47,37.99
+snc4,hbm,domain,4,74.27,73.91,74.59
+snc4,hbm,domain,6,108.49,108.26,109.08
+snc4,hbm,domain,8,141.59,140.93,142.33
+snc4,hbm,domain,10,170.38,165.06,171.92
+snc4,hbm,domain,12,198.40,197.75,199.91
+snc4,hbm,domain,14,222.34,218.87,225.27
+snc4,hbm,socket,16,296.17,293.38,296.56
+snc4,hbm,socket,24,421.19,420.60,421.58
+snc4,hbm,socket,32,518.02,503.29,519.93
+snc4,hbm,socket,40,573.75,571.00,577.55
+snc4,hbm,socket,48,636.65,632.72,640.24
+snc4,hbm,socket,56,691.41,687.31,693.34

@@ -1,0 +1,53 @@
+# source: data/thesis/campaign/cells.csv, drawn by scripts/campaign_plots.py
+# commit: 22d3aef (benchmark harness); engine TinyLlama.c 4339eb0
+# kind: measured; ratios and shares derived
+# what: decode rate and TPOT of TinyLlama.c against the prompt length, 8B Q8_0, 128 output tokens
+panel,series,x,y
+1S,hbm quadrant,128,52.95
+1S,hbm quadrant,2048,51.77
+1S,hbm quadrant,8192,47.46
+1S,hbm quadrant,16384,42.71
+1S,hbm quadrant,32768,35.79
+1S,hbm quadrant,65536,26.67
+1S,hbm snc4,128,66.09
+1S,hbm snc4,2048,63.95
+1S,hbm snc4,8192,58.22
+1S,hbm snc4,16384,52.09
+1S,hbm snc4,32768,42.52
+1S,hbm snc4,65536,31.45
+1S,ddr quadrant,128,28.11
+1S,ddr quadrant,2048,27.22
+1S,ddr quadrant,8192,25.31
+1S,ddr quadrant,16384,22.79
+1S,ddr quadrant,32768,19.2
+1S,ddr quadrant,65536,14.56
+1S,ddr snc4,128,29.13
+1S,ddr snc4,2048,28.35
+1S,ddr snc4,8192,26.02
+1S,ddr snc4,16384,23.53
+1S,ddr snc4,32768,19.68
+1S,ddr snc4,65536,14.85
+2S,hbm quadrant,128,95.79
+2S,hbm quadrant,2048,92.77
+2S,hbm quadrant,8192,85.36
+2S,hbm quadrant,16384,76.91
+2S,hbm quadrant,32768,65.36
+2S,hbm quadrant,65536,49.33
+2S,hbm snc4,128,115.9
+2S,hbm snc4,2048,111.4
+2S,hbm snc4,8192,102.5
+2S,hbm snc4,16384,92.58
+2S,hbm snc4,32768,76.8
+2S,hbm snc4,65536,58.35
+2S,ddr quadrant,128,52.64
+2S,ddr quadrant,2048,51.15
+2S,ddr quadrant,8192,47.26
+2S,ddr quadrant,16384,42.94
+2S,ddr quadrant,32768,36.3
+2S,ddr quadrant,65536,27.79
+2S,ddr snc4,128,55.21
+2S,ddr snc4,2048,53.53
+2S,ddr snc4,8192,49.27
+2S,ddr snc4,16384,44.78
+2S,ddr snc4,32768,37.72
+2S,ddr snc4,65536,28.66

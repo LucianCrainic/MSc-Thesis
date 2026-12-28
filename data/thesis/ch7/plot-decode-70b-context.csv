@@ -1,0 +1,13 @@
+# source: data/thesis/ch6/decode-70b-context.csv, drawn by scripts/hybrid_plots.py
+# commit: 5ddb243
+# kind: measured; ratios derived
+# what: decode rate of the 70B model on two sockets against the context, by placement
+panel,series,x,y
+70B 2S,all in HBM,4096,10.515
+70B 2S,all in HBM,32768,7.202
+70B 2S,planner layout,65536,5.295
+70B 2S,planner layout,98304,4.186
+70B 2S,planner layout,130816,3.42
+70B 2S,DDR5 alone,4096,5.894
+70B 2S,DDR5 alone,32768,4.655
+70B 2S,"DDR5 alone, synthetic",130816,2.739

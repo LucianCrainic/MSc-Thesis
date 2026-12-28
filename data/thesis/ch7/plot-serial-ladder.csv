@@ -1,0 +1,25 @@
+# source: data/thesis/ch7/serial-ladder.csv and data/thesis/ch7/serial-ladder-32768.csv, drawn by scripts/hybrid_plots.py
+# commit: 5ddb243
+# kind: measured; ratios derived
+# what: decode rate of the 8B model with 32 to 0 whole layers in HBM against the DDR5 share of the bytes read
+panel,series,x,y
+d4096,two sockets,0.1,74.755
+d4096,two sockets,23.5,66.141
+d4096,two sockets,46.9,59.45
+d4096,two sockets,70.3,54.809
+d4096,two sockets,93.7,47.101
+d4096,one socket,0.1,44.036
+d4096,one socket,23.5,38.112
+d4096,one socket,47.0,33.781
+d4096,one socket,70.3,29.764
+d4096,one socket,93.7,26.694
+d32768,two sockets,0.1,39.45
+d32768,two sockets,24.1,35.957
+d32768,two sockets,48.1,32.305
+d32768,two sockets,72.1,29.501
+d32768,two sockets,96.1,26.543
+d32768,one socket,0.1,21.935
+d32768,one socket,24.1,19.841
+d32768,one socket,48.1,17.774
+d32768,one socket,72.0,16.041
+d32768,one socket,96.0,14.325

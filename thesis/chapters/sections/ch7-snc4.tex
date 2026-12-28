@@ -1,0 +1,35 @@
+\section{The SNC4 node: which cores read DDR5}
+\label{sec:hybrid-snc4}
+
+% STATE: DRAFT.  The result of the 70B model on both nodes is in sec:hybrid-spill-packed (moved there on
+%   27 December 2026, decision D64); this section holds what is particular to the SNC4 node.
+% Evidence: raw part: H:docs/SNC4_FINDINGS.md@60050ce9 section 6 and data/thesis/ch7/snc4-raw-split.csv;
+%   engine part: E:src/kernels/gemv.c@4339eb0 l.761-800 (the last members of a team read the DDR5 rows),
+%   E:docs/results/packed-split.md@4339eb0 (6 of 14 cores), main campaign (cells.csv).
+
+On the SNC4 node the engine runs one rank per memory domain, and each rank divides its own rows
+between the HBM and the DDR5 of its domain.  The order of the strategies is that of the Quadrant
+node (\tabref{tab:split-strategies}) with one exception: after 32768 tokens the row split with a
+% src: E:docs/results/packed-split.md@4339eb0 (section Decode, SNC4 after 32768: 4.88 against 4.81), jobs 6226588 and 6226606, measured, tree 03edc06 and badc154
+core count set by hand is 1.5\,\% ahead of the split of the packed copies.
+% src: E:docs/results/packed-split.md@4339eb0 (section Decode, SNC4 after 32768: -1.5 %), jobs 6226588 and 6226606, derived, tree 03edc06 and badc154
+
+The raw reads show a limit that the Quadrant node does not have
+(\figref{fig:concurrent-raw-bandwidth}b).  With 16 cores on DDR5, the last four of each domain,
+% src: data/thesis/ch7/snc4-raw-split.csv (ghybrid h10: 531.71/696.37 = 0.764), job snc4-twomodes, derived, tree -
+the socket reads 0.76 times the rate of HBM alone, against 0.95 on the Quadrant node.  If every
+% src: data/thesis/ch7/snc4-raw-split.csv (0.764) and data/thesis/ch7/concurrent-raw-bandwidth.csv (542.2/569.1 = 0.953), job snc4-twomodes and 5916195 (inferred), derived, tree 5968de4
+fourth core reads DDR5 instead, 14 in all, the rate is 1.04 times that of HBM alone, a tie under
+% src: data/thesis/ch7/snc4-raw-split.csv (gfill striped: 720.99/693.92 = 1.039), job snc4-twomodes, derived, tree -
+the 5\,\% noise of \secref{sec:snc4-measurements}, where 14 neighbouring cores reach 0.77.  Under
+% src: data/thesis/ch7/snc4-raw-split.csv (gfill contiguous: 537.63/693.92 = 0.775); noise threshold T:03c (sec:snc4-measurements), job snc4-twomodes, derived, tree -
+SNC4 it therefore matters which cores read DDR5, not only how many.
+
+The engine uses the slower of the two layouts: the last cores of each rank read the DDR5 rows, 6
+% src: E:docs/results/packed-split.md@4339eb0 (section The core count: 6 of 14 at a share of 25 %), jobs 6226606, derived, tree badc154
+of 14 per domain in the decode of \figref{fig:snc4-concurrent-tiers}.  Its 519\,GB/s from both
+% src: T:data/thesis/campaign/cells.csv@22d3aef (395.9 + 123.3 GB/s), job in the file, derived, tree 4339eb0
+tiers are close to what the raw readers reach in this layout, 522 to 532\,GB/s with 16 to 28 DDR5 cores.
+% src: data/thesis/ch7/snc4-raw-split.csv (ghybrid h07 and h10), job snc4-twomodes, measured, tree -
+Spreading the DDR5 cores over each domain could lift this limit; it was not tried.
+The spill of the KV state alone was not measured on this node.

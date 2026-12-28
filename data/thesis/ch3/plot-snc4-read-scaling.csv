@@ -1,0 +1,47 @@
+# source: data/thesis/ch3/read-scaling.csv, drawn by scripts/hardware_plots.py
+# commit: 3865c21 (Quadrant), cfb95f76 (SNC4) (hw-bench)
+# kind: measured
+# what: useful read rate of socket 0 by core count on the SNC4 node and on the Quadrant node
+panel,series,x,y
+(a) One domain,ddr Quadrant,1,17.01
+(a) One domain,ddr Quadrant,2,31.01
+(a) One domain,ddr Quadrant,4,66.33
+(a) One domain,ddr Quadrant,8,129.34
+(a) One domain,ddr Quadrant,14,213.74
+(a) One domain,ddr SNC4,1,19.39
+(a) One domain,ddr SNC4,2,37.39
+(a) One domain,ddr SNC4,3,39.79
+(a) One domain,ddr SNC4,4,39.78
+(a) One domain,ddr SNC4,5,52.39
+(a) One domain,ddr SNC4,6,64.61
+(a) One domain,ddr SNC4,7,68.22
+(a) One domain,ddr SNC4,10,67.66
+(a) One domain,ddr SNC4,14,67.25
+(a) One domain,hbm Quadrant,1,16.53
+(a) One domain,hbm Quadrant,2,33.05
+(a) One domain,hbm Quadrant,4,65.25
+(a) One domain,hbm Quadrant,8,129.59
+(a) One domain,hbm Quadrant,14,223.34
+(a) One domain,hbm SNC4,1,18.95
+(a) One domain,hbm SNC4,2,37.58
+(a) One domain,hbm SNC4,4,74.27
+(a) One domain,hbm SNC4,6,108.49
+(a) One domain,hbm SNC4,8,141.59
+(a) One domain,hbm SNC4,10,170.38
+(a) One domain,hbm SNC4,12,198.4
+(a) One domain,hbm SNC4,14,222.34
+(b) The whole socket,ddr Quadrant,14,213.74
+(b) The whole socket,ddr Quadrant,28,267.83
+(b) The whole socket,ddr Quadrant,56,261.92
+(b) The whole socket,ddr SNC4,16,158.75
+(b) The whole socket,ddr SNC4,32,271.13
+(b) The whole socket,ddr SNC4,56,266.66
+(b) The whole socket,hbm Quadrant,14,223.34
+(b) The whole socket,hbm Quadrant,28,387.12
+(b) The whole socket,hbm Quadrant,56,541.86
+(b) The whole socket,hbm SNC4,16,296.17
+(b) The whole socket,hbm SNC4,24,421.19
+(b) The whole socket,hbm SNC4,32,518.02
+(b) The whole socket,hbm SNC4,40,573.75
+(b) The whole socket,hbm SNC4,48,636.65
+(b) The whole socket,hbm SNC4,56,691.41

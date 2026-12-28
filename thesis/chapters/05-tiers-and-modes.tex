@@ -1,0 +1,34 @@
+\chapter{Memory Tiers and Modes When the Model Fits in HBM}
+\label{chap:tiers-and-modes}
+
+This chapter reports how much the memory tier, the way HBM is managed and the topology of the
+node change decode and prefill, also as the prompt grows, for the cases in which decode reads all its weights from HBM:
+the 1B and 8B models on one socket and on two, and the 70B model with Q8\_0 weights on two
+sockets (\secref{sec:eng-plan-70b}).  It answers \ref{rq:tier} and \ref{rq:topology}; the cases
+that exceed HBM follow in \chapref{chap:hybrid-placement}, except that
+\secref{sec:tiers-cache} compares Cache mode with Flat mode over all sizes.
+\phtodo[DECIDE]{chapter title: \secref{sec:tiers-70b} covers the 70B model, whose original
+copies stay in DDR5; candidates ``Memory Tiers and Modes'' or ``\ldots{} When the Weights Fit in
+HBM''.}
+
+% Source keys in the evidence comments: E = TinyLlama.c develop (new campaigns: 4339eb0);
+% K = benchmark harness develop@22d3aef; K2 = harness, settings-round configuration@2284e35;
+% B = llm-backend-analysis; H = hw-bench@60050ce9; T = this thesis. Job numbers are Slurm job ids.
+% Blocks in the "% ph:" lines: MAIN = main campaign (both Flat nodes); ROUND2 = settings round (done);
+% CACHE = Cache block (done); FLAT-DDR = vLLM in DDR5 only, one core per socket left free (done); K = one-tree ablation (not planned); NONE = no run planned.
+
+\input{chapters/sections/ch6-overview}
+\FloatBarrier
+\input{chapters/sections/ch6-decode}
+\FloatBarrier
+\input{chapters/sections/ch6-prefill}
+\FloatBarrier
+\input{chapters/sections/ch6-70b}
+\FloatBarrier
+\input{chapters/sections/ch6-cache}
+\FloatBarrier
+\input{chapters/sections/ch6-snc4}
+\FloatBarrier
+\input{chapters/sections/ch6-efficiency}
+
+\cleardoublepage

@@ -1,0 +1,59 @@
+\section{Limitations}
+\label{sec:concl-limitations}
+
+% STATE: DRAFT (27 December 2026).  Every value is restated from Chapters 3 to 7, apart from the modelled
+% values of batched decode.  The threats fixed by the design are in tab:threats and are not repeated.
+
+The limits of this section come from \enginename{} and from the way it was measured, and could be
+lifted without another machine.
+
+\paragraph{One request at a time.} \enginename{} serves a single request: it holds the KV state of
+one sequence, and its prefill batch groups tokens of one prompt, not requests.  \lcpp{} and vLLM can
+serve several requests together, but here they also received one at a time.  The thesis therefore says nothing about throughput under load, where requests share
+each read of the weights while every request adds its own KV state.  A model built from measured
+kernel times indicates the trade-off for the 8B model in Q8\_0 on one socket.  With eight requests
+at 2048 tokens of context, it puts the total decode rate at 2.2 to 2.9 times that of one request,
+% src: E:docs/research/batched-decode-design.md@6be6533 sections 1 and 3.3, job 5875687, modelled, tree -
+and the time per token of each request at 2.7 to 3.7 times, depending on the instruction set.
+% src: E:docs/research/batched-decode-design.md@6be6533 sections 1 and 3.3, job 5875687, modelled, tree -
+These values are modelled; batched decode is not implemented and is left to future work
+(\secref{sec:concl-future}).
+
+\paragraph{One kind of model.} \enginename{} runs dense Llama~3 models, which read all their
+weights for every token (\secref{sec:concl-dense}).  The results say nothing about models that read
+only a part of them.
+
+\paragraph{Two weight formats.} The weights are in FP32 or in 8-bit integers.  In Q4\_K\_M the 70B
+model takes 40.2\,GiB and would fit in the HBM of one socket (\tabref{tab:model-capacity}), so the
+% src: T:03b-platform-llm.tex (tab:model-capacity), job -, derived, tree -
+case in which its weights spill depends on the format as much as on the model.  The KV state is at
+least 16 bits per value; a smaller format would move the context length at which it leaves HBM.
+% src: T:ch4-decode-kernels.tex (sec:eng-kv-layout), job -, derived, tree -
+
+\paragraph{A fixed placement.} The engine decides where every byte lies before it loads the model
+and moves nothing afterwards (\secref{sec:eng-plan}).  For dense models this costs nothing that a
+better choice of data could win back (\secref{sec:concl-dense}).  For a model that reads only a part
+of its weights per token it might.
+
+\paragraph{Settings of the split.} The number of cores that read DDR5 follows a line fitted to one
+model on two nodes (\secref{sec:eng-packed-split}).  On the SNC4 node the engine gives this work to
+the last cores of each domain, the slower of the two layouts tested with raw reads
+(\secref{sec:hybrid-snc4}).  The split may therefore gain more than was measured there.
+
+\paragraph{Bandwidth left unused.} Decode of the 8B model on one socket draws 90 to 96\,\% of what
+% src: T:ch6-efficiency.tex (sec:tiers-efficiency), job -, derived, tree -
+DDR5 delivers, but only 78 to 86\,\% of what HBM delivers (\secref{sec:tiers-efficiency}).  How much
+% src: T:ch6-efficiency.tex (sec:tiers-efficiency), job -, derived, tree -
+of the rest an engine could still reach is not known.
+
+\paragraph{Prefill.} In the median of each configuration the prefill rate is 0.42 to 0.94 times that
+% src: T:ch6-prefill.tex (sec:tiers-prefill), job -, derived, tree -
+of vLLM (\secref{sec:tiers-prefill}).  The gap lies in the computation and not in the placement, so
+it does not change the comparison of the tiers, but the times to first token given here are not the
+shortest that the platform allows.
+
+\paragraph{Measurements.} Most cells of the main campaign are single starts, and the two clustering
+modes ran on different nodes, so a difference between them cannot be assigned to the mode alone.  The
+case in which only the KV state spills rests on one model, an earlier state of the engine and the
+Quadrant node (\secref{sec:hybrid-kv-spill}).  \tabref{tab:threats} lists these threats with the
+response to each.

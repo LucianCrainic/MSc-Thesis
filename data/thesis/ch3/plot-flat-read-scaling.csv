@@ -1,0 +1,49 @@
+# source: data/thesis/ch3/read-scaling.csv, drawn by scripts/hardware_plots.py
+# commit: 3865c21 (hw-bench)
+# kind: measured; the proportional line derived
+# what: useful read rate of socket 0 of the Flat node by core count, with the rate of one core times the cores
+panel,series,x,y
+socket,one core times the cores,0,0
+socket,one core times the cores,36.3,600
+socket,DDR5 range,1,17.01
+socket,DDR5 range,1,17.02
+socket,DDR5 range,2,30.96
+socket,DDR5 range,2,31.04
+socket,DDR5 range,4,66.32
+socket,DDR5 range,4,66.37
+socket,DDR5 range,8,129.26
+socket,DDR5 range,8,129.41
+socket,DDR5 range,14,213.64
+socket,DDR5 range,14,213.89
+socket,DDR5 range,28,267.51
+socket,DDR5 range,28,268.23
+socket,DDR5 range,56,261.85
+socket,DDR5 range,56,262.0
+socket,DDR5,1,17.01
+socket,DDR5,2,31.01
+socket,DDR5,4,66.33
+socket,DDR5,8,129.34
+socket,DDR5,14,213.74
+socket,DDR5,28,267.83
+socket,DDR5,56,261.92
+socket,HBM range,1,16.53
+socket,HBM range,1,16.54
+socket,HBM range,2,33.02
+socket,HBM range,2,33.06
+socket,HBM range,4,65.25
+socket,HBM range,4,65.29
+socket,HBM range,8,129.44
+socket,HBM range,8,129.62
+socket,HBM range,14,222.92
+socket,HBM range,14,223.76
+socket,HBM range,28,384.77
+socket,HBM range,28,400.69
+socket,HBM range,56,535.25
+socket,HBM range,56,590.82
+socket,HBM,1,16.53
+socket,HBM,2,33.05
+socket,HBM,4,65.25
+socket,HBM,8,129.59
+socket,HBM,14,223.34
+socket,HBM,28,387.12
+socket,HBM,56,541.86

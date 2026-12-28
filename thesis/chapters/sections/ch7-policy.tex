@@ -1,0 +1,33 @@
+\section{A placement rule}
+\label{sec:hybrid-policy}
+
+% STATE: DRAFT.  Last section of the chapter since 27 December 2026 (decision D64).
+% Evidence: E:docs/results/hybrid-memory.md@5ddb243 sections 4.1, 4.2, 4.4 and 5;
+%   E:docs/results/packed-split.md@4339eb0; main campaign (cells.csv);
+%   docs/planning/LITERATURE-GAPS.md row C5 (intelmaxtuning).
+
+The results support a rule with three cases.
+
+\begin{enumerate}
+  \item \textbf{Everything fits.}  Weights and KV state go to HBM: no row split reached the
+    all-HBM rate (\secref{sec:hybrid-fits}), and the vendor guide recommends the same binding
+    for an application that fits~\cite{intelmaxtuning}.
+  \item \textbf{Only the KV state spills.}  Every weight layer stays in HBM and the KV layers
+    that do not fit go to DDR5 (\secref{sec:hybrid-kv-spill}).  At the longest context this decodes
+    1.25 times as fast as DDR5 alone, and no split of the weight rows improved on it.
+    % src: derived from E:docs/results/hybrid-memory.md@5ddb243 sections 2 and 4.2 (3.420/2.739), job 5962577, derived, tree 9496baf
+  \item \textbf{The weights spill.}  Every weight matrix is split, with as few rows in DDR5 as the
+    HBM budget allows, and both parts are read at once (\secref{sec:hybrid-weight-spill}).  The split
+    of the packed copies decodes about twice as fast as DDR5 alone and leads whole layers on
+    both nodes, by a margin that shrinks with the context.
+\end{enumerate}
+
+In the third case the number of cores on the DDR5 rows matters as much as the split itself: it has to
+grow with the share of the rows in DDR5, and a split with too few of them falls behind whole layers
+(\secref{sec:hybrid-spill-auto}).
+
+The third case holds on both Flat nodes, the second was measured on the Quadrant node only.  Both
+rest on one model, the 70B, and on few contexts: up to 32768 positions when the weights spill, and
+% src: E:docs/results/packed-split.md@4339eb0 (section Decode), jobs 6226605 and 6226606, derived, tree badc154
+three contexts from 65536 on when the KV state spills.
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2: d65536, d98304 and d130816 on two sockets), job 5962577, derived, tree 9496baf

@@ -1,0 +1,45 @@
+\chapter{Hybrid HBM+DDR Placement and Concurrent Tier Reads under Capacity Pressure}
+\label{chap:hybrid-placement}
+% Running head only (the full title wraps to two lines there); the title and the table of contents
+% are unchanged.
+\chaptermark{Hybrid HBM+DDR Placement and Concurrent Tier Reads}
+
+This chapter answers \ref{rq:capacity}: how to divide a model between HBM and DDR5 when it does
+not fit in HBM, and what the best division gains over DDR5 alone.  Two ways of dividing it are
+compared.  The \emph{serial layout} places whole layers and so reads one tier after the other; a
+\emph{split} divides every weight matrix and reads both tiers at once
+(\secref{sec:eng-placement-strategies}).
+
+The answer depends on what does not fit.  When everything fits, HBM alone is best, because the two
+bandwidths do not add up (Sections~\ref{sec:hybrid-bandwidth} and~\ref{sec:hybrid-fits}).  When the
+weights spill, the split is best and decodes the 70B model on one socket about twice as fast as
+DDR5 alone (\secref{sec:hybrid-weight-spill}).  When only the KV state spills, whole KV layers in
+DDR5 are best (\secref{sec:hybrid-kv-spill}).  \secref{sec:hybrid-snc4} shows what is particular to
+the SNC4 node, and \secref{sec:hybrid-policy} states the result as a rule.
+
+Unless a passage names another source, the measurements are those of the earlier hybrid-memory
+campaign on the Quadrant configuration (\secref{sec:method-hybrid-campaign}), with the engine
+settings of \secref{sec:eng-earlier-settings}.  \secref{sec:hybrid-spill-packed} and
+\secref{sec:hybrid-snc4} use the later settings and both Flat nodes.
+
+% Sources read for the chapter introduction: the sections of this chapter.
+
+% Source keys in the evidence comments: E = TinyLlama.c develop (new campaigns: 4339eb0);
+% K = benchmark harness develop@22d3aef; K2 = harness, settings-round configuration@2284e35;
+% B = llm-backend-analysis; H = hw-bench@60050ce9; T = this thesis. Job numbers are Slurm job ids.
+% Blocks in the "% ph:" lines: MAIN = main campaign (both Flat nodes); ROUND2 = settings round (done);
+% CACHE = Cache block (done); K = one-tree ablation (not planned); NONE = no run planned.
+
+\input{chapters/sections/ch7-bandwidth}
+\FloatBarrier
+\input{chapters/sections/ch7-fits}
+\FloatBarrier
+\input{chapters/sections/ch7-weight-spill}
+\FloatBarrier
+\input{chapters/sections/ch7-kv-spill}
+\FloatBarrier
+\input{chapters/sections/ch7-snc4}
+\FloatBarrier
+\input{chapters/sections/ch7-policy}
+
+\cleardoublepage

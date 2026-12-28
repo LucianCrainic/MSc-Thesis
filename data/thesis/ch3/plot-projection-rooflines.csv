@@ -1,0 +1,131 @@
+# source: data/thesis/ch3/projections.csv and data/thesis/ch3/roofline-references.csv, drawn by scripts/hardware_plots.py
+# commit: 3865c21 (references); the projections were exported after 60050ce9 (hw-bench)
+# kind: measured; shares and slopes derived
+# what: oneDNN projections with prepacked weights on the Flat node: Rooflines, and the read rate they draw as a share of the read ceiling
+panel,series,x,y
+(a) BF16,AVX-512 FP32,15.94,8.8162
+(a) BF16,AVX-512 FP32,12000,8.8162
+(a) BF16,AVX-512 BF16,7.565,4.1836
+(a) BF16,AVX-512 BF16,12000,4.1836
+(a) BF16,best projection,81.86,45.2679
+(a) BF16,best projection,12000,45.2679
+(a) BF16,AMX,204.2,112.9453
+(a) BF16,AMX,12000,112.9453
+(a) BF16,HBM slope,0.7,0.3871
+(a) BF16,HBM slope,204.2,112.9453
+(a) BF16,DDR slope,0.7,0.183
+(a) BF16,DDR slope,432.1,112.9453
+(a) BF16,DDR,1.0222,0.2493
+(a) BF16,DDR,2.0418,0.4923
+(a) BF16,DDR,4.0835,0.9805
+(a) BF16,DDR,8.1598,1.9753
+(a) BF16,DDR,16.2953,3.9091
+(a) BF16,DDR,32.5206,7.5677
+(a) BF16,DDR,64.0011,13.9851
+(a) BF16,DDR,115.7895,20.5626
+(a) BF16,DDR,221.1561,28.45
+(a) BF16,DDR,356.4534,34.9803
+(a) BF16,DDR,512.4889,39.875
+(a) BF16,DDR,574.5844,42.6918
+(a) BF16,DDR,567.7953,41.7503
+(a) BF16,HBM,1.0239,0.3709
+(a) BF16,HBM,2.0434,0.7987
+(a) BF16,HBM,4.086,1.61
+(a) BF16,HBM,8.1762,3.1624
+(a) BF16,HBM,16.3236,6.1177
+(a) BF16,HBM,32.5422,10.9608
+(a) BF16,HBM,64.3133,19.3769
+(a) BF16,HBM,114.2803,24.5159
+(a) BF16,HBM,223.5047,31.8559
+(a) BF16,HBM,364.3486,38.8586
+(a) BF16,HBM,526.5323,43.1784
+(a) BF16,HBM,573.6905,45.2679
+(a) BF16,HBM,576.8751,44.8878
+(b) INT8,VNNI,64.93,35.9068
+(b) INT8,VNNI,12000,35.9068
+(b) INT8,best projection,127.4,70.4772
+(b) INT8,best projection,12000,70.4772
+(b) INT8,AMX,408.5,225.9239
+(b) INT8,AMX,12000,225.9239
+(b) INT8,HBM slope,0.7,0.3871
+(b) INT8,HBM slope,408.5,225.9239
+(b) INT8,DDR slope,0.7,0.183
+(b) INT8,DDR slope,864.3,225.9239
+(b) INT8,DDR,2.0406,0.4713
+(b) INT8,DDR,4.079,0.9418
+(b) INT8,DDR,8.1498,1.8769
+(b) INT8,DDR,16.2755,3.7267
+(b) INT8,DDR,32.4569,7.3669
+(b) INT8,DDR,64.5761,13.6706
+(b) INT8,DDR,127.0625,24.5752
+(b) INT8,DDR,249.1639,40.0238
+(b) INT8,DDR,493.1298,61.6637
+(b) INT8,DDR,719.5086,60.0786
+(b) INT8,DDR,658.5673,58.3518
+(b) INT8,DDR,760.759,65.3545
+(b) INT8,DDR,786.7672,70.2057
+(b) INT8,HBM,2.0454,0.7134
+(b) INT8,HBM,4.0867,1.4432
+(b) INT8,HBM,8.1651,2.8462
+(b) INT8,HBM,16.2942,5.672
+(b) INT8,HBM,32.5063,11.206
+(b) INT8,HBM,64.5825,20.2907
+(b) INT8,HBM,127.4136,33.7994
+(b) INT8,HBM,249.8986,52.6487
+(b) INT8,HBM,486.5748,69.4585
+(b) INT8,HBM,781.2361,61.8331
+(b) INT8,HBM,653.6923,55.4181
+(b) INT8,HBM,764.1667,65.3429
+(b) INT8,HBM,778.9306,70.4772
+(c) BF16: bandwidth used,HBM,1,65.53
+(c) BF16: bandwidth used,HBM,2,70.65
+(c) BF16: bandwidth used,HBM,4,71.28
+(c) BF16: bandwidth used,HBM,8,69.93
+(c) BF16: bandwidth used,HBM,16,67.96
+(c) BF16: bandwidth used,HBM,32,61.03
+(c) BF16: bandwidth used,HBM,64,54.51
+(c) BF16: bandwidth used,HBM,128,38.79
+(c) BF16: bandwidth used,HBM,256,25.78
+(c) BF16: bandwidth used,HBM,512,19.39
+(c) BF16: bandwidth used,HBM,1024,14.95
+(c) BF16: bandwidth used,HBM,2048,14.29
+(c) BF16: bandwidth used,HBM,4096,14.04
+(c) BF16: bandwidth used,DDR,1,93.24
+(c) BF16: bandwidth used,DDR,2,92.28
+(c) BF16: bandwidth used,DDR,4,91.87
+(c) BF16: bandwidth used,DDR,8,92.6
+(c) BF16: bandwidth used,DDR,16,91.78
+(c) BF16: bandwidth used,DDR,32,89.16
+(c) BF16: bandwidth used,DDR,64,83.6
+(c) BF16: bandwidth used,DDR,128,67.94
+(c) BF16: bandwidth used,DDR,256,49.21
+(c) BF16: bandwidth used,DDR,512,37.54
+(c) BF16: bandwidth used,DDR,1024,29.77
+(c) BF16: bandwidth used,DDR,2048,28.46
+(c) BF16: bandwidth used,DDR,4096,28.14
+(d) INT8: bandwidth used,HBM,1,63.14
+(d) INT8: bandwidth used,HBM,2,63.86
+(d) INT8: bandwidth used,HBM,4,63.22
+(d) INT8: bandwidth used,HBM,8,62.95
+(d) INT8: bandwidth used,HBM,16,62.32
+(d) INT8: bandwidth used,HBM,32,56.81
+(d) INT8: bandwidth used,HBM,64,48.06
+(d) INT8: bandwidth used,HBM,128,38.13
+(d) INT8: bandwidth used,HBM,256,25.78
+(d) INT8: bandwidth used,HBM,512,14.36
+(d) INT8: bandwidth used,HBM,1024,15.37
+(d) INT8: bandwidth used,HBM,2048,15.46
+(d) INT8: bandwidth used,HBM,4096,16.37
+(d) INT8: bandwidth used,DDR,1,88.35
+(d) INT8: bandwidth used,DDR,2,88.36
+(d) INT8: bandwidth used,DDR,4,88.11
+(d) INT8: bandwidth used,DDR,8,87.53
+(d) INT8: bandwidth used,DDR,16,86.78
+(d) INT8: bandwidth used,DDR,32,81.0
+(d) INT8: bandwidth used,DDR,64,73.98
+(d) INT8: bandwidth used,DDR,128,61.46
+(d) INT8: bandwidth used,DDR,256,47.78
+(d) INT8: bandwidth used,DDR,512,31.78
+(d) INT8: bandwidth used,DDR,1024,33.92
+(d) INT8: bandwidth used,DDR,2048,32.86
+(d) INT8: bandwidth used,DDR,4096,34.14

@@ -1,0 +1,74 @@
+% Shared styles for the engine and method figures of Chapters 4 and 5.
+% Input inside the \begingroup of a figure file, before its tikzpicture.
+% The look repeats figures/quadrant-vs-snc4.tex (fig:quadrant-vs-snc4), which
+% stays untouched: flat cards, sans-serif labels, HBM orange (cHBM), DDR5 blue
+% (cDDR), domains and cores dark grey, and one line style per path class
+% (solid = own domain, dashed = other domain of the socket, dotted = UPI).
+% Weights are burgundy (cWeights) and the KV state teal (cKV), as in Chapter 2.
+% No colour carries a meaning alone: every element has a label or a dash pattern.
+\definecolor{socketink}{HTML}{263445}
+\definecolor{socketborder}{HTML}{CBD5DF}
+\colorlet{socketblue}{cDDR}
+\colorlet{socketaccent}{cHBM}
+\tikzset{
+  memfig/.style={font=\small\sffamily, text=socketink},
+  card/.style={line width=0.65pt, rounded corners=4pt, align=center, inner sep=2pt},
+  tile/.style={card, draw=socketborder, fill=socketink!4},
+  hbm/.style={card, draw=socketaccent, fill=socketaccent!9, font=\footnotesize\sffamily},
+  ddr/.style={card, draw=socketblue, fill=socketblue!9, font=\footnotesize\sffamily},
+  hbm on/.style={hbm, fill=socketaccent!30, line width=0.9pt},
+  ddr on/.style={ddr, fill=socketblue!28, line width=0.9pt},
+  tier off/.style={card, draw=socketborder, fill=white, text=socketink!45,
+                   font=\footnotesize\sffamily},
+  hbm cache/.style={hbm, fill=socketaccent!14, dash pattern=on 2.2pt off 1.4pt},
+  weights/.style={card, draw=cWeights, fill=cWeights!12, font=\footnotesize\sffamily},
+  kv/.style={card, draw=cKV, fill=cKV!12, font=\footnotesize\sffamily},
+  plain/.style={card, draw=socketink!55, fill=socketink!5, font=\footnotesize\sffamily},
+  bridge/.style={line width=2.2pt, draw=socketink!30},
+  wire/.style={line width=0.8pt},
+  wire off/.style={line width=0.6pt, draw=socketborder},
+  mc/.style={circle, draw=socketink, fill=white, line width=0.7pt, inner sep=0pt,
+             minimum size=4.5pt},
+  note/.style={font=\footnotesize\sffamily, text=socketink!85, align=center},
+  small note/.style={font=\scriptsize\sffamily, text=socketink!85, align=center},
+  ptitle/.style={font=\small\sffamily\bfseries, text=socketink},
+  req/.style={-{Stealth[length=4.5pt,width=3.6pt]}, line width=0.9pt, draw=socketink},
+  pathlocal/.style={req},
+  pathremote/.style={req, dash pattern=on 4pt off 2.2pt},
+  pathupi/.style={req, dash pattern=on 1pt off 1.6pt, line width=1.1pt},
+  xlocal/.style={pathlocal, {Stealth[length=4.5pt,width=3.6pt]}-{Stealth[length=4.5pt,width=3.6pt]}},
+  xremote/.style={pathremote, {Stealth[length=4.5pt,width=3.6pt]}-{Stealth[length=4.5pt,width=3.6pt]}},
+  xupi/.style={pathupi, {Stealth[length=4.5pt,width=3.6pt]}-{Stealth[length=4.5pt,width=3.6pt]}},
+  sncdomain/.style={draw=socketink!75, line width=0.6pt,
+                    dash pattern=on 3pt off 1.5pt on 0.6pt off 1.5pt,
+                    rounded corners=5pt, inner sep=2pt},
+  rank/.style={draw=socketink, line width=1.15pt, rounded corners=5pt, inner sep=1.6pt},
+  ranktag/.style={fill=socketink, text=white, font=\scriptsize\sffamily\bfseries,
+                  inner sep=1.6pt, rounded corners=1.5pt},
+  coredot/.style={circle, fill=socketink, inner sep=0pt, minimum size=4.2pt},
+}
+% A compact socket: four tiles (14 cores each), one memory controller per tile
+% (circle) that serves one 16 GiB HBM stack and two DDR5 channels.
+% \memsocket{prefix}{HBM card style}{DDR card style}{HBM wire style}{DDR wire style}
+% Nodes: <p>ta..<p>td tiles, <p>ma.. controllers, <p>ha.. HBM cards, <p>da.. DDR5
+% cards, <p>ca.. one core position per tile, <p>pkg the package outline.
+\newcommand{\memsocket}[5]{%
+  \foreach \t/\dx/\dy/\anc/\dir in
+      {a/-1.15/0.78/north/1, b/1.15/0.78/north/1, c/-1.15/-0.78/south/-1, d/1.15/-0.78/south/-1} {
+    \node[tile, minimum width=1.7cm, minimum height=1.0cm] (#1t\t) at (\dx,\dy) {};
+    \node[mc] (#1m\t) at (#1t\t.\anc) {};
+    \node[#2, minimum width=0.84cm, minimum height=0.46cm] (#1h\t) at ({\dx-0.5},{\dy+\dir*1.08}) {HBM};
+    \node[#3, minimum width=0.84cm, minimum height=0.46cm] (#1d\t) at ({\dx+0.5},{\dy+\dir*1.08}) {DDR5};
+    \draw[#4] (#1m\t) -- (#1h\t);
+    \draw[#5] (#1m\t) -- (#1d\t);
+    \coordinate (#1c\t) at ({\dx+0.45},{\dy-\dir*0.22});
+  }
+  \node[draw=socketborder, line width=0.65pt, rounded corners=6pt, inner sep=4pt,
+        fit=(#1ta)(#1td)] (#1pkg) {};
+}
+\newcommand{\membridges}[1]{%
+  \draw[bridge] (#1ta.east) -- (#1tb.west);
+  \draw[bridge] (#1tc.east) -- (#1td.west);
+  \draw[bridge] (#1ta.south) -- (#1tc.north);
+  \draw[bridge] (#1tb.south) -- (#1td.north);
+}

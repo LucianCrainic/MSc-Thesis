@@ -1,0 +1,78 @@
+# source: hw-bench:data/processed/thesis/projection_rooflines.csv
+# commit: exported on 26 December 2026 after 60050ce9; the file is not committed in hw-bench
+# job: campaigns flat-ugemmconv-20261020T201733Z, cache-uatlas-20261031T192329Z and cache-ugemm-20261031T192309Z
+# kind: measured; intensity and ops_rate derived from it
+# what: oneDNN projection (d_in 4096, d_out 14336) on 56 cores; ops_rate in TFLOP/s or TOP/s, read_gbs = counted bytes per second (controller bytes in Flat mode, lookup bytes in Cache mode), intensity = operations per counted byte
+mode,dtype,layout,memory,m,ops_rate,read_gbs,intensity
+flat,bf16,prepacked,HBM,1,0.3709,362.36,1.0239
+flat,bf16,prepacked,HBM,2,0.7987,390.70,2.0434
+flat,bf16,prepacked,HBM,4,1.6100,394.18,4.0860
+flat,bf16,prepacked,HBM,8,3.1624,386.71,8.1762
+flat,bf16,prepacked,HBM,16,6.1177,375.83,16.3236
+flat,bf16,prepacked,HBM,32,10.9608,337.48,32.5422
+flat,bf16,prepacked,HBM,64,19.3769,301.44,64.3133
+flat,bf16,prepacked,HBM,128,24.5159,214.52,114.2803
+flat,bf16,prepacked,HBM,256,31.8559,142.56,223.5047
+flat,bf16,prepacked,HBM,512,38.8586,107.24,364.3486
+flat,bf16,prepacked,HBM,1024,43.1784,82.67,526.5323
+flat,bf16,prepacked,HBM,2048,45.2679,79.00,573.6905
+flat,bf16,prepacked,HBM,4096,44.8878,77.62,576.8751
+flat,bf16,prepacked,DDR,1,0.2493,243.71,1.0222
+flat,bf16,prepacked,DDR,2,0.4923,241.20,2.0418
+flat,bf16,prepacked,DDR,4,0.9805,240.12,4.0835
+flat,bf16,prepacked,DDR,8,1.9753,242.03,8.1598
+flat,bf16,prepacked,DDR,16,3.9091,239.89,16.2953
+flat,bf16,prepacked,DDR,32,7.5677,233.04,32.5206
+flat,bf16,prepacked,DDR,64,13.9851,218.51,64.0011
+flat,bf16,prepacked,DDR,128,20.5626,177.58,115.7895
+flat,bf16,prepacked,DDR,256,28.4500,128.62,221.1561
+flat,bf16,prepacked,DDR,512,34.9803,98.12,356.4534
+flat,bf16,prepacked,DDR,1024,39.8750,77.81,512.4889
+flat,bf16,prepacked,DDR,2048,42.6918,74.40,574.5844
+flat,bf16,prepacked,DDR,4096,41.7503,73.56,567.7953
+flat,int8,prepacked,HBM,1,0.7134,349.14,2.0454
+flat,int8,prepacked,HBM,2,1.4432,353.15,4.0867
+flat,int8,prepacked,HBM,4,2.8462,349.63,8.1651
+flat,int8,prepacked,HBM,8,5.6720,348.12,16.2942
+flat,int8,prepacked,HBM,16,11.2060,344.64,32.5063
+flat,int8,prepacked,HBM,32,20.2907,314.18,64.5825
+flat,int8,prepacked,HBM,64,33.7994,265.76,127.4136
+flat,int8,prepacked,HBM,128,52.6487,210.84,249.8986
+flat,int8,prepacked,HBM,256,69.4585,142.57,486.5748
+flat,int8,prepacked,HBM,512,61.8331,79.43,781.2361
+flat,int8,prepacked,HBM,1024,55.4181,84.99,653.6923
+flat,int8,prepacked,HBM,2048,65.3429,85.50,764.1667
+flat,int8,prepacked,HBM,4096,70.4772,90.50,778.9306
+flat,int8,prepacked,DDR,1,0.4713,230.93,2.0406
+flat,int8,prepacked,DDR,2,0.9418,230.97,4.0790
+flat,int8,prepacked,DDR,4,1.8769,230.30,8.1498
+flat,int8,prepacked,DDR,8,3.7267,228.80,16.2755
+flat,int8,prepacked,DDR,16,7.3669,226.84,32.4569
+flat,int8,prepacked,DDR,32,13.6706,211.71,64.5761
+flat,int8,prepacked,DDR,64,24.5752,193.38,127.0625
+flat,int8,prepacked,DDR,128,40.0238,160.65,249.1639
+flat,int8,prepacked,DDR,256,61.6637,124.88,493.1298
+flat,int8,prepacked,DDR,512,60.0786,83.06,719.5086
+flat,int8,prepacked,DDR,1024,58.3518,88.67,658.5673
+flat,int8,prepacked,DDR,2048,65.3545,85.89,760.7590
+flat,int8,prepacked,DDR,4096,70.2057,89.23,786.7672
+cache,bf16,plain,16 GiB pool,1,0.2768,277.63,0.9982
+cache,bf16,plain,16 GiB pool,16,4.3707,273.39,16.0078
+cache,bf16,plain,16 GiB pool,64,14.2261,223.08,63.7676
+cache,bf16,plain,16 GiB pool,256,26.0910,136.39,191.5892
+cache,bf16,plain,16 GiB pool,4096,38.2077,70.54,540.0371
+cache,bf16,plain,96 GiB pool,1,0.1321,132.66,0.9943
+cache,bf16,plain,96 GiB pool,16,2.0584,129.29,15.9485
+cache,bf16,plain,96 GiB pool,64,9.5713,150.38,63.6596
+cache,bf16,plain,96 GiB pool,256,21.7196,111.92,194.0571
+cache,bf16,plain,96 GiB pool,4096,37.9713,68.81,545.1228
+cache,int8,prepacked,16 GiB pool,1,0.5566,277.78,2.0046
+cache,int8,prepacked,16 GiB pool,16,8.8582,277.26,32.0178
+cache,int8,prepacked,16 GiB pool,64,28.6860,225.41,127.3195
+cache,int8,prepacked,16 GiB pool,256,61.9840,125.50,493.9290
+cache,int8,prepacked,16 GiB pool,4096,70.5093,53.99,1305.9930
+cache,int8,prepacked,96 GiB pool,1,0.3011,150.73,1.9980
+cache,int8,prepacked,96 GiB pool,16,4.7567,149.17,31.9054
+cache,int8,prepacked,96 GiB pool,64,18.1946,143.47,126.7833
+cache,int8,prepacked,96 GiB pool,256,49.1724,98.30,500.1480
+cache,int8,prepacked,96 GiB pool,4096,70.4237,53.81,1307.7905

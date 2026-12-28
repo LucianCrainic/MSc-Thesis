@@ -1,8 +1,8 @@
 /** Paths that requests follow through the machine, as polylines. */
 import { Vector3 } from "three";
 import {
-  CORES_PER_TILE, DIMM, HBM, HBM_TOP, LANE, PACKAGE, TILE, coreCentre, dimmCentre, hbmCentre, sideX, sideZ, socketX,
-  tileCentre,
+  CORES_PER_TILE, DIMM, HBM, HBM_TOP, LANE, PACKAGE, SUM, TILE, coreCentre, dimmCentre, hbmCentre, sideX, sideZ, sliceCentre,
+  socketX, tileCentre,
 } from "./layout";
 
 export type Tier = "hbm" | "ddr";
@@ -126,5 +126,55 @@ export function installRoute(socket: number, tile: number, spread: number): Path
     new Vector3(edge, LANE, centre.z + sideZ(tile) * TILE.d * 0.45),
     new Vector3(x, LANE, centre.z + sideZ(tile) * TILE.d * 0.55),
     new Vector3(x, HBM_TOP + 0.05, stack.z),
+  ]);
+}
+
+interface CoreAt { socket: number; index: number }
+/** A place in the vector of a rank; `along` in [-1, 1] moves within the slice. */
+export interface SliceAt { perSocket: number; rank: number; slice: number; along?: number }
+
+/** From the vector of a rank over its HBM stacks to the edge of the tiles. */
+function inward(s: SliceAt) {
+  const foot = sliceCentre(s.perSocket, s.rank, s.slice);
+  const x = foot.x + (s.along ?? 0) * SUM.width(s.perSocket) * 0.4;
+  const side = Math.sign(foot.z);
+  const over = HBM_TOP + 0.14;
+  return [
+    new Vector3(x, foot.y + SUM.h * 0.5, foot.z), new Vector3(x, over + 0.12, foot.z - side * 0.3),
+    new Vector3(x, over, side * (HBM.z - HBM.d / 2)), new Vector3(x, LANE, side * (TILE.offset + TILE.d * 0.46)),
+  ];
+}
+
+/** The leader's signal to a thread, or a thread's to the leader: a hop over the cores between them. */
+export function signalRoute(from: CoreAt, to: CoreAt): Path {
+  const a = coreCentre(from.socket, from.index).setY(LANE);
+  const b = coreCentre(to.socket, to.index).setY(LANE);
+  return polyline([a, a.clone().lerp(b, 0.5).setY(LANE + 0.18 + 0.1 * a.distanceTo(b)), b]);
+}
+
+/** What a thread computed, into the vector of its rank. */
+export function writeRoute(from: CoreAt, to: SliceAt): Path {
+  const core = coreCentre(from.socket, from.index).setY(LANE);
+  const way = inward(to).reverse();
+  return polyline([core, new Vector3(way[0].x, LANE, core.z), ...way]);
+}
+
+/** A thread reads a slice of another rank in its socket and adds it to its own, or copies it. */
+export function addRoute(from: SliceAt, core: CoreAt, to: SliceAt): Path {
+  const at = coreCentre(core.socket, core.index).setY(LANE);
+  const way = inward(from);
+  const back = inward(to).reverse();
+  return polyline([...way, new Vector3(way[3].x, LANE, at.z), at, new Vector3(back[0].x, LANE, at.z), ...back]);
+}
+
+/** A slice read by the rank of the same number in the other socket: over UPI link `link`. */
+export function upiRoute(from: SliceAt, to: SliceAt, link: number): Path {
+  const way = inward(from);
+  const back = inward(to).reverse();
+  const z = (link - 1.5) * 0.12;
+  const edge = (x: number) => Math.sign(x) * (Math.abs(socketX(0)) - PACKAGE.w * 0.5);
+  return polyline([
+    ...way, new Vector3(way[3].x, LANE, z), new Vector3(edge(way[3].x), 0.26, z), new Vector3(edge(back[0].x), 0.26, z),
+    new Vector3(back[0].x, LANE, z), ...back,
   ]);
 }

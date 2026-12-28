@@ -1,0 +1,53 @@
+# source: data/thesis/campaign/cells.csv, drawn by scripts/campaign_plots.py
+# commit: 22d3aef (benchmark harness); engine TinyLlama.c 4339eb0
+# kind: measured; ratios and shares derived
+# what: read bandwidth per socket in decode and prefill against the read limit of the tier, 8B Q8_0 and FP32, one socket
+panel,series,x,y
+q8 quadrant,read limit,553,1
+q8 quadrant,read limit,553,2
+q8 quadrant,read limit,553,3
+q8 quadrant,read limit,261,4
+q8 quadrant,read limit,553,5.75
+q8 quadrant,read limit,261,6.75
+q8 quadrant,decode TinyLlama.c hbm,441.0,1
+q8 quadrant,decode vLLM hbm,321.0,2
+q8 quadrant,decode llama.cpp hbm,355.0,3
+q8 quadrant,decode TinyLlama.c ddr,234.0,4
+q8 quadrant,prefill TinyLlama.c hbm,16.4,5.75
+q8 quadrant,prefill TinyLlama.c ddr,16.6,6.75
+q8 snc4,read limit,687,1
+q8 snc4,read limit,687,2
+q8 snc4,read limit,687,3
+q8 snc4,read limit,266,4
+q8 snc4,read limit,687,5.75
+q8 snc4,read limit,266,6.75
+q8 snc4,decode TinyLlama.c hbm,539.0,1
+q8 snc4,decode vLLM hbm,390.0,2
+q8 snc4,decode llama.cpp hbm,261.0,3
+q8 snc4,decode TinyLlama.c ddr,242.0,4
+q8 snc4,prefill TinyLlama.c hbm,30.0,5.75
+q8 snc4,prefill TinyLlama.c ddr,29.1,6.75
+fp32 quadrant,read limit,553,1
+fp32 quadrant,read limit,553,2
+fp32 quadrant,read limit,553,3
+fp32 quadrant,read limit,261,4
+fp32 quadrant,read limit,553,5.75
+fp32 quadrant,read limit,261,6.75
+fp32 quadrant,decode TinyLlama.c hbm,474.0,1
+fp32 quadrant,decode vLLM hbm,349.0,2
+fp32 quadrant,decode llama.cpp hbm,471.0,3
+fp32 quadrant,decode TinyLlama.c ddr,251.0,4
+fp32 quadrant,prefill TinyLlama.c hbm,46.3,5.75
+fp32 quadrant,prefill TinyLlama.c ddr,46.7,6.75
+fp32 snc4,read limit,687,1
+fp32 snc4,read limit,687,2
+fp32 snc4,read limit,687,3
+fp32 snc4,read limit,266,4
+fp32 snc4,read limit,687,5.75
+fp32 snc4,read limit,266,6.75
+fp32 snc4,decode TinyLlama.c hbm,591.0,1
+fp32 snc4,decode vLLM hbm,501.0,2
+fp32 snc4,decode llama.cpp hbm,310.0,3
+fp32 snc4,decode TinyLlama.c ddr,251.0,4
+fp32 snc4,prefill TinyLlama.c hbm,99.2,5.75
+fp32 snc4,prefill TinyLlama.c ddr,97.4,6.75

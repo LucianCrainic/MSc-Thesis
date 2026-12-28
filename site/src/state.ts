@@ -18,6 +18,7 @@ export const CHAPTERS = [
   { id: "together", part: "engine", name: "Both memories", icon: "together" },
   { id: "exchange", part: "engine", name: "Two sockets", icon: "twoSockets" },
   { id: "ranks", part: "engine", name: "Ranks and domains", icon: "snc4" },
+  { id: "rank", part: "engine", name: "Inside a rank", icon: "cores" },
   { id: "results", part: "engine", name: "Try it", icon: "choose" },
 ] as const satisfies readonly { id: string; part?: string; name: string; icon: IconName }[];
 type Chapter = (typeof CHAPTERS)[number];
@@ -30,13 +31,17 @@ export const isHardware = (id: ChapterId): id is HardwareId => chapterOf(id).par
 
 export const CORE_STOPS = [1, 2, 4, 8, 14, 28, 56];
 export const GIB_STOPS = [8, 16, 24, 32, 40, 48, 56, 64, 96, 128];
-/** Positions already in the context when a token is written; the cells of the thesis's campaign. */
+/** Positions already in the context when a token is written: the prompts of the thesis's main measurements,
+ *  and for the 70B longer ones, where its KV cache outgrows HBM. */
 export const CONTEXT_STOPS = {
-  "8b": [4096, 8192, 16384, 32768],
-  "70b": [4096, 32768, 65536, 98304, 130816],
+  "8b": [2048, 8192, 16384, 32768, 65536],
+  "70b": [2048, 8192, 32768, 65536, 98304, 130816],
 };
-/** Cores of a socket that read DDR5 in the row split. */
-export const DDR_CORE_STOPS = [4, 8, 14, 20, 28];
+/** Cores of a socket that read DDR5 in the row split; 0 is the engine's own choice. */
+export const DDR_CORE_STOPS = [0, 4, 8, 14, 20, 28];
+
+export const STEPS = ["wake", "read", "part", "socket", "upi", "copy", "layer"] as const;
+export type Step = (typeof STEPS)[number];
 
 export interface State {
   chapter: ChapterId;
@@ -67,6 +72,8 @@ export interface State {
   sockets: "1" | "2";
   /** SNC4: a rank is one domain or a whole socket. */
   unit: "domain" | "socket";
+  /** Inside a rank: one step of a layer, or all of them in a row. */
+  step: Step;
 }
 
 export const initial: State = {
@@ -88,21 +95,23 @@ export const initial: State = {
   config: "quad",
   phase: "answer",
   model: "8b",
-  context: 4096,
+  context: 8192,
   use: "hbm",
-  ddrCores: 14,
+  ddrCores: 0,
   sockets: "1",
   unit: "domain",
+  step: "wake",
 };
 
 /** Settings a chapter opens with, so that it starts on the case it explains. */
 export const OPENING: Partial<Record<ChapterId, Partial<State>>> = {
-  token: { phase: "answer", model: "8b", context: 4096 },
-  placement: { model: "8b", use: "hbm", context: 4096 },
-  together: { model: "70b", use: "layers", context: 4096, cluster: "quad" },
+  token: { phase: "answer", model: "8b", context: 8192 },
+  placement: { model: "8b", use: "hbm", context: 8192 },
+  together: { model: "70b", use: "layers", context: 8192, cluster: "quad" },
   exchange: { sockets: "2" },
-  ranks: { model: "8b", use: "hbm", context: 4096, cluster: "snc4", unit: "domain", sockets: "1" },
-  results: { model: "70b", sockets: "1", use: "layers", context: 4096, cluster: "quad", unit: "domain" },
+  ranks: { model: "8b", use: "hbm", context: 8192, cluster: "snc4", unit: "domain", sockets: "1" },
+  rank: { model: "8b", use: "hbm", context: 8192, cluster: "snc4", unit: "domain", sockets: "2", step: "wake" },
+  results: { model: "70b", sockets: "1", use: "rows", context: 8192, cluster: "quad", unit: "domain" },
 };
 
 /** A longer context than the model offers falls back to the longest one below it. */

@@ -1,0 +1,87 @@
+% fig:achieved-bandwidth -- read bandwidth per socket in decode and prefill against the read limit of the tier, 8B Q8_0 and FP32, one socket
+% Written by scripts/campaign_plots.py; edit the script, not this file.
+% src: data/thesis/campaign/cells.csv (cells and job numbers), measured
+% data: data/thesis/campaign/achieved-bandwidth.csv
+\begin{tikzpicture}
+  \begin{axis}[memrows, name=p0, width=4.5cm, height=3.7cm, xmin=0, xmax=700, ymin=0.4, ymax=7.35, xtick={0,200,400,600},
+    title={(a) 8B Q8\_0, Quadrant node}, xticklabels=\empty, xbar, /pgf/bar shift=0pt, /pgf/bar width=7pt]
+    \addplot[memtrack, forget plot] coordinates {(553,1) (553,2) (553,3) (261,4) (553,5.75) (261,6.75)};
+    \addplot[membar strong=cHBM] coordinates {(441.0,1)};
+    \node[plotvalue, anchor=west] at ([xshift=2pt]axis cs:553,1) {80\,\%};
+    \addplot[membar=cHBM] coordinates {(321.0,2)};
+    \node[plotvalue, anchor=west] at ([xshift=2pt]axis cs:553,2) {58\,\%};
+    \addplot[membar=cHBM] coordinates {(355.0,3)};
+    \node[plotvalue, anchor=west] at ([xshift=2pt]axis cs:553,3) {64\,\%};
+    \addplot[membar strong=cDDR] coordinates {(234.0,4)};
+    \node[plotvalue, anchor=west] at ([xshift=2pt]axis cs:261,4) {90\,\%};
+    \addplot[membar strong=cHBM] coordinates {(16.4,5.75)};
+    \node[plotvalue, anchor=west] at ([xshift=2pt]axis cs:553,5.75) {3\,\%};
+    \addplot[membar strong=cDDR] coordinates {(16.6,6.75)};
+    \node[plotvalue, anchor=west] at ([xshift=2pt]axis cs:261,6.75) {6\,\%};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:0,1) {\enginename{}, HBM};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:0,2) {vLLM, HBM};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:0,3) {llama.cpp, HBM};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:0,4) {\enginename{}, DDR5};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:0,5.75) {\enginename{}, HBM};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:0,6.75) {\enginename{}, DDR5};
+    \node[plotname, rotate=90] at ([xshift=-88pt]axis cs:0,2.5) {Decode};
+    \node[plotname, rotate=90] at ([xshift=-88pt]axis cs:0,6.25) {Prefill};
+  \end{axis}
+  \begin{axis}[memrows, name=p1, at={(p0.south east)}, xshift=0.6cm, width=4.5cm, height=3.7cm, xmin=0, xmax=700, ymin=0.4, ymax=7.35, xtick={0,200,400,600},
+    title={(b) 8B Q8\_0, SNC4 node}, xticklabels=\empty, xbar, /pgf/bar shift=0pt, /pgf/bar width=7pt]
+    \addplot[memtrack, forget plot] coordinates {(687,1) (687,2) (687,3) (266,4) (687,5.75) (266,6.75)};
+    \addplot[membar strong=cHBM] coordinates {(539.0,1)};
+    \node[plotvalue, anchor=west] at ([xshift=2pt]axis cs:687,1) {78\,\%};
+    \addplot[membar=cHBM] coordinates {(390.0,2)};
+    \node[plotvalue, anchor=west] at ([xshift=2pt]axis cs:687,2) {57\,\%};
+    \addplot[membar=cHBM] coordinates {(261.0,3)};
+    \node[plotvalue, anchor=west] at ([xshift=2pt]axis cs:687,3) {38\,\%};
+    \addplot[membar strong=cDDR] coordinates {(242.0,4)};
+    \node[plotvalue, anchor=west] at ([xshift=2pt]axis cs:266,4) {91\,\%};
+    \addplot[membar strong=cHBM] coordinates {(30.0,5.75)};
+    \node[plotvalue, anchor=west] at ([xshift=2pt]axis cs:687,5.75) {4\,\%};
+    \addplot[membar strong=cDDR] coordinates {(29.1,6.75)};
+    \node[plotvalue, anchor=west] at ([xshift=2pt]axis cs:266,6.75) {11\,\%};
+  \end{axis}
+  \begin{axis}[memrows, name=p2, at={(p0.south west)}, anchor=north west, yshift=-1.15cm, width=4.5cm, height=3.7cm, xmin=0, xmax=700, ymin=0.4, ymax=7.35, xtick={0,200,400,600},
+    title={(c) 8B FP32, Quadrant node}, xlabel={Read bandwidth per socket (GB/s)}, xbar, /pgf/bar shift=0pt, /pgf/bar width=7pt]
+    \addplot[memtrack, forget plot] coordinates {(553,1) (553,2) (553,3) (261,4) (553,5.75) (261,6.75)};
+    \addplot[membar strong=cHBM] coordinates {(474.0,1)};
+    \node[plotvalue, anchor=west] at ([xshift=2pt]axis cs:553,1) {86\,\%};
+    \addplot[membar=cHBM] coordinates {(349.0,2)};
+    \node[plotvalue, anchor=west] at ([xshift=2pt]axis cs:553,2) {63\,\%};
+    \addplot[membar=cHBM] coordinates {(471.0,3)};
+    \node[plotvalue, anchor=west] at ([xshift=2pt]axis cs:553,3) {85\,\%};
+    \addplot[membar strong=cDDR] coordinates {(251.0,4)};
+    \node[plotvalue, anchor=west] at ([xshift=2pt]axis cs:261,4) {96\,\%};
+    \addplot[membar strong=cHBM] coordinates {(46.3,5.75)};
+    \node[plotvalue, anchor=west] at ([xshift=2pt]axis cs:553,5.75) {8\,\%};
+    \addplot[membar strong=cDDR] coordinates {(46.7,6.75)};
+    \node[plotvalue, anchor=west] at ([xshift=2pt]axis cs:261,6.75) {18\,\%};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:0,1) {\enginename{}, HBM};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:0,2) {vLLM, HBM};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:0,3) {llama.cpp, HBM};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:0,4) {\enginename{}, DDR5};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:0,5.75) {\enginename{}, HBM};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:0,6.75) {\enginename{}, DDR5};
+    \node[plotname, rotate=90] at ([xshift=-88pt]axis cs:0,2.5) {Decode};
+    \node[plotname, rotate=90] at ([xshift=-88pt]axis cs:0,6.25) {Prefill};
+  \end{axis}
+  \begin{axis}[memrows, name=p3, at={(p2.south east)}, xshift=0.6cm, width=4.5cm, height=3.7cm, xmin=0, xmax=700, ymin=0.4, ymax=7.35, xtick={0,200,400,600},
+    title={(d) 8B FP32, SNC4 node}, xlabel={Read bandwidth per socket (GB/s)}, xbar, /pgf/bar shift=0pt, /pgf/bar width=7pt]
+    \addplot[memtrack, forget plot] coordinates {(687,1) (687,2) (687,3) (266,4) (687,5.75) (266,6.75)};
+    \addplot[membar strong=cHBM] coordinates {(591.0,1)};
+    \node[plotvalue, anchor=west] at ([xshift=2pt]axis cs:687,1) {86\,\%};
+    \addplot[membar=cHBM] coordinates {(501.0,2)};
+    \node[plotvalue, anchor=west] at ([xshift=2pt]axis cs:687,2) {73\,\%};
+    \addplot[membar=cHBM] coordinates {(310.0,3)};
+    \node[plotvalue, anchor=west] at ([xshift=2pt]axis cs:687,3) {45\,\%};
+    \addplot[membar strong=cDDR] coordinates {(251.0,4)};
+    \node[plotvalue, anchor=west] at ([xshift=2pt]axis cs:266,4) {94\,\%};
+    \addplot[membar strong=cHBM] coordinates {(99.2,5.75)};
+    \node[plotvalue, anchor=west] at ([xshift=2pt]axis cs:687,5.75) {14\,\%};
+    \addplot[membar strong=cDDR] coordinates {(97.4,6.75)};
+    \node[plotvalue, anchor=west] at ([xshift=2pt]axis cs:266,6.75) {37\,\%};
+  \end{axis}
+  \matrix[anchor=north, column sep=11pt, inner sep=0pt, row sep=3pt] at ($(p2.south west)!0.5!(p3.south east)+(-1.1,-1.15)$) {\draw[membar strong=cHBM] (0,-0.12) rectangle (0.5,0.12);\node[plotkey] at (0.62,0) {read from HBM}; & \draw[membar strong=cDDR] (0,-0.12) rectangle (0.5,0.12);\node[plotkey] at (0.62,0) {read from DDR5}; & \draw[memtrack] (0,-0.12) rectangle (0.5,0.12);\node[plotkey] at (0.62,0) {up to the read limit of the tier}; & \node[plotkey] at (0,0) {\%: share of the limit}; \\};
+\end{tikzpicture}

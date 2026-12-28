@@ -1,0 +1,79 @@
+\section{Configurations: Cache mode, Quadrant and SNC4}
+\label{sec:eng-configurations}
+
+% STATE: DRAFT (engine@4339eb0).
+% Sources read: E:src/model/tp.c@4339eb0 l.242-372 (rank layout: socket on Quadrant, domain on SNC4, socket by
+%   request; interleave for a socket rank on SNC4); E:src/system/numa.c@4339eb0 l.696-711 (a request for HBM on a
+%   node without HBM nodes is refused), l.1093-1103 (interleave), l.1186-1199 (4 KiB pages);
+%   E:docs/configuration.md@4339eb0 (ranks table); E:docs/research/snc4-design.md@4339eb0 sections 4.1-4.6;
+%   K:docs/hardware.md@22d3aef l.36-40 (Cache node: no memory-only nodes, the DDR placement is the Cache
+%   configuration), l.95-109; K:src/bench/engines/tinyllama.py@22d3aef l.40-62 (rank settings of the harness);
+%   T: sections sec:cache-mode, sec:measured-cache, sec:snc4-measurements (Chapter 3).
+
+The same engine runs in every configuration of the node, and the configurations differ in one
+point: who decides which memory a core reads.  In Cache mode the hardware decides.  In Flat mode
+the engine decides, with one rank per socket under Quadrant clustering and one rank per memory
+domain under SNC4.  \figref{fig:engine-memory-configurations} shows six of the cases that the
+measurements use; Cache mode on two sockets adds a second rank to panel~(a).
+% recheck: C24
+Between two configurations three things change by design: the number of ranks, the memory node
+each rank is bound to, and the path of the partial sums.  Four settings follow from them: the
+page size of the control case, the HBM budget of a rank, the line for the DDR5 cores, and the
+prefill batch of an FP32 checkpoint, which is smaller on several ranks.  The kernels, the KV
+layout, the order of a step and the checks are the same in all configurations.
+
+% F4.10
+% src (figure): see the header of figures/engine/memory-configurations.tex (ranks from E:src/model/tp.c@4339eb0 l.328-372; 32 KiB and 512 KiB derived for the 8B model from E:docs/research/snc4-design.md@4339eb0 section 4.4; capacities from Chapter 3).
+\begin{figure}[p]
+  \centering
+  \input{figures/engine/memory-configurations}
+  \caption{Six memory configurations of \enginename{} differ in which cores form a rank, which
+    memory the rank is bound to and what crosses a border.  One socket is drawn with its four
+    tiles as in \figref{fig:quadrant-vs-snc4}; a second socket repeats the layout.  The Flat-mode
+    panels show a placement in HBM; a placement in DDR5 binds the DDR5 memory of the same rank
+    instead.  Dashed double arrows between ranks stand for the exchange of partial sums, not for
+    single routes.  In Cache mode (a) the engine binds nothing to HBM: the hardware keeps copies
+    there.  Volumes are those of the 8B model.}
+  \label{fig:engine-memory-configurations}
+\end{figure}
+
+\paragraph{Cache mode.}
+In Cache mode the hardware manages HBM as a cache in front of the DDR5
+(\secref{sec:cache-mode}), and no software has to change to use it.  This is why Cache mode is
+the baseline of this thesis: a software effort for Flat mode is justified only where it does
+better.  \enginename{} runs in Cache mode
+with the code and the settings of its DDR5 placement.  It finds no HBM node, refuses a request
+for one, forms one rank per socket and binds and verifies its regions on the socket's only
+memory node.  It can neither place data in HBM, nor reserve HBM for the KV state, nor see what
+the cache holds: which line the cache keeps is decided by addresses and by the order of use, not
+% recheck: C16
+by the role of the data (\secref{sec:measured-cache}).  A miss costs a read from DDR5 and in
+addition a write to HBM, whereas a plan in Flat mode reads each byte from one tier only.
+
+\paragraph{Flat mode with Quadrant clustering.}
+A rank is a socket: its 56 threads are bound to the socket's HBM node of 64\,GiB or to its DDR5
+% src: tab:flat-numa-nodes (Chapter 3), job -, derived, tree -
+node, and all four memory controllers of the socket are local to every core
+(\figref{fig:quadrant-vs-snc4}).  One socket has one rank and no exchange (panel~b); two sockets
+have two ranks that exchange their partial sums over UPI (panel~c).
+
+\paragraph{Flat mode with SNC4 clustering.}
+Under SNC4 each socket appears as four domains.  A domain has the 14 cores of one tile, the two
+% src: tab:snc4-topology (Chapter 3), job -, derived, tree -
+DDR5 channels of that tile as one memory node and its HBM of 16\,GiB as another.  A read inside
+% src: tab:snc4-topology (Chapter 3), job -, derived, tree -
+the domain is faster than a read from another domain of the same socket
+(\tabref{tab:snc4-locality}), so a rank is a domain: one socket gives four ranks of 14 cores
+% src: tab:snc4-topology (Chapter 3), job -, derived, tree -
+(panel~d), two sockets give eight (panel~e), each of which holds exactly one KV head.  The
+smaller ranks have a smaller HBM budget but also hold a
+smaller part of the model, so the plans of \secref{sec:eng-placement-planner} carry over.
+
+\paragraph{The control: SNC4 with one rank per socket.}
+% recheck: C14
+The engine can also ignore the domains and form one rank per socket on an SNC4 node (panel~f).
+The regions of such a rank are spread page by page over the four HBM nodes of the socket, so a
+core finds only one page in four in its own domain.  The configuration separates the
+clustering mode from the division into ranks, which change together between the Quadrant node
+and the SNC4 node: panels (e) and (f) are compared on one machine, the two clustering modes on
+two (\secref{sec:method-questions}).

@@ -1,0 +1,113 @@
+# source: eq:two-tier-rate, drawn by scripts/hardware_plots.py
+# commit: none; computed in scripts/hardware_plots.py with 43.126 GB of weights, 327,680 B of KV state per position and the read ceilings of 553 and 261 GB/s
+# kind: modelled
+# what: estimated total decode rate of 16 sequences on one socket against the retained positions, 70B model in Q4_K_M, by placement
+panel,series,x,y
+estimate,neither in HBM,0,96.83
+estimate,neither in HBM,8,91.28
+estimate,neither in HBM,16,86.34
+estimate,neither in HBM,24,81.9
+estimate,neither in HBM,32,77.89
+estimate,neither in HBM,40,74.26
+estimate,neither in HBM,48,70.95
+estimate,neither in HBM,56,67.93
+estimate,neither in HBM,64,65.15
+estimate,neither in HBM,72,62.59
+estimate,neither in HBM,80,60.22
+estimate,neither in HBM,88,58.03
+estimate,neither in HBM,96,55.99
+estimate,neither in HBM,104,54.09
+estimate,neither in HBM,112,52.31
+estimate,neither in HBM,120,50.65
+estimate,neither in HBM,128,49.09
+estimate,neither in HBM,136,47.62
+estimate,neither in HBM,144,46.24
+estimate,neither in HBM,152,44.94
+estimate,neither in HBM,160,43.7
+estimate,neither in HBM,168,42.54
+estimate,neither in HBM,176,41.43
+estimate,neither in HBM,184,40.38
+estimate,neither in HBM,192,39.38
+estimate,neither in HBM,200,38.43
+estimate,neither in HBM,208,37.53
+estimate,neither in HBM,216,36.66
+estimate,neither in HBM,224,35.84
+estimate,neither in HBM,232,35.05
+estimate,neither in HBM,240,34.29
+estimate,neither in HBM,248,33.57
+estimate,neither in HBM,256,32.88
+estimate,only the KV state in HBM,0,96.83
+estimate,only the KV state in HBM,8,94.13
+estimate,only the KV state in HBM,16,91.58
+estimate,only the KV state in HBM,24,89.16
+estimate,only the KV state in HBM,32,86.86
+estimate,only the KV state in HBM,40,84.68
+estimate,only the KV state in HBM,48,82.61
+estimate,only the KV state in HBM,56,80.64
+estimate,only the KV state in HBM,64,78.76
+estimate,only the KV state in HBM,72,76.96
+estimate,only the KV state in HBM,80,75.25
+estimate,only the KV state in HBM,88,73.6
+estimate,only the KV state in HBM,96,72.03
+estimate,only the KV state in HBM,104,70.53
+estimate,only the KV state in HBM,112,69.08
+estimate,only the KV state in HBM,120,67.7
+estimate,only the KV state in HBM,128,66.37
+estimate,only the KV state in HBM,136,65.09
+estimate,only the KV state in HBM,144,63.86
+estimate,only the KV state in HBM,152,62.67
+estimate,only the KV state in HBM,160,61.53
+estimate,only the KV state in HBM,168,60.43
+estimate,only the KV state in HBM,176,59.36
+estimate,only the KV state in HBM,184,58.34
+estimate,only the KV state in HBM,192,57.35
+estimate,only the KV state in HBM,200,56.39
+estimate,only the KV state in HBM,208,55.46
+estimate,only the KV state in HBM,209.715,55.27
+estimate,"only the KV state in HBM, HBM full",209.715,55.27
+estimate,only the weights in HBM,0,205.2
+estimate,only the weights in HBM,8,181.8
+estimate,only the weights in HBM,16,163.1
+estimate,only the weights in HBM,24,148.0
+estimate,only the weights in HBM,32,135.4
+estimate,only the weights in HBM,40,124.8
+estimate,only the weights in HBM,48,115.7
+estimate,only the weights in HBM,56,107.9
+estimate,only the weights in HBM,64,101.1
+estimate,only the weights in HBM,72,95.02
+estimate,only the weights in HBM,80,89.67
+estimate,only the weights in HBM,88,84.9
+estimate,only the weights in HBM,96,80.6
+estimate,only the weights in HBM,104,76.72
+estimate,only the weights in HBM,112,73.19
+estimate,only the weights in HBM,120,69.98
+estimate,only the weights in HBM,128,67.03
+estimate,only the weights in HBM,136,64.33
+estimate,only the weights in HBM,144,61.83
+estimate,only the weights in HBM,152,59.52
+estimate,only the weights in HBM,160,57.38
+estimate,only the weights in HBM,168,55.38
+estimate,only the weights in HBM,176,53.52
+estimate,only the weights in HBM,184,51.78
+estimate,only the weights in HBM,192,50.15
+estimate,only the weights in HBM,200,48.62
+estimate,only the weights in HBM,208,47.18
+estimate,only the weights in HBM,216,45.82
+estimate,only the weights in HBM,224,44.54
+estimate,only the weights in HBM,232,43.33
+estimate,only the weights in HBM,240,42.18
+estimate,only the weights in HBM,248,41.09
+estimate,only the weights in HBM,256,40.06
+estimate,both in HBM,0,205.2
+estimate,both in HBM,8,193.4
+estimate,both in HBM,16,182.9
+estimate,both in HBM,24,173.5
+estimate,both in HBM,32,165.0
+estimate,both in HBM,40,157.3
+estimate,both in HBM,48,150.3
+estimate,both in HBM,56,143.9
+estimate,both in HBM,64,138.0
+estimate,both in HBM,72,132.6
+estimate,both in HBM,78.1051,128.8
+estimate,"both in HBM, HBM full",78.1051,128.8
+estimate,break-even,131.61,65.78

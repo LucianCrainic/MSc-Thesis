@@ -1,0 +1,91 @@
+\section{Workloads and metrics}
+\label{sec:method-workloads}
+
+% STATE: DRAFT.
+% Sources read: K:docs/workloads.md@22d3aef l.12-42, 52-118, 192-240, 278-281; K:docs/metrics.md@22d3aef
+%   l.34-57, 82-88, 98-117, 180-206, 219-256; K:configs/campaigns/full.yaml@22d3aef l.12-17, 140-144;
+%   campaign plan of 24 December 2026 (workloads per engine).
+
+A workload is a pair: the number of prompt tokens and the number of output tokens.  Every
+engine receives the same token ids and generates exactly the requested number of tokens with
+greedy selection.
+
+\paragraph{Workloads.}
+\tabref{tab:workloads} lists the groups of the 27 workloads; two very short ones only test the
+% src: K:docs/workloads.md@22d3aef l.31-38; K:configs/workloads/*.yaml@22d3aef, job -, derived, tree -
+set-up, and a few pairs of lengths occur in two groups.  \enginename{} runs all of them with the
+1B and 8B models.  The 70B model
+and vLLM run nine: eight from the first three groups, with prompts up to 8192 tokens, and one of the mix; \lcpp{} runs
+% src: K:configs/campaigns/full.yaml@22d3aef l.140-144; campaign plan of 24 December 2026, job -, derived, tree -
+two, the decode of 128 tokens after 128 and the prompt of 2048 tokens.
+% src: campaign plan of 24 December 2026, job -, derived, tree -
+
+% T5.2
+% recheck: C20
+% src (table): K:docs/workloads.md@22d3aef l.31-38 (suites prefill-sweep, decode, depth, long-prompt, shapes); K:configs/workloads/*.yaml@22d3aef, job -, derived, tree -
+\begin{table}[htbp]
+  \centering
+  \small
+  \tabsetup
+  \begin{tabularx}{\linewidth}{P{1.3cm}P{4.4cm}P{2.3cm}Y}
+    \tabtoprule
+    \headrow
+    \headcell{Group} & \headcell{Prompt tokens} & \headcell{Output tokens} & \headcell{Shows} \\[3pt]
+    \tabheadrule
+    Prefill & 128, 512, 1024, 2048, 4096, 8192, 16384, 32768 & 1 & Time to first token \\[3pt]
+
+    \tabrowsep
+    Decode & 128 & 128, 512, 2048 & Decode with a small KV state; the weights dominate the
+      traffic \\[3pt]
+
+    \tabrowsep
+    Depth & 2048, 8192, 32768; long prompts of 16384, 32768, 65536 & 128 & Decode with a large
+      KV state \\[3pt]
+
+    \tabrowsep
+    Mix & Several & Several & Other pairs of lengths \\[3pt]
+    \tabbottomrule
+  \end{tabularx}
+  \caption{The workload groups: prompt length, output length and what each group shows.}
+  \label{tab:workloads}
+\end{table}
+
+The prompts are fixed.  A prompt of \(n\) tokens is the first \(n\) tokens of a public-domain
+novel, so shorter prompts are prefixes of longer ones, and no chat template is added; the long
+prompts of the depth group are repeated filler text.  The three models share one tokenizer and
+therefore receive identical ids.  The end-of-sequence token is ignored, so a request never stops
+early.
+
+\paragraph{Timing.}
+Every request records, on the same clock, the instant \(t_{\mathrm{s}}\) just before the prompt
+is handed to the engine and the instant \(t_i\) at which each output token \(i\) is available to
+the benchmark, from the first, \(t_1\), to the last, \(t_O\), in the notation of
+\eqnref{eq:tpot}.  For a prompt of \(P\) tokens and \(O\) output tokens,
+% src: K:docs/metrics.md@22d3aef l.30-61 (stamps and per-request metrics); K:drivers/common/bench.c@22d3aef l.1439-1453, job -, derived, tree -
+\begin{equation}
+  \begin{aligned}
+    \mathrm{TTFT} &= t_1 - t_{\mathrm{s}}, &\qquad
+    r_{\mathrm{prefill}} &= \frac{P}{\mathrm{TTFT}}, \\[8pt]
+    \mathrm{TBT}_i &= t_i - t_{i-1} \quad (2 \le i \le O), &\qquad
+    r_{\mathrm{decode}} &= \frac{O-1}{t_O - t_1} .
+  \end{aligned}
+  \label{eq:method-metrics}
+\end{equation}
+The time to first token thus contains the whole prefill and the selection of the first token,
+and the decode rate, the inverse of the time per output token (TPOT), excludes the first token.
+For these the value of a cell is the median over its measured requests, reported with the smallest
+and the largest (\secref{sec:method-protocol}).
+
+The time between tokens shows whether that decode rate describes a steady pace.  Its unit of
+observation is the token: the intervals of all measured requests of a cell are pooled and
+reported by their median, 90th and 99th percentile and largest value.
+% src: author's choice of statistic (DECISIONS.md D56), job -, derived, tree -
+Requests with one output token have no interval and no decode rate.
+
+\paragraph{Memory traffic and energy.}
+For the requests that run with memory counters (\secref{sec:method-instrumentation}), the bytes
+read from HBM and from DDR5 are cut to the prefill and decode windows.  Dividing them by the time
+gives the achieved bandwidth of each tier; dividing them by the tokens gives the bytes read per
+token, which can be set against the derived sizes of \chapref{chap:engine-design}.  The
+processor's package and DRAM energy counters are read over the same windows; the DRAM counter
+covers the DDR5 modules only, so the energy of HBM is not visible as a separate value.

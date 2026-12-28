@@ -1,0 +1,28 @@
+# source: LucianCrainic/TinyLlama.c:docs/results/concurrent-tier-bandwidth.md (origin/develop)
+# commit: 5ddb243
+# kind: measured
+# job: E1 table: the document maps no table to a job; its E1 stage ran on the Flat node (node A) in job 5916195 (stream bench commit 5968de4; the only job listing stage e1); the staggered lockstep reference (578.3) is from a later shuffled job of node A, not identified by the document (jobs listing staggered-stripe stages: 5924010, 5925935)
+# tree: engine tree not applicable (stream bench, bench/stream_bench.c --exp, trees 5968de4 to 5cb0b8f)
+# node: one Flat node (Quadrant), one socket, 56 cores, 20 GiB HBM region and 20 GiB DDR region, 2 MiB pages, pseudo-random data
+# table: section 4 "E1 split teams (c_h cores read HBM, c_d cores read DDR, c_h + c_d = 56)", column "combined 2 MiB"; section 1 item 1 (HBM-only reference 569.1 [554.2-571.2]); section 3 "Staggered stripes" and G1 summary table (578.3 [562.1-595.6])
+# transcribed: 5 December 2026; GB/s as the document counts them (sum over workers of bytes / own duration, worker clock), median [min-max] of 7 repetitions
+# caveat: one node (a second Flat node repeated key E1 points within -1.6% to +0.9%, not plotted); 7 repetitions; core-issued AVX-512 loads at a package power limit of about 350 W; says nothing about DMA engines or nodes with a higher power limit
+# caveat: reference 569.1 GB/s is the stream bench's best timed HBM-only window (one stream per core, 16 KiB software prefetch); Chapter 3 counts 553 GB/s for HBM (open consistency item 1)
+# caveat: ref_hbm_only_staggered (578.3) is a barrier-synchronised lockstep read of 1 MiB blocks with stripes staggered by 1 MiB + 4 KiB, a different measurement from the timed windows of E1; the document calls it the highest HBM-only rate measured; no split exceeds either reference
+# caveat: DDR-only (0+56) is 262.5 [262.1-262.8]; DDR saturates at about 28 cores (document, section 3)
+# extra rows E2, E3: see concurrent-raw-bandwidth-shares.csv (x axis there is the DDR share of the bytes, not DDR cores)
+series,ddr_cores,median,min,max,n
+e1_split,0,569.1,554.2,571.2,7
+e1_split,2,562.4,553.9,568.0,7
+e1_split,4,555.9,551.8,557.5,7
+e1_split,8,554.8,548.2,556.8,7
+e1_split,12,537.1,530.9,543.9,7
+e1_split,16,542.2,535.9,552.4,7
+e1_split,20,521.2,513.6,529.1,7
+e1_split,24,483.4,442.7,491.4,7
+e1_split,28,501.1,496.9,505.4,7
+e1_split,32,434.7,425.9,442.2,7
+e1_split,40,375.1,372.8,381.2,7
+e1_split,56,262.5,262.1,262.8,7
+ref_hbm_only_timed,,569.1,554.2,571.2,7
+ref_hbm_only_staggered,,578.3,562.1,595.6,7

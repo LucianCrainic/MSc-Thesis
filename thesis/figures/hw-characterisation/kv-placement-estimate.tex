@@ -1,0 +1,28 @@
+% fig:kv-placement-estimate -- estimated total decode rate of 16 sequences on one socket against the retained positions, 70B model in Q4_K_M, by placement
+% Written by scripts/hardware_plots.py; edit the script, not this file.
+% src: eq:two-tier-rate, modelled
+% data: data/thesis/ch3/plot-kv-placement-estimate.csv
+\begin{tikzpicture}
+  \begin{semilogyaxis}[memlines, name=p0, width=9.6cm, height=5.4cm, xmin=0, xmax=256, ymin=28, ymax=230,
+    xtick={0,32,64,96,128,160,192,224,256}, ytick={50,100,200}, yticklabels={50,100,200},
+    xlabel={Retained positions in total (thousands)}, ylabel={Total decode rate (tokens/s)}]
+    \node[plotnote, anchor=south, align=center] at ({axis cs:39.053,50}|-{rel axis cs:0,1.01}) {\textbf{everything}\\\textbf{\strut fits in HBM}};
+    \fill[plotink!5] ({axis cs:78.105,50}|-{rel axis cs:0,0}) rectangle ({axis cs:131.610,50}|-{rel axis cs:0,1});
+    \node[plotnote, anchor=south, align=center] at ({axis cs:104.858,50}|-{rel axis cs:0,1.01}) {\textbf{weights}\\\textbf{\strut in HBM}};
+    \fill[plotink!10] ({axis cs:131.610,50}|-{rel axis cs:0,0}) rectangle ({axis cs:209.715,50}|-{rel axis cs:0,1});
+    \node[plotnote, anchor=south, align=center] at ({axis cs:170.663,50}|-{rel axis cs:0,1.01}) {\textbf{KV state}\\\textbf{\strut in HBM}};
+    \node[plotnote, anchor=south, align=center] at ({axis cs:232.858,50}|-{rel axis cs:0,1.01}) {\textbf{KV state too}\\\textbf{\strut large for HBM}};
+    \addplot[cDDR, line width=1.4pt] coordinates {(0,96.83) (8,91.28) (16,86.34) (24,81.9) (32,77.89) (40,74.26) (48,70.95) (56,67.93) (64,65.15) (72,62.59) (80,60.22) (88,58.03) (96,55.99) (104,54.09) (112,52.31) (120,50.65) (128,49.09) (136,47.62) (144,46.24) (152,44.94) (160,43.7) (168,42.54) (176,41.43) (184,40.38) (192,39.38) (200,38.43) (208,37.53) (216,36.66) (224,35.84) (232,35.05) (240,34.29) (248,33.57) (256,32.88)};
+    \addplot[cKV, line width=1.4pt] coordinates {(0,96.83) (8,94.13) (16,91.58) (24,89.16) (32,86.86) (40,84.68) (48,82.61) (56,80.64) (64,78.76) (72,76.96) (80,75.25) (88,73.6) (96,72.03) (104,70.53) (112,69.08) (120,67.7) (128,66.37) (136,65.09) (144,63.86) (152,62.67) (160,61.53) (168,60.43) (176,59.36) (184,58.34) (192,57.35) (200,56.39) (208,55.46) (209.715,55.27)};
+    \addplot[only marks, dot=cKV] coordinates {(209.715,55.27)};
+    \addplot[cWeights, line width=1.4pt] coordinates {(0,205.2) (8,181.8) (16,163.1) (24,148.0) (32,135.4) (40,124.8) (48,115.7) (56,107.9) (64,101.1) (72,95.02) (80,89.67) (88,84.9) (96,80.6) (104,76.72) (112,73.19) (120,69.98) (128,67.03) (136,64.33) (144,61.83) (152,59.52) (160,57.38) (168,55.38) (176,53.52) (184,51.78) (192,50.15) (200,48.62) (208,47.18) (216,45.82) (224,44.54) (232,43.33) (240,42.18) (248,41.09) (256,40.06)};
+    \addplot[cHBM, line width=1.4pt] coordinates {(0,205.2) (8,193.4) (16,182.9) (24,173.5) (32,165.0) (40,157.3) (48,150.3) (56,143.9) (64,138.0) (72,132.6) (78.1051,128.8)};
+    \addplot[only marks, dot=cHBM] coordinates {(78.1051,128.8)};
+    \addplot[only marks, dot=plotink, mark size=3pt] coordinates {(131.61,65.78)};
+    \node[plotvalue, anchor=west, inner sep=0pt, xshift=6pt, font=\scriptsize\sffamily\bfseries, text=cDDR!90!black] at (axis cs:256.0,32.88) {Neither};
+    \node[plotvalue, anchor=west, inner sep=0pt, xshift=6pt, font=\scriptsize\sffamily\bfseries, text=cKV!90!black] at (axis cs:209.715,55.27) {KV state only};
+    \node[plotvalue, anchor=west, inner sep=0pt, xshift=6pt, font=\scriptsize\sffamily\bfseries, text=cWeights!90!black] at (axis cs:256.0,40.06) {Weights only};
+    \node[plotvalue, anchor=west, inner sep=0pt, xshift=6pt, font=\scriptsize\sffamily\bfseries, text=cHBM!90!black] at (axis cs:78.1051,128.8) {Both in HBM};
+    \node[plotnote, anchor=south west, yshift=4pt, xshift=1pt] at (axis cs:131.61,65.78) {16 contexts of 8k:\\66 tokens/s either way};
+  \end{semilogyaxis}
+\end{tikzpicture}

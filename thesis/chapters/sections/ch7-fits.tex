@@ -1,0 +1,74 @@
+\section{When the model fits in HBM}
+\label{sec:hybrid-fits}
+
+% STATE: DRAFT. Joins the former sections on the serial layer placement and on the row split when
+%   the model fits (decision D55). Removed: the limits model, the older-tree 70B points, the step names.
+% Evidence: E:docs/results/hybrid-memory.md@5ddb243 sections 0.1, 1.1, 1.2, 1.4 and 4.1 (jobs 5950120, 5962577);
+%   data/thesis/ch7/serial-ladder.csv, data/thesis/ch7/rows-vs-serial.csv.
+% Tie/loss below: derived from the printed ranges. 8B best cells: disjoint from hbm-only
+%   (e.g. 21.760 [21.744-21.770] against 21.924 [21.881-21.954]); 70B f0.2 c14 7.140 [7.10-7.15]
+%   overlaps serial 7.199 [7.14-7.21]; f0.1 c8 7.115 [7.09-7.12] does not.
+
+Two tests on models that fit in HBM show what DDR5 costs when it is not needed.
+
+\paragraph{Whole layers.}
+The first moves both the weights and the KV state of whole layers of the 8B model to DDR5:
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 1, cells), job 5950120, derived, tree 5bdaa80
+32, 24, 16, 8 and 0 layers in HBM, on one and two sockets, at d4096 and d32768.
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 1, cells; section 0.1), job 5950120, derived, tree 5bdaa80
+The decode rate falls steadily as the DDR5 share of the bytes read grows
+(\figref{fig:serial-ladder}), and the measured share differs from the byte fraction that the
+layout implies by at most 0.6 percentage points.
+% src: E:docs/results/hybrid-memory.md@5ddb243 (sections 1.1 and 1.2, share columns: largest difference 96.0 against 96.6 % for 1S d32768 hyb-0; the section 1.4 Reading prints 0.5), job 5950120, derived, tree 5bdaa80
+With all 32 layers in HBM the placement ties with the HBM-only placement (44.04 against
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 1.4, Reading; section 1.1 ranges), job 5950120, measured, tree 5bdaa80
+44.13\,tok/s on one socket), so the mechanism itself costs nothing measurable.
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 1.4, Reading; section 1.1 ranges), job 5950120, measured, tree 5bdaa80
+A layout that reads each tier in turn takes, per token, the time of its HBM bytes at the rate
+of the HBM-only cell plus the time of its DDR5 bytes at the rate of the DDR5-only cell.  The
+measured cells are 0.8 to 7.2\,\% faster than this line, so the cost of whole layers in DDR5 is
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 1.4, table and Reading), job 5950120, derived, tree 5bdaa80
+set by how many bytes are read from there.
+
+% F7.2
+\begin{figure}[htbp]
+  \centering
+  \input{figures/hybrid/serial-ladder}
+  \caption[Serial layer ladder of the 8B model]{Decode rate of the 8B model at (a)~d4096 and
+    (b)~d32768 against the measured DDR5 share of the counted bytes, with 32, 24, 16, 8 and 0 % src: E:docs/results/hybrid-memory.md@5ddb243 (sections 1.1, 1.2), job 5950120, derived, tree 5bdaa80
+    layers in HBM (medians of 3 repetitions, whose ranges are smaller than the markers; one Flat node).
+    % src: E:docs/results/hybrid-memory.md@5ddb243 (section 0.1), job 5950120, derived, tree 5bdaa80
+  }
+  \label{fig:serial-ladder}
+\end{figure}
+
+\paragraph{Row split.}
+The second is the concurrent row split, which here can only move weight bytes from HBM to a
+slower tier.  It ran on the 8B model at DDR5 fractions of 0.1, 0.2 and 0.3 with 14 DDR5 cores,
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 1, cells), job 5950120, derived, tree 5bdaa80
+and on the 70B model on two sockets at d32768 at fractions of 0.1 and 0.2 with 8 and 14 DDR5
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.1), job 5962577, derived, tree 9496baf
+cores, in both cases with every KV layer in HBM.  Every row-split cell decodes more slowly than
+the all-HBM layout of its job (\figref{fig:rows-vs-serial}), the worst 8B cell by 9.7\,\%.
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 0; section 1.1, rows-r0.1-c14 at d4096), job 5950120, derived, tree 5bdaa80
+The best split is a loss in all four 8B cases, with disjoint ranges over 3 repetitions, and a
+% src: E:docs/results/hybrid-memory.md@5ddb243 (sections 1.1, 1.2, 4.1, n column), jobs 5950120 and 5962577, derived, tree 5bdaa80 and 9496baf
+tie for the 70B model, over 5 repetitions.  The sign matches \secref{sec:hybrid-bandwidth}: the
+% src: E:docs/results/hybrid-memory.md@5ddb243 (sections 1.1, 1.2, 4.1, n column), jobs 5950120 and 5962577, derived, tree 5bdaa80 and 9496baf
+cores given to DDR5 add less than they remove from HBM.
+
+% F7.3
+\begin{figure}[htbp]
+  \centering
+  \input{figures/hybrid/rows-vs-serial}
+  \caption[Concurrent row split against its reference, by case]{Best concurrent row split per
+    case against its reference, in per cent: the all-HBM layout when the model fits, the
+    serial layout of whole layers when the weights or the KV state spill.  1S and 2S are one and
+    two sockets; the number is the context in positions.
+    Each bar is the best split cell of its table, chosen after the run.  When the weights spill,
+    the bars with the KV layers of the serial layout use 14 DDR5 cores and those with all KV % src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, cells), job 5962626, derived, tree c26a7b9
+    layers in HBM 20.  \emph{More KV in HBM}: splits that move weight rows to free HBM for KV layers. % src: E:docs/results/hybrid-memory.md@5ddb243 (section 5, cells), job 5962626, derived, tree c26a7b9
+    8B cells have 3 repetitions and 70B cells 5, one Flat node per job; the 70B 1S cells at % src: data/thesis/ch7/rows-vs-serial.csv (n column; E:docs/results/hybrid-memory.md@5ddb243 sections 0.1, 1, 4, 5), jobs 5950120, 5962577, 5962626, 5963869, derived, tree 5bdaa80, 9496baf, c26a7b9, 71cef31
+    d32768 and every KV-spill cell use a synthetic KV fill.}
+  \label{fig:rows-vs-serial}
+\end{figure}

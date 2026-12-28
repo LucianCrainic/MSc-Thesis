@@ -1,0 +1,65 @@
+%======================================================================
+%  Acronyms and symbols (revision task 13, 23 Dec 2026).
+%  One page.  Every symbol is defined again where it is first used; this
+%  page is the place to look one up.  Units: GB = 10^9 B, GiB = 2^30 B.
+%======================================================================
+\chapter*{Acronyms and symbols}
+\addcontentsline{toc}{chapter}{Acronyms and symbols}
+
+\begingroup
+\small
+\tabsetup
+\renewcommand{\arraystretch}{1.02}
+\setlength{\extrarowheight}{2pt}
+\setlength{\tabcellpad}{0pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}l Y @{\hspace{14pt}} l Y@{}}
+\tabtoprule
+\headrow
+\multicolumn{4}{@{}l}{\headcell{Acronyms and units}} \\[2pt]
+\tabheadrule
+AMX & Advanced Matrix Extensions & KV & key--value (attention state) \\
+AVX-512 & 512-bit Advanced Vector Extensions & LLC & last-level cache \\
+BF16 & 16-bit brain floating point & LLM & large language model \\
+CXL & Compute Express Link & NUMA & non-uniform memory access \\
+DDR5 & double data rate memory, fifth generation & RAPL & Running Average Power Limit \\
+DIMM & dual in-line memory module & SNC4 & Sub-NUMA Clustering, four domains \\
+FLOP & floating-point operation & TBT & time between tokens \\
+GB, GiB & \(10^9\) and \(2^{30}\) bytes & TOP & \(10^{12}\) integer operations \\
+HBM & high-bandwidth memory & TPOT & time per output token \\
+HPC & high-performance computing & TTFT & time to first token \\
+INT8 & 8-bit integer & UPI & Ultra Path Interconnect \\
+\tabbottomrule
+\end{tabularx}
+
+\vspace{18pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}l Y l@{}}
+\tabtoprule
+\headrow
+\headcell{Symbol} & \headcell{Meaning} & \headcell{Defined in} \\[2pt]
+\tabheadrule
+\(m\) & Input rows of one matrix product & \eqnref{eq:weights-activations} \\
+\(d_{\mathrm{in}}, d_{\mathrm{out}}\) & Input and output width of a projection &
+  \eqnref{eq:weights-activations} \\
+\(L\) & Decoder layers & \eqnref{eq:kv-live-payload} \\
+\(n_{\mathrm{KV}}\), \(d_h\) & KV heads per layer and head dimension &
+  \eqnref{eq:kv-live-payload} \\
+\(n_W\) & Stored parameters of a model & \eqnref{eq:weight-payload} \\
+\(s_W\), \(s_{\mathrm{KV}}\) & Bytes per parameter and per KV entry &
+  \eqnref{eq:weight-payload} \\
+\(M_W\) & Weight footprint in bytes & \eqnref{eq:weight-payload} \\
+\(S_i\) & Retained positions of sequence \(i\) & \eqnref{eq:kv-live-payload} \\
+\(\kappa\) & KV bytes of one retained position, \(2Ln_{\mathrm{KV}}d_hs_{\mathrm{KV}}\) & \eqnref{eq:two-tier-rate} \\
+\(N\) & Sequences that decode together & \eqnref{eq:two-tier-rate} \\
+\(F\), \(D\), \(I\) & Operations, bytes moved, arithmetic intensity \(F/D\) & \eqnref{eq:arithmetic-intensity} \\
+\(P_{\max}\), \(B_{\max}\) & Compute and bandwidth ceilings of a Roofline &
+  \eqnref{eq:roofline} \\
+\(B_W\), \(B_{\mathrm{KV}}\) & Bandwidth of the tiers holding weights and KV state & \eqnref{eq:two-tier-rate} \\
+\(D_W\), \(D_{\mathrm{KV}}\) & Weight and KV bytes read per evaluated position & \eqnref{eq:token-bound} \\
+\(r_{\text{token}}\), \(r_{\mathrm{total}}\) & Decode rate of one and of \(N\) sequences, tokens/s & \eqnref{eq:token-bound} \\
+\(C\), \(\tau\) & Bytes in flight and latency in Little's law &
+  \eqnref{eq:little} \\
+\tabbottomrule
+\end{tabularx}
+\endgroup

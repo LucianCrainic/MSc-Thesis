@@ -1,0 +1,19 @@
+# source: data/thesis/ch7/rows-vs-serial.csv, drawn by scripts/hybrid_plots.py
+# commit: 5ddb243
+# kind: measured; ratios derived
+# what: decode rate of the best row split relative to its reference, per case
+panel,series,x,y
+rows,slower,-3.2,2.0
+rows,slower,-0.7,3.0
+rows,slower,-3.5,4.0
+rows,slower,-1.7,5.0
+rows,slower,-0.8,6.0
+rows,slower,-20.0,11.6
+rows,slower,-0.2,14.2
+rows,slower,-3.6,15.2
+rows,slower,-0.6,16.2
+rows,slower,-3.3,17.2
+rows,slower,-0.7,18.2
+rows,faster,10.4,8.6
+rows,faster,8.6,9.6
+rows,faster,2.4,10.6

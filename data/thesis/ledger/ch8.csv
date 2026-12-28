@@ -1,0 +1,43 @@
+value,unit,file,source,job,kind,tree,note
+2048,prompt tokens,thesis/chapters/sections/ch8-limitations.tex,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: context of the modelled case
+2.2,"ratio of the total decode rate, 8 requests to 1, AVX-512",thesis/chapters/sections/ch8-limitations.tex,E:docs/research/batched-decode-design.md@6be6533,5875687,modelled,-,section 3.3: 97.4/44.5
+2.9,"ratio of the total decode rate, 8 requests to 1, AMX-INT8",thesis/chapters/sections/ch8-limitations.tex,E:docs/research/batched-decode-design.md@6be6533,5875687,modelled,-,section 3.3: 131.9/44.8
+2.7,"ratio of the time per token, 8 requests to 1, AMX-INT8",thesis/chapters/sections/ch8-limitations.tex,E:docs/research/batched-decode-design.md@6be6533,5875687,modelled,-,section 3.3: 60.6/22.3
+3.7,"ratio of the time per token, 8 requests to 1, AVX-512",thesis/chapters/sections/ch8-limitations.tex,E:docs/research/batched-decode-design.md@6be6533,5875687,modelled,-,section 3.3: 82.1/22.5
+553,GB/s,thesis/chapters/sections/ch8-platform-limits.tex,T:03c-hardware-measurements.tex,-,measured,-,counted HBM read limit of one socket
+34,% of the interface peak,thesis/chapters/sections/ch8-platform-limits.tex,T:03c-hardware-measurements.tex,-,derived,-,553/1638.4
+261,GB/s,thesis/chapters/sections/ch8-platform-limits.tex,T:03c-hardware-measurements.tex,-,measured,-,counted DDR5 read limit of one socket
+85,% of the interface peak,thesis/chapters/sections/ch8-platform-limits.tex,T:03c-hardware-measurements.tex,-,derived,-,261/307.2
+2.1,ratio HBM to DDR5,thesis/chapters/sections/ch8-platform-limits.tex,T:03c-hardware-measurements.tex,-,derived,-,553/261
+5.3,ratio of the interface peaks,thesis/chapters/sections/ch8-platform-limits.tex,T:03c-hardware-measurements.tex,-,derived,-,1638.4/307.2
+2.6,ratio HBM to DDR5 on the SNC4 node,thesis/chapters/sections/ch8-platform-limits.tex,T:03c-hardware-measurements.tex,-,derived,-,687/266
+350,W,thesis/chapters/sections/ch8-platform-limits.tex,T:03c-hardware-measurements.tex,-,measured,-,package power limit
+64,GiB,thesis/chapters/sections/ch8-platform-limits.tex,T:02-xeon-max-processor.tex,-,derived,-,HBM of one socket
+56,GiB,thesis/chapters/sections/ch8-platform-limits.tex,T:ch4-placement-planner.tex,-,derived,-,"HBM budget of one socket, seven eighths of 64"
+46.5,GB/s,thesis/chapters/sections/ch8-platform-limits.tex,T:03c-hardware-measurements.tex,-,measured,-,"HBM of the other socket, Quadrant node"
+116,GB/s,thesis/chapters/sections/ch8-platform-limits.tex,T:03c-hardware-measurements.tex,-,measured,-,"HBM of the other socket, SNC4 node"
+14,% of the HBM read limit,thesis/chapters/sections/ch8-platform-limits.tex,T:ch6-efficiency.tex,-,derived,-,"prefill of 8192 tokens, upper value"
+40.2,GiB,thesis/chapters/sections/ch8-limitations.tex,T:03b-platform-llm.tex,-,derived,-,70B weights in Q4_K_M
+16,bits per value,thesis/chapters/sections/ch8-limitations.tex,T:ch4-decode-kernels.tex,-,derived,-,BF16 KV state
+90,% of the DDR5 read limit,thesis/chapters/sections/ch8-limitations.tex,T:ch6-efficiency.tex,-,derived,-,"8B decode on one socket, lower value"
+96,% of the DDR5 read limit,thesis/chapters/sections/ch8-limitations.tex,T:ch6-efficiency.tex,-,derived,-,"8B decode on one socket, upper value"
+78,% of the HBM read limit,thesis/chapters/sections/ch8-limitations.tex,T:ch6-efficiency.tex,-,derived,-,"8B decode on one socket, lower value"
+86,% of the HBM read limit,thesis/chapters/sections/ch8-limitations.tex,T:ch6-efficiency.tex,-,derived,-,"8B decode on one socket, upper value"
+0.42,ratio of prefill rates to vLLM,thesis/chapters/sections/ch8-limitations.tex,T:ch6-prefill.tex,-,derived,-,"lowest median of a configuration, Quadrant node"
+0.94,ratio of prefill rates to vLLM,thesis/chapters/sections/ch8-limitations.tex,T:ch6-prefill.tex,-,derived,-,"highest median of a configuration, SNC4 node"
+13,billion parameters,thesis/chapters/sections/ch8-future-work.tex,public: jiang2024mixtral,-,derived,-,active parameters of Mixtral 8x7B
+47,billion parameters,thesis/chapters/sections/ch8-future-work.tex,public: jiang2024mixtral,-,derived,-,all parameters of Mixtral 8x7B
+37,billion parameters; GiB,thesis/chapters/sections/ch8-future-work.tex,public: deepseek2024v3,-,derived,-,active parameters; 37e9 x 8.5 / 8 bytes = 36.6 GiB
+671,billion parameters,thesis/chapters/sections/ch8-future-work.tex,public: deepseek2024v3,-,derived,-,all parameters of DeepSeek-V3
+660,GiB,thesis/chapters/sections/ch8-future-work.tex,public: deepseek2024v3,-,derived,-,671e9 x 8.5 / 8 bytes = 664 GiB
+2.1,ratio HBM to DDR5,thesis/chapters/sections/ch8-future-work.tex,T:03c-hardware-measurements.tex,-,derived,-,553/261
+256,experts,thesis/chapters/sections/ch8-future-work.tex,public: kamahori2025fiddler v3 Appendix C,-,derived,-,32 layers of 8 experts in Mixtral 8x7B
+56,experts,thesis/chapters/sections/ch8-future-work.tex,public: kamahori2025fiddler v3 Appendix C,-,derived,-,capacity of Environment 1
+25.2,% of expert uses,thesis/chapters/sections/ch8-future-work.tex,public: kamahori2025fiddler v3 Appendix C,-,derived,-,most popular experts
+21.9,% of expert uses,thesis/chapters/sections/ch8-future-work.tex,public: kamahori2025fiddler v3 Appendix C,-,derived,-,"random choice, 56/256"
+20,% of consecutive tokens,thesis/chapters/sections/ch8-future-work.tex,public: jiang2024mixtral Table 5,-,derived,-,"lowest value of layers 15 and 31, 19.7"
+28,% of consecutive tokens,thesis/chapters/sections/ch8-future-work.tex,public: jiang2024mixtral Table 5,-,derived,-,"highest value of layers 15 and 31, 28.4"
+12.5,% of consecutive tokens,thesis/chapters/sections/ch8-future-work.tex,public: jiang2024mixtral Table 5,-,derived,-,one of eight experts
+1.9,uses,thesis/chapters/sections/ch8-future-work.tex,T:03c-hardware-measurements.tex,-,derived,-,553/(553-261) = 1.89
+1.6,uses,thesis/chapters/sections/ch8-future-work.tex,T:03c-hardware-measurements.tex,-,derived,-,687/(687-266) = 1.63
+50,GiB,thesis/chapters/sections/ch8-future-work.tex,public: jiang2024mixtral,-,derived,-,bound above 47e9 x 8.5 / 8 bytes = 46.5 GiB

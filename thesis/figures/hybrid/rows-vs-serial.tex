@@ -1,0 +1,49 @@
+% fig:rows-vs-serial -- decode rate of the best row split relative to its reference, per case
+% Written by scripts/hybrid_plots.py; edit the script, not this file.
+% src: data/thesis/ch7/rows-vs-serial.csv, measured
+% data: data/thesis/ch7/plot-rows-vs-serial.csv
+\begin{tikzpicture}
+  \begin{axis}[memrows, name=p0, width=8.2cm, height=8.0cm, xmin=-26, xmax=17, ymin=0.2, ymax=18.90, /pgf/bar width=7pt, xbar, /pgf/bar shift=0pt,
+    xtick={-20,-10,0,10}, xticklabels={$-$20,$-$10,0,+10}, xlabel={Decode rate of the row split against its reference (\%)}]
+    \filldraw[plotcard] (axis cs:-26,0.35) rectangle (axis cs:17,6.60);
+    \filldraw[plotcard] (axis cs:-26,6.95) rectangle (axis cs:17,12.20);
+    \filldraw[plotcard] (axis cs:-26,12.55) rectangle (axis cs:17,18.80);
+    \addplot[membar=plotink] coordinates {(-3.2,2.0) (-0.7,3.0) (-3.5,4.0) (-1.7,5.0) (-0.8,6.0) (-20.0,11.6) (-0.2,14.2) (-3.6,15.2) (-0.6,16.2) (-3.3,17.2) (-0.7,18.2)};
+    \addplot[membar strong=engtl] coordinates {(10.4,8.6) (8.6,9.6) (2.4,10.6)};
+    \draw[plotink, line width=0.8pt] (axis cs:0,0.35) -- (axis cs:0,18.80);
+    \node[plotname, anchor=west] at ([xshift=-143pt]axis cs:-26,1.00) {Everything fits in HBM};
+    \node[plotnote, anchor=west] at ([xshift=2pt]axis cs:-26,1.00) {against all in HBM};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:-26,2.00) {8B, 1S, 4096};
+    \node[plotvalue, anchor=east] at ([xshift=-2pt]axis cs:-3.2,2.00) {$-$3.2};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:-26,3.00) {8B, 1S, 32768};
+    \node[plotvalue, anchor=east] at ([xshift=-2pt]axis cs:-0.7,3.00) {$-$0.7};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:-26,4.00) {8B, 2S, 4096};
+    \node[plotvalue, anchor=east] at ([xshift=-2pt]axis cs:-3.5,4.00) {$-$3.5};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:-26,5.00) {8B, 2S, 32768};
+    \node[plotvalue, anchor=east] at ([xshift=-2pt]axis cs:-1.7,5.00) {$-$1.7};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:-26,6.00) {70B, 2S, 32768};
+    \node[plotvalue, anchor=east] at ([xshift=-2pt]axis cs:-0.8,6.00) {$-$0.8};
+    \node[plotname, anchor=west] at ([xshift=-143pt]axis cs:-26,7.60) {The weights spill};
+    \node[plotnote, anchor=west] at ([xshift=2pt]axis cs:-26,7.60) {70B, 1S, against whole layers};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:-26,8.60) {4096, KV as in the serial layout};
+    \node[plotvalue, anchor=west] at ([xshift=2pt]axis cs:10.4,8.60) {+10.4};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:-26,9.60) {4096, all KV in HBM};
+    \node[plotvalue, anchor=west] at ([xshift=2pt]axis cs:8.6,9.60) {+8.6};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:-26,10.60) {32768, KV as in the serial layout};
+    \node[plotvalue, anchor=west] at ([xshift=2pt]axis cs:2.4,10.60) {+2.4};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:-26,11.60) {32768, all KV in HBM};
+    \node[plotvalue, anchor=east] at ([xshift=-2pt]axis cs:-20.0,11.60) {$-$20.0};
+    \node[plotname, anchor=west] at ([xshift=-143pt]axis cs:-26,13.20) {Only the KV state spills};
+    \node[plotnote, anchor=west] at ([xshift=2pt]axis cs:-26,13.20) {70B, 2S, against whole layers};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:-26,14.20) {65536, all KV in HBM};
+    \node[plotvalue, anchor=east] at ([xshift=-2pt]axis cs:-0.2,14.20) {$-$0.2};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:-26,15.20) {98304, KV as in the serial layout};
+    \node[plotvalue, anchor=east] at ([xshift=-2pt]axis cs:-3.6,15.20) {$-$3.6};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:-26,16.20) {98304, more KV in HBM};
+    \node[plotvalue, anchor=east] at ([xshift=-2pt]axis cs:-0.6,16.20) {$-$0.6};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:-26,17.20) {130816, KV as in the serial layout};
+    \node[plotvalue, anchor=east] at ([xshift=-2pt]axis cs:-3.3,17.20) {$-$3.3};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:-26,18.20) {130816, more KV in HBM};
+    \node[plotvalue, anchor=east] at ([xshift=-2pt]axis cs:-0.7,18.20) {$-$0.7};
+  \end{axis}
+\end{tikzpicture}

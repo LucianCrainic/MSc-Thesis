@@ -1,0 +1,105 @@
+\section{Questions and contrasts}
+\label{sec:method-questions}
+
+% STATE: DRAFT (design of the campaigns; no result).
+% Sources read: K:configs/campaigns/full.yaml@22d3aef and full-snc4.yaml (matrix, protocol);
+%   K:docs/hardware.md@22d3aef l.95-176 (placements); K:docs/workloads.md@22d3aef l.31-38;
+%   K2:configs/campaigns/config-study.yaml@2284e35 and config-study-snc4.yaml (settings round);
+%   campaign plan of 24 December 2026 (cells per engine, Cache block);
+%   (the earlier campaign: ch5-earlier.tex).
+
+Each of the three research questions of \secref{sec:intro-objective} is answered by contrasts
+between cells that differ in one factor; where a second factor moves with it, the text says so.
+There are five such contrasts, and every one runs on one socket and on two.
+
+\begin{enumerate}
+  \item \textbf{Tier} (\ref{rq:tier}).  The same engine, model, socket count and workload run
+    with all memory bound to HBM and with all memory bound to DDR5, on the same Flat node.  Only
+    the bound node changes.  For the 70B model in Q8\_0 on two sockets the HBM side is the plan
+    over both tiers in which decode reads its weights from HBM alone
+    (\secref{sec:eng-placement-planner}).
+  \item \textbf{Mode} (\ref{rq:tier}).  Three configurations form a ladder.  Flat mode with
+    everything in DDR5 is the reference without HBM.  Cache mode shows what HBM gives to software
+    that knows nothing about it.  Flat mode with a placement in HBM, or in both tiers, shows what
+    explicit placement changes.
+  \item \textbf{Clustering} (\ref{rq:topology}, together with the socket count).  The same matrix
+    runs on the Quadrant node and on the SNC4 node.  On the SNC4 node, ranks per memory domain
+    are also set against ranks per socket.
+  \item \textbf{Capacity} (\ref{rq:capacity}).  For a model that exceeds the HBM of its sockets,
+    the engine's split over both tiers is set against DDR5 alone, against the page interleave of
+    the baseline engines and against Cache mode.
+  \item \textbf{Engine.}  \enginename{} is set against the baseline engines \lcpp{} and vLLM on
+    the same node and workload.  This contrast answers none of the three questions: it shows
+    whether an answer belongs to the platform or to one engine.
+\end{enumerate}
+
+\tabref{tab:factors} lists the factors and how far each is covered.  A \textbf{cell} is one
+combination of engine, model, weight format, placement, socket count and workload on one node.
+The main campaign has 583 cells on the Quadrant node, 463 for \enginename{}, 98 for vLLM and 22
+% src: T:data/thesis/campaign/cells.csv@22d3aef (rows with in_plan=1), job in the file, derived, tree 4339eb0
+for \lcpp{}.  The SNC4 node has 578, because five long cells of \enginename{} did not run there.
+% src: T:data/thesis/campaign/cells.csv@22d3aef (rows with in_plan=1), job in the file, derived, tree 4339eb0
+The baseline engines run fewer workloads, and in this campaign they run in DDR5 only where a
+% src: campaign plan of 24 December 2026, job -, derived, tree -
+model fits nowhere else, so the tier contrast is complete for \enginename{} alone.  Every engine
+serves one request at a time; concurrency is not measured (\secref{sec:concl-limitations}).
+
+% T5.1
+% src (table): K:configs/campaigns/full.yaml@22d3aef l.26-158; K:configs/campaigns/full-snc4.yaml@22d3aef; K:docs/workloads.md@22d3aef l.31-38; K2:configs/campaigns/config-study.yaml@2284e35; campaign plan of 24 December 2026 (coverage per engine), job -, derived, tree 4339eb0
+\begin{table}[htbp]
+  \centering
+  \small
+  \tabsetup
+  \begin{tabularx}{\linewidth}{P{2.1cm}P{4.6cm}Y}
+    \tabtoprule
+    \headrow
+    \headcell{Factor} & \headcell{Levels} & \headcell{Coverage} \\[3pt]
+    \tabheadrule
+    \tabstripeRow
+    Engine & \enginename{}; \lcpp{}; vLLM, unchanged and with a changed worker
+      (\secref{sec:method-baselines}) & All three in the main campaign and the Cache block \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Model & Llama~3.2 1B; Llama~3.1 8B and 70B & The 1B model is not part of the Cache block \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    Weight format & FP32; 8-bit integer (Q8\_0) & Both for every model; vLLM reads another
+      8-bit checkpoint (\secref{sec:method-platform}) \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Placement & HBM; DDR5; both tiers & DDR5 for every \enginename{} case, for vLLM with
+      8B and 70B, for \lcpp{} only for 70B in FP32; both tiers for 70B in Q8\_0 \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    Sockets & One; two & Both; the 70B model in FP32 on two only \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Configuration & Flat Quadrant; Flat SNC4; Cache & One node each for the Flat
+      configurations; Cache mode in the Cache block \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    Workload & 24 pairs of prompt length and output length (\secref{sec:method-workloads})
+      & \enginename{} with 1B and 8B: all; 70B and vLLM: nine; \lcpp{}: two \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Engine settings & Cores per rank; prefill batch; rank unit on SNC4; BF16 prefill for FP32
+      & Settings round, \enginename{} only, 8B and 70B \\[3pt]
+    \tabbottomrule
+  \end{tabularx}
+  \caption{Experimental factors, their levels and how far the measurements cover them.}
+  \label{tab:factors}
+\end{table}
+
+The Quadrant and the SNC4 configuration run on two different machines, so their difference mixes
+the clustering mode with the node; the text therefore says ``on the SNC4 node'', not ``under
+SNC4''.
+\phtodo[DECIDE]{author: attribute Quadrant against SNC4 to the node (default used here) or to the
+  mode; Chapter 3 is not touched}
+\tabref{tab:threats} lists this and the other limits of the design.

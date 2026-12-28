@@ -11,6 +11,9 @@ export const COLOURS = {
   absent: "#a08d96",
   /** Partial sums between ranks: neither memory. */
   sums: "#fff1d6",
+  /** A sum that still lacks the other ranks, and one that is complete. */
+  partial: "#ff7f93",
+  done: "#74d3ae",
   package: "#7c1a35",
   tile: "#241019",
   core: "#a9707c",

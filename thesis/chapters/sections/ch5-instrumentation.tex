@@ -1,0 +1,109 @@
+\section{Instrumentation and acceptance}
+\label{sec:method-instrumentation}
+
+% STATE: DRAFT for the main campaign (the earlier campaign: ch5-earlier.tex).
+% Sources read: K:docs/metrics.md@22d3aef l.98-170, 180-206, 296-347; K:src/bench/monitor/perf.py@22d3aef
+%   l.28-31, 113-148, 658-665; K:src/bench/monitor/placement.py@22d3aef l.6-29; K:src/bench/checks.py@22d3aef
+%   l.110, 599-682; K:configs/campaigns/full.yaml@22d3aef l.12-21; K:docs/refactor/DECISIONS.md@22d3aef
+%   (ADR-032, ADR-042, ADR-048, ADR-049); K:docs/results-format.md@22d3aef l.741-785;
+%   E:docs/results/hybrid-memory.md sections 0, 0.1 and 7, Validation record sections 2 and 3;
+%   E:docs/results/xengine-8b.md sections 3 to 6, 8 and Validation record;
+%   E:docs/results/hbm-ddr-70b.md (Fidelity correction); H:docs/06_COUNTERS.md.
+
+A throughput value is used only together with two kinds of evidence from the same run: hardware
+counters that show which memory was read, and checks that show the run was the one intended.
+
+\subsection{Counters}
+\label{sec:method-counters}
+
+Four of the six measured requests of a cell run under a counter session of
+their own, which covers the whole node, reports per socket and is read every 200\,ms.  The events of
+% src: K:configs/campaigns/full.yaml@22d3aef l.16-17; K:docs/metrics.md@22d3aef l.160-170, job -, derived, tree -
+\tabref{tab:counters} do not fit one session without sharing counters, which would turn counts
+into estimates.  They are therefore divided into a memory group and a compute group, and the
+measured requests of a cell rotate over three forms: with the memory group, with the compute
+% recheck: C23
+group and without counters.  The requests without counters show what counting costs.  Counts
+are cut to the prefill and decode windows at the instants of \eqnref{eq:method-metrics}; an
+interval that contains the first token is divided by time.
+
+The counters separate HBM from DDR5 and one socket from the other, and nothing finer.  On the
+SNC4 node the memory controllers of a socket are still counted together, so no counter shows
+whether a read stayed inside its domain.  For \enginename{} indirect evidence comes from its own
+page check, which names the memory node of every page; for the baseline engines the check of the
+benchmark covers the tier only.
+On a Cache node the HBM counters show the traffic of the cache where they can be read; without
+them the Cache block yields rates only.
+\phtodo[CONSISTENCY]{item 11: Chapter 3 reports privileged counter data from a Cache node, the
+  cross-engine Cache job had none; by the available records these were two nodes with different
+  permissions, to be confirmed by the author}
+
+% T5.3
+\begin{table}[htbp]
+  \centering
+  \small
+  \tabsetup
+  \begin{tabularx}{\linewidth}{P{3.6cm}P{2.9cm}Y}
+    \tabtoprule
+    \headrow
+    \headcell{Counter} & \headcell{Conversion} & \headcell{Calibration or caveat} \\[3pt]
+    \tabheadrule
+    % src: E:docs/results/xengine-8b.md@6be6533 (section 3, HBM CAS calibration), job 5892172, measured, tree 4432ede
+    HBM reads, \texttt{hbm\_cas\_rd} & CAS \(\times\) 32\,B & Read stream of known
+      size~\cite{hwbench2026}; at
+      % src: H:docs/06_COUNTERS.md@3865c21 (privileged uncore session); xengine section 3, job 5892172, measured, tree 4432ede
+      64\,B the 8B decode would count twice its weights \\[3pt]
+
+    \tabrowsep
+    % src: H:docs/06_COUNTERS.md@3865c21 (64 B per DDR CAS); E:docs/results/hybrid-memory.md@5ddb243 Validation record section 2, job 5950120, derived, tree 5bdaa80
+    DDR5 reads, \texttt{ddr\_cas\_rd} & CAS \(\times\) 64\,B & 0.7\,\% above weights plus KV state
+      % src: E:docs/results/hybrid-memory.md@5ddb243 (section 2, Bytes: 96.07 GB measured, 95.4 GB derived), job 5950121, derived from 96.07/95.4, tree 5bdaa80
+      (70B in DDR5, d32768)\phtodo[CONSISTENCY]{items 13, 14}%
+      % items 13, 14: the closure rests on 73.86 GB of weights and FP32 KV
+      \\[3pt]
+
+    \tabrowsep
+    % src: E:docs/results/xengine-8b.md@6be6533 (section 4, UPI convention), job 5892201, derived, tree 4432ede
+    UPI data flits, received and sent & Flits \(\times\) 64/9\,B & Assumed; \lcpp{} runs agree to
+      % src: E:docs/results/xengine-8b.md@6be6533 (section 4, UPI convention), job 5892201, derived, tree 4432ede
+      about 1\,\% \\[3pt]
+
+    \tabrowsep
+    % E:docs/results/xengine-8b.md@6be6533 (section 6, findings 1 and 2); H:docs/06_COUNTERS.md@3865c21 (claim rapl_dram_is_ddr)
+    Package and DRAM energy & J per socket & Package may include or miss HBM power; DRAM covers
+      the DDR5 modules only~\cite{hwbench2026} \\[3pt]
+
+    \tabrowsep
+    % src: E:docs/results/xengine-8b.md@6be6533 (Validation record, Provenance of the numbers: GHz = cycles / ref-cycles x 1.9); T:02-xeon-max-processor.tex (sec:xeon-max-peaks, 1.9 GHz base), job 5892201, derived, tree 4432ede
+    Core and reference cycles & Clock \(=\) 1.9\,GHz \(\times\) ratio & Reference cycles count
+      at the nominal 1.9\,GHz \\[3pt]
+      % src: T:thesis/chapters/sections/02-xeon-max-processor.tex (sec:xeon-max-peaks, 1.9 GHz base), job -, derived, tree -
+    \tabbottomrule
+  \end{tabularx}
+  \caption{Counter set: event, conversion and calibration or caveat.  Counts are read per socket
+    and cut to the phase windows.}
+  \label{tab:counters}
+\end{table}
+
+\subsection{Checks}
+\label{sec:method-checks}
+
+A cell is excluded from the results if a check fails; it is kept and marked, not deleted, and a
+check that lacks its evidence is recorded as skipped.  \enginename{} runs in strict mode and verifies every page of every bound region itself
+(\secref{sec:eng-memory-ownership}).  Independently, the benchmark reads from the operating
+system how many pages of the engine's worker processes lie on each node, after the warm phase
+and after the run.  A cell is
+valid only if at least 0.70 of the bytes lie on the requested nodes; for the alternating
+% src: K:configs/campaigns/full.yaml@22d3aef l.19-21; K:docs/metrics.md@22d3aef l.340-347, job -, derived, tree -
+placement of the baseline engines each tier must also hold at least 10\,\%.  The threshold is
+% src: K:src/bench/checks.py@22d3aef l.599-643, job -, derived, tree -
+below one because a process also holds memory that is not model data, so this check is coarser
+than the engine's own.  It is applied to
+all three engines with one exception: for the engine's own plan over both tiers no simple
+share is expected, and the engine's verification is the only guard.  Further checks compare, for
+\enginename{}, the threads of every rank with the cores of its socket or domain, and for every
+engine the prompt with its recorded
+hash, and the number of generated tokens with the request, and they confirm that no counter was
+shared and that prefill used the AMX kernels where the configuration says so.  A cell whose
+measured requests vary by more than 0.05 in their coefficient of variation is marked but kept.
+% src: K:docs/metrics.md@22d3aef l.309-336 (cv warning above 0.05), job -, derived, tree -

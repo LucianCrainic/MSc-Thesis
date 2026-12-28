@@ -1,0 +1,54 @@
+\section{Prefill: batched products and AMX}
+\label{sec:eng-prefill}
+
+% STATE: DRAFT (engine@4339eb0).
+% Sources read: E:src/model/engine.c@4339eb0 l.86-139 (batch sizes, kernels), l.187-189 (packed copies);
+%   E:src/model/prefill.c@4339eb0 l.20-46; E:src/model/tp.c@4339eb0 l.1094-1099, 1521-1692 (batched layer),
+%   l.2050-2113 (packing at load by each rank's team); E:src/kernels/gemm.c@4339eb0 l.363-412;
+%   E:src/kernels/gemm.h@4339eb0 l.111-113 and E:src/kernels/gemv.c@4339eb0 l.890-920 (activation quantisation);
+%   E:src/kernels/attention.c@4339eb0 l.1553-1600, 2147-2153; E:docs/architecture.md@4339eb0 section 7;
+%   E:docs/configuration.md@4339eb0 l.71.
+
+Prefill processes many prompt tokens in one pass over the weights, so every byte read from memory
+is used many times.  This is the opposite of decode, and it moves the phase away from the memory
+limit.
+
+\paragraph{Batches.}
+The engine cuts the prompt into batches and sends each batch through all layers before the next
+one starts.  Inside a layer a projection is then a product of a matrix with a matrix: the
+activations of all tokens of the batch on one side, the weights on the other.  For a Q8\_0
+checkpoint a batch holds up to 1024 tokens.  One pass over the layer matrices of the 8B model
+% src: E:src/model/engine.c@4339eb0 l.123-129 (1024 rows per pass on AMX-INT8), job -, derived, tree 4339eb0
+reads 7.85\,GB, whatever the size of the batch, so a full batch reads about
+% src: derived from the public model dimensions with 1.125 B per weight (6,979,321,856 layer weights), job -, derived, tree -
+7.7\,MB of weights per token.  A decode step reads the same matrices and the classifier, 8.4\,GB, for its one token.
+% src: derived from the public model dimensions with 1.125 B per weight (6,979,321,856 layer weights = 7.85 GB; / 1024 = 7.67 MB; plus the classifier 0.59 GB = 8.44 GB), job -, derived, tree -
+% recheck: C09
+In the terms of \secref{sec:roofline} a larger batch means more arithmetic per byte read, which
+moves a product from the memory limit towards the compute limit.  How far it moves was measured in
+\secref{sec:measured-projections}: the INT8 product crosses the HBM ridge at 256 positions and
+% src: T:03c-hardware-measurements.tex l.664 (INT8 crosses the HBM ridge at m = 256 and stays below the DDR ridge; measured up to m = 4096), job -, measured, tree -
+stays below the DDR5 ridge up to 4096.  Whether the tier that holds the weights still matters in
+% src: T:03c-hardware-measurements.tex l.662-666, job -, measured, tree -
+prefill is therefore a question for the measurements of \chapref{chap:tiers-and-modes}.
+
+\paragraph{Arithmetic.}
+The products of a Q8\_0 batch run on the AMX matrix registers with INT8 weights and INT8
+activations.  The engine quantises each token's activations group by group, the registers form
+exact integer sums over blocks of the packed copy, and the scales are applied in FP32.  The
+packed copy exists for this kernel.  Each rank's team builds it from the rank's own weights when
+the model is loaded, in a region that is bound and verified like the weights themselves.  A Q8\_0
+run on a node with AMX therefore holds the layer matrices twice, once in each order
+(\secref{sec:eng-decode-kernels}); the classifier and the embedding exist once.  An FP32
+checkpoint is multiplied in AVX-512 in batches of 128 tokens on one rank and 64 on several.  The
+% src: E:src/model/engine.c@4339eb0 l.88-94, job -, derived, tree 4339eb0
+engine can convert the weights and activations of an FP32 checkpoint to BF16 and use the matrix
+registers for it as well, but only on request, because the conversion changes the arithmetic;
+the settings round tests it (\secref{sec:tiers-prefill}).
+
+\paragraph{Attention and ranks.}
+The attention of a batch compares every token of the batch with all earlier positions, the
+earlier tokens of the same batch included, and a mask keeps each token from seeing later ones.
+For a Q8\_0 checkpoint the engine does this in BF16 on the matrix registers and writes the keys
+and values to the KV state in the same pass.  The division among ranks is the one of decode
+(\secref{sec:eng-tensor-parallel}).  The classifier runs only for the last token of the prompt, whose logits select the first output token.

@@ -15,6 +15,7 @@ are placed, and the first three follow Agrawal et al.~\cite{agrawal2025evaluatin
 \small
 \tabsetup
 \begin{tabularx}{\textwidth}{P{3.1cm}P{1.6cm}Y}
+\tabtoprule
 \headrow
 \headcell{Metric} & \headcell{Unit} & \headcell{Meaning} \\[3pt]
 \tabheadrule
@@ -36,16 +37,10 @@ Time between tokens (TBT)~\cite{agrawal2025evaluating}; alias
     variability of generation. \\[3pt]
 \tabrowsep
 \tabplainRow
-End-to-end latency
-  & ms or s
-  & Time from the declared request start to its completion. \\[3pt]
-\tabrowsep
-\tabstripeRow
-Prefill and output (decode) throughput
+Prefill rate and decode rate (throughput)
   & tokens/s
-  & Prompt tokens processed per second of prompt evaluation; emitted
-    tokens per second of decode evaluation.  Both use direct phase
-    timers. \\[3pt]
+  & Prompt tokens divided by TTFT; output tokens after the first divided
+    by the time from the first to the last. \\[3pt]
 \tabbottomrule
 \end{tabularx}
 \caption{Common inference performance metrics.  Smaller latency and
@@ -62,13 +57,17 @@ of the first and last output tokens, TPOT is
 \end{equation}
 \eqcaption{Mean generation time per output token, excluding the first.
 It is undefined for one-token responses.}
-TPOT therefore averages a request's TBT intervals.
+TPOT therefore averages a request's TBT intervals, and the decode rate is
+its inverse.  An average can hide a stall; the TBT intervals show it.
+End-to-end latency, from the request start to the last token, follows as
+\(\mathrm{TTFT}+(O-1)\,T_{\mathrm{TPOT}}\) and is not reported separately.
 
 TTFT can include queueing, input preparation, prefill and delivery,
 according to the declared client or engine boundary.  Depending on where
-their boundaries are placed, phase timers may also include non-kernel
+the boundaries are placed, all these times may also include non-kernel
 runtime overhead such as scheduling, sampling and synchronisation, which an
-operation count does not reflect.  Output throughput counts emitted
-tokens, the first of which comes from the prefill logits.  Loading
-and warm-up differ from steady-state inference.  A median or 95th
-percentile must name its unit of observation: tokens, requests or runs.
+operation count does not reflect.  The first output token comes from the
+prefill logits, so it counts towards TTFT and not towards the decode rate.
+Loading and warm-up differ from steady-state inference.  A median or
+another percentile must name its unit of observation: tokens, requests or
+runs.

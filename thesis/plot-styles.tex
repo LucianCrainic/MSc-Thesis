@@ -1,0 +1,52 @@
+% Shared look of the plots, taken from the drawings of Chapters 3 to 5 (figures/engine/memory-styles.tex):
+% sans-serif labels, dark slate ink, soft cards, tinted fills with an outline in the full colour, bold
+% panel titles on the left, one key below the panels, no axis box and only hairlines as grid.
+%
+% Use: \begin{axis}[memplot, ...] and the TikZ styles below.
+%
+% Colours: HBM is orange and DDR5 blue, as in every figure.  Engines are never told apart by the tier
+% colours: TinyLlama.c is burgundy, the baseline engines are two greys, and each has its own marker.
+\definecolor{plotink}{HTML}{263445}
+\definecolor{plotborder}{HTML}{CBD5DF}
+\definecolor{plotgrid}{HTML}{E1E7ED}
+\definecolor{engvllm}{HTML}{5F7185}
+\definecolor{englcpp}{HTML}{9AA7B4}
+\colorlet{engtl}{figcol}
+\pgfplotsset{
+  memplot/.style={
+    scale only axis, clip=false,  axis line style={draw=none}, tick style={draw=none},
+    grid style={plotgrid, line width=0.5pt}, axis background/.style={},
+    tick label style={font=\scriptsize\sffamily, text=plotink!85, /pgf/number format/assume math mode},
+    label style={font=\footnotesize\sffamily, text=plotink},
+    title style={at={(0,1)}, anchor=south west, inner sep=0pt, yshift=7pt, align=left,
+                 font=\small\sffamily\bfseries, text=plotink},
+    scaled ticks=false, log ticks with fixed point,
+    every axis plot/.append style={line join=round, line cap=round},
+  },
+  % rows of names on the left, values along x
+  memrows/.style={memplot, xmajorgrids, ytick=\empty, y dir=reverse},
+  % lines over x
+  memlines/.style={memplot, ymajorgrids},
+}
+\tikzset{
+  plotcard/.style={fill=plotink, fill opacity=0.04, draw=plotborder, draw opacity=1, line width=0.5pt, rounded corners=3pt},
+  plotname/.style={font=\footnotesize\sffamily\bfseries, text=plotink, inner sep=0pt},
+  plotrow/.style={font=\scriptsize\sffamily, text=plotink!90, inner sep=0pt},
+  plotvalue/.style={font=\scriptsize\sffamily, text=plotink, inner sep=1.5pt},
+  plotnote/.style={font=\scriptsize\sffamily, text=plotink!75, inner sep=1.5pt, align=left},
+  plotref/.style={plotink!65, line width=0.8pt, dash pattern=on 4pt off 2.5pt},
+  plotkey/.style={font=\scriptsize\sffamily, text=plotink, inner sep=0pt, anchor=west},
+  % marks: white ring so that marks which touch stay apart
+  dot/.style={mark=*, mark size=2.5pt, mark options={solid, fill=#1, draw=white, line width=0.6pt}},
+  square dot/.style={mark=square*, mark size=2.2pt, mark options={solid, fill=#1, draw=white, line width=0.6pt}},
+  diamond dot/.style={mark=diamond*, mark size=3.1pt, mark options={solid, fill=#1, draw=white, line width=0.6pt}},
+  open dot/.style={mark=*, mark size=2.1pt, mark options={solid, fill=white, draw=#1, line width=0.9pt}},
+  open square dot/.style={mark=square*, mark size=1.9pt, mark options={solid, fill=white, draw=#1, line width=0.9pt}},
+  % a cloud of single results behind a median tick
+  cloud/.style={only marks, mark=*, mark size=1.7pt, mark options={solid, fill=#1, draw opacity=0, fill opacity=0.28}},
+  median tick/.style={only marks, mark=|, mark size=4.2pt, mark options={solid, draw=#1, line width=1.7pt}},
+  % bars: tinted card with an outline in the full colour, like the memory bars of the drawings
+  membar/.style={fill=#1!30, draw=#1, line width=0.8pt, rounded corners=1.2pt},
+  membar strong/.style={fill=#1!75, draw=#1, line width=0.8pt, rounded corners=1.2pt},
+  memtrack/.style={fill=white, draw=plotborder, line width=0.6pt, rounded corners=1.2pt},
+}

@@ -1,0 +1,72 @@
+% fig:arena-map -- arenas of one rank under the planned placement over both tiers, with the settings of the
+% measurements: 8-bit weights, decode on the packed copies, the packed copies split between the tiers, KV state
+% in BF16. Design diagram, no measured value; widths are schematic, not sizes.
+% Sources: arenas and roles: E:src/model/tp.c@4339eb0 l.82-101 (enum Arena), l.2549-2581 (placement_layout);
+% E:src/system/numa.h@4339eb0 l.121-132 (region roles).
+% Split of the packed copies: E:src/model/tp.c@4339eb0 l.2743-2772 (the row-major layer matrices go to DDR5, the
+% classifier and the KV state of all layers to HBM); E:docs/results/packed-split.md@4339eb0 l.26-32 ("The row-major
+% layers, which only the packing reads, go to DDR."); E:src/kernels/gemv.c@4339eb0 l.676-695 (the last rows of every
+% matrix are read from DDR5 in the same job). Defaults of the planned placement: E:docs/configuration.md@4339eb0
+% l.208-209 (work, logits, exchange and norms in HBM; untied embedding and load scratch in DDR5).
+% One KV slice in BF16: E:docs/configuration.md@4339eb0 l.73. Budget: E:src/model/loader.c@4339eb0 l.42-60.
+\begin{tikzpicture}[
+  xscale=0.97,
+  font=\small\sffamily, text=black!80,
+  hbm/.style={draw=hbmcol!85!black, fill=hbmcol!22, line width=0.6pt},
+  ddr/.style={draw=ddrcol, fill=ddrcol!20, line width=0.6pt},
+  loadonly/.style={dashed},
+  gone/.style={densely dotted, fill=neutralcol},
+  lab/.style={align=center, font=\footnotesize\sffamily, inner sep=0pt},
+  sub/.style={font=\scriptsize\sffamily, text=black!70},
+  note/.style={font=\scriptsize\sffamily, inner sep=1pt},
+  node label/.style={anchor=east, align=right, font=\small\sffamily\bfseries},
+]
+  % A labelled arena: \amArena{style}{x0}{x1}{y}{first line}{second line}
+  \newcommand{\amArena}[6]{%
+    \draw[#1] (#2,#4) rectangle (#3,#4+0.8);
+    \node[lab] at ({(#2+#3)/2},#4+0.4) {#5\\[-1pt]{\scriptsize\color{black!70}#6}};}
+  % A bracket above [x0,x1] at height y with a label
+  \newcommand{\amBracket}[4]{%
+    \draw[black!55, line width=0.5pt] (#1+0.04,#3) -- (#1+0.04,#3+0.1) -- (#2-0.04,#3+0.1)
+      -- (#2-0.04,#3);
+    \node[note, anchor=south] at ({(#1+#2)/2},#3+0.1) {#4};}
+
+  % HBM node of the rank (top bar).
+  \def\yh{1.95}
+  \node[node label, text=hbmcol!85!black] at (1.6,\yh+0.4) {HBM node};
+  \amArena{hbm}{1.75}{4.35}{\yh}{packed weights}{first rows}
+  \amArena{hbm}{4.35}{5.85}{\yh}{classifier}{norms}
+  \amArena{hbm}{5.85}{7.35}{\yh}{KV state}{BF16}
+  \amArena{hbm}{7.35}{8.95}{\yh}{work}{activations}
+  \amArena{hbm}{8.95}{10.4}{\yh}{exchange}{sums}
+  \amArena{hbm}{10.4}{11.4}{\yh}{logits}{}
+  \draw[draw=hbmcol!70, line width=0.5pt] (11.4,\yh) rectangle (13.3,\yh+0.8);
+  \fill[neutralcol] (12.62,\yh+0.03) rectangle (13.27,\yh+0.77);
+  \node[sub] at (12.0,\yh+0.4) {free};
+  \amBracket{1.75}{4.35}{\yh+0.85}{share \(1-f\) of every matrix}
+  % The HBM budget of the rank.
+  \draw[black!80, dashed, line width=0.9pt] (12.6,\yh-0.15) -- (12.6,\yh+1.2);
+  \node[note, anchor=south east] at (12.55,\yh+0.9) {HBM budget of the rank};
+
+  % DDR node of the rank (bottom bar, open-ended: the DDR node is far larger).
+  \def\yd{0.2}
+  \node[node label, text=ddrcol] at (1.6,\yd+0.4) {DDR5 node};
+  \amArena{ddr}{1.75}{4.05}{\yd}{packed weights}{last rows}
+  \amArena{ddr, loadonly}{4.05}{6.85}{\yd}{original weights}{of the layers}
+  \amArena{ddr}{6.85}{8.45}{\yd}{embedding}{one row}
+  \amArena{ddr, gone}{8.45}{9.6}{\yd}{scratch}{loader}
+  \draw[draw=ddrcol!70, line width=0.5pt] (9.6,\yd) -- (13.3,\yd) (9.6,\yd+0.8) -- (13.3,\yd+0.8);
+  \draw[draw=ddrcol!70, line width=0.5pt, densely dotted] (13.3,\yd) -- (13.6,\yd)
+    (13.3,\yd+0.8) -- (13.6,\yd+0.8);
+  \node[sub] at (11.4,\yd+0.4) {free};
+  \amBracket{1.75}{4.05}{\yd+0.85}{share \(f\)}
+
+  % Legend.
+  \draw[black!65, line width=0.6pt] (1.75,-0.42) rectangle (2.15,-0.18);
+  \node[note, anchor=west] at (2.2,-0.3) {read in prefill and decode};
+  \draw[black!65, dashed, line width=0.6pt] (6.2,-0.42) rectangle (6.6,-0.18);
+  \node[note, anchor=west] at (6.65,-0.3) {read while loading};
+  \draw[black!65, densely dotted, fill=neutralcol, line width=0.6pt]
+    (9.75,-0.42) rectangle (10.15,-0.18);
+  \node[note, anchor=west] at (10.2,-0.3) {released after loading};
+\end{tikzpicture}

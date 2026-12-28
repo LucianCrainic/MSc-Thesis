@@ -313,3 +313,7 @@ author reviews this table together with the markers once all phases are finished
 | INT-4 | `00-introduction.tex`:194 | none | The Thesis organisation TODO stays for INT-4 step 2 (Phase C, end of thesis); only its spelling changed. |
 | INT-5 | `00-introduction.tex` | none | LLM, KV, HBM and HPC are expanded at first use; "behaviour"; "organisation". |
 | Build | `thesis/thesis.tex`:24 | none | `xcolor` is now loaded with `dvipsnames`, because `\info` (NOTE) uses `OliveGreen` and the build failed without it. |
+| RQ (25 Dec 2026) | `00-introduction.tex`:68-93 | none | Three research questions, Tier, Topology and Capacity (labels `rq:tier`, `rq:topology`, `rq:capacity`), approved by the author on 25 Dec 2026. They supersede D1 and the RQ1-RQ3 split of INT-1. |
+| RQ (25 Dec 2026) | `00-introduction.tex`:110 | TODO SCOPE | Cache mode is placed under RQ1 as a comparison and the Cache block has not run; confirm both. Models and weight formats are taken from `tab:factors` (this closes the D6 note of INT-3). |
+| RQ (25 Dec 2026) | `00-introduction.tex`:154 | TODO ORG | The organisation names Chapters 2-9 by reference. Add the appendix sentence if the appendix stays; recheck when the titles of Chapters 6 and 8 are decided. |
+| RQ (25 Dec 2026) | `00-introduction.tex`:97 | TODO CONTRIB | Contributions are still a placeholder (not part of this change). |

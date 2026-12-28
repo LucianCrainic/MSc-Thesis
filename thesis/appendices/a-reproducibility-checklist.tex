@@ -8,9 +8,9 @@ is separate from the platform section because these details support the
 argument but are not part of it.  The hardware measurement campaigns,
 with their kernels, scripts and raw records, and the platform records
 described below are published in a separate repository~\cite{hwbench2026}:
-revision \texttt{3865c21} holds the reference campaign and the placement
-search of \secref{sec:measured-memory}, and revision \texttt{cfb95f76}
-the SNC4 campaign.
+revision \texttt{3865c21} holds the measurements of
+\secref{sec:measured-memory} on the Flat and Cache nodes, and revision
+\texttt{cfb95f76} those on the SNC4 node.
 
 \section{Configuration probes}
 \label{app:configuration-probes}
@@ -28,6 +28,7 @@ kinds of Xeon Max node (\secref{sec:cresco8-observed}).
 \small
 \tabsetup
 \begin{tabularx}{\textwidth}{P{2.0cm}YY>{\leavevmode}P{3.3cm}}
+\tabtoprule
 \headrow
 \headcell{Item} & \headcell{Cache node} & \headcell{Flat node} &
 \headcell{SNC4 node} \\[3pt]
@@ -108,6 +109,7 @@ the observation can be repeated on any later date or node.
 \small
 \tabsetup
 \begin{tabularx}{\textwidth}{P{3.0cm}Y}
+\tabtoprule
 \headrow
 \headcell{Item} & \headcell{Command or kernel interface} \\[3pt]
 \tabheadrule
@@ -189,6 +191,7 @@ Each reported measurement carries, in addition, the record in
 \small
 \tabsetup
 \begin{tabularx}{\textwidth}{lY}
+\tabtoprule
 \headrow
 \headcell{Category} & \headcell{Record} \\[3pt]
 \tabheadrule
@@ -268,6 +271,7 @@ with use and are not reported.
 \small
 \tabsetup
 \begin{tabularx}{\textwidth}{P{2.5cm}YP{3.6cm}}
+\tabtoprule
 \headrow
 \headcell{Item} & \headcell{Value} & \headcell{Source} \\[3pt]
 \tabheadrule

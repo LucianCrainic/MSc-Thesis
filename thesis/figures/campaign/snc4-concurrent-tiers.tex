@@ -1,0 +1,51 @@
+% fig:snc4-concurrent-tiers -- 70B Q8_0 on one socket: decode rate by placement and the read bandwidth it takes from each tier
+% Written by scripts/campaign_plots.py; edit the script, not this file.
+% src: data/thesis/campaign/cells.csv (cells and job numbers), measured
+% data: data/thesis/campaign/snc4-concurrent-tiers.csv
+\begin{tikzpicture}
+  \begin{axis}[memrows, name=p0, width=3.3cm, xmin=0, xmax=8, height=4.5cm, ymin=0.4, ymax=9.1, /pgf/bar width=8.5pt, xtick={0,2,4,6}, title={(a) Decode rate}, xlabel={Tokens/s}, xbar, /pgf/bar shift=0pt]
+    \filldraw[plotcard] (axis cs:0,0.53) rectangle (axis cs:8,4.47);
+    \filldraw[plotcard] (axis cs:0,5.13) rectangle (axis cs:8,9.07);
+    \addplot[membar=engtl] coordinates {(3.16,1)};
+    \node[plotvalue, anchor=west] at ([xshift=1pt]axis cs:3.16,1) {3.16};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:0,1) {\enginename{}, DDR5 only};
+    \addplot[membar strong=engtl] coordinates {(6.19,2)};
+    \node[plotvalue, anchor=west] at ([xshift=1pt]axis cs:6.19,2) {6.19};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:0,2) {\enginename{}, split of the packed copies};
+    \addplot[membar=engvllm] coordinates {(5.1,3)};
+    \node[plotvalue, anchor=west] at ([xshift=1pt]axis cs:5.1,3) {5.10};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:0,3) {vLLM, page interleave};
+    \addplot[membar=englcpp] coordinates {(4.44,4)};
+    \node[plotvalue, anchor=west] at ([xshift=1pt]axis cs:4.44,4) {4.44};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:0,4) {llama.cpp, page interleave};
+    \node[plotname, rotate=90] at ([xshift=-153pt]axis cs:0,2.5) {Quadrant};
+    \addplot[membar=engtl] coordinates {(3.24,5.6)};
+    \node[plotvalue, anchor=west] at ([xshift=1pt]axis cs:3.24,5.6) {3.24};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:0,5.6) {\enginename{}, DDR5 only};
+    \addplot[membar strong=engtl] coordinates {(6.64,6.6)};
+    \node[plotvalue, anchor=west] at ([xshift=1pt]axis cs:6.64,6.6) {6.64};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:0,6.6) {\enginename{}, split of the packed copies};
+    \addplot[membar=engvllm] coordinates {(6.09,7.6)};
+    \node[plotvalue, anchor=west] at ([xshift=1pt]axis cs:6.09,7.6) {6.09};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:0,7.6) {vLLM, page interleave};
+    \addplot[membar=englcpp] coordinates {(3.45,8.6)};
+    \node[plotvalue, anchor=west] at ([xshift=1pt]axis cs:3.45,8.6) {3.45};
+    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:0,8.6) {llama.cpp, page interleave};
+    \node[plotname, rotate=90] at ([xshift=-153pt]axis cs:0,7.1) {SNC4};
+  \end{axis}
+  \begin{axis}[memrows, name=p1, at={(p0.south east)}, xshift=0.5cm, width=3.75cm, xmin=0, xmax=600, height=4.5cm, ymin=0.4, ymax=9.1, /pgf/bar width=8.5pt, xtick={0,200,400}, title={(b) Where decode reads}, xlabel={Read bandwidth (GB/s)}, xbar, /pgf/bar shift=0pt]
+    \filldraw[plotcard] (axis cs:0,0.53) rectangle (axis cs:600,4.47);
+    \filldraw[plotcard] (axis cs:0,5.13) rectangle (axis cs:600,9.07);
+    \node[plotvalue, anchor=west] at ([xshift=1pt]axis cs:248,1) {248};
+    \node[plotvalue, anchor=west] at ([xshift=1pt]axis cs:485,2) {485};
+    \node[plotvalue, anchor=west] at ([xshift=1pt]axis cs:360,3) {360};
+    \node[plotvalue, anchor=west] at ([xshift=1pt]axis cs:367,4) {367};
+    \node[plotvalue, anchor=west] at ([xshift=1pt]axis cs:254,5.6) {254};
+    \node[plotvalue, anchor=west] at ([xshift=1pt]axis cs:519,6.6) {519};
+    \node[plotvalue, anchor=west] at ([xshift=1pt]axis cs:430,7.6) {430};
+    \node[plotvalue, anchor=west] at ([xshift=1pt]axis cs:285,8.6) {285};
+    \addplot[membar=cDDR] coordinates {(248,1) (485,2) (360,3) (367,4) (254,5.6) (519,6.6) (430,7.6) (285,8.6)};
+    \addplot[membar=cHBM] coordinates {(371,2) (180,3) (178,4) (396,6.6) (215,7.6) (137,8.6)};
+  \end{axis}
+  \matrix[anchor=north, column sep=11pt, inner sep=0pt, row sep=3pt] at ($(p1.south)+(-2.3,-1.15)$) {\draw[membar=cHBM] (0,-0.12) rectangle (0.5,0.12);\node[plotkey] at (0.62,0) {read from HBM}; & \draw[membar=cDDR] (0,-0.12) rectangle (0.5,0.12);\node[plotkey] at (0.62,0) {read from DDR5}; & \node[plotkey] at (0,0) {number: sum of both tiers}; \\};
+\end{tikzpicture}

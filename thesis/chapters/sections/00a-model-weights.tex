@@ -31,7 +31,7 @@ not the exact bytes read per generation step.
 
 \subsection{Numerical representation}
 
-Weights are stored as FP32, FP16 or BF16 scalars, or quantised to fewer
+Weights are stored as FP32, FP16 or BF16 scalars, or \textbf{quantised} to fewer
 bits with scale factors and sometimes zero points that interpret groups of
 values.  A nominal 4-bit payload is half a byte per parameter, but the
 format also stores metadata and may add padding.  The effective rates of

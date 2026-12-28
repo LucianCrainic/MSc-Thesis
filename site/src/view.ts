@@ -1,6 +1,5 @@
 /** What a chapter returns, and the building blocks that chapters share. */
 import { Box3, Vector3 } from "three";
-import { measured, type Key } from "./data";
 import { socketX } from "./scene/layout";
 import type { Tier } from "./scene/routes";
 import type { SocketLook } from "./scene/socket";
@@ -10,6 +9,8 @@ import type { IconName } from "./ui/icons";
 
 export type Control =
   | { kind: "choice"; key: keyof State; label: string; options: { value: string; label: string; icon?: IconName }[] }
+  /** The steps of a process, in order. */
+  | { kind: "steps"; key: keyof State; label: string; options: { value: string; label: string; where: string }[] }
   | { kind: "slider"; key: keyof State; label: string; stops: number[]; text: string; ends?: [string, string] }
   | { kind: "bars"; key: keyof State; label: string; unit: string;
       options: { value: string; label: string; amount: number; text: string; tone: Tier;
@@ -36,6 +37,9 @@ export interface Chart {
   marker?: number;
 }
 
+/** How a matrix is shared out: a band of rows or of columns for each rank, and rows of that band for each thread. */
+export interface Split { by: "rows" | "columns"; ranks: number; threads: number; title: string; result: string }
+
 export interface Table { head: string[]; rows: string[][] }
 
 export interface PanelView {
@@ -45,17 +49,13 @@ export interface PanelView {
   stats: Stat[];
   finding: string;
   capacity?: Capacity[];
-  /** Set while any speed on the panel is not a measurement: shows a mark, and this text with the sources. */
-  placeholder?: string;
+  /** Set while any speed on the panel is not a measurement: shows a mark. */
+  placeholder?: boolean;
   chart?: Chart;
+  split?: Split;
   table?: Table;
-  /** Background, folded away with the sources. */
-  reference?: Table;
   /** Always visible. */
   facts: Fact[];
-  /** The same conditions in full, folded away with the sources. */
-  note?: string;
-  sources: string[];
 }
 
 /** The way back out of a piece, shown on the picture; the last entry is where the visitor is. */
@@ -67,7 +67,6 @@ export const V = (x: number, y: number, z: number) => new Vector3(x, y, z);
 export const S0 = socketX(0);
 export const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 export const pick = (n: number) => Math.floor(Math.random() * n);
-export const src = (...keys: Key[]) => keys.map((k) => measured(k).src);
 
 export const ONE_SOCKET = new Box3(V(S0 - 4.6, 0, -3.8), V(S0 + 4.6, 1.2, 3.8));
 export const BOTH_SOCKETS = new Box3(V(-9.5, 0, -3.8), V(9.5, 1.2, 3.8));

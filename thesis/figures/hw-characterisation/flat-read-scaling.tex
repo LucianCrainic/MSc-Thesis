@@ -1,37 +1,29 @@
-% HW Bench notebook 00, report.read_scaling: socket 0, Flat read, 8 GiB.
-% flat-bandwidth2-20261011T230637Z. Columns are cores, median GB/s, SD.
+% fig:flat-read-scaling -- useful read rate of socket 0 of the Flat node by core count, with the rate of one core times the cores
+% Written by scripts/hardware_plots.py; edit the script, not this file.
+% src: data/thesis/ch3/read-scaling.csv, measured; the proportional line derived
+% data: data/thesis/ch3/plot-flat-read-scaling.csv
 \begin{tikzpicture}
-  \begin{semilogxaxis}[
-    hw bench axis, width=.88\linewidth, height=5.0cm,
-    log basis x=2, xmin=.85, xmax=65, ymin=0, ymax=600,
-    xtick={1,2,4,8,14,28,56}, xticklabels={1,2,4,8,14,28,56},
-    ytick distance=100,
-    xlabel={Active physical cores}, ylabel={Useful read rate (GB/s)},
-    legend pos=north west,
-  ]
-    \addplot[hw bench hbm, error bars/.cd, y dir=both, y explicit]
-      table[row sep=\\, x=cores, y=rate, y error=sd] {
-        cores rate sd\\
-        1 16.53 0.002\\
-        2 33.05 0.016\\
-        4 65.25 0.018\\
-        8 129.59 0.077\\
-        14 223.34 0.345\\
-        28 387.12 6.437\\
-        56 541.86 23.338\\
-      };
-    \addlegendentry{HBM}
-    \addplot[hw bench ddr, error bars/.cd, y dir=both, y explicit]
-      table[row sep=\\, x=cores, y=rate, y error=sd] {
-        cores rate sd\\
-        1 17.01 0.003\\
-        2 31.01 0.033\\
-        4 66.33 0.021\\
-        8 129.34 0.055\\
-        14 213.74 0.116\\
-        28 267.83 0.258\\
-        56 261.92 0.068\\
-      };
-    \addlegendentry{DDR}
-  \end{semilogxaxis}
+  \begin{axis}[memlines, name=p0, width=11.0cm, height=4.7cm, xmin=0, xmax=57, ymin=0, ymax=640,
+    xtick={1,4,8,14,28,56}, ytick={0,100,200,300,400,500,600}, xlabel={Cores that read}, ylabel={Useful read rate (GB/s)}]
+    \addplot[plotref] coordinates {(0,0) (36.3,600)};
+    \node[plotnote, anchor=south east, xshift=-3pt] at (axis cs:26,429.8) {rate of one core \texttimes{} cores};
+    \addplot[cDDR, line width=0.8pt, forget plot] coordinates {(1,17.01) (1,17.02)};
+    \addplot[cDDR, line width=0.8pt, forget plot] coordinates {(2,30.96) (2,31.04)};
+    \addplot[cDDR, line width=0.8pt, forget plot] coordinates {(4,66.32) (4,66.37)};
+    \addplot[cDDR, line width=0.8pt, forget plot] coordinates {(8,129.26) (8,129.41)};
+    \addplot[cDDR, line width=0.8pt, forget plot] coordinates {(14,213.64) (14,213.89)};
+    \addplot[cDDR, line width=0.8pt, forget plot] coordinates {(28,267.51) (28,268.23)};
+    \addplot[cDDR, line width=0.8pt, forget plot] coordinates {(56,261.85) (56,262.0)};
+    \addplot[cDDR, line width=1.2pt, dot=cDDR] coordinates {(1,17.01) (2,31.01) (4,66.33) (8,129.34) (14,213.74) (28,267.83) (56,261.92)};
+    \addplot[cHBM, line width=0.8pt, forget plot] coordinates {(1,16.53) (1,16.54)};
+    \addplot[cHBM, line width=0.8pt, forget plot] coordinates {(2,33.02) (2,33.06)};
+    \addplot[cHBM, line width=0.8pt, forget plot] coordinates {(4,65.25) (4,65.29)};
+    \addplot[cHBM, line width=0.8pt, forget plot] coordinates {(8,129.44) (8,129.62)};
+    \addplot[cHBM, line width=0.8pt, forget plot] coordinates {(14,222.92) (14,223.76)};
+    \addplot[cHBM, line width=0.8pt, forget plot] coordinates {(28,384.77) (28,400.69)};
+    \addplot[cHBM, line width=0.8pt, forget plot] coordinates {(56,535.25) (56,590.82)};
+    \addplot[cHBM, line width=1.2pt, dot=cHBM] coordinates {(1,16.53) (2,33.05) (4,65.25) (8,129.59) (14,223.34) (28,387.12) (56,541.86)};
+    \node[plotvalue, anchor=south east, inner sep=0pt, xshift=-8pt, yshift=3pt, font=\scriptsize\sffamily\bfseries, text=cHBM!90!black] at (axis cs:56,541.86) {HBM: 542};
+    \node[plotvalue, anchor=north east, inner sep=0pt, yshift=-7pt, font=\scriptsize\sffamily\bfseries, text=cDDR!90!black] at (axis cs:56,261.92) {DDR5: 262};
+  \end{axis}
 \end{tikzpicture}

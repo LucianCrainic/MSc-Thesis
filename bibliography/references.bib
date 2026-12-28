@@ -161,6 +161,30 @@
   urldate      = {2026-12-22}
 }
 
+@manual{intelsdmvol1,
+  author       = {{Intel Corporation}},
+  title        = {{Intel} 64 and {IA-32} Architectures Software Developer's
+                  Manual, Volume 1: Basic Architecture},
+  organization = {Intel Corporation},
+  year         = {2026},
+  month        = sep,
+  note         = {Order number 253665-093US},
+  url          = {https://cdrdv2.intel.com/v1/dl/getContent/671436},
+  urldate      = {2026-12-25}
+}
+
+@manual{intelsdmvol2b,
+  author       = {{Intel Corporation}},
+  title        = {{Intel} 64 and {IA-32} Architectures Software Developer's
+                  Manual, Volume 2B: Instruction Set Reference, {M--U}},
+  organization = {Intel Corporation},
+  year         = {2026},
+  month        = sep,
+  note         = {Order number 253667-093US},
+  url          = {https://cdrdv2.intel.com/v1/dl/getContent/671241},
+  urldate      = {2026-12-25}
+}
+
 @manual{intelmax,
   author       = {{Intel Corporation}},
   title        = {Intel Xeon CPU Max Series Product Brief},
@@ -426,6 +450,24 @@
   year      = {2025},
   doi       = {10.1145/3731569.3764843},
   urldate   = {2026-08-28}
+}
+
+% xu2026arclight: full text read on 23 Dec 2026 (ACL Anthology PDF): sections
+% 3.2-3.4 (weight partition by rows, columns and heads; Scatter and Gather;
+% local and global barriers) and section 4 (192 Kunpeng-920 cores, 4 NUMA
+% nodes, 6 DDR4 channels each; Qwen3-4B in Q4_0; decode against llama.cpp).
+@inproceedings{xu2026arclight,
+  author    = {Xu, Yuzhuang and Han, Xu and Li, Yuxuan and Che, Wanxiang},
+  title     = {{ArcLight}: A Lightweight {LLM} Inference Architecture for
+               Many-Core {CPU}s},
+  booktitle = {Proceedings of the 64th Annual Meeting of the Association
+               for Computational Linguistics (Volume 3: System
+               Demonstrations)},
+  year      = {2026},
+  pages     = {178--186},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/2026.acl-demo.18},
+  url       = {https://aclanthology.org/2026.acl-demo.18/}
 }
 
 @inproceedings{he2024distributedcpu,
@@ -1130,6 +1172,48 @@
   url       = {https://www.usenix.org/conference/atc21/presentation/kim-jonghyeon}
 }
 
+% ryu2026infamax: full text read on 23 Dec 2026 (IEEE Xplore PDF supplied by
+% the author, 4 pages).  System (section IV.A): dual-socket Xeon Gold 6554S
+% (Emerald Rapids), 36 cores per socket, 4 x 128 GB DDR5-5600; no HBM.
+% Section III.B: threads pinned per socket; matrices split row-wise or
+% column-wise across sockets by shape, the other operand replicated locally.
+% Results: up to 2x over IPEX end to end; 3.84x (M = 4) and 2.23x (M = 2048)
+% over the single-socket baseline for one GEMM case.
+@article{ryu2026infamax,
+  author  = {Ryu, Kyeonghyeon and Jeon, Yunhyeong and Park, Gyeongseo and
+             Kim, Minho and Kim, Daehoon},
+  title   = {{InfAMAX}: Bridging the Compute-Memory Gap in {Intel} {AMX}
+             for Efficient {LLM} Inference},
+  journal = {IEEE Computer Architecture Letters},
+  year    = {2026},
+  volume  = {25},
+  number  = {1},
+  pages   = {198--201},
+  doi     = {10.1109/LCA.2026.3693303},
+  url     = {https://doi.org/10.1109/LCA.2026.3693303}
+}
+
+% kim2025lia: full text read on 23 Dec 2026 (ACM PDF supplied by the author):
+% abstract, sections 1, 6 and 7 with Table 2.  System: Xeon Platinum 8460H
+% (40 cores, 8 DDR5-4800 channels, 512 GB), A100 or H100 GPU, two 128 GB
+% Samsung CXL Type-3 expanders; a 128-core Granite Rapids system in 7.6.
+% Policy: all parameters in CXL memory, intermediate values (KV cache and
+% activations) in DDR, for large batches; CXL at about half the DDR bandwidth.
+@inproceedings{kim2025lia,
+  author    = {Kim, Hyungyo and Wang, Nachuan and Xia, Qirong and Huang, Jinghan
+               and Yazdanbakhsh, Amir and Kim, Nam Sung},
+  title     = {{LIA}: A Single-{GPU} {LLM} Inference Acceleration with
+               Cooperative {AMX}-Enabled {CPU}-{GPU} Computation and {CXL}
+               Offloading},
+  booktitle = {Proceedings of the 52nd Annual International Symposium on
+               Computer Architecture (ISCA~'25)},
+  year      = {2025},
+  pages     = {544--558},
+  publisher = {ACM},
+  doi       = {10.1145/3695053.3731092},
+  url       = {https://doi.org/10.1145/3695053.3731092}
+}
+
 @article{kim2024amx,
   author  = {Kim, Hyungyo and Ye, Gaohan and Wang, Nachuan and Yazdanbakhsh, Amir and Kim, Nam Sung},
   title   = {Exploiting {Intel} Advanced Matrix Extensions ({AMX}) for Large Language Model Inference},
@@ -1765,4 +1849,57 @@
   primaryClass  = {cs.OS},
   url           = {https://arxiv.org/abs/2612.12029},
   urldate       = {2026-12-22}
+}
+
+@misc{jiang2024mixtral,
+  author        = {Jiang, Albert Q. and Sablayrolles, Alexandre and Roux, Antoine and
+                   Mensch, Arthur and Savary, Blanche and others},
+  title         = {Mixtral of Experts},
+  year          = {2024},
+  month         = jan,
+  eprint        = {2401.04088},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url           = {https://arxiv.org/abs/2401.04088},
+  urldate       = {2026-12-27}
+}
+
+@misc{deepseek2024v3,
+  author        = {{DeepSeek-AI}},
+  title         = {{DeepSeek-V3} Technical Report},
+  year          = {2024},
+  month         = dec,
+  eprint        = {2412.19437},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2412.19437},
+  urldate       = {2026-12-27}
+}
+
+@misc{xue2025moeinfinity,
+  author        = {Xue, Leyang and Fu, Yao and Lu, Zhan and Sun, Chuanhao and
+                   Mai, Luo and Marina, Mahesh},
+  title         = {{MoE-Infinity}: Efficient {MoE} Inference on Personal Machines
+                   with Sparsity-Aware Expert Cache},
+  year          = {2025},
+  month         = mar,
+  eprint        = {2401.14361},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url           = {https://arxiv.org/abs/2401.14361},
+  urldate       = {2026-12-27}
+}
+
+@misc{zhu2026dali,
+  author        = {Zhu, Zeyu and Li, Gang and Wang, Peisong and Mo, Zitao and
+                   Pei, Minnan and Song, Zhuoran and Liang, Xiaoyao and Cheng, Jian},
+  title         = {{DALI}: A Workload-Aware Offloading Framework for Efficient
+                   {MoE} Inference on Local {PCs}},
+  year          = {2026},
+  month         = feb,
+  eprint        = {2602.03495},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.DC},
+  url           = {https://arxiv.org/abs/2602.03495},
+  urldate       = {2026-12-27}
 }

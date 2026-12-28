@@ -1,0 +1,104 @@
+% fig:experiment-order -- order of one configuration and of the configurations (design diagram, no measured value).
+% Sources: K:configs/campaigns/full.yaml@22d3aef l.12-17 (1 warm-up, 6 measured requests, 30 s prewarm, counter groups mem,
+% compute, none); K:docs/workloads.md@22d3aef l.321 and K:docs/refactor/DECISIONS.md@22d3aef ADR-013, ADR-021 (one process per
+% cell: load, prewarm, warm-up, measured); K:src/bench/monitor/placement.py@22d3aef l.6-29 (placement evidence after load and after
+% the run); K:docs/metrics.md@22d3aef l.82-88 (median over the measured requests); pass order of the settings round and of the
+% Cache block: campaign plan (private), design only.
+\begingroup
+\input{figures/engine/memory-styles}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[memfig,
+    pstep/.style={plain, minimum height=1.45cm, inner sep=2pt},
+    meas/.style={weights, minimum width=0.56cm, minimum height=1.45cm, inner sep=0pt, font=\small\sffamily},
+    cell/.style={plain, rounded corners=1.5pt, minimum width=0.34cm, minimum height=0.42cm, inner sep=0pt,
+                 font=\scriptsize\sffamily},
+    planned/.style={cell, dash pattern=on 1.8pt off 1.2pt, fill=white},
+    flow/.style={req, line width=0.7pt},
+    lab/.style={note, anchor=west, align=left}]
+
+  % ---------------- band A ----------------
+  \node[ptitle, anchor=west] at (0,1.45) {One cell = one process};
+
+  \node[pstep, anchor=west, text width=1.3cm] (load) at (0,0) {load and\\place};
+  \node[pstep, anchor=west, text width=2.3cm] (warm) at ([xshift=2.6mm]load.east)
+    {warm phase:\\at least 30\,s of\\prompt reading};
+  \node[pstep, anchor=west, text width=1.4cm] (chk) at ([xshift=2.6mm]warm.east) {check\\placement};
+  \node[pstep, anchor=west, text width=1.35cm] (wup) at ([xshift=2.6mm]chk.east) {1 \mbox{warm-up}\\request};
+  \node[meas, anchor=west] (r1) at ([xshift=2.6mm]wup.east) {1};
+  \foreach \i [evaluate=\i as \p using int(\i-1)] in {2,...,6} {
+    \node[meas, anchor=west] (r\i) at ([xshift=0.5mm]r\p.east) {\i};
+  }
+  \node[pstep, anchor=west, text width=1.4cm] (chk2) at ([xshift=2.6mm]r6.east) {check\\placement\\again};
+  \node[pstep, anchor=west, text width=1.0cm] (end) at ([xshift=2.6mm]chk2.east) {process\\ends};
+
+  \foreach \a/\b in {load/warm, warm/chk, chk/wup, wup/r1, r6/chk2, chk2/end} {
+    \draw[flow] (\a.east) -- (\b.west);
+  }
+
+  % bracket over the measured requests
+  \draw[draw=cWeights, line width=0.8pt]
+    ([yshift=1.2mm]r1.north west) -- ++(0,1.3mm) -- ([yshift=2.5mm]r6.north east) -- ++(0,-1.3mm);
+  \node[note, anchor=south] at ($(r1.north west)!0.5!(r6.north east)+(0,2.6mm)$) {\textbf{6 measured requests}};
+
+  % counters row
+  \foreach \i/\c in {1/memory, 2/compute, 3/none, 4/memory, 5/compute, 6/none} {
+    \node[small note, rotate=90, anchor=east, inner sep=1pt] (c\i) at ([yshift=-0.8mm]r\i.south) {\c};
+  }
+  \coordinate (crow) at ([yshift=-7mm]r1.south);
+  \node[small note, anchor=east] at ([xshift=-3.2mm]crow) {counters};
+
+  \draw[draw=socketink!55, line width=0.6pt]
+    ([yshift=-1.2mm]warm.south west) -- ++(0,-1.3mm) -- ([yshift=-2.5mm]wup.south east |- warm.south) -- ++(0,1.3mm);
+  \node[note, anchor=north] at ($(warm.south west)!0.5!(wup.south east |- warm.south)+(0,-2.8mm)$) {not timed};
+
+  \node[note] (med) at ($(r1.south west)!0.5!(r6.south east)+(0,-1.65cm)$)
+    {reported value: the median of the six};
+
+  % time arrow
+  \coordinate (tl) at ([yshift=-2.85cm]load.west);
+  \coordinate (tr) at ([yshift=-2.85cm]end.east);
+  \draw[req, line width=0.7pt, draw=socketink!70] (tl) -- (tr);
+  \node[small note, anchor=north west] at ([yshift=-0.5mm]tl) {time};
+  \node[small note, anchor=north east] at ([yshift=-0.5mm]tr) {order only, not to scale};
+
+  % ---------------- band B ----------------
+  \draw[draw=socketborder, line width=0.6pt] ([yshift=-6mm]tl) -- ([yshift=-6mm]tr);
+  \node[ptitle, anchor=west] at ([yshift=-10mm]tl) {Order of the cells};
+
+  % cells: style, x of first cell, y, list
+  \newcommand{\strip}[4]{%
+    \foreach \n [count=\k from 0] in {#4} {
+      \node[#1] at ([xshift={#2+\k*0.37cm}, yshift=#3]tl) {\n};
+    }}
+  \def\rowa{-1.55cm}
+  \def\rowb{-2.15cm}
+  \def\rowc{-3.05cm}
+  \node[lab] at ([yshift=\rowa]tl) {Main campaign};
+  \strip{cell}{2.95cm}{\rowa}{1,2,3,4,5,6,7,8}
+  \node[lab] at ([xshift=9.6cm, yshift=\rowa]tl) {one pass, shortest first};
+
+  \node[lab] at ([yshift=\rowb]tl) {Settings round};
+  \strip{cell}{2.95cm}{\rowb}{1,2,3,4}
+  \strip{cell}{5.25cm}{\rowb}{4,3,2,1}
+  \strip{cell}{7.55cm}{\rowb}{3,1,4,2}
+  \node[lab] at ([xshift=9.6cm, yshift=\rowb]tl) {three passes, each in\\new processes};
+
+  \node[lab] at ([yshift=\rowc]tl) {Cache block};
+  \strip{planned}{2.95cm}{\rowc}{1,2,3,4}
+  \strip{planned}{5.25cm}{\rowc}{4,3,2,1}
+  \strip{planned}{7.55cm}{\rowc}{3,1,4,2}
+  \node[lab] at ([xshift=9.6cm, yshift=\rowc]tl) {three passes,\\planned, not yet run};
+
+  % the strips are excerpts: more configurations follow (or precede)
+  \foreach \x/\y in {5.92cm/\rowa, 4.44cm/\rowb, 4.90cm/\rowb, 9.04cm/\rowb,
+                     4.44cm/\rowc, 4.90cm/\rowc, 9.04cm/\rowc} {
+    \node[small note, inner sep=0pt] at ([xshift=\x, yshift=\y]tl) {\dots};
+  }
+
+  % shared captions of the three passes
+  \foreach \x/\t in {3.505cm/as planned, 5.805cm/reversed, 8.105cm/shuffled} {
+    \node[small note, text height=1.5ex, text depth=0.5ex] at ([xshift=\x, yshift=-2.6cm]tl) {\t};
+  }
+\end{tikzpicture}%
+}
+\endgroup

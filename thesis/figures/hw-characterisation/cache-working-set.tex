@@ -1,45 +1,23 @@
-% HW Bench notebook 00, report.cache_capacity_table, read-only rows.
-% cache-ucapacity-20261031T192305Z. Traffic in GB/s and hit fraction in %.
-\pgfplotstableread[row sep=\\]{
-  gib lookup fill hit\\
-  8   546.08  44.33 91.88\\
-  16  517.15  78.30 84.86\\
-  24  451.35 102.87 77.23\\
-  32  386.17 113.46 70.52\\
-  40  304.33 111.21 63.54\\
-  48  176.89  77.11 56.39\\
-  56  151.11  74.93 50.47\\
-  64  134.13  74.44 44.76\\
-  96   97.39  72.60 25.40\\
-  128  81.66  71.83 12.11\\
-}\cacheworkingdata
-\pgfplotsset{hw bench cache axis/.style={
-  hw bench axis, width=.47\linewidth, height=4.8cm, log basis x=2,
-  xmin=7.3, xmax=140, xtick={8,16,32,64,128},
-  xticklabels={8,16,32,64,128}, xlabel={Working set (GiB)},
-}}
+% fig:cache-working-set -- lookup and fill rate and hit fraction of a 56-core read in Cache mode by working set
+% Written by scripts/hardware_plots.py; edit the script, not this file.
+% src: data/thesis/ch3/cache-working-set.csv, measured; the conflict model modelled
+% data: data/thesis/ch3/plot-cache-working-set.csv
 \begin{tikzpicture}
-  \begin{semilogxaxis}[
-    hw bench cache axis, ymin=0, ymax=600,
-    ylabel={Traffic (GB/s)}, ytick={0,150,300,450,600},
-    legend pos=north east,
-  ]
-    \addplot[black!50, densely dotted, forget plot] coordinates {(64,0) (64,600)};
-    \addplot[teal!80!black, thick, mark=*, mark size=1.5pt]
-      table[x=gib,y=lookup] {\cacheworkingdata};
-    \addlegendentry{Lookups}
-    \addplot[hw bench ddr] table[x=gib,y=fill] {\cacheworkingdata};
-    \addlegendentry{DDR fills}
-  \end{semilogxaxis}
-\end{tikzpicture}
-\hfill
-\begin{tikzpicture}
-  \begin{semilogxaxis}[
-    hw bench cache axis, ymin=0, ymax=100,
-    ylabel={Estimated hits (\%)}, ytick={0,25,50,75,100},
-  ]
-    \addplot[black!50, densely dotted, forget plot] coordinates {(64,0) (64,100)};
-    \addplot[teal!80!black, thick, mark=*, mark size=1.5pt]
-      table[x=gib,y=hit] {\cacheworkingdata};
-  \end{semilogxaxis}
+  \begin{axis}[memlines, name=p0, width=5.3cm, height=4.6cm, xmin=0, xmax=132, xtick={0,32,64,96,128}, xlabel={Working set (GiB)}, ymin=0, ymax=600, ytick={0,150,300,450,600}, title={(a) Traffic}, ylabel={Counted rate (GB/s)}]
+    \fill[plotink!5] ({axis cs:64,0}|-{rel axis cs:0,0}) rectangle (rel axis cs:1,1);
+    \node[plotnote, anchor=north west] at ({axis cs:64,0}|-{rel axis cs:0,0.99}) {larger than\\the HBM};
+    \addplot[cDDR, line width=0.8pt, dash pattern=on 4pt off 2.5pt] coordinates {(0,261) (132,261)};
+    \addplot[cDDR, line width=1.2pt, dot=cDDR] coordinates {(8,44.33) (16,78.3) (24,102.87) (32,113.46) (40,111.21) (48,77.11) (56,74.93) (64,74.44) (96,72.6) (128,71.83)};
+    \addplot[cHBM, line width=1.2pt, dot=cHBM] coordinates {(8,546.08) (16,517.15) (24,451.35) (32,386.17) (40,304.33) (48,176.89) (56,151.11) (64,134.13) (96,97.39) (128,81.66)};
+    \node[plotvalue, anchor=south west, inner sep=0pt, xshift=5pt, yshift=1pt, font=\scriptsize\sffamily\bfseries, text=cHBM!90!black] at (axis cs:24,451.35) {Lookups};
+    \node[plotvalue, anchor=north, inner sep=0pt, yshift=-6pt, font=\scriptsize\sffamily\bfseries, text=cDDR!90!black] at (axis cs:96,72.6) {DDR5 fills};
+    \node[plotnote, anchor=south east, inner sep=2pt, text=cDDR!90!black] at (axis cs:132,261) {DDR5 alone: 261};
+  \end{axis}
+  \begin{axis}[memlines, name=p1, at={(p0.south east)}, xshift=1.5cm, width=5.3cm, height=4.6cm, xmin=0, xmax=132, xtick={0,32,64,96,128}, xlabel={Working set (GiB)}, ymin=0, ymax=100, ytick={0,25,50,75,100}, title={(b) Hits in the HBM cache}, ylabel={Hit fraction (\%)}]
+    \fill[plotink!5] ({axis cs:64,0}|-{rel axis cs:0,0}) rectangle (rel axis cs:1,1);
+    \node[plotnote, anchor=north west] at ({axis cs:64,0}|-{rel axis cs:0,0.99}) {larger than\\the HBM};
+    \addplot[plotref] coordinates {(0,100.0) (8,89.56) (16,80.07) (24,71.46) (32,63.65) (40,56.59) (48,50.2) (56,44.45) (64,39.27) (72,34.62) (80,30.44) (88,26.71) (96,23.38) (104,20.4) (112,17.76) (120,15.42) (128,13.35)};
+    \addplot[plotink, line width=1.2pt, dot=plotink] coordinates {(8,91.88) (16,84.86) (24,77.23) (32,70.52) (40,63.54) (48,56.39) (56,50.47) (64,44.76) (96,25.4) (128,12.11)};
+  \end{axis}
+  \matrix[anchor=north, column sep=11pt, inner sep=0pt, row sep=3pt] at ($(p0.south west)!0.5!(p1.south east)+(0,-1.15)$) {\draw[plotink, line width=1.2pt] (0,0) -- (0.5,0); \draw plot[dot=plotink, only marks, samples at={0}] (0.25,0);\node[plotkey] at (0.62,0) {hit fraction, from the counters}; & \draw[plotref] (0,0) -- (0.5,0);\node[plotkey] at (0.62,0) {conflict model, nothing fitted}; \\};
 \end{tikzpicture}

@@ -1,0 +1,24 @@
+% fig:decode-70b-context -- decode rate of the 70B model on two sockets against the context, by placement
+% Written by scripts/hybrid_plots.py; edit the script, not this file.
+% src: data/thesis/ch6/decode-70b-context.csv, measured
+% data: data/thesis/ch7/plot-decode-70b-context.csv
+\begin{tikzpicture}
+  \begin{axis}[memlines, name=p0, width=11.8cm, height=5.0cm, xmin=0, xmax=136000, ymin=0, ymax=12,
+    xtick={4096,32768,65536,98304,130816}, xticklabels={4096,32768,65536,98304,130816},
+    x tick label style={font=\scriptsize\sffamily}, ytick={0,2,4,6,8,10}, xlabel={Context (positions filled)}, ylabel={Decode rate (tokens/s)}]
+    \fill[plotink!5] ({axis cs:49152,0}|-{rel axis cs:0,0}) rectangle (rel axis cs:1,1);
+    \node[plotnote, anchor=north] at ({axis cs:92576,0}|-{rel axis cs:0,0.97}) {the KV state no longer fits in HBM};
+    \addplot[cHBM, line width=1.2pt, dot=cHBM] coordinates {(4096,10.515) (32768,7.202)};
+    \addplot[engtl, line width=1.2pt, open square dot=engtl] coordinates {(65536,5.295) (98304,4.186) (130816,3.42)};
+    \addplot[cDDR, line width=1.2pt, dot=cDDR] coordinates {(4096,5.894) (32768,4.655)};
+    \addplot[only marks, open dot=cDDR] coordinates {(130816,2.739)};
+    \node[plotvalue, anchor=south west, inner sep=0pt, yshift=6pt, xshift=1pt, font=\scriptsize\sffamily\bfseries, text=cHBM!90!black] at (axis cs:4096,10.515) {All in HBM};
+    \node[plotvalue, anchor=north west, inner sep=0pt, yshift=-15pt, xshift=1pt, font=\scriptsize\sffamily\bfseries, text=cDDR!90!black] at (axis cs:4096,5.894) {DDR5 alone};
+    \node[plotvalue, anchor=east, inner sep=0pt, xshift=-6pt, font=\scriptsize\sffamily\bfseries, text=cDDR!90!black] at (axis cs:130816,2.739) {DDR5 alone};
+    \node[plotvalue, anchor=south west, inner sep=0pt, yshift=20pt, xshift=-14pt, font=\scriptsize\sffamily\bfseries, text=engtl!90!black] at (axis cs:65536,5.295) {Weights in HBM, KV state in both tiers};
+    \node[plotnote, anchor=south, inner sep=0pt, yshift=6pt] at (axis cs:65536,5.295) {56 of 80};
+    \node[plotnote, anchor=south, inner sep=0pt, yshift=6pt] at (axis cs:98304,4.186) {37 of 80};
+    \node[plotnote, anchor=south, inner sep=0pt, yshift=6pt] at (axis cs:130816,3.42) {28 of 80};
+  \end{axis}
+  \matrix[anchor=north, column sep=11pt, inner sep=0pt, row sep=3pt] at ($(p0.south)+(0,-1.15)$) {\draw plot[dot=plotink, only marks, samples at={0}] (0,0);\node[plotkey] at (0.2,0) {KV state from a prompt}; & \draw plot[open dot=plotink, only marks, samples at={0}] (0,0);\node[plotkey] at (0.2,0) {synthetic KV state}; & \node[plotkey] at (0,0) {small number: KV layers in HBM}; \\};
+\end{tikzpicture}

@@ -32,8 +32,8 @@ export interface SocketLook {
   holds?: Record<Tier, (Content | null)[]>;
   /** One core or one stack, opened up. */
   inside: { part: "cores" | "hbm"; index: number } | null;
-  /** What each core reads from, "busy" for background load, "shown" as the subject, or null when it is idle. */
-  cores: (index: number) => Tier | "busy" | "shown" | null;
+  /** What each core reads from, "busy" for background load, "shown" as the subject, "done" with its share, or null when idle. */
+  cores: (index: number) => Tier | "busy" | "shown" | "done" | null;
   /** HBM stacks and DDR5 channels in use, by tile. */
   hbm: (tile: number) => boolean;
   ddr: (tile: number) => boolean;
@@ -51,7 +51,7 @@ const DDR = colour(COLOURS.ddr);
 const DDR_DARK = colour(COLOURS.ddrDark);
 const CORE_IDLE = colour(COLOURS.core);
 const pale = (c: Color, amount: number) => c.clone().lerp(DIM, amount);
-const CORE_ON = { hbm: colour("#ffd9a6"), ddr: colour("#b5d5ff"), busy: colour("#f0dcd8"), shown: colour("#ff7f93") };
+const CORE_ON = { hbm: colour("#ffd9a6"), ddr: colour("#b5d5ff"), busy: colour("#f0dcd8"), shown: colour("#ff7f93"), done: colour(COLOURS.done) };
 /** The moment data arrive at a core. */
 const ARRIVED = { hbm: colour("#ff8a12"), ddr: colour("#1f7dff") };
 const WHITE = colour("#ffffff");

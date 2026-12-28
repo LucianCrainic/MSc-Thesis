@@ -1,0 +1,75 @@
+\section{Decode kernels and KV layout}
+\label{sec:eng-decode-kernels}
+
+% STATE: DRAFT (engine@4339eb0).
+% Sources read: E:src/kernels/gemv.c@4339eb0 l.525-600 (VNNI product, 16-row panels), l.754-757;
+%   E:src/kernels/gemm.c@4339eb0 l.363-412 (packed layout); E:src/kernels/attention.c@4339eb0 l.561-568, 619-624,
+%   752-845, 1717-1850, 2080-2127; E:src/model/tp.c@4339eb0 l.690-702 (classifier stays in row order),
+%   l.1709-1717, 2200-2205, 2715; E:docs/architecture.md@4339eb0 sections 6 and 10;
+%   E:docs/configuration.md@4339eb0 l.71-75; E:docs/results/gemv-stagger.md@4339eb0 sections 1-2;
+%   E:docs/history/decisions.md@4339eb0 (records 14, 30, 39); K:configs/engines/tinyllama.yaml@22d3aef l.20-21.
+
+In decode every weight is read once per token and used once, so the kernels are built to keep
+all cores of a rank reading forward through their own memory without a pause.  Two choices
+follow from this: the order in which the weights lie in memory, and the order in which the KV
+state lies in memory.
+
+\subsection{Weight copies and decode arithmetic}
+\label{sec:eng-weight-copies}
+
+A projection in decode is a product of a matrix with one vector.  For a Q8\_0 checkpoint the
+engine quantises the input vector to INT8, group by group, and multiplies INT8 weights with INT8
+activations in AVX-512; the integer sum of each group is exact, and the two scales are applied in
+FP32.  For an FP32 checkpoint the product is plain AVX-512 arithmetic.  For Q8\_0 each core of
+the team takes a fixed, contiguous share of the rows, and the cores start at slightly shifted
+points of their shares, so that they do not read addresses with the same offset inside a 2\,MiB
+page at the same moment.
+
+The engine keeps the INT8 weights of the layers in two orders.  The \textbf{original copy} has the
+row order of the checkpoint.  The \textbf{packed copy} holds the same values in the order that the
+matrix instructions of prefill need (\secref{sec:parallel-execution}), in blocks of 16 rows, and
+% src: E:src/kernels/gemm.c@4339eb0 l.363-412 (tiles of 16 output rows x 64 bytes), job -, derived, tree 4339eb0
+is built once when the model is loaded.  In the measurements both phases read the packed copy.
+% recheck: C05
+The decode kernel then handles 16 rows with one pass over a block and needs fewer instructions
+% src: E:src/kernels/gemv.c@4339eb0 l.525-553 (16-row panels); E:docs/configuration.md@4339eb0 l.75, job -, derived, tree 4339eb0
+per weight byte, and decode and prefill read the same memory, which matters when HBM is too small
+for two copies (\secref{sec:eng-placement-planner}).  Against a decode on the original copies
+the integer sums are the same and the FP32 sums are taken in another order, so the two agree
+within rounding, not bit for bit; neither depends on the number of threads.  The classifier is
+read in its original order.
+
+\subsection{Layout of the KV state}
+\label{sec:eng-kv-layout}
+
+% recheck: C06
+The engine stores the keys of a layer head by head, and its values likewise: all positions of the
+first KV head, then all positions of the second, and so on (\figref{fig:kv-layout}).  The
+attention of one head then reads one contiguous run of keys and one of values, from the first
+position to the current one, and the query heads that share a KV head share that read.  A position-by-position order would interleave the heads and make every head skip over the
+others.  The layout also follows the ranks: each rank stores only the KV heads whose projections
+it computes, in its own memory.  The full capacity for
+the chosen context length is reserved and bound when the model is loaded.
+
+% F4.6
+% src (figure): see the header of figures/engine/kv-layout.tex (layout from E:docs/architecture.md@4339eb0 l.149-153, 239-245; 12 KiB and 4 KiB per position and layer derived for 8 KV heads of dimension 128).
+\begin{figure}[htbp]
+  \centering
+  \input{figures/engine/kv-layout}
+  \caption{Each KV head owns one contiguous run of positions for its keys and one for its
+    values, so the attention of one head reads forward, and the heads of a rank lie in that
+    rank's memory.  The lower row shows what one
+    position of one layer stores for a Q8\_0 checkpoint: one part in the measurements, three in
+    the earlier campaign of \chapref{chap:hybrid-placement}
+    (\secref{sec:eng-earlier-settings}).}
+  \label{fig:kv-layout}
+\end{figure}
+
+% recheck: C07
+In the measurements the KV state of a Q8\_0 run is in BF16, written and read by both phases:
+4\,KiB per position and layer for the 8B and 70B models, the size that
+% src: derived, 2 (K and V) x 8 KV heads x 128 x 2 B = 4 KiB; E:docs/configuration.md@4339eb0 l.73, job -, derived, tree 4339eb0
+\secref{sec:platform-capacity} assumes.  It is stored in blocks of 32 positions, in the order
+% src: E:src/kernels/attention.c@4339eb0 l.1265-1268 (blocks of 32 positions) and l.1717-1722 (decode attention on the BF16 copy), job -, derived, tree 4339eb0
+the matrix registers need, and the attention of decode runs on these registers with the
+arithmetic of prefill.  FP32 checkpoints keep FP32 keys and values.
