@@ -25,11 +25,6 @@ class Figure(cp.Figure):
         super().__init__(name, what)
         self.folder, self.source, self.commit = folder, source, commit
 
-    def ranges(self, panel, series, colour, points):
-        """A thin vertical line from the lowest to the highest repetition of every point."""
-        for x, lo, hi in points:
-            self.plot(panel, f"{series} range", f"{colour}, line width=0.8pt, forget plot", [(x, lo), (x, hi)])
-
     def write(self, root: Path):
         rel = f"data/thesis/ch7/plot-{self.name}.csv"
         with open(root / rel, "w", encoding="utf-8") as f:
@@ -63,8 +58,8 @@ def raw_bandwidth(root: Path) -> Figure:
     snc4 = table(root, "ch7/snc4-raw-split.csv")
     ref = float(quad[0]["median"])
     scaled = lambda r, d: tuple(rnd(float(r[k]) / d) for k in ("median", "min", "max"))
-    panels = [("(a) Quadrant node", [(int(r["ddr_cores"]), *scaled(r, ref)) for r in quad], []),
-              ("(b) SNC4 node", *([(int(r["ddr_cores"]), *scaled(r, float(r["reference"]))) for r in snc4 if r["layout"] == want]
+    panels = [("(a) Quadrant", [(int(r["ddr_cores"]), *scaled(r, ref)) for r in quad], []),
+              ("(b) SNC4", *([(int(r["ddr_cores"]), *scaled(r, float(r["reference"]))) for r in snc4 if r["layout"] == want]
                                   for want in ("last", "fourth")))]
     for i, (title, line, extra) in enumerate(panels):
         place = "" if not i else "at={(p0.south east)}, xshift=1.1cm, "
@@ -73,7 +68,8 @@ def raw_bandwidth(root: Path) -> Figure:
               rf"    title={{{title}}}{', ylabel={Read rate (HBM alone = 1)}' if not i else ''}]",
               r"    \draw[plotref, cHBM] (axis cs:-1.5,1) -- (axis cs:57.5,1);")
         for pts in (line, extra):
-            f.ranges(title, "split", "plotink", [(x, lo, hi) for x, _, lo, hi in pts])
+            for x, mid, low, high in pts:
+                f.spread(title, "split", "plotink", (x, mid), (x, low), (x, high), 130.9 / 0.8)
         f.plot(title, "split", "plotink, line width=1.2pt, dot=plotink", [p[:2] for p in line])
         f.plot(title, "HBM alone", "only marks, dot=cHBM, mark size=3pt", [line[0][:2]])
         f.plot(title, "DDR5 alone", "only marks, dot=cDDR, mark size=3pt", [line[-1][:2]])
@@ -82,7 +78,8 @@ def raw_bandwidth(root: Path) -> Figure:
         f.add(label("HBM alone", "cHBM", (57.5, 1), "south east", "yshift=3pt"),
               label("DDR5 alone", "cDDR", line[-1][:2], "east", "xshift=-6pt"), r"  \end{axis}")
     f.add(*key_row([(line_key("plotink", "dot=plotink"), 0.62, "neighbouring cores read DDR5"),
-                    (dot_key("open dot=plotink, mark size=2.6pt"), 0.2, "every fourth core reads DDR5")], CENTRE))
+                    (dot_key("open dot=plotink, mark size=2.6pt"), 0.2, "every fourth core reads DDR5"),
+                    (cp.RANGE_KEY, 0.62, "lowest to highest run")], CENTRE))
     return f
 
 
@@ -92,14 +89,14 @@ def serial_ladder(root: Path) -> Figure:
     for i, (name, context) in enumerate((("serial-ladder", 4096), ("serial-ladder-32768", 32768))):
         rows = table(root, f"ch7/{name}.csv")
         place = "" if not i else "at={(p0.south east)}, xshift=1.1cm, "
-        f.add(rf"  \begin{{axis}}[memlines, name=p{i}, {place}width=5.35cm, height=4.6cm, xmin=-3, xmax=100, ymin=0, ymax=86,",
+        f.add(rf"  \begin{{axis}}[memlines, name=p{i}, {place}width=5.35cm, height=4.6cm, xmin=-7, xmax=100, ymin=0, ymax=86,",
               r"    xtick={0,25,50,75,100}, ytick={0,20,40,60,80}, xlabel={DDR5 share of the bytes read (\%)},",
               rf"    title={{({'ab'[i]}) Context of {context}}}{', ylabel={Decode rate (tokens/s)}' if not i else ''}]")
         for sockets, mark, text in ((2, "dot=engtl", "two sockets"), (1, "open dot=engtl", "one socket")):
             pts = [(float(r["ddr_share_pct"]), float(r["decode_median"]), r["layers"]) for r in rows if int(r["sockets"]) == sockets]
             f.plot(f"d{context}", text, f"engtl, line width=1.2pt, {mark}", [p[:2] for p in pts])
             if sockets == 2:
-                f.add(*[rf"    \node[plotnote, anchor=south, inner sep=0pt, yshift=6pt] at (axis cs:{x},{y}) {{{n}}};" for x, y, n in pts[:-1]])
+                f.add(*[rf"    \node[plotnote, anchor=south, inner sep=0pt, yshift=6pt] at (axis cs:{x},{y}) {{{n}}};" for x, y, n in pts])
             else:
                 f.add(*[rf"    \node[plotnote, anchor=north, inner sep=0pt, yshift=-6pt] at (axis cs:{x},{y}) {{{n}}};" for x, y, n in pts])
         f.add(r"  \end{axis}")
@@ -151,11 +148,11 @@ def decode_70b_context(root: Path) -> Figure:
     rows = table(root, "ch6/decode-70b-context.csv")
     get = lambda series, fill: [(int(r["context"]), float(r["median"]), r["layers_weights_kv"].split("/")[-1])
                                 for r in rows if r["series"] == series and r["fill"] == fill]
-    f.add(r"  \begin{axis}[memlines, name=p0, width=11.8cm, height=5.0cm, xmin=0, xmax=136000, ymin=0, ymax=12,",
+    f.add(r"  \begin{axis}[memlines, name=p0, width=11.8cm, height=5.0cm, xmin=0, xmax=140000, ymin=0, ymax=12,",
           r"    xtick={4096,32768,65536,98304,130816}, xticklabels={4096,32768,65536,98304,130816},",
           r"    x tick label style={font=\scriptsize\sffamily}, ytick={0,2,4,6,8,10}, xlabel={Context (positions filled)}, ylabel={Decode rate (tokens/s)}]",
           r"    \fill[plotink!5] ({axis cs:49152,0}|-{rel axis cs:0,0}) rectangle (rel axis cs:1,1);",
-          r"    \node[plotnote, anchor=north] at ({axis cs:92576,0}|-{rel axis cs:0,0.97}) {the KV state no longer fits in HBM};")
+          r"    \node[plotnote, anchor=north] at ({axis cs:94576,0}|-{rel axis cs:0,0.97}) {the KV state no longer fits in HBM};")
     hbm, plan = get("hbm_resident", "real"), get("planner_serial", "synthetic")
     ddr, ddr_long = get("ddr", "real"), get("ddr", "synthetic")
     f.plot("70B 2S", "all in HBM", "cHBM, line width=1.2pt, dot=cHBM", [p[:2] for p in hbm])

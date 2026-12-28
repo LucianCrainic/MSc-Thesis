@@ -1,0 +1,44 @@
+# source: starts of the unmodified engine in Cache mode, 70B model in Q8_0, one socket, prompt of 128 and 48 output tokens, second of two requests; five Cache nodes, both sockets
+# commit: engine TinyLlama.c 4339eb0; a preloaded library measured (and for two groups chose) the physical pages of the packed weights
+# kind: measured
+# pages: ordinary = as the operating system gave them; few / many conflicts = chosen from a pool of 240 GiB by a cache test
+# conflict_free: share of the 2 MiB pages of the packed weights still in the HBM cache after an ascending and after a descending pass over them (median load latency below 400 cycles)
+# read_gbps: read rate of these pages, 56 cores, one ascending pass; decode in tokens/s
+machine,socket,pages,start,conflict_free,cached_after_pass,read_gbps,decode,job
+cache-a,0,ordinary,0,0.386,0.639,196,1.689,6277206
+cache-a,1,ordinary,1,0.386,0.640,166,1.642,6277206
+cache-a,0,ordinary,2,0.383,0.637,167,1.631,6277206
+cache-a,1,ordinary,3,0.371,0.623,172,1.663,6277206
+cache-a,0,ordinary,4,0.376,0.628,192,1.555,6277206
+cache-a,1,few conflicts,0,0.768,0.878,287,4.152,6277211
+cache-a,0,many conflicts,1,0.200,0.578,128,1.094,6277211
+cache-a,1,many conflicts,2,0.243,0.599,173,1.180,6277211
+cache-a,0,few conflicts,3,0.785,0.887,295,4.306,6277211
+cache-b,0,ordinary,0,0.415,0.667,178,1.793,6277207
+cache-b,1,ordinary,1,0.383,0.643,172,1.615,6277207
+cache-b,0,ordinary,2,0.377,0.631,166,1.578,6277207
+cache-b,1,ordinary,3,0.373,0.627,150,1.603,6277207
+cache-b,0,ordinary,4,0.364,0.624,185,1.629,6277207
+cache-b,1,few conflicts,0,0.778,0.884,296,4.265,6277212
+cache-b,0,many conflicts,1,0.304,0.634,141,1.309,6277212
+cache-b,1,many conflicts,2,0.195,0.569,132,1.074,6277212
+cache-b,0,few conflicts,3,0.781,0.883,280,4.271,6277212
+cache-c,0,ordinary,0,0.380,0.632,161,1.586,6277208
+cache-c,1,ordinary,1,0.371,0.629,161,1.561,6277208
+cache-c,0,ordinary,2,0.371,0.630,160,1.608,6277208
+cache-c,1,ordinary,3,0.371,0.626,154,1.591,6277208
+cache-c,0,ordinary,4,0.377,0.629,161,1.589,6277208
+cache-c,1,few conflicts,0,0.781,0.884,295,4.336,6277213
+cache-c,0,many conflicts,1,0.181,0.553,119,1.018,6277213
+cache-c,1,many conflicts,2,0.158,0.553,124,1.022,6277213
+cache-c,0,few conflicts,3,0.775,0.881,292,4.205,6277213
+cache-d,0,ordinary,2,0.391,0.647,161,1.750,6277202
+cache-d,1,ordinary,3,0.401,0.651,166,1.820,6277202
+cache-d,0,ordinary,4,0.375,0.629,184,1.560,6277202
+cache-d,1,ordinary,5,0.381,0.636,184,1.723,6277202
+cache-e,0,few conflicts,0,0.776,0.884,293,4.317,6277210
+cache-e,0,many conflicts,1,0.291,0.619,146,1.250,6277210
+cache-e,0,ordinary,2,0.334,0.594,156,1.481,6277210
+cache-e,1,many conflicts,3,0.212,0.585,169,1.120,6277210
+cache-e,1,few conflicts,4,0.790,0.889,297,4.341,6277210
+cache-e,1,ordinary,5,0.399,0.659,159,1.781,6277210

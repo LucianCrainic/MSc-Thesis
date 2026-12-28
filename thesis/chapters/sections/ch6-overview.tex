@@ -28,40 +28,40 @@ evenness of the pace.
       \headcell{TPOT (ms)} & \headcell{Decode (tok/s)} & \headcell{TBT p50 (ms)} &
       \headcell{TBT p99 (ms)} \\[3pt]
     \tabheadrule
-    8B, 1S & \enginename{} & 1.41 & 1457 & 18.9 & 52.9 & 18.8 & 20.4 \\[3pt]
+    8B, 1S & \enginename{} & 1.41 & 1457 & 18.9 & \tabkey{52.9} & 18.8 & 20.4 \\[3pt]
 
     \tabrowsep
-     & vLLM & 0.62 & 3291 & 24.6 & 40.6 & 24.8 & 26.3 \\[3pt]
+     & vLLM & \tabkey{0.62} & 3291 & 24.6 & 40.6 & 24.8 & 26.3 \\[3pt]
 
     \tabrowsep
      & \lcpp{} & 4.52 & 453 & 24.5 & 40.7 & 24.9 & 26.9 \\[3pt]
 
     \tabheadrule
-    8B, 2S & \enginename{} & 0.81 & 2517 & 10.4 & 95.8 & 10.3 & 12.3 \\[3pt]
+    8B, 2S & \enginename{} & 0.81 & 2517 & 10.4 & \tabkey{95.8} & 10.3 & 12.3 \\[3pt]
 
     \tabrowsep
-     & vLLM & 0.34 & 5998 & 16.3 & 61.3 & 16.1 & 17.9 \\[3pt]
+     & vLLM & \tabkey{0.34} & 5998 & 16.3 & 61.3 & 16.1 & 17.9 \\[3pt]
 
     \tabrowsep
      & \lcpp{} & 4.03 & 508 & 49.7 & 20.1 & 49.8 & 53.2 \\[3pt]
 
     \tabheadrule
-    70B, 2S & \enginename{} & 6.80 & 301 & 84.1 & 11.9 & 83.9 & 93.2 \\[3pt]
+    70B, 2S & \enginename{} & 6.80 & 301 & 84.1 & \tabkey{11.9} & 83.9 & 93.2 \\[3pt]
 
     \tabrowsep
-     & vLLM & 2.59 & 790 & 93.5 & 10.7 & 93.8 & 100.7 \\[3pt]
+     & vLLM & \tabkey{2.59} & 790 & 93.5 & 10.7 & 93.8 & 100.7 \\[3pt]
 
     \tabrowsep
      & \lcpp{} & 36.23 & 57 & 385.5 & 2.6 & 384.6 & 409.2 \\[3pt]
     \tabbottomrule
   \end{tabularx}
-  \caption[All metrics for one request]{All metrics of \secref{sec:metrics} on the Quadrant node, 8-bit weights read from HBM. Prefill: a
+  \caption[All metrics for one request]{All metrics of \secref{sec:metrics} under Quadrant, 8-bit weights read from HBM. Prefill: a
     prompt of 2048 tokens. Decode: 128 tokens after a prompt of 128. TBT p50 and p99 are the 50th and
     % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
     the 99th percentile over the intervals of the six measured requests. 1S and 2S: one and two
     % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
     sockets.
-  }
+    Highlighted: the shortest TTFT and the highest decode rate of each block.}
   \label{tab:metrics-overview}
 \end{table}
 
@@ -74,19 +74,30 @@ for nine of its cells, by at most 0.7\,\%. The TTFT of \enginename{} differs
 % src: data/thesis/ch6/cache-mode-cells.csv (rows with three Flat starts), job see ledger, derived, tree 4339eb0
 by up to 10\,\% for prompts of 1024 tokens and more, and by up to 46\,\% for the 1B model in
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
-Q8\_0 with prompts of 1024 and 2048 tokens. This is why a
+Q8\_0 with prompts of 1024 and 2048 tokens. This is why a difference between single starts is
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
-difference in TTFT or prefill rate below 11\,\% is called a tie
+called a tie below 4\,\% in decode rate and below 11\,\% in TTFT or prefill rate
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
 (\secref{sec:method-differences}). Shorter prompts, and the 1B model in Q8\_0 below 4096 tokens,
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
-are measured but not compared.
+are measured but not compared. \lcpp{} is less steady with the 1B model: two starts differ in decode
+rate by at most 3.3\,\% in ten of twelve configurations, but by 6.3 and 12.6\,\% in the other two,
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+both on one socket under SNC4. Three more starts of these two, and of the same cells after a prompt of
+128 tokens, show that this is no single bad run. In FP32 a start settles at one of two rates, with
+% src: T:data/thesis/campaign/llamacpp-starts.csv@22d3aef, job in the file, derived, tree -
+about the same bytes read per token: at 48 or 54\,tokens/s after 2048 tokens (three starts and two), and at
+% src: T:data/thesis/campaign/llamacpp-starts.csv@22d3aef, job in the file, derived, tree -
+55 or 63\,tokens/s after 128 (three starts and one). In Q8\_0 one of nine starts stands out, 5.5\,\% below
+% src: T:data/thesis/campaign/llamacpp-starts.csv@22d3aef, job in the file, derived, tree -
+the next. The cause is not known, but \lcpp{} stays behind both other engines in these cells at
+either rate.
 
 \paragraph{The baseline engine.} vLLM is the stronger of the two baseline engines. Its prefill
-rate is 1.9 to 14.0 times that of \lcpp{} over both nodes, and it decodes faster in 18 of the 22
+rate is 1.9 to 14.0 times that of \lcpp{} over both nodes, and it decodes faster in 17 of the 22
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
-cells that both engines ran. The other four are on one socket of the Quadrant node, where \lcpp{}
-leads in three and one is a tie. Comparisons with a baseline engine therefore mean vLLM unless
+cells that both engines ran. Two of the others are ties, and in three, all on one socket under
+Quadrant, \lcpp{} leads. Comparisons with a baseline engine therefore mean vLLM unless
 \lcpp{} is named; \lcpp{} stays in the figures as the engine that runs one process over all
 memory domains.
 

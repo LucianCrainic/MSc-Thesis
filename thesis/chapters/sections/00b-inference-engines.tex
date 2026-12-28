@@ -1,3 +1,4 @@
+% NOT INCLUDED in the thesis: superseded by 00c-autoregressive-kv.tex.
 \section{Inference engines and CPU execution}
 \label{sec:inference-engines}
 
@@ -11,17 +12,13 @@ computation happens and which allocations coexist, even when two
 engines evaluate the same model.
 
 \lcpp{} and vLLM are examples with different interfaces, representation
-support and execution paths~\cite{llamacppproject2026,vllm2026}.  Their
+support and execution paths~\cite{llamacppproject2026,kwon2023pagedattention}.  Their
 names do not uniquely specify a kernel or memory policy: backend,
 build options, model format and version all matter, which is why each
 engine compared in this thesis is identified by its version and
 configuration.  The background uses these responsibilities as a common
 vocabulary for the from-scratch C engine developed for this thesis and
 for the \lcpp{} and vLLM baselines.
-
-\phtodo[BG-2]{Add a forward
-reference here to the chapter that describes the C engine and the
-llama.cpp and vLLM baselines, once that chapter exists (decision D2).}
 
 \subsection{Requests, sequences and execution batches}
 
@@ -78,23 +75,3 @@ without necessarily appearing in a matrix kernel's operation count.
 The distinction becomes particularly relevant for small batches or
 short requests, where fixed overhead is a larger fraction of elapsed
 time.
-
-\phtodo[NOTE BG-1b]{Removed the
-citation \texttt{na2024llmcpu} from the fixed-overhead sentence above and
-rephrased it as reasoning. A text search of the local PDF found no
-statement that fixed overhead dominates small batches or short requests
-(it mentions overhead only for offloading). Add a source if you know one.}
-
-\phtodo[NOTE BG-2]{Deleted or recast as
-description in this section: (i)~the rule that the experimental chapters
-identify each engine by version and configuration, now a descriptive
-clause; the appendix checklist covers it (``Software'' row: ``runtime
-commit, linked libraries, build flags and complete command line'');
-(ii)~the rule that request, sequence and position counts be named
-separately, recast as a statement that they are distinct; not covered by
-the checklist; (iii)~the rule that accuracy and generated outputs be
-evaluated under the chosen representation, deleted as part of BG-4a; not
-covered by the checklist (the caveat survives in
-\secref{sec:model-weights}); (iv)~the advice to complement phase timers
-with knowledge of the dispatched kernels, recast as description; not
-covered by the checklist.}

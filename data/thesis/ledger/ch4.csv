@@ -42,3 +42,4 @@ value,unit,file,source,job,kind,tree,note
 4096,positions,thesis/chapters/sections/ch4-prefill.tex,T:03c-hardware-measurements.tex l.654-658 (Chapter 3),-,measured,-,largest batch measured; INT8 stays below the DDR ridge
 27.7,%,thesis/chapters/sections/ch4-placement-planner.tex,ddr_fraction in the plan of the 70B Q8_0 one-socket runs of the main campaign,6240361,measured,4339eb0,"share of the packed rows in DDR5 at 8192 prompt tokens, Quadrant node"
 28.6,%,thesis/chapters/sections/ch4-placement-planner.tex,ddr_fraction in the plan of the 70B Q8_0 one-socket runs of the main campaign,6240375,measured,4339eb0,"share of the packed rows in DDR5 at 8192 prompt tokens, SNC4 node"
+5,GiB,thesis/chapters/sections/ch4-requirements.tex,T:data/thesis/campaign/cells.csv@22d3aef,6240358,derived,4339eb0,upper bound: decode of the 1B model in FP32 reads 4.70 GB = 4.4 GiB per token

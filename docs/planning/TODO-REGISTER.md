@@ -3,35 +3,13 @@
 
 Generated with `python3 scripts/todo_register.py`; verified with `python3 scripts/todo_register.py --check`.
 
-14 rows. Items counts individual cells or values for DATA and RUN rows.
+0 rows. Items counts individual cells or values for DATA and RUN rows.
 
 | Tag | Rows | Items |
 | --- | --- | --- |
-| CONSISTENCY | 5 | 5 |
-| DECIDE | 6 | 6 |
-| LIT | 1 | 1 |
-| NOTE | 2 | 2 |
 
 | Chapter | Rows |
 | --- | --- |
-| 4 | 2 |
-| 5 | 5 |
-| 6 | 5 |
-| 8 | 2 |
 
 | id | file:line | tag | what is missing | plan block | blocker | data source |
 | --- | --- | --- | --- | --- | --- | --- |
-| TODO-4-1 | thesis/chapters/sections/ch4-requirements.tex:47 | CONSISTENCY | Chapter 3 (tab:model-dimensions) lists the 8B and 70B models only; the measurements also use Llama 3.2 1B. Chapter 3 is closed: add the model there or say he... | — | — | — |
-| TODO-4-2 | thesis/chapters/sections/ch4-requirements.tex:53 | LIT | karpathy2023llama2c: no bibliography key for llama2.c; none for the engine repository either; add both | — | — | — |
-| TODO-5-1 | thesis/chapters/sections/ch5-instrumentation.tex:37 | CONSISTENCY | item 11: Chapter 3 reports privileged counter data from a Cache node, the cross-engine Cache job had none; by the available records these were two nodes with... | — | — | — |
-| TODO-5-2 | thesis/chapters/sections/ch5-instrumentation.tex:61 | CONSISTENCY | items 13, 14 | — | — | — |
-| TODO-5-1 | thesis/chapters/sections/ch5-protocol.tex:45 | CONSISTENCY | stall duration for the 8B: about 1.5 s in the configuration reference, 6.5 to 14 s in the campaign ledger | — | — | — |
-| TODO-5-2 | thesis/chapters/sections/ch5-protocol.tex:130 | DECIDE | author: confirm the rest of this rule; the threshold for the time to first token is settled. It joins the rule of the earlier campaign (ranges must not overl... | — | — | — |
-| TODO-5-1 | thesis/chapters/sections/ch5-questions.tex:103 | DECIDE | author: attribute Quadrant against SNC4 to the node (default used here) or to the mode; Chapter 3 is not touched | — | — | — |
-| TODO-6-1 | thesis/chapters/05-tiers-and-modes.tex:10 | DECIDE | chapter title: sec:tiers-70b covers the 70B model, whose original copies stay in DDR5; candidates ``Memory Tiers and Modes'' or `` When the Weights Fit in HB... | — | — | — |
-| TODO-6-1 | thesis/chapters/sections/ch6-cache.tex:21 | DECIDE | author: place of this section. It belongs to rq:tier, but two of its seven cases exceed HBM, which is the subject of Chapter 7 | — | — | — |
-| TODO-6-2 | thesis/chapters/sections/ch6-cache.tex:175 | NOTE | the cause of the two early starts is not known. The state of the free memory after idle days would fit, as for the one launch at 56 GiB in sec:measured-cache... | — | — | — |
-| TODO-6-1 | thesis/chapters/sections/ch6-decode.tex:130 | NOTE | the cause of the rare long intervals of is not known; the longest one that exceeds three times its median is 685 ms (70B in Q8_0, DDR5, two sockets, Quadrant... | — | — | — |
-| TODO-6-1 | thesis/chapters/sections/ch6-efficiency.tex:8 | CONSISTENCY | Reference read rate of the efficiency ratios: the Chapter 3 counted rate and the engine-harness rate differ (item 1). On the SNC4 node the benchmark records... | — | — | — |
-| TODO-8-1 | thesis/chapters/07-conclusion.tex:5 | DECIDE | Chapter introduction (one paragraph) is written with the chapter. | — | — | — |
-| TODO-8-1 | thesis/chapters/sections/ch8-answers.tex:27 | DECIDE | One paragraph per research question, rq:tier to rq:capacity, each written from the contrasts of sec:method-questions that answer it and from the final result... | — | — | — |

@@ -68,12 +68,11 @@ An \textbf{inference engine} loads model representations, allocates KV
 storage and workspaces, dispatches numerical kernels and returns generated
 tokens.  \lcpp{}~\cite{llamacppproject2026} and
 vLLM~\cite{kwon2023pagedattention} are two such engines; the engine
-written for this thesis has the same responsibilities.
+written for this thesis has the same responsibilities
+(\chapref{chap:engine-design}), and \secref{sec:method-baselines} describes how the other two are
+run as baselines.
 \figref{fig:inference-workflow} shows how a request, the engine, its
 data and the two memories of the platform fit together.
-% TODO(BG-2): add a forward reference here to the chapter that describes
-% the C engine and the llama.cpp and vLLM baselines, once that chapter
-% exists (decision D2).
 
 \begin{figure}[t]
   \centering

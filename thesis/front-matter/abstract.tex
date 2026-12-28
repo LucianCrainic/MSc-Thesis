@@ -1,5 +1,22 @@
 \begin{abstract}
-    \phtodo[ABSTRACT]{Write the abstract once the
-    whole thesis is complete and polished, including the experimental
-    results and conclusions.}
+Large language models generate text one token at a time, and on a CPU the memory bandwidth limits how
+fast they do it.  The Intel Xeon CPU Max adds high-bandwidth memory (HBM) to the package, beside
+DDR5.  On the nodes used here a socket reads HBM about twice as fast as DDR5, but HBM has only one
+eighth of the capacity.  This thesis asks how far that bandwidth turns into inference speed, which
+arrangement of sockets and memory domains it needs, and how to divide a model that does not fit in
+HBM.  It characterises the two memories of the Xeon CPU Max 9480 and presents \enginename{}, an
+inference engine in C that decides and verifies where each part of the model lies.  The engine is
+measured with Llama~3 models of 1B, 8B and 70B parameters beside \lcpp{} and vLLM.
+
+HBM speeds up decode by 1.5 to 2.3 times over DDR5 and hardly changes prefill, which is not limited by
+memory bandwidth.  Cache mode, in which the hardware manages HBM, needs no placement but gives up
+part of this gain, and is slower than DDR5 alone once the weights exceed HBM.  A second socket and
+sub-NUMA clustering help only when each group of cores reads its own memory.  When the weights of the
+70B model exceed the HBM of one socket, splitting every weight matrix over both memories decodes
+about twice as fast as DDR5 alone.  When only the key--value state exceeds HBM, it is better to keep
+all weights in HBM and move whole layers of that state to DDR5.  Reading both memories at once was
+never clearly faster than reading HBM alone: DDR5 adds capacity and not speed.
+
+\phtodo[ABSTRACT]{author: first draft, written from the answers of
+\secref{sec:concl-answers}; revise it when the review of the chapters is finished.}
 \end{abstract}

@@ -94,8 +94,33 @@ answer each question, and \secref{sec:concl-answers} gives the answers.
 
 \subsection*{Contributions}
 
-\phtodo[CONTRIB]{Describe the thesis contributions once
-the research questions and results are clearer.}
+The thesis makes five contributions.
+
+\begin{enumerate}
+  \item \textbf{A characterisation of the platform.}  The bandwidth and
+    latency of HBM and DDR5 on the Xeon CPU Max 9480 are measured in Flat
+    mode under Quadrant clustering and under SNC4, and in Cache mode, with
+    counts taken at the memory controllers.  A series of tests narrows
+    down why a socket reads HBM at only a third of its interface peak
+    (\chapref{chap:experimental-platform}).
+  \item \textbf{An engine that places its own data.}  \enginename{}, written
+    in C without external libraries, decides for each large allocation in
+    which tier and on which node it lies, verifies the result page by page,
+    and gives every socket or memory domain its own part of the model
+    (\chapref{chap:engine-design}).
+  \item \textbf{A controlled comparison of tiers, modes and topologies.}
+    The same prompts run on three engines with memory counters, so that
+    the effect of the memory can be told apart from that of the engine
+    (\chapref{chap:tiers-and-modes}).
+  \item \textbf{A placement rule for models that exceed HBM.}  It says how to
+    divide weights and KV state between the tiers depending on which of
+    them does not fit, and it is derived from measurements of whole
+    layers, split matrices, page interleave and Cache mode
+    (\chapref{chap:hybrid-placement}).
+  \item \textbf{Public tools.}  The engine, the hardware benchmarks and the
+    benchmark that runs the three engines are
+    published~\cite{tinyllamac2026,hwbench2026,cpubenchmark2026}.
+\end{enumerate}
 
 \subsection*{Scope}
 
@@ -104,11 +129,7 @@ The measurements run on two-socket nodes of CRESCO8 with Xeon CPU Max
 visible to software in Flat mode, which is measured with Quadrant
 clustering on one node and with SNC4 on another.  Cache mode, in which
 the hardware decides what lies in HBM, serves as the configuration
-without placement by software.
-\phtodo[SCOPE]{author: Cache mode is placed under \ref{rq:tier} as a
-comparison, not as a question of its own.  The Cache block has run
-(\secref{sec:tiers-cache}); confirm the placement.  Models and weight formats follow
-\tabref{tab:factors}.}
+without placement by software and is compared under \ref{rq:tier}.
 
 The models are Llama~3.2 1B and Llama~3.1 8B and 70B, each with FP32 and
 with 8-bit integer weights (\secref{sec:method-platform}).  Every engine
@@ -153,11 +174,9 @@ workloads, and the rule by which a difference counts.
 
 Two chapters report the results.  \chapref{chap:tiers-and-modes}
 answers \ref{rq:tier} and \ref{rq:topology}: it compares HBM with DDR5,
-one socket with two, and the Quadrant node with the SNC4 node, and it
+Cache mode with Flat mode, one socket with two, and Quadrant with SNC4 clustering, and it
 follows the time to first token and the decode rate as the context grows.
 \chapref{chap:hybrid-placement} answers \ref{rq:capacity} for a model
 that exceeds HBM.
 \chapref{chap:conclusion} answers the three questions, states the
 limitations and names future work.
-\phtodo[ORG]{author: recheck this section when the title of Chapter 6
-is decided.}

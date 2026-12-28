@@ -29,7 +29,9 @@ The change made for this thesis touches one file, the CPU worker.  A variable gi
 the list of memory nodes that replaces the first core's node: one node is bound, several are used
 alternately, page by page.  The kernels, the scheduling and the model code are untouched.  The
 benchmark passes each rank the HBM node of its socket on the Quadrant node and of its domain on
-the SNC4 node.  Results of the changed worker are labelled as such in every table; cells in DDR5
+the SNC4 node.  This follows the documentation of vLLM, which treats every NUMA node as one rank of a
+tensor-parallel run and asks for the cores of a rank to lie on one node~\cite{vllmcpu2026}.
+Results of the changed worker are labelled as such in every table; cells in DDR5
 and in Cache mode run unchanged vLLM.  Both forms leave one core free in every group
 of cores, 55 threads per socket on the Quadrant node and 13 per domain on the SNC4
 % src: K:docs/refactor/DECISIONS.md@22d3aef (ADR-048, core rule; ADR-051 item 5); K:configs/placements/hbm-1s-r1d.yaml@22d3aef, job -, derived, tree -

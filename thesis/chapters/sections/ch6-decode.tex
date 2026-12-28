@@ -20,10 +20,10 @@
     \headcell{Engine and metric} & \headcell{HBM 1S} & \headcell{DDR5 1S} & \headcell{Cache 1S} &
       \headcell{HBM 2S} & \headcell{DDR5 2S} & \headcell{Cache 2S} \\[3pt]
     \tabheadrule
-    \enginename{}, decode (tok/s) & 52.9 & 28.1 & 47.1 & 95.8 & 52.6 & 83.9 \\[3pt]
+    \enginename{}, decode (tok/s) & \tabkey{52.9} & 28.1 & 47.1 & \tabkey{95.8} & 52.6 & 83.9 \\[3pt]
 
     \tabrowsep
-    \lcpp{}, decode (tok/s) & 40.7 & -- & 33.6 & 20.1 & -- & 19.6 \\[3pt]
+    \lcpp{}, decode (tok/s) & 40.7 & -- & 33.6 & 20.0 & -- & 19.6 \\[3pt]
 
     \tabrowsep
     vLLM, decode (tok/s) & 40.6 & 25.0 & 32.0 & 61.3 & 41.7 & 49.7 \\[3pt]
@@ -35,28 +35,29 @@
     \lcpp{}, TTFT (s) & 4.52 & -- & 4.61 & 4.03 & -- & 4.16 \\[3pt]
 
     \tabrowsep
-    vLLM, TTFT (s) & 0.62 & 0.69 & 0.65 & 0.35 & 0.41 & 0.38 \\[3pt]
+    vLLM, TTFT (s) & \tabkey{0.62} & 0.69 & 0.65 & \tabkey{0.35} & 0.41 & 0.38 \\[3pt]
     \tabbottomrule
   \end{tabularx}
   \caption[The 8B model by engine, placement and socket count]{The 8B model with Q8\_0 weights
     by engine, placement and socket count: decode rate after a prompt of 128 tokens and time to
-    first token of a prompt of 2048 tokens.  HBM and DDR5: Flat mode on the Quadrant
-    node, one start.  Cache: median of three starts on a Cache node.  vLLM also has three starts in
-    DDR5 and for its TTFT from HBM on two sockets; it runs with the changed worker in the HBM columns and
-    reads another 8-bit checkpoint (\secref{sec:method-checkpoints}).  --~not run.}
+    first token of a prompt of 2048 tokens.  HBM and DDR5: Flat mode under
+    Quadrant, one start.  Cache: median of three starts on a Cache node.  Three starts in Flat mode also for vLLM in
+    DDR5, its TTFT from HBM on two sockets, and the decode rate of \lcpp{} on two sockets.  vLLM runs with the changed worker in the HBM columns and
+    reads another 8-bit checkpoint (\secref{sec:method-checkpoints}).  --~not run.
+    Highlighted: the highest decode rate and the shortest TTFT on one and on two sockets.}
   \label{tab:tier-8b}
 \end{table}
 
 \paragraph{HBM against DDR5.} \enginename{} decodes 1.5 to 1.9 times as fast from HBM as from
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
-DDR5 on the Quadrant node, and 1.7 to 2.3 times on the SNC4 node (\figref{fig:decode-by-tier}).
+DDR5 under Quadrant, and 1.7 to 2.3 times under SNC4 (\figref{fig:decode-by-tier}).
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
 These are the medians over the workloads of one model, format and socket count. HBM leads in all
 209 comparisons, with ratios from 1.45 to 2.40. For the 8B model in Q8\_0 on one Quadrant socket,
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
 TPOT falls from 35.6 to 18.9\,ms.
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
-vLLM decodes the 8B model 1.5 to 1.6 times as fast from HBM as from DDR5 on the Quadrant node.
+vLLM decodes the 8B model 1.5 to 1.6 times as fast from HBM as from DDR5 under Quadrant.
 % src: data/thesis/ch6/cache-mode-cells.csv, job see ledger, derived, tree 4339eb0
 
 \begin{figure}[tbp]
@@ -77,9 +78,9 @@ it for the 8B model in Q8\_0. From HBM on one Quadrant socket the rate falls fro
 after 128 tokens to 26.7 after 65536, and TPOT doubles. From DDR5 it falls from 28.1 to 14.6.
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
 Both tiers slow down by nearly the same factor, so HBM keeps most of its advantage. On one
-Quadrant socket the ratio goes from 1.88 to 1.83 for Q8\_0 and from 1.89 to 1.69 for FP32; on the
+Quadrant socket the ratio goes from 1.88 to 1.83 for Q8\_0 and from 1.89 to 1.69 for FP32; under
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
-SNC4 node it goes from 2.27 to 2.12 and from 2.36 to 1.97. The 70B model beyond the HBM of two
+SNC4 it goes from 2.27 to 2.12 and from 2.36 to 1.97. The 70B model beyond the HBM of two
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
 sockets is a different case, because there part of the KV state moves to DDR5
 (\secref{sec:hybrid-kv-spill}).
@@ -114,10 +115,34 @@ of its intervals last longer than 1.2 times the median of their cell, against 0.
 and 0.042\,\% last longer than twice the median, against 0.006\,\%.
 % src: T:data/thesis/campaign/token-tail.csv and cells.csv@22d3aef, job in the file, derived, tree 4339eb0
 
+\paragraph{Where the long intervals come from.} In long runs most of them come from the operating
+system and not from the engine. A probe with one spinning thread per core and no engine finds two regular interruptions,
+the same under Quadrant and SNC4. Every 10.00\,s the interrupt balancer takes one core for about
+% src: jitter records of the probe, jobs 6277200 and 6277201 (irqbalance, 7.4 to 7.9 ms, 23 events), measured, tree -
+7.5\,ms. Every 10.24\,s all cores stop together for up to 13\,ms, while the client of the parallel
+% src: jitter records of the probe, jobs 6277200 and 6277201 (111 of 111 cores, longest hole 13.4 ms); interrupt probe, job 6277203 (112 ptlrpcd threads), measured, tree -
+file system wakes a thread on every core. A decode step of \enginename{} waits for the slowest of
+its workers, so one interruption lengthens one interval. In twelve runs of the 1B model on two sockets,
+% src: data/thesis/ch6/long-intervals.csv, jobs 6277200 and 6277201, measured, tree 4339eb0
+203 of the 224 intervals longer than three times the median belong to these two series.
+% src: data/thesis/ch6/long-intervals.csv, jobs 6277200 and 6277201, derived, tree 4339eb0
+In the main campaign the two series hold about 80\,\% of the pauses above 5\,ms, counted in the cells with a median
+% src: token time stamps of the main campaign: 330 of 412 (1B, 1S), 797 of 987 (1B, 2S), 379 of 449 (8B, 2S), job in cells.csv, derived, tree 4339eb0
+below 12\,ms, and all these pauses together take at most 0.3\,\% of the decode time.
+% src: token time stamps of the main campaign: 0.10, 0.23 and 0.29 % of the decode time, job in cells.csv, derived, tree 4339eb0
+Among the short runs
+of \figref{fig:token-intervals}b only 46 of the 106 intervals above twice the median can be assigned to a series; the
+% src: token time stamps of the main campaign, 110 shared cells, job in cells.csv, derived, tree 4339eb0
+rest, which includes a few bursts of slow steps, stays unexplained. The pauses shape the
+tail and not the rate. vLLM meets the same interruptions, but its intervals are longer, so a pause is a smaller
+multiple of them. Leaving one core of every rank without a worker costs no speed, but it removed only the
+first series, and only in two of the four runs that tried it under SNC4.
+% src: data/thesis/ch6/long-intervals.csv, jobs 6277200 and 6277201, derived, tree 4339eb0
+
 \begin{figure}[tbp]
   \centering
   \input{figures/campaign/token-intervals}
-  \caption[Time between tokens by engine]{Time between tokens. (a)~Intervals of 8-bit models read from HBM on the Quadrant node, 128 tokens
+  \caption[Time between tokens by engine]{Time between tokens. (a)~Intervals of 8-bit models read from HBM under Quadrant, 128 tokens
     % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
     after a prompt of 128; the number is the median in ms. (b)~Share of the intervals that last
     % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
@@ -126,6 +151,3 @@ and 0.042\,\% last longer than twice the median, against 0.006\,\%.
   }
   \label{fig:token-intervals}
 \end{figure}
-
-\phtodo[NOTE]{the cause of the rare long intervals of \enginename{} is not known; the longest one
-  that exceeds three times its median is 685 ms (70B in Q8\_0, DDR5, two sockets, Quadrant node)}

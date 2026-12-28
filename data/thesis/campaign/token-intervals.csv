@@ -1,7 +1,7 @@
 # source: data/thesis/campaign/cells.csv, drawn by scripts/campaign_plots.py
 # commit: 22d3aef (benchmark harness); engine TinyLlama.c 4339eb0
 # kind: measured; ratios and shares derived
-# what: time between tokens by engine: 8-bit weights in HBM, 128 tokens after 128, Quadrant node; share of long intervals over all shared workloads, both nodes
+# what: time between tokens by engine: 8-bit weights in HBM, 128 tokens after 128, Quadrant; share of long intervals over all shared workloads, both nodes
 panel,series,x,y
 time between tokens,TinyLlama.c 8B 1S p90 to largest,19.6,1.0
 time between tokens,TinyLlama.c 8B 1S p90 to largest,26.1,1.0

@@ -37,7 +37,7 @@ export class Live {
       this.scale.textContent = pace;
     }
     this.rows.replaceChildren(...this.lines.map((l) => l.row));
-    this.tick({ seconds: 0, ns: 0, layer: 0, stretch: 0 });
+    this.tick({ seconds: 0, ns: 0, layer: 0, stretch: 0, share: 0 });
   }
 
   /** `rate` null: the line has a bar that fills instead. */

@@ -66,3 +66,10 @@ value,unit,file,source,job,kind,tree,note
 2048,tokens,thesis/chapters/sections/ch5-baselines.tex,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,prompt length of the TTFT cells
 5,%,thesis/chapters/sections/ch5-baselines.tex,T:data/thesis/campaign/vllm-free-core-starts.csv@e2d53d2; T:data/thesis/campaign/repeat-starts.csv@22d3aef,6240361;6258376;6268045;6268046;6268047,derived,-,"TTFT from DDR5, one core per socket free over every core: smallest growth (70B Q8_0 1S, 4.6)"
 14,%,thesis/chapters/sections/ch5-baselines.tex,T:data/thesis/campaign/vllm-free-core-starts.csv@e2d53d2; T:data/thesis/campaign/repeat-starts.csv@22d3aef; T:data/thesis/campaign/cells.csv@22d3aef,6240361;6258376;6268045;6268046;6268047,derived,-,"TTFT from DDR5, one core per socket free over every core: largest growth (70B FP32 2S, 14.1)"
+1,s duration of the node-wide stall for the 8B (lower end),thesis/chapters/sections/ch5-protocol.tex,E:docs/results/hbm-ddr-70b.md@5ddb243,5950126;5950130;5950323,measured,-,"Fidelity correction, 8B checks: 1 to 2 s; the upper end shares the value 2 with the threshold"
+4,% threshold for the decode rate where one cell is a single start,thesis/chapters/sections/ch5-protocol.tex,docs/planning/DECISIONS.md D74,-,derived,-,"author, 28 December 2026"
+3.2,"% largest difference between two starts, decode rate",thesis/chapters/sections/ch5-protocol.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,86 pairs of TinyLlama.c
+10,"% largest difference between two starts, TTFT",thesis/chapters/sections/ch5-protocol.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,"prompts of 1024 tokens and more, without the 1B model in Q8_0"
+1.18,ratio,thesis/chapters/sections/ch5-questions.tex,E:docs/results/snc4-quadrant.md@4339eb0,6054715,derived,3391d46,l.31 and l.64; Quadrant reference on engine b227bf5
+1.17,ratio,thesis/chapters/sections/ch5-questions.tex,T:ch6-snc4.tex,-,derived,4339eb0,restated from section 6
+1.25,ratio,thesis/chapters/sections/ch5-questions.tex,T:ch6-snc4.tex,-,derived,4339eb0,restated from section 6

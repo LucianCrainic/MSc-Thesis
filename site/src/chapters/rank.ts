@@ -268,7 +268,7 @@ function sceneOf(l: Layout, s: State): SceneView {
       lit: (part, i) => !focus || part === "bridges"
         || (socket === 0 && (part === "cores" ? i < CORES_PER_TILE : part === "ddr" ? false : i === 0)),
     }),
-    beats: beatsOf(l, s.step), vectors: { sockets: l.sockets, perSocket: l.perSocket }, labels: labels(l, s.step, scope),
+    beats: beatsOf(l, s.step), script: PARTS_OF_LAYER, vectors: { sockets: l.sockets, perSocket: l.perSocket }, labels: labels(l, s.step, scope),
   };
 }
 

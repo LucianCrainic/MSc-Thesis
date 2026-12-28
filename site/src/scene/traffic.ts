@@ -36,7 +36,9 @@ export interface Exchange {
 }
 
 /** One message of a scripted scene: leaves `at` seconds into its beat and takes `seconds`. */
-export interface Signal { path: Path; at: number; seconds: number }
+export interface Signal { path: Path; at: number; seconds: number;
+  /** Weights on their way into this memory; left out, a sum or a message between threads. */
+  tier?: Tier }
 
 export interface TimedRead { name: string; ns: number; device: Device; core: { socket: number; index: number } }
 
@@ -269,15 +271,16 @@ export class Traffic {
         if (tail === 0 && !this.followed) shine(point, dot.colour);
       }
     }
-    for (const { path, at, seconds } of this.signals) {
+    for (const { path, at, seconds, tier } of this.signals) {
+      const colour = tier ? TONE[tier] : SUMS;
       const distance = ((this.beat - at) / seconds) * path.length;
       if (distance < 0 || distance > path.length) continue;
       for (let tail = 0; tail < TAIL; tail++) {
         pointOn(path, Math.max(0, distance - tail * TAIL_STEP), point);
         const size = 1.25 * (1 - tail / TAIL);
         this.dots.setMatrixAt(k, matrix.makeScale(size, size, size).setPosition(point));
-        this.dots.setColorAt(k++, SUMS);
-        if (tail === 0) shine(point, SUMS);
+        this.dots.setColorAt(k++, colour);
+        if (tail === 0) shine(point, colour);
       }
     }
     this.dots.count = k;

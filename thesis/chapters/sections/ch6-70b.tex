@@ -17,9 +17,9 @@ longer contexts, where the KV state no longer fits, is the subject of
 \secref{sec:hybrid-kv-spill}.
 
 HBM pays off for this model as it does for the smaller ones (\tabref{tab:70b-engines}).
-\enginename{} decodes 1.93 times as fast with its plan over both tiers as from DDR5 on the
+\enginename{} decodes 1.93 times as fast with its plan over both tiers as from DDR5 under
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
-Quadrant node, and 2.33 times on the SNC4 node. It is ahead of vLLM by 1.11 and 1.16 times. The
+Quadrant, and 2.33 times under SNC4. It is ahead of vLLM by 1.11 and 1.16 times. The
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
 order turns around for the prompt: with 2048 tokens vLLM returns the first token 2.6 and 1.7
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
@@ -34,11 +34,11 @@ two sockets is lower than on one (\secref{sec:tiers-snc4}).
   \begin{tabularx}{\linewidth}{P{4.6cm}NNNN}
     \tabtoprule
     \headrow
-    \headcell{Configuration} & \headcell{Decode, Quadrant node} & \headcell{Decode, SNC4 node} &
-      \headcell{TTFT, Quadrant node} & \headcell{TTFT, SNC4 node} \\[3pt]
+    \headcell{Configuration} & \headcell{Decode, Quadrant} & \headcell{Decode, SNC4} &
+      \headcell{TTFT, Quadrant} & \headcell{TTFT, SNC4} \\[3pt]
     \tabheadrule
     \tabstripeRow
-    \enginename{}, plan over both tiers & 11.89 & 14.69 & 6.80 & 7.39 \\[3pt]
+    \enginename{}, plan over both tiers & \tabkey{11.89} & \tabkey{14.69} & 6.80 & 7.39 \\[3pt]
 
     \tabrowsep
     \tabplainRow
@@ -50,11 +50,12 @@ two sockets is lower than on one (\secref{sec:tiers-snc4}).
 
     \tabrowsep
     \tabplainRow
-    vLLM with the changed worker, HBM & 10.69 & 12.67 & 2.59 & 4.24 \\[3pt]
+    vLLM with the changed worker, HBM & 10.69 & 12.67 & \tabkey{2.59} & \tabkey{4.24} \\[3pt]
     \tabbottomrule
   \end{tabularx}
   \caption{The 70B model with 8-bit weights on two sockets: decode rate (tokens/s) and time to
     first token (s) of \enginename{} and the baseline engines on the two Flat nodes.  Decode: 128
-    tokens after a prompt of 128; TTFT: a prompt of 2048 tokens.}
+    tokens after a prompt of 128; TTFT: a prompt of 2048 tokens.
+    Highlighted: the best value of each column.}
   \label{tab:70b-engines}
 \end{table}

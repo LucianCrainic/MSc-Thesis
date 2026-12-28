@@ -5,20 +5,9 @@
 \begin{tikzpicture}
   \begin{axis}[memlines, name=p0, width=5.35cm, height=4.6cm, xmin=-1.5, xmax=57.5, ymin=0.3, ymax=1.1,
     xtick={0,14,28,42,56}, ytick={0.4,0.6,0.8,1}, yticklabels={0.4,0.6,0.8,1.0}, xlabel={Cores that read DDR5 (of 56)},
-    title={(a) Quadrant node}, ylabel={Read rate (HBM alone = 1)}]
+    title={(a) Quadrant}, ylabel={Read rate (HBM alone = 1)}]
     \draw[plotref, cHBM] (axis cs:-1.5,1) -- (axis cs:57.5,1);
-    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(0,0.9738) (0,1.004)};
-    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(2,0.9733) (2,0.9981)};
-    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(4,0.9696) (4,0.9796)};
-    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(8,0.9633) (8,0.9784)};
-    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(12,0.9329) (12,0.9557)};
-    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(16,0.9417) (16,0.9707)};
-    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(20,0.9025) (20,0.9297)};
-    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(24,0.7779) (24,0.8635)};
-    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(28,0.8731) (28,0.8881)};
-    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(32,0.7484) (32,0.777)};
-    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(40,0.6551) (40,0.6698)};
-    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(56,0.4606) (56,0.4618)};
+    \addplot[range bar=plotink, forget plot] coordinates {(24,0.7779) (24,0.8635)};
     \addplot[plotink, line width=1.2pt, dot=plotink] coordinates {(0,1.0) (2,0.9882) (4,0.9768) (8,0.9749) (12,0.9438) (16,0.9527) (20,0.9158) (24,0.8494) (28,0.8805) (32,0.7638) (40,0.6591) (56,0.4613)};
     \addplot[only marks, dot=cHBM, mark size=3pt] coordinates {(0,1.0)};
     \addplot[only marks, dot=cDDR, mark size=3pt] coordinates {(56,0.4613)};
@@ -27,16 +16,8 @@
   \end{axis}
   \begin{axis}[memlines, name=p1, at={(p0.south east)}, xshift=1.1cm, width=5.35cm, height=4.6cm, xmin=-1.5, xmax=57.5, ymin=0.3, ymax=1.1,
     xtick={0,14,28,42,56}, ytick={0.4,0.6,0.8,1}, yticklabels={0.4,0.6,0.8,1.0}, xlabel={Cores that read DDR5 (of 56)},
-    title={(b) SNC4 node}]
+    title={(b) SNC4}]
     \draw[plotref, cHBM] (axis cs:-1.5,1) -- (axis cs:57.5,1);
-    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(0,0.9909) (0,1.015)};
-    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(4,0.9886) (4,1.007)};
-    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(8,0.9531) (8,0.9665)};
-    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(14,0.7556) (14,0.7948)};
-    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(16,0.7568) (16,0.7829)};
-    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(28,0.7455) (28,0.7622)};
-    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(56,0.3814) (56,0.3834)};
-    \addplot[plotink, line width=0.8pt, forget plot] coordinates {(14,1.034) (14,1.041)};
     \addplot[plotink, line width=1.2pt, dot=plotink] coordinates {(0,1.0) (4,0.9967) (8,0.9604) (14,0.7748) (16,0.7635) (28,0.7492) (56,0.3829)};
     \addplot[only marks, dot=cHBM, mark size=3pt] coordinates {(0,1.0)};
     \addplot[only marks, dot=cDDR, mark size=3pt] coordinates {(56,0.3829)};
@@ -44,5 +25,5 @@
     \node[plotvalue, anchor=south east, inner sep=0pt, yshift=3pt, font=\scriptsize\sffamily\bfseries, text=cHBM!90!black] at (axis cs:57.5,1) {HBM alone};
     \node[plotvalue, anchor=east, inner sep=0pt, xshift=-6pt, font=\scriptsize\sffamily\bfseries, text=cDDR!90!black] at (axis cs:56,0.3829) {DDR5 alone};
   \end{axis}
-  \matrix[anchor=north, column sep=11pt, inner sep=0pt, row sep=3pt] at ($(p0.south west)!0.5!(p1.south east)+(0,-1.15)$) {\draw[plotink, line width=1.2pt] (0,0) -- (0.5,0); \draw plot[dot=plotink, only marks, samples at={0}] (0.25,0);\node[plotkey] at (0.62,0) {neighbouring cores read DDR5}; & \draw plot[open dot=plotink, mark size=2.6pt, only marks, samples at={0}] (0,0);\node[plotkey] at (0.2,0) {every fourth core reads DDR5}; \\};
+  \matrix[anchor=north, column sep=11pt, inner sep=0pt, row sep=3pt] at ($(p0.south west)!0.5!(p1.south east)+(0,-1.15)$) {\draw[plotink, line width=1.2pt] (0,0) -- (0.5,0); \draw plot[dot=plotink, only marks, samples at={0}] (0.25,0);\node[plotkey] at (0.62,0) {neighbouring cores read DDR5}; & \draw plot[open dot=plotink, mark size=2.6pt, only marks, samples at={0}] (0,0);\node[plotkey] at (0.2,0) {every fourth core reads DDR5}; & \draw[range bar=plotink] (0,0) -- (0.5,0);\node[plotkey] at (0.62,0) {lowest to highest run}; \\};
 \end{tikzpicture}

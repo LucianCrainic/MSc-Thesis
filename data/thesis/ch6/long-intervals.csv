@@ -1,0 +1,18 @@
+# source: runs of the unmodified engine outside the benchmark harness, 1B model in Q8_0 from HBM on two sockets, 1024 prompt and 8192 output tokens, five requests a run; token time stamps
+# commit: engine TinyLlama.c 4339eb0; driver of the benchmark harness 22d3aef
+# kind: measured (counts derived from the time stamps)
+# free_core: none = a worker on every core; first / last core = that core of every rank left without a worker
+# longer_3x: intervals longer than three times the median; period_10_00 / period_10_24: those with another one at 1 to 3 times 10.00 s / 10.24 s (tolerance 0.05 s; 10.00 s has precedence)
+mode,run,free_core,intervals,decode_s,decode_tps,median_ms,longer_3x,period_10_00,period_10_24,max_ms,job
+quadrant,1,none,40955,103.6,395.5,2.521,21,10,10,17.1,6277201
+quadrant,2,first core,40955,103.0,397.4,2.510,21,10,10,27.7,6277201
+quadrant,3,last core,40955,103.5,395.8,2.521,20,10,9,17.3,6277201
+quadrant,4,last core,40955,103.3,396.6,2.516,20,10,10,18.7,6277201
+quadrant,5,first core,40955,103.1,397.4,2.512,22,11,9,15.4,6277201
+quadrant,6,none,40955,103.2,396.8,2.514,21,10,9,21.3,6277201
+snc4,1,none,40955,86.5,473.6,2.102,21,9,9,38.3,6277200
+snc4,2,first core,40955,86.7,472.6,2.117,9,0,8,28.6,6277200
+snc4,3,last core,40955,86.0,476.5,2.094,19,9,9,28.2,6277200
+snc4,4,last core,40955,86.2,474.9,2.101,18,8,7,37.3,6277200
+snc4,5,first core,40955,86.5,473.4,2.111,11,0,7,38.3,6277200
+snc4,6,none,40955,86.0,476.1,2.092,21,13,6,21.5,6277200

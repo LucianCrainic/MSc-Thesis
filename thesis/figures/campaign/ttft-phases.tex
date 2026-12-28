@@ -1,11 +1,11 @@
-% fig:ttft-phases -- TTFT and prefill rate against prompt length, 8B Q8_0 in HBM, Quadrant node, by engine and socket count
+% fig:ttft-phases -- TTFT and prefill rate against prompt length, 8B Q8_0 in HBM, Quadrant, by engine and socket count
 % Written by scripts/campaign_plots.py; edit the script, not this file.
 % src: data/thesis/campaign/cells.csv (cells and job numbers), measured
 % data: data/thesis/campaign/ttft-phases.csv
 \begin{tikzpicture}
   \begin{loglogaxis}[memlines, name=p0, width=4.45cm, height=4.6cm, log basis x=2, xtick={128,1024,8192,65536}, xticklabels={128,1024,8192,65536}, xlabel={Prompt length (tokens)}, xmin=100, xmax=82000, ylabel={Seconds}, ymin=0.03, ymax=300, ytick={0.1,1,10,100}, yticklabels={0.1,1,10,100}, title={(a) Time to first token}]
     \fill[plotink!5] (rel axis cs:0,0) rectangle ({axis cs:1024,1}|-{rel axis cs:0,1});
-    \node[plotnote, anchor=north west] at (rel axis cs:0.01,0.99) {starts differ\\too much to\\compare};
+    \node[plotnote, anchor=north west] at (rel axis cs:0.01,0.99) {starts\\differ too\\much to\\compare};
     \addplot[englcpp, line width=1.2pt, open dot=englcpp] coordinates {(128,0.2765) (2048,4.522)};
     \addplot[englcpp, line width=1.2pt, diamond dot=englcpp] coordinates {(128,0.3996) (2048,4.032)};
     \addplot[engvllm, line width=1.2pt, open square dot=engvllm] coordinates {(128,0.09178) (512,0.1878) (1024,0.3424) (2048,0.6077) (8192,3.171)};

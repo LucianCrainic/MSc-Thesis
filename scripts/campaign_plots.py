@@ -19,7 +19,7 @@ from pathlib import Path
 
 TL, VL, LL = "TinyLlama.c", "vLLM", "llama.cpp"
 NODES = ("quadrant", "snc4")
-NODE = {"quadrant": "Quadrant node", "snc4": "SNC4 node"}
+NODE = {"quadrant": "Quadrant", "snc4": "SNC4"}
 TEX = {TL: r"\enginename{}", VL: "vLLM", LL: "llama.cpp"}
 WEIGHTS = {"q8": r"Q8\_0", "fp32": "FP32"}
 TIER = {"hbm": "HBM", "ddr": "DDR5"}
@@ -107,6 +107,14 @@ class Figure:
         body = " ".join("(" + ",".join(f"{v:g}" if isinstance(v, int) else repr(v) for v in p) + ")" for p in points)
         self.add(rf"    \addplot[{style}] coordinates {{{body}}};")
 
+    def spread(self, panel: str, series: str, colour: str, median, low, high, length_pt: float, radius: float = 4.5):
+        """The range of repeated runs as a bar with caps, only where it reaches beyond the mark of the median.
+
+        median, low and high are points (x, y) on one horizontal or vertical line; length_pt is the length in pt of one unit of that axis."""
+        out = max(abs(p[k] - median[k]) for p in (low, high) for k in (0, 1))
+        if out * length_pt > radius:
+            self.plot(panel, f"{series} range", f"range bar={colour}, forget plot", [low, high])
+
     def write(self, root: Path):
         rel = self.data_file
         with open(root / rel, "w", encoding="utf-8") as f:
@@ -136,6 +144,10 @@ def key_row(items, at: str) -> list[str]:
 
 def dot_key(style: str) -> str:
     return rf"\draw plot[{style}, only marks, samples at={{0}}] (0,0);"
+
+
+#: Key of the bars that Figure.spread draws.
+RANGE_KEY = r"\draw[range bar=plotink] (0,0) -- (0.5,0);"
 
 
 def line_key(colour: str, style: str) -> str:
@@ -245,7 +257,7 @@ ENGINE_COLOUR = {TL: "engtl", VL: "engvllm", LL: "englcpp"}
 
 
 def token_intervals(c: Campaign) -> Figure:
-    f = Figure("token-intervals", "time between tokens by engine: 8-bit weights in HBM, 128 tokens after 128, Quadrant node; share of long intervals over all shared workloads, both nodes")
+    f = Figure("token-intervals", "time between tokens by engine: 8-bit weights in HBM, 128 tokens after 128, Quadrant; share of long intervals over all shared workloads, both nodes")
     groups = [("8B", 1), ("8B", 2), ("70B", 2)]
     lo, hi = 6, 1000
     f.add(rf"  \begin{{semilogxaxis}}[memrows, name=p0, width=4.9cm, height=5.2cm, xmin={lo}, xmax={hi}, ymin=0.4, ymax=10.5,",
@@ -303,7 +315,7 @@ def achieved_bandwidth(c: Campaign) -> Figure:
             k = 2 * j + i
             place = ["", "at={(p0.south east)}, xshift=0.6cm, ", "at={(p0.south west)}, anchor=north west, yshift=-1.15cm, ",
                      "at={(p2.south east)}, xshift=0.6cm, "][k]
-            label = "xlabel={Read bandwidth per socket (GB/s)}" if j else "xticklabels=\\empty"
+            label = "xlabel={Read rate per socket (GB/s)}" if j else "xticklabels=\\empty"
             f.add(rf"  \begin{{axis}}[memrows, name=p{k}, {place}width=4.5cm, height=3.7cm, xmin=0, xmax={hi}, ymin=0.4, ymax=7.35, xtick={{0,200,400,600}},",
                   rf"    title={{({'abcd'[k]}) 8B {WEIGHTS[weights]}, {NODE[node]}}}, {label}, xbar, /pgf/bar shift=0pt, /pgf/bar width=7pt]")
             f.plot(f"{weights} {node}", "read limit", "memtrack, forget plot", [(LIMIT[node][t], y) for (_, t, _), y in zip(rows, ys)])
@@ -330,7 +342,7 @@ def achieved_bandwidth(c: Campaign) -> Figure:
 
 
 def topology_effect(c: Campaign) -> Figure:
-    f = Figure("topology-effect", "effect of the second socket and of the SNC4 node on the decode and the prefill rate, one point per workload and model")
+    f = Figure("topology-effect", "effect of the second socket and of SNC4 on the decode and the prefill rate, one point per workload and model")
     lo, hi = 0.27, 2.75
     ticks = "xtick={0.3,0.5,1,2}, xticklabels={0.3\\texttimes,0.5\\texttimes,1\\texttimes,2\\texttimes}"
 
@@ -357,7 +369,7 @@ def topology_effect(c: Campaign) -> Figure:
     layout = [("Decode", "decode", 0), ("Prefill", "prefill", 6.0)]
     f.add(*cards({k: (1 + o, 5.45 + o) if k == "Decode" else (1 + o + .45, 5.9 + o) for k, _, o in layout}, lo, hi))
     f.add(r"    \draw[plotref] (axis cs:1,0.4) -- (axis cs:1,12.4); \draw[plotref] (axis cs:2,0.4) -- (axis cs:2,12.4);",
-          r"    \node[plotnote, anchor=south, inner sep=1pt] at (axis cs:1,0.4) {no gain}; \node[plotnote, anchor=south, inner sep=1pt] at (axis cs:2,0.4) {double};")
+          r"    \node[plotnote, anchor=south, inner sep=1pt] at (axis cs:1,0.4) {\strut no gain}; \node[plotnote, anchor=south, inner sep=1pt] at (axis cs:2,0.4) {\strut double};")
     for title, metric, off in layout:
         y = off + (0.45 if off else 0)
         for engine in (TL, VL, LL):
@@ -366,23 +378,23 @@ def topology_effect(c: Campaign) -> Figure:
                 vals = collect(metric, {"sockets": 2}, {"sockets": 1}, engine, ("hbm", "ddr"), node=node)
                 row("second socket", rnd(y), f"{engine} {node}", metric, vals, engine)
                 f.add(rf"    \node[plotrow, anchor=east, text=plotink!70] at ([xshift=-5pt]axis cs:{lo},{y:.2f}) {{{'Quadrant' if node == 'quadrant' else 'SNC4'}}};")
-            f.add(rf"    \node[plotrow, anchor=west] at ([xshift=-86pt]axis cs:{lo},{y - 0.36:.2f}) {{{TEX[engine]}}};")
-        f.add(rf"    \node[plotname, rotate=90] at ([xshift=-93pt]axis cs:{lo},{(off + (0.45 if off else 0)) + 3.1:.2f}) {{{title}}};")
+            f.add(rf"    \node[plotrow, anchor=west] at ([xshift=-91pt]axis cs:{lo},{y - 0.36:.2f}) {{{TEX[engine]}}};")
+        f.add(rf"    \node[plotname, rotate=90] at ([xshift=-98pt]axis cs:{lo},{(off + (0.45 if off else 0)) + 3.1:.2f}) {{{title}}};")
     f.add(r"  \end{semilogxaxis}")
-    # (b) SNC4 node against Quadrant node
+    # (b) SNC4 against Quadrant
     f.add(rf"  \begin{{semilogxaxis}}[memrows, name=p1, at={{(p0.south east)}}, xshift=2.95cm, width=3.2cm, height=5.8cm, xmin=0.42, xmax=1.75, ymin=0.4, ymax=12.4,",
           r"    xtick={0.5,0.75,1,1.5}, xticklabels={0.5\texttimes,0.75\texttimes,1\texttimes,1.5\texttimes},",
-          r"    title={(b) SNC4 node}, xlabel={Rate relative to Quadrant}]")
+          r"    title={(b) SNC4}, xlabel={Rate relative to Quadrant}]")
     rows = [("decode", TL, ("hbm",), "HBM"), ("decode", TL, ("ddr",), "DDR5"), ("decode", VL, ("hbm",), "HBM"), ("decode", LL, ("hbm",), "HBM"),
             ("prefill", TL, ("hbm",), "HBM"), ("prefill", TL, ("ddr",), "DDR5"), ("prefill", VL, ("hbm",), "HBM"), ("prefill", LL, ("hbm",), "HBM")]
     pos = [1.1, 2.45, 3.8, 5.15, 7.5, 8.85, 10.2, 11.55]
     f.add(*cards({"d": (1, 5.45), "p": (7.45, 11.9)}, 0.42, 1.75))
     hbm = rnd(LIMIT["snc4"]["hbm"] / LIMIT["quadrant"]["hbm"], 3)
     f.add(r"    \draw[plotref] (axis cs:1,0.4) -- (axis cs:1,12.4);", rf"    \draw[plotref, cHBM] (axis cs:{hbm},0.4) -- (axis cs:{hbm},5.9);",
-          rf"    \node[plotnote, anchor=south, inner sep=1pt] at (axis cs:{hbm},0.4) {{HBM read limit}};")
+          rf"    \node[plotnote, anchor=south west, inner sep=1pt, xshift=-9pt] at (axis cs:{hbm},0.4) {{\strut HBM read limit}};")
     for (metric, engine, tiers, label), y in zip(rows, pos):
         vals = collect(metric, {"node": "snc4"}, {"node": "quadrant"}, engine, tiers)
-        row("SNC4 node", y, f"{engine} {label}", metric, vals, engine)
+        row("SNC4", y, f"{engine} {label}", metric, vals, engine)
         f.add(rf"    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:0.42,{y}) {{{TEX[engine]}, {label}}};")
     f.add(r"  \end{semilogxaxis}")
     f.add(*key_row([(dot_key("cloud=engtl") + r"\draw plot[median tick=engtl, samples at={0}] (0.3,0);", 0.48, r"\enginename{}"),
@@ -399,8 +411,8 @@ def one_socket_70b(c: Campaign) -> Figure:
     ys = {n: [o + k for k in range(1, 5)] for n, o in (("quadrant", 0), ("snc4", 4.6))}
     spans = {NODE[n]: (y[0], y[-1]) for n, y in ys.items()}
     common = "height=4.5cm, ymin=0.4, ymax=9.1, /pgf/bar width=8.5pt"
-    f.add(rf"  \begin{{axis}}[memrows, name=p0, width=3.3cm, xmin=0, xmax=8, {common}, xtick={{0,2,4,6}}, title={{(a) Decode rate}}, xlabel={{Tokens/s}}, xbar, /pgf/bar shift=0pt]")
-    f.add(*cards(spans, 0, 8))
+    f.add(rf"  \begin{{axis}}[memrows, name=p0, width=3.3cm, xmin=0, xmax=8.6, {common}, xtick={{0,2,4,6,8}}, title={{(a) Decode rate}}, xlabel={{Tokens/s}}, xbar, /pgf/bar shift=0pt]")
+    f.add(*cards(spans, 0, 8.6))
     for n in NODES:
         for (e, t, l), y in zip(rows, ys[n]):
             v = rnd(c.cell(n, e, "70B", "q8", t, 1)["decode"], 3)
@@ -409,8 +421,8 @@ def one_socket_70b(c: Campaign) -> Figure:
                   rf"    \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:0,{y}) {{{TEX[e]}, {l}}};")
         f.add(rf"    \node[plotname, rotate=90] at ([xshift=-153pt]axis cs:0,{sum(spans[NODE[n]]) / 2}) {{{NODE[n].split()[0]}}};")
     f.add(r"  \end{axis}")
-    f.add(rf"  \begin{{axis}}[memrows, name=p1, at={{(p0.south east)}}, xshift=0.5cm, width=3.75cm, xmin=0, xmax=600, {common}, xtick={{0,200,400}}, title={{(b) Where decode reads}}, xlabel={{Read bandwidth (GB/s)}}, xbar, /pgf/bar shift=0pt]")
-    f.add(*cards(spans, 0, 600))
+    f.add(rf"  \begin{{axis}}[memrows, name=p1, at={{(p0.south east)}}, xshift=0.5cm, width=3.75cm, xmin=0, xmax=660, {common}, xtick={{0,200,400,600}}, title={{(b) Where decode reads}}, xlabel={{Read bandwidth (GB/s)}}, xbar, /pgf/bar shift=0pt]")
+    f.add(*cards(spans, 0, 660))
     hbm, ddr = [], []
     for n in NODES:
         for (e, t, _), y in zip(rows, ys[n]):
@@ -428,7 +440,7 @@ def one_socket_70b(c: Campaign) -> Figure:
 
 
 def ttft_phases(c: Campaign) -> Figure:
-    f = Figure("ttft-phases", "TTFT and prefill rate against prompt length, 8B Q8_0 in HBM, Quadrant node, by engine and socket count")
+    f = Figure("ttft-phases", "TTFT and prefill rate against prompt length, 8B Q8_0 in HBM, Quadrant, by engine and socket count")
     xs = (128, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536)
     series = [(e, s) for e in (LL, VL, TL) for s in (1, 2)]
     value = {(e, s): [(x, st.median(v)) for x in xs if (v := c.ttft.get(("quadrant", e, "8B", "q8", "hbm", s, x)))] for e, s in series}
@@ -438,7 +450,7 @@ def ttft_phases(c: Campaign) -> Figure:
     for name, env, place, title, opts, fn in panels:
         f.add(rf"  \begin{{{env}}}[memlines, name={name}, {place}width=4.45cm, height=4.6cm, {ticks}, {opts}, title={{{title}}}]",
               r"    \fill[plotink!5] (rel axis cs:0,0) rectangle ({axis cs:1024,1}|-{rel axis cs:0,1});",
-              (r"    \node[plotnote, anchor=north west] at (rel axis cs:0.01,0.99) {starts differ\\too much to\\compare};" if name == "p0" else ""))
+              (r"    \node[plotnote, anchor=north west] at (rel axis cs:0.01,0.99) {starts\\differ too\\much to\\compare};" if name == "p0" else ""))
         for e, s in series:
             pts = [(x, fn(x, t)) for x, t in value[e, s]]
             mark = ENGINE_DOT[e] if s == 2 else {TL: "open dot=engtl", VL: "open square dot=engvllm", LL: "open dot=englcpp"}[e]
@@ -478,8 +490,8 @@ def decode_context(c: Campaign) -> Figure:
         if i:
             f.add(r"    \node[plotrow, rotate=90, font=\footnotesize\sffamily] at ([xshift=25pt]rel axis cs:1,0.5) {TPOT (ms per token)};")
         f.add(r"  \end{loglogaxis}")
-    f.add(*key_row([(line_key("plotink", "dot=plotink"), 0.62, "Quadrant node"),
-                    (r"\draw[plotink, line width=1.2pt, dash pattern=on 4pt off 2.5pt] (0,0) -- (0.5,0); \draw plot[open dot=plotink, only marks, samples at={0}] (0.25,0);", 0.62, "SNC4 node")],
+    f.add(*key_row([(line_key("plotink", "dot=plotink"), 0.62, "Quadrant"),
+                    (r"\draw[plotink, line width=1.2pt, dash pattern=on 4pt off 2.5pt] (0,0) -- (0.5,0); \draw plot[open dot=plotink, only marks, samples at={0}] (0.25,0);", 0.62, "SNC4")],
                    "$(p0.south west)!0.5!(p1.south east)+(0,-1.15)$"))
     return f
 
@@ -528,7 +540,7 @@ def settings_round(c: Campaign) -> Figure:
                     f.printed.append(f"{title}, {label} {' '.join(case)}: {rnd(beyond[-1])}")
                     continue
                 at, col = rnd(y + (0.18 if node == "snc4" else -0.18)), colour(tier, sockets)
-                f.plot(title, f"{label} {' '.join(case)} range", f"{col}!45, line width=0.9pt", [(rnd(rates[0]), at), (rnd(rates[-1]), at)])
+                f.spread(title, f"{label} {' '.join(case)}", f"{col}!55", (st.median(rates), at), (rnd(rates[0]), at), (rnd(rates[-1]), at), 135.2 / (hi - lo))
                 dots[node, col].append((rnd(st.median(rates)), at))
             if beyond:
                 f.add(rf"    \draw[plotink!75, line width=0.8pt, -{{Stealth[length=4pt]}}] (axis cs:1.02,{y}) -- (axis cs:{hi - 0.012},{y});",
@@ -542,7 +554,8 @@ def settings_round(c: Campaign) -> Figure:
                       rf"    \node[plotnote, anchor=west, inner sep=0pt] at ([xshift=-90pt, yshift=-5pt]axis cs:{lo},{(a + b) / 2:.2f}) {{{main}}};")
         f.add(r"  \end{axis}")
     f.add(*key_row([(dot_key("dot=cHBM"), 0.18, "decode from HBM"), (dot_key("dot=cDDR"), 0.18, "from DDR5"), (dot_key("dot=plotink"), 0.18, "from both"),
-                    (dot_key("dot=plotink!55") + r"\draw plot[open dot=plotink!55, only marks, samples at={0}] (0.55,0);", 0.73, "Quadrant, SNC4 node")],
+                    (dot_key("dot=plotink!55") + r"\draw plot[open dot=plotink!55, only marks, samples at={0}] (0.55,0);", 0.73, "Quadrant, SNC4"),
+                    (RANGE_KEY, 0.62, "range of the starts")],
                    "$(p0.south west)!0.5!(p1.south east)+(-1.0,-1.15)$"))
     return f
 
@@ -567,7 +580,7 @@ def cache_against_flat(c: Campaign) -> Figure:
             y += 1
             at = rnd(y)
             gaps.append([(cache, at), (best, at)])
-            starts.append([(float(r["cache_min"]), at), (float(r["cache_max"]), at)])
+            starts.append(((cache, at), (float(r["cache_min"]), at), (float(r["cache_max"]), at)))
             dots["Cache mode"].append((cache, at))
             dots["best with HBM" if r["flat_counterpart"] != "DDR5 only" else "best is DDR5"].append((best, at))
             name = r["case"].replace("_", r"\_") + (", 1S" if r["sockets"] == "one" else ", 2S")
@@ -585,14 +598,14 @@ def cache_against_flat(c: Campaign) -> Figure:
           rf"    \node[plotnote, anchor=south east, inner sep=2pt] at ([xshift=-5pt]axis cs:{lo},0.4) {{weights per socket}};", *body)
     for pair in gaps:
         f.plot("decode", "gap", "plotink!25, line width=3.2pt", pair)
-    for pair in starts:
-        f.plot("decode", "Cache mode range", "plotink, line width=0.9pt", pair)
+    for case in starts:
+        f.spread("decode", "Cache mode", "plotink", *case, 227.6 / (hi - lo))
     f.plot("decode", "best Flat placement, with HBM", "only marks, dot=cHBM", dots["best with HBM"])
     f.plot("decode", "best Flat placement, DDR5 alone", "only marks, dot=cDDR", dots["best is DDR5"])
     f.plot("decode", "Cache mode", "only marks, dot=plotink", dots["Cache mode"])
     f.add(r"  \end{axis}")
     f.add(*key_row([(dot_key("dot=plotink"), 0.18, "Cache mode"), (dot_key("dot=cHBM"), 0.18, "best Flat placement"),
-                    (r"\draw[plotink!25, line width=3.2pt] (0,0) -- (0.5,0);", 0.62, r"\%: Cache mode against the best placement")],
+                    (r"\draw[plotink!25, line width=3.2pt] (0,0) -- (0.5,0);", 0.62, r"\%: Cache mode against the best"), (RANGE_KEY, 0.62, "range of the starts")],
                    "$(p0.south)+(-1.6,-1.15)$"))
     return f
 

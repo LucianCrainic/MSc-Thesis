@@ -42,6 +42,8 @@
   diamond dot/.style={mark=diamond*, mark size=3.1pt, mark options={solid, fill=#1, draw=white, line width=0.6pt}},
   open dot/.style={mark=*, mark size=2.1pt, mark options={solid, fill=white, draw=#1, line width=0.9pt}},
   open square dot/.style={mark=square*, mark size=1.9pt, mark options={solid, fill=white, draw=#1, line width=0.9pt}},
+  % the range of the repeated runs of a point: a bar with a cap at both ends, drawn before the mark
+  range bar/.style={draw=#1, line width=0.8pt, line cap=butt, {Bar[width=5pt, line width=0.8pt]}-{Bar[width=5pt, line width=0.8pt]}},
   % a cloud of single results behind a median tick
   cloud/.style={only marks, mark=*, mark size=1.7pt, mark options={solid, fill=#1, draw opacity=0, fill opacity=0.28}},
   median tick/.style={only marks, mark=|, mark size=4.2pt, mark options={solid, draw=#1, line width=1.7pt}},

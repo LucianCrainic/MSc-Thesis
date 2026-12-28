@@ -15,7 +15,7 @@ bandwidths do not add up (Sections~\ref{sec:hybrid-bandwidth} and~\ref{sec:hybri
 weights spill, the split is best and decodes the 70B model on one socket about twice as fast as
 DDR5 alone (\secref{sec:hybrid-weight-spill}).  When only the KV state spills, whole KV layers in
 DDR5 are best (\secref{sec:hybrid-kv-spill}).  \secref{sec:hybrid-snc4} shows what is particular to
-the SNC4 node, and \secref{sec:hybrid-policy} states the result as a rule.
+SNC4 clustering, and \secref{sec:hybrid-policy} states the result as a rule.
 
 Unless a passage names another source, the measurements are those of the earlier hybrid-memory
 campaign on the Quadrant configuration (\secref{sec:method-hybrid-campaign}), with the engine

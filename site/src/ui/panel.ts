@@ -5,13 +5,14 @@ import { capacityBars, dataTable, lineChart } from "./chart";
 import { h } from "./dom";
 import { icon } from "./icons";
 import { splitFigure } from "./split";
+import { Explained } from "./words";
 
 type Change = (key: keyof State, value: string | number) => void;
 interface Mounted { shape: string; node: HTMLElement; sync: (control: Control, state: State) => void }
 
 export class Panel {
   private readonly title = h("h2", { tabindex: "-1" });
-  private readonly body = h("p", { class: "body" });
+  private readonly body = new Explained();
   private readonly controls = h("div", { class: "controls" });
   private readonly result = h("div", { class: "result", "aria-live": "polite" });
   private readonly evidence = h("div", { class: "evidence" });
@@ -19,7 +20,7 @@ export class Panel {
   private mounted: Mounted[] = [];
 
   constructor(host: HTMLElement, private readonly change: Change) {
-    host.append(this.title, this.body, this.controls, this.result, this.facts, this.evidence);
+    host.append(this.title, this.body.text, this.body.meaning, this.controls, this.result, this.facts, this.evidence);
   }
 
   focus() {
@@ -28,7 +29,7 @@ export class Panel {
 
   show(view: PanelView, state: State) {
     this.title.textContent = view.title;
-    this.body.textContent = view.body;
+    this.body.show(view.body);
 
     const shapes = view.controls.map((c, i) => `${i}${shapeOf(c)}`);
     const kept = new Map(this.mounted.map((m) => [m.shape, m]));

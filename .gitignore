@@ -313,3 +313,6 @@ build/
 __pycache__/
 .venv/
 venv/
+
+# Local settings of Claude Code
+.claude/

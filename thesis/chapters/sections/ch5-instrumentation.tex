@@ -32,11 +32,11 @@ SNC4 node the memory controllers of a socket are still counted together, so no c
 whether a read stayed inside its domain.  For \enginename{} indirect evidence comes from its own
 page check, which names the memory node of every page; for the baseline engines the check of the
 benchmark covers the tier only.
-On a Cache node the HBM counters show the traffic of the cache where they can be read; without
-them the Cache block yields rates only.
-\phtodo[CONSISTENCY]{item 11: Chapter 3 reports privileged counter data from a Cache node, the
-  cross-engine Cache job had none; by the available records these were two nodes with different
-  permissions, to be confirmed by the author}
+On a Cache node the HBM counters show the traffic of the cache, which is how
+\secref{sec:measured-cache} obtains its hit rates.  They could not be read during the Cache block,
+which therefore yields rates only.
+% Two different Cache nodes: the counted hw-bench runs of October and the engine runs (H:docs/06_COUNTERS.md;
+% H:docs/THESIS_ENGINE_CHAPTERS_PROMPT.md, item 11).
 
 % T5.3
 \begin{table}[htbp]
@@ -58,8 +58,8 @@ them the Cache block yields rates only.
     % src: H:docs/06_COUNTERS.md@3865c21 (64 B per DDR CAS); E:docs/results/hybrid-memory.md@5ddb243 Validation record section 2, job 5950120, derived, tree 5bdaa80
     DDR5 reads, \texttt{ddr\_cas\_rd} & CAS \(\times\) 64\,B & 0.7\,\% above weights plus KV state
       % src: E:docs/results/hybrid-memory.md@5ddb243 (section 2, Bytes: 96.07 GB measured, 95.4 GB derived), job 5950121, derived from 96.07/95.4, tree 5bdaa80
-      (70B in DDR5, d32768)\phtodo[CONSISTENCY]{items 13, 14}%
-      % items 13, 14: the closure rests on 73.86 GB of weights and FP32 KV
+      (70B in DDR5, d32768, earlier campaign, \secref{sec:eng-earlier-settings})%
+      % closure: 73.86 GB of weights + 21.47 GB of FP32 KV (640 KiB x 32768 positions) = 95.3 GB
       \\[3pt]
 
     \tabrowsep

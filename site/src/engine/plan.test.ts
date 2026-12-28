@@ -74,8 +74,8 @@ suite("speed", () => {
   it("has a state for every measured cell, below its bound", () => {
     const seen = new Set<string>();
     for (const model of ["8b", "70b"] as const) for (const sockets of ["1", "2"] as const) for (const cluster of ["quad", "snc4"] as const) {
-      for (const use of ["hbm", "ddr", "layers", "rows"] as const) for (const context of CONTEXT_STOPS[model]) {
-        const s = run({ model, sockets, cluster, use, context });
+      for (const use of ["hbm", "ddr", "layers", "rows"] as const) for (const context of CONTEXT_STOPS[model]) for (const unit of ["domain", "socket"] as const) {
+        const s = run({ model, sockets, cluster, use, context, unit });
         const p = plan(s);
         const v = speed(s, p);
         if (!v.source) continue;

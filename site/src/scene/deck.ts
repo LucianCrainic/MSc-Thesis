@@ -19,6 +19,8 @@ export interface DeckView {
   fills?: boolean;
   /** Share of a layer in DDR5, or null for a layer that found no room. */
   weights: (layer: number) => number | null;
+  /** Layers without memory yet are already bound to this one. */
+  bound?: "hbm" | "ddr";
   state: (layer: number) => number | null;
 }
 
@@ -54,6 +56,8 @@ class Slabs {
   private readonly now = Array.from({ length: MOST }, () => ({ hbm: 0, ddr: 0, none: 0 }));
   private readonly goal = Array.from({ length: MOST }, () => ({ hbm: 0, ddr: 0, none: 0 }));
 
+  private empty = TONES.weights.none;
+
   constructor(private readonly socket: number, private readonly z: number) {
     const box = new BoxGeometry(1, 1, 0.8).translate(0, 0.5, 0);
     this.meshes = PIECES.map((piece) => {
@@ -67,7 +71,8 @@ class Slabs {
     });
   }
 
-  set(layers: number, share: (layer: number) => number | null, height: number) {
+  set(layers: number, share: (layer: number) => number | null, height: number, bound?: "hbm" | "ddr") {
+    this.empty = TONES.weights[bound ?? "none"];
     this.goal.forEach((g, i) => Object.assign(g, heights(i < layers ? share(i) : 0, i < layers ? height : 0)));
   }
 
@@ -89,7 +94,7 @@ class Slabs {
         matrix.makeScale(thickness, Math.max(1e-4, height), 1).setPosition(place);
         this.meshes[p].setMatrixAt(i, height > 1e-3 && i < layers ? matrix : HIDDEN);
         const waiting = cursor !== null && i + 0.5 > cursor ? 0.42 : 0;
-        colour.copy(TONES.weights[piece]).lerp(LIT, near * 0.45).multiplyScalar(1 - waiting * (1 - near));
+        colour.copy(piece === "none" ? this.empty : TONES.weights[piece]).lerp(LIT, near * 0.45).multiplyScalar(1 - waiting * (1 - near));
         this.meshes[p].setColorAt(i, colour);
         y += height;
       });
@@ -178,7 +183,7 @@ export class Decks {
     if (view) this.layers = view.layers;
     this.rows.forEach(({ weights, kv }, socket) => {
       const layers = view && socket < view.sockets ? view.layers : 0;
-      weights.set(layers, view?.weights ?? (() => 0), DECK.weights);
+      weights.set(layers, view?.weights ?? (() => 0), DECK.weights, view?.bound);
       kv.set(layers, view);
     });
     this.settled = false;

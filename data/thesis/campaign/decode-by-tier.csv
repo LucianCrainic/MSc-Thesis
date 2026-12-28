@@ -3,75 +3,75 @@
 # kind: measured; ratios and shares derived
 # what: decode rate and TPOT of TinyLlama.c from DDR5 and from HBM, 128 tokens after a prompt of 128
 panel,series,x,y
-Quadrant node,1B q8 1S,161.5,1.0
-Quadrant node,1B q8 1S,266.4,1.0
-Quadrant node,1B q8 2S,288.8,2.0
-Quadrant node,1B q8 2S,450.2,2.0
-Quadrant node,1B fp32 1S,50.38,3.0
-Quadrant node,1B fp32 1S,91.95,3.0
-Quadrant node,1B fp32 2S,95.79,4.0
-Quadrant node,1B fp32 2S,167.5,4.0
-Quadrant node,8B q8 1S,28.11,5.45
-Quadrant node,8B q8 1S,52.95,5.45
-Quadrant node,8B q8 2S,52.64,6.45
-Quadrant node,8B q8 2S,95.79,6.45
-Quadrant node,8B fp32 1S,8.411,7.45
-Quadrant node,8B fp32 1S,15.92,7.45
-Quadrant node,8B fp32 2S,16.38,8.45
-Quadrant node,8B fp32 2S,30.88,8.45
-Quadrant node,70B q8 2S,6.153,9.9
-Quadrant node,70B q8 2S,11.89,9.9
-Quadrant node,DDR5,161.5,1.0
-Quadrant node,DDR5,288.8,2.0
-Quadrant node,DDR5,50.38,3.0
-Quadrant node,DDR5,95.79,4.0
-Quadrant node,DDR5,28.11,5.45
-Quadrant node,DDR5,52.64,6.45
-Quadrant node,DDR5,8.411,7.45
-Quadrant node,DDR5,16.38,8.45
-Quadrant node,DDR5,6.153,9.9
-Quadrant node,HBM,266.4,1.0
-Quadrant node,HBM,450.2,2.0
-Quadrant node,HBM,91.95,3.0
-Quadrant node,HBM,167.5,4.0
-Quadrant node,HBM,52.95,5.45
-Quadrant node,HBM,95.79,6.45
-Quadrant node,HBM,15.92,7.45
-Quadrant node,HBM,30.88,8.45
-Quadrant node,HBM,11.89,9.9
-SNC4 node,1B q8 1S,169.7,1.0
-SNC4 node,1B q8 1S,347.1,1.0
-SNC4 node,1B q8 2S,307.3,2.0
-SNC4 node,1B q8 2S,519.0,2.0
-SNC4 node,1B fp32 1S,50.36,3.0
-SNC4 node,1B fp32 1S,120.9,3.0
-SNC4 node,1B fp32 2S,96.94,4.0
-SNC4 node,1B fp32 2S,214.2,4.0
-SNC4 node,8B q8 1S,29.13,5.45
-SNC4 node,8B q8 1S,66.09,5.45
-SNC4 node,8B q8 2S,55.21,6.45
-SNC4 node,8B q8 2S,115.9,6.45
-SNC4 node,8B fp32 1S,8.357,7.45
-SNC4 node,8B fp32 1S,19.68,7.45
-SNC4 node,8B fp32 2S,16.3,8.45
-SNC4 node,8B fp32 2S,36.85,8.45
-SNC4 node,70B q8 2S,6.318,9.9
-SNC4 node,70B q8 2S,14.69,9.9
-SNC4 node,DDR5,169.7,1.0
-SNC4 node,DDR5,307.3,2.0
-SNC4 node,DDR5,50.36,3.0
-SNC4 node,DDR5,96.94,4.0
-SNC4 node,DDR5,29.13,5.45
-SNC4 node,DDR5,55.21,6.45
-SNC4 node,DDR5,8.357,7.45
-SNC4 node,DDR5,16.3,8.45
-SNC4 node,DDR5,6.318,9.9
-SNC4 node,HBM,347.1,1.0
-SNC4 node,HBM,519.0,2.0
-SNC4 node,HBM,120.9,3.0
-SNC4 node,HBM,214.2,4.0
-SNC4 node,HBM,66.09,5.45
-SNC4 node,HBM,115.9,6.45
-SNC4 node,HBM,19.68,7.45
-SNC4 node,HBM,36.85,8.45
-SNC4 node,HBM,14.69,9.9
+Quadrant,1B q8 1S,161.5,1.0
+Quadrant,1B q8 1S,266.4,1.0
+Quadrant,1B q8 2S,288.8,2.0
+Quadrant,1B q8 2S,450.2,2.0
+Quadrant,1B fp32 1S,50.38,3.0
+Quadrant,1B fp32 1S,91.95,3.0
+Quadrant,1B fp32 2S,95.79,4.0
+Quadrant,1B fp32 2S,167.5,4.0
+Quadrant,8B q8 1S,28.11,5.45
+Quadrant,8B q8 1S,52.95,5.45
+Quadrant,8B q8 2S,52.64,6.45
+Quadrant,8B q8 2S,95.79,6.45
+Quadrant,8B fp32 1S,8.411,7.45
+Quadrant,8B fp32 1S,15.92,7.45
+Quadrant,8B fp32 2S,16.38,8.45
+Quadrant,8B fp32 2S,30.88,8.45
+Quadrant,70B q8 2S,6.153,9.9
+Quadrant,70B q8 2S,11.89,9.9
+Quadrant,DDR5,161.5,1.0
+Quadrant,DDR5,288.8,2.0
+Quadrant,DDR5,50.38,3.0
+Quadrant,DDR5,95.79,4.0
+Quadrant,DDR5,28.11,5.45
+Quadrant,DDR5,52.64,6.45
+Quadrant,DDR5,8.411,7.45
+Quadrant,DDR5,16.38,8.45
+Quadrant,DDR5,6.153,9.9
+Quadrant,HBM,266.4,1.0
+Quadrant,HBM,450.2,2.0
+Quadrant,HBM,91.95,3.0
+Quadrant,HBM,167.5,4.0
+Quadrant,HBM,52.95,5.45
+Quadrant,HBM,95.79,6.45
+Quadrant,HBM,15.92,7.45
+Quadrant,HBM,30.88,8.45
+Quadrant,HBM,11.89,9.9
+SNC4,1B q8 1S,169.7,1.0
+SNC4,1B q8 1S,347.1,1.0
+SNC4,1B q8 2S,307.3,2.0
+SNC4,1B q8 2S,519.0,2.0
+SNC4,1B fp32 1S,50.36,3.0
+SNC4,1B fp32 1S,120.9,3.0
+SNC4,1B fp32 2S,96.94,4.0
+SNC4,1B fp32 2S,214.2,4.0
+SNC4,8B q8 1S,29.13,5.45
+SNC4,8B q8 1S,66.09,5.45
+SNC4,8B q8 2S,55.21,6.45
+SNC4,8B q8 2S,115.9,6.45
+SNC4,8B fp32 1S,8.357,7.45
+SNC4,8B fp32 1S,19.68,7.45
+SNC4,8B fp32 2S,16.3,8.45
+SNC4,8B fp32 2S,36.85,8.45
+SNC4,70B q8 2S,6.318,9.9
+SNC4,70B q8 2S,14.69,9.9
+SNC4,DDR5,169.7,1.0
+SNC4,DDR5,307.3,2.0
+SNC4,DDR5,50.36,3.0
+SNC4,DDR5,96.94,4.0
+SNC4,DDR5,29.13,5.45
+SNC4,DDR5,55.21,6.45
+SNC4,DDR5,8.357,7.45
+SNC4,DDR5,16.3,8.45
+SNC4,DDR5,6.318,9.9
+SNC4,HBM,347.1,1.0
+SNC4,HBM,519.0,2.0
+SNC4,HBM,120.9,3.0
+SNC4,HBM,214.2,4.0
+SNC4,HBM,66.09,5.45
+SNC4,HBM,115.9,6.45
+SNC4,HBM,19.68,7.45
+SNC4,HBM,36.85,8.45
+SNC4,HBM,14.69,9.9

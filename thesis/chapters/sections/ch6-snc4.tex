@@ -10,25 +10,25 @@
 each rank reads its own memory. Its decode rate with two sockets is 1.6 to 1.9 times that with
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
 one, for the 1B and 8B models in either tier (\figref{fig:topology-effect}a). Its prefill rate
-grows by the same factors. vLLM gains less in decode, 1.2 to 1.7 times. Its prefill gains on the
+grows by the same factors. vLLM gains less in decode, 1.2 to 1.7 times. Its prefill gains under
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
-Quadrant node, but for Q8\_0 on the SNC4 node the second socket makes the 8B model no faster.
+Quadrant, but for Q8\_0 under SNC4 the second socket makes the 8B model no faster.
 \lcpp{} loses: with two sockets it decodes at 0.30 to 0.73 times its rate on one, in all eight
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
 cells. In these runs a second socket helps the two engines that divide the model between the
 sockets, and not the one that does not.
 
-\paragraph{The SNC4 node against the Quadrant node.} From HBM \enginename{} decodes 1.17 to 1.25
+\paragraph{SNC4 against Quadrant.} From HBM \enginename{} decodes 1.17 to 1.25
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
-times as fast on the SNC4 node, and it leads there in all 101 comparisons. From DDR5 it gains
+times as fast under SNC4, and it leads there in all 101 comparisons. From DDR5 it gains
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
 6\,\% at most in the median of a configuration. Both results follow the memory: the counted read
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
-limit of the SNC4 node is 1.24 times that of the Quadrant node for HBM and 1.02 times for DDR5
+limit under SNC4 is 1.24 times that under Quadrant for HBM and 1.02 times for DDR5
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
 (\tabref{tab:quadrant-snc4-references}). Prefill does not follow it. FP32 prompts run 1.06 to
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
-1.17 times as fast on the SNC4 node in the median of a configuration, and 40 of the 75
+1.17 times as fast under SNC4 in the median of a configuration, and 40 of the 75
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
 comparisons are above the threshold for a lead. Q8\_0 prompts range from 0.86 to 1.03 times, a
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
@@ -36,33 +36,33 @@ tie in 62 of 72 comparisons.
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
 
 \paragraph{The rank unit.} The gain in decode depends on one rank per domain. With one rank per socket
-on the same SNC4 node, \enginename{} decodes at 0.61 to 0.70 times that rate
+under SNC4, \enginename{} decodes at 0.61 to 0.70 times that rate
 % src: T:data/thesis/campaign/settings-cells.csv@2284e35, job in the file, derived, tree 4339eb0
-(\figref{fig:settings-round}), and at only 0.75 to 0.78 times the rate of the Quadrant node. A rank
+(\figref{fig:settings-round}), and at only 0.75 to 0.78 times the rate under Quadrant. A rank
 % src: T:data/thesis/campaign/settings-cells.csv@2284e35, job in the file, derived, tree 4339eb0
 that spans the socket spreads its memory over the HBM of all four domains, so most of its reads leave
 % src: K2:configs/placements/snc4-hbm-1s-sock.yaml@2284e35 (a socket rank interleaves over the four domains), job -, measured, tree -
 the domain of the core. For the 8B model on one socket the counters show 340\,GB/s from HBM instead of
 % src: T:data/thesis/campaign/settings-cells.csv@2284e35, job in the file, derived, tree 4339eb0
-540\,GB/s. Prefill changes little, by a factor of 0.93 to 1.06. For \enginename{} the SNC4 node is thus
+540\,GB/s. Prefill changes little, by a factor of 0.93 to 1.06. For \enginename{} SNC4 is thus
 % src: T:data/thesis/campaign/settings-cells.csv@2284e35, job in the file, derived, tree 4339eb0
-the faster or the slower of the two nodes in decode, depending on whether its ranks follow the domains.
+the faster or the slower of the two modes in decode, depending on whether its ranks follow the domains.
 
-\paragraph{The baseline engines.} vLLM also decodes faster from HBM on the SNC4 node, by 1.19 to 1.44
+\paragraph{The baseline engines.} vLLM also decodes faster from HBM under SNC4, by 1.19 to 1.44
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
-times. Its prefill in Q8\_0 on two sockets, however, reaches only 0.56 to 0.68 times the rate of
+times. Its prefill in Q8\_0 on two sockets, however, reaches only 0.56 to 0.68 times the rate under
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
-the Quadrant node. \lcpp{} is below its Quadrant rate in every cell of both phases, although
-three of its nine prefill differences are ties. It is one process over all domains, and more
+Quadrant. \lcpp{} is below its Quadrant rate in every cell of both phases, although
+three of its nine prefill differences and one of its eleven decode differences are ties. It is one process over all domains, and more
 domains mean more reads from another domain, which is a likely reason.
 
 \begin{figure}[tbp]
   \centering
   \input{figures/campaign/topology-effect}
-  \caption[Effect of the second socket and of the SNC4 node]{Effect of the topology on the decode and the prefill rate. (a)~Two sockets relative to one,
-    for the 1B and 8B models on each node. (b)~The SNC4 node relative to the Quadrant node, on one
+  \caption[Effect of the second socket and of SNC4]{Effect of the topology on the decode and the prefill rate. (a)~Two sockets relative to one,
+    for the 1B and 8B models in each mode. (b)~SNC4 relative to Quadrant, on one
     socket and on two; the coloured line is the ratio of the counted HBM read limits of the two
-    nodes. A point is one workload of one model, a bar the median of its row. The baseline rows of
+    modes. A point is one workload of one model, a bar the median of its row. The baseline rows of
     (b) include the 70B model in Q8\_0 on two sockets, which \enginename{} runs over both tiers.
   }
   \label{fig:topology-effect}
@@ -76,11 +76,11 @@ domains mean more reads from another domain, which is a likely reason.
   \begin{tabularx}{\linewidth}{P{4.4cm}NNNN}
     \tabtoprule
     \headrow
-    \headcell{Configuration} & \headcell{Decode, Quadrant node} & \headcell{Decode, SNC4 node} &
-      \headcell{TTFT, Quadrant node} & \headcell{TTFT, SNC4 node} \\[3pt]
+    \headcell{Configuration} & \headcell{Decode, Quadrant} & \headcell{Decode, SNC4} &
+      \headcell{TTFT, Quadrant} & \headcell{TTFT, SNC4} \\[3pt]
     \tabheadrule
     \tabstripeRow
-    8B HBM, 1S & 52.9 & 66.1 & 1.41 & 1.45 \\[3pt]
+    8B HBM, 1S & 52.9 & \tabkey{66.1} & 1.41 & 1.45 \\[3pt]
 
     \tabrowsep
     \tabplainRow
@@ -88,7 +88,7 @@ domains mean more reads from another domain, which is a likely reason.
 
     \tabrowsep
     \tabstripeRow
-    8B HBM, 2S & 95.8 & 115.9 & 0.81 & 0.86 \\[3pt]
+    8B HBM, 2S & 95.8 & \tabkey{115.9} & 0.81 & 0.86 \\[3pt]
 
     \tabrowsep
     \tabplainRow
@@ -112,15 +112,16 @@ domains mean more reads from another domain, which is a likely reason.
 
     \tabrowsep
     \tabstripeRow
-    70B both tiers, 2S & 11.89 & 14.69 & 6.80 & 7.39 \\[3pt]
+    70B both tiers, 2S & 11.89 & \tabkey{14.69} & 6.80 & 7.39 \\[3pt]
 
     \tabrowsep
     \tabplainRow
     70B DDR5, 2S & 6.15 & 6.32 & 7.26 & 7.85 \\[3pt]
     \tabbottomrule
   \end{tabularx}
-  \caption[The Quadrant node against the SNC4 node, decode and TTFT]{The Quadrant node against
-    the SNC4 node by placement and socket count: decode rate after a short prompt and time to
-    first token of a prompt of 2048 tokens for \enginename{} with Q8\_0 weights.}
+  \caption[Quadrant against SNC4, decode and TTFT]{Quadrant against
+    SNC4 by placement and socket count: decode rate after a short prompt and time to
+    first token of a prompt of 2048 tokens for \enginename{} with Q8\_0 weights.
+    Highlighted: the largest gains, all in decode from HBM or from both tiers.}
   \label{tab:quadrant-snc4-decode}
 \end{table}

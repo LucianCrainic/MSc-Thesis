@@ -5,13 +5,9 @@
 % Evidence: E:docs/research/hybrid-limits.md:149-150; E:docs/results/concurrent-tier-bandwidth.md
 %   sections 5.2 and 6; data/thesis/campaign/settings-cells.csv (settings round, three starts per cell).
 
-\phtodo[CONSISTENCY]{%
-  Reference read rate of the efficiency ratios: the Chapter 3 counted rate and the engine-harness
-  rate differ (item 1).  On the SNC4 node the benchmark records no ceiling, so the share is
-  given against the read rates of \tabref{tab:snc4-locality}.}
-
 The memory counters show why the tier changes one phase and not the other
-(\figref{fig:achieved-bandwidth}). With the 8B model on one socket, decode from DDR5 reads at 90
+(\figref{fig:achieved-bandwidth}). Every share below is relative to the counted read limits of the same
+node in \tabref{tab:quadrant-snc4-references}. With the 8B model on one socket, decode from DDR5 reads at 90
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
 to 96\,\% of what the tier can deliver, so it is limited by that tier. Decode from HBM reads 78
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
@@ -21,11 +17,11 @@ to 86\,\% of the HBM limit. Prefill of 8192 tokens reads at most 14\,\% of the H
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
 
 The shares of \enginename{} hardly change from one node to the other. It takes the same part of a
-larger limit on the SNC4 node, which is the gain of \secref{sec:tiers-snc4}. vLLM uses 57 to
+larger limit under SNC4, which is the gain of \secref{sec:tiers-snc4}. vLLM uses 57 to
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
 73\,\% of the HBM limit in the same cells, and \lcpp{} falls from 64 and 85\,\% on the Quadrant
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
-node to 38 and 45\,\% on the SNC4 node.
+node to 38 and 45\,\% under SNC4.
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
 
 Power does not tell the tiers apart. In every decode cell of the 8B and 70B models with 128
@@ -68,9 +64,9 @@ other core count or batch is better in either phase, so the main campaign ran at
   \input{figures/campaign/settings-round}
   \caption[Effect of the settings of the engine]{Decode and prefill rate of \enginename{} with one
     setting changed, relative to the setting of the main campaign (grey, left): cores per socket,
-    prefill batch in tokens, ranks per socket instead of per domain on the SNC4 node, and BF16 instead
+    prefill batch in tokens, ranks per socket instead of per domain under SNC4, and BF16 instead
     of FP32 arithmetic in prefill. A point is one configuration of the 8B or the 70B model, the median
-    of three starts, and a line behind it their range. Cores, batch and rank unit: Q8\_0 weights; BF16:
+    of three starts, and a bar with caps their range where it reaches beyond the marker. Cores, batch and rank unit: Q8\_0 weights; BF16:
     the 8B model in FP32, whose prefill gain lies outside the axis. Prompts of 2048 tokens; batch
     % src: T:data/thesis/campaign/settings-cells.csv@2284e35, job in the file, derived, tree 4339eb0
     and rank unit with the 8B model also of 8192.

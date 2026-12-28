@@ -1,9 +1,10 @@
 /** What a chapter returns, and the building blocks that chapters share. */
 import { Box3, Vector3 } from "three";
-import { socketX } from "./scene/layout";
+import { DECK } from "./scene/deck";
+import { DIMM, socketX } from "./scene/layout";
 import type { Tier } from "./scene/routes";
 import type { SocketLook } from "./scene/socket";
-import type { SceneView } from "./scene/stage";
+import type { Label, SceneView } from "./scene/stage";
 import type { State } from "./state";
 import type { IconName } from "./ui/icons";
 
@@ -70,6 +71,17 @@ export const pick = (n: number) => Math.floor(Math.random() * n);
 
 export const ONE_SOCKET = new Box3(V(S0 - 4.6, 0, -3.8), V(S0 + 4.6, 1.2, 3.8));
 export const BOTH_SOCKETS = new Box3(V(-9.5, 0, -3.8), V(9.5, 1.2, 3.8));
+/** The engine part: the machine with the layers of the model behind it. */
+export function engineBox(sockets: number) {
+  const back = DECK.z - 0.5;
+  return sockets === 2 ? new Box3(V(-9.5, 0, back), V(9.5, 1.9, 3.8)) : new Box3(V(S0 - 4.95, 0, back), V(S0 + 4.95, 1.8, 4.2));
+}
+export const engineDirection = (sockets: number) => (sockets === 2 ? V(-0.08, 1.05, 1) : V(-0.3, 0.92, 1));
+/** Labels in front of the board, next to a stack and a module, so that they cover nothing. */
+export const memoryLabels = (hbm: string, ddr: string): Label[] => [
+  { id: "in-hbm", tone: "hbm", title: "HBM", detail: hbm, at: V(S0 - 0.4, 0, 4.25), below: true, lean: 0.5 },
+  { id: "in-ddr", tone: "ddr", title: "DDR5", detail: ddr, at: V(S0 + DIMM.x[1], 0, 4.05), below: true, lean: 0.2 },
+];
 export const THREE_QUARTER = V(-0.42, 0.95, 1);
 export const MAP = V(-0.12, 1.7, 1);
 

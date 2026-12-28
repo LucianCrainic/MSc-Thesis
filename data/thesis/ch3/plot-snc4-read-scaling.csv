@@ -1,7 +1,7 @@
 # source: data/thesis/ch3/read-scaling.csv, drawn by scripts/hardware_plots.py
 # commit: 3865c21 (Quadrant), cfb95f76 (SNC4) (hw-bench)
 # kind: measured
-# what: useful read rate of socket 0 by core count on the SNC4 node and on the Quadrant node
+# what: useful read rate of socket 0 by core count on SNC4 and on Quadrant
 panel,series,x,y
 (a) One domain,ddr Quadrant,1,17.01
 (a) One domain,ddr Quadrant,2,31.01
