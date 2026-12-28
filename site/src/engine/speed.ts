@@ -64,6 +64,8 @@ export interface Stretch {
   seconds: number; hbm: number; ddr: number;
   /** The part of each rate that fetches the KV cache. */
   kvHbm: number; kvDdr: number;
+  /** When each memory is read within one of these layers, as shares of its time. */
+  spans: { tier: "hbm" | "ddr"; from: number; to: number }[];
 }
 export interface Speed {
   tokensPerSecond: number;
@@ -91,11 +93,16 @@ export function speed(s: Run, p: Plan, results: Record<string, Measured> = raw.c
     const kvHbm = from < p.kvLayers ? kv : 0;
     const wh = weights * (1 - share);
     const wd = weights * share;
-    const time = (split
-      ? Math.max(wh / (shared.hbm * 1e9), wd / (shared.ddr * 1e9)) : wh / whole.hbm + wd / whole.ddr)
-      + kvHbm / whole.hbm + (kv - kvHbm) / whole.ddr;
+    // The weights of a split layer are read together, everything else in turn.
+    const [th, td] = split ? [wh / (shared.hbm * 1e9), wd / (shared.ddr * 1e9)] : [wh / whole.hbm, wd / whole.ddr];
+    const product = split ? Math.max(th, td) : th + td;
+    const time = product + kvHbm / whole.hbm + (kv - kvHbm) / whole.ddr;
+    const spans: Stretch["spans"] = ([
+      ["hbm", 0, th], ["ddr", split ? 0 : th, split ? td : product],
+      ["hbm", product, product + kvHbm / whole.hbm], ["ddr", time - (kv - kvHbm) / whole.ddr, time],
+    ] as const).filter(([, a, b]) => b - a > time * 1e-6).map(([tier, a, b]) => ({ tier, from: a / time, to: b / time }));
     return {
-      from, to, seconds: time * (to - from),
+      from, to, spans, seconds: time * (to - from),
       hbm: (wh + kvHbm) / time / 1e9, ddr: (wd + kv - kvHbm) / time / 1e9,
       kvHbm: kvHbm / time / 1e9, kvDdr: (kv - kvHbm) / time / 1e9,
     };

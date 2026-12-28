@@ -1,17 +1,19 @@
 /** Part 2, the engine: how TinyLlama.c uses the two memories.  Pure functions of the state. */
-import { Box3 } from "three";
 import { GIB, crossingBytes, kvRead, plan, sum, weightBytes, type Holding, type Plan } from "../engine/plan";
+import { kv } from "./kv";
+import { load } from "./load";
+import { race } from "./race";
 import { rank } from "./rank";
 import { ddrTeam, speed, type Speed } from "../engine/speed";
 import { DECK, KV_Z, layerX, type DeckView } from "../scene/deck";
-import { CORES, CORES_PER_TILE, DIMM, HBM_LAYERS, sideX, sideZ, socketX } from "../scene/layout";
+import { CORES, CORES_PER_TILE, HBM_LAYERS, sideX, sideZ, socketX } from "../scene/layout";
 import type { Tier } from "../scene/routes";
 import type { Content, SocketLook } from "../scene/socket";
-import type { Label, Pass, SceneView } from "../scene/stage";
+import type { Label, LanesView, Pass, SceneView } from "../scene/stage";
 import { allTiles, type Exchange, type Flow } from "../scene/traffic";
 import { CONTEXT_STOPS, DDR_CORE_STOPS, type EngineId, type State } from "../state";
 import {
-  ONE, QUADRANT, S0, V, base, idleLook, pick, range, type Capacity, type Control, type Fact, type Stat, type View,
+  ONE, QUADRANT, S0, V, base, engineBox, engineDirection, idleLook, memoryLabels, pick, range, type Capacity, type Control, type Fact, type Stat, type View,
 } from "../view";
 
 const number = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 });
@@ -86,11 +88,6 @@ const writes = (p: Plan, v: Speed): Stat[] => (p.fits
   ? [{ label: "Writes", value: amount(v.tokensPerSecond), unit: "tokens/s", icon: "write", placeholder: !v.source }] : []);
 
 /* ---- The scene ----------------------------------------------------------------- */
-
-function boxFor(sockets: number) {
-  const back = DECK.z - 0.5;
-  return sockets === 2 ? new Box3(V(-9.5, 0, back), V(9.5, 1.9, 3.8)) : new Box3(V(S0 - 4.95, 0, back), V(S0 + 4.95, 1.8, 4.2));
-}
 
 /** Which core of a socket reads which memory while `stretch` of the pass runs. */
 function coresOf(s: State, p: Plan, mostly: Tier): SocketLook["cores"] {
@@ -190,8 +187,8 @@ function engineScene(s: State, p: Plan, v: Speed, change: Partial<SceneView> = {
   const { sockets } = p.layout;
   const { read } = p;
   return {
-    ...base(), dusk: true, shot: `engine-${sockets}`, sockets, box: boxFor(sockets),
-    direction: sockets === 2 ? V(-0.08, 1.05, 1) : V(-0.3, 0.92, 1),
+    ...base(), dusk: true, shot: `engine-${sockets}`, sockets, box: engineBox(sockets),
+    direction: engineDirection(sockets),
     clustering: s.cluster === "snc4" ? "snc4" : "quadrant",
     look: () => idleLook({
       holds: contents(p),
@@ -200,7 +197,7 @@ function engineScene(s: State, p: Plan, v: Speed, change: Partial<SceneView> = {
       hbm: () => read.weightsHbm + read.kvHbm > 0, ddr: () => read.weightsDdr + read.kvDdr > 0,
     }),
     deck: deckOf(p), holds: p.fits ? { hbm: inWords(p, 0), ddr: inWords(p, 1) } : undefined, pass: p.fits ? passOf(s, p, v) : undefined, exchange: p.fits ? exchangeOf(p) : undefined,
-    labels: [...deckLabels(p), ...(p.fits ? memoryLabels(p) : [])],
+    labels: [...deckLabels(p), ...(p.fits ? memoryLabels(inWords(p, 0), inWords(p, 1)) : [])],
     ...change,
   };
 }
@@ -228,12 +225,6 @@ function inWords(p: Plan, memory: 0 | 1) {
   const shown = model.length ? model : parts.slice(0, 1);
   return shown.map((x) => `${x.label} ${amount(x.gib)} GiB`).join(", ") || "Holds nothing of the model";
 }
-
-/** In front of the board, next to a stack and a module, so that they cover nothing. */
-const memoryLabels = (p: Plan): Label[] => [
-  { id: "in-hbm", tone: "hbm", title: "HBM", detail: inWords(p, 0), at: V(S0 - 0.4, 0, 4.25), below: true, lean: 0.5 },
-  { id: "in-ddr", tone: "ddr", title: "DDR5", detail: inWords(p, 1), at: V(S0 + DIMM.x[1], 0, 4.05), below: true, lean: 0.2 },
-];
 
 /** The same contents as dies of a stack and chips of a module, an eighth of the memory each; whatever is there gets at least one. */
 function contents(p: Plan): SocketLook["holds"] {
@@ -346,6 +337,26 @@ function placement(given: State): View {
 
 /* ---- 3. Both memories ---------------------------------------------------------- */
 
+const secondsOf = (v: Speed) => v.stretches.reduce((t, x) => t + x.seconds, 0);
+
+/** When each memory is read while one token is written.  Spans that touch become one. */
+export function lanesOf(v: Speed, whole: number): LanesView {
+  const spans: LanesView["spans"] = { hbm: [], ddr: [] };
+  let start = 0;
+  for (const x of v.stretches) {
+    const layer = x.seconds / (x.to - x.from) / whole;
+    for (let i = x.from; i < x.to; i++, start += layer) {
+      for (const { tier, from, to } of x.spans) {
+        const last = spans[tier].at(-1);
+        const at = start + from * layer;
+        if (last && at - last[1] < 1e-9) last[1] = start + to * layer;
+        else spans[tier].push([at, start + to * layer]);
+      }
+    }
+  }
+  return { spans, end: start };
+}
+
 function togetherFinding(s: State, p: Plan) {
   if (!splits(p)) {
     const left = p.model.layers - p.weightLayers;
@@ -363,7 +374,7 @@ function together(given: State): View {
   const { p, v } = outcome(s);
   const shown = (["layers", "rows"] as const).map((use) => outcome({ ...s, use }).v);
   return {
-    scene: engineScene(s, p, v),
+    scene: engineScene(s, p, v, { lanes: lanesOf(v, Math.max(...shown.map(secondsOf))) }),
     panel: {
       title: s.use === "rows" ? "Both memories at the same time" : "One memory after the other",
       body: "The 70B model outgrows one socket’s HBM. The engine can move whole layers to DDR5, or a slice of every layer.",
@@ -513,11 +524,14 @@ function placementOrSplit(s: State, p: Plan) {
 export function describeEngine(s: State, chapter: EngineId): View {
   switch (chapter) {
     case "token": return token(s);
+    case "kv": return kv(s);
+    case "load": return load(s);
     case "placement": return placement(s);
     case "together": return together(s);
     case "exchange": return exchange(s);
     case "ranks": return ranks(s);
     case "rank": return rank(s);
+    case "race": return race(s);
     case "results": return results(s);
   }
 }

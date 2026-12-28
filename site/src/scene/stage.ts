@@ -8,6 +8,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { CSS2DObject, CSS2DRenderer } from "three/examples/jsm/renderers/CSS2DRenderer.js";
 import { COLOURS, MOODS } from "../palette";
+import type { Board, KvFrame } from "../board";
 import type { Theme } from "../theme";
 import { Decks, type DeckView } from "./deck";
 import { Columns, Domains, type Clustering } from "./domains";
@@ -38,9 +39,12 @@ export interface Pass {
   stretches: { from: number; to: number; seconds: number; flows: Flow[]; cores: (socket: number) => SocketLook["cores"] }[];
 }
 
+/** A part of a script, for the timeline: the ranks meet in it, or this variant leaves it out. */
+export interface ScriptPart { name: string; meets?: boolean; skipped?: boolean }
+
 /** One moment of a scripted scene.  The beats of a scene run in order and start over. */
 export interface Beat {
-  /** The part of a layer it belongs to, for the timeline. */
+  /** The part of the script it belongs to, for the timeline. */
   part: number;
   caption: string;
   seconds: number;
@@ -52,7 +56,19 @@ export interface Beat {
   upi: boolean;
   /** The one to show while the picture stands still. */
   still?: boolean;
+  /** What this beat changes in the picture, for scripts that build something up. */
+  deck?: DeckView;
+  holds?: SocketLook["holds"];
+  labels?: Label[];
+  /** Goes through the layers one by one, to the memory that holds each. */
+  sweep?: boolean;
+  /** The state of a flat board. */
+  frame?: KvFrame;
 }
+
+/** First beats of the steps a visitor can go through: beats with one caption belong together. */
+export const stepsOf = (beats: Beat[]) =>
+  beats.flatMap((b, i) => (i === 0 || b.caption !== beats[i - 1].caption ? [i] : []));
 
 export interface SceneView {
   /** Changes when the camera should move to a new place. */
@@ -77,8 +93,21 @@ export interface SceneView {
   /** Instead of a pass: a script, and the vector that it adds up. */
   beats?: Beat[];
   vectors?: VectorView;
+  /** The parts of that script. */
+  script?: readonly ScriptPart[];
+  /** Instead of the 3D model: a flat drawing, for ideas that have no place in the machine. */
+  board?: Board;
+  /** Instead of the text above the engine: when each memory is read, over one token. */
+  lanes?: LanesView;
   /** The engine part: what each memory of a socket holds, in words. */
   holds?: Record<Tier, string>;
+}
+
+/** One token as time: when each memory is read. */
+export interface LanesView {
+  /** Shares of `whole` seconds, which is the slowest of the ways compared. */
+  spans: Record<Tier, [from: number, to: number][]>;
+  end: number;
 }
 
 /** What the moving picture shows at this moment, for the live card. */
@@ -90,6 +119,8 @@ export interface Moment {
   /** Layers of the model that the present token has passed. */
   layer: number | null;
   stretch: number;
+  /** How much of the present stretch or beat has passed, from 0 to 1. */
+  share: number;
 }
 
 const TICK = 0.1;
@@ -109,6 +140,8 @@ export class Stage {
   onToken: () => void = () => {};
   /** Ten times a second while the picture moves. */
   onMoment: (moment: Moment) => void = () => {};
+  /** The picture starts or stops by itself, at the end of a single step. */
+  onPlaying: (on: boolean) => void = () => {};
 
   private readonly renderer: WebGLRenderer;
   private readonly labelLayer = new CSS2DRenderer();
@@ -151,6 +184,10 @@ export class Stage {
   private last = 0;
   private pointer: { x: number; y: number } | null = null;
   private playing = true;
+  /** Playing one step only: the beat after its last one. */
+  private until: number | null = null;
+  /** Stopped at the end of a step, not by the visitor's pause. */
+  private held = false;
   /** The first view appears finished; only later changes animate. */
   private snap = true;
 
@@ -232,6 +269,13 @@ export class Stage {
     const above = (v: SceneView | null) => Boolean(v?.pass || v?.beats);
     const room = above(this.view) !== above(view);
     this.view = view;
+    this.until = null;
+    // Something new to see: a stop at the end of a step does not carry over.
+    if (this.held) {
+      this.held = false;
+      this.playing = true;
+      this.onPlaying(true);
+    }
     if (room) this.frameModel(false);
     this.light();
     this.sockets.forEach((s, i) => s.set(view.look(i)));
@@ -247,9 +291,9 @@ export class Stage {
     this.clock = this.playing || !first ? 0 : first.seconds * 0.4;
     if (first) this.sockets.forEach((s, i) => s.light(first.cores(i)));
     this.traffic.set(first?.flows ?? view.flows, view.reads, view.exchange);
+    this.setLabels(view.labels);
     this.enter();
     if (!this.playing) this.traffic.settle();
-    this.setLabels(view.labels);
     if (moved || (room && !this.free)) this.fly();
     this.dirty = true;
   }
@@ -275,8 +319,43 @@ export class Stage {
 
   play(on: boolean) {
     this.playing = on;
+    this.until = null;
+    this.held = false;
     if (!on) this.traffic.settle();
     this.dirty = true;
+  }
+
+  /** Play the next step of a script, or the one before, and stop at its end. */
+  step(by: 1 | -1) {
+    const beats = this.view?.beats;
+    if (!beats) return;
+    const steps = stepsOf(beats);
+    const now = steps.filter((i) => i <= this.stretch).length - 1;
+    // Back stops at the first step; on from the last one starts over.
+    this.go(steps[Math.max(0, now + by) % steps.length], true);
+  }
+
+  /** To the first beat of a part of the script; a playing script plays on from there. */
+  jump(part: number) {
+    const at = this.view?.beats?.findIndex((b) => b.part === part) ?? -1;
+    if (at >= 0) this.go(at, !this.playing || this.until !== null);
+  }
+
+  private go(at: number, once: boolean) {
+    const beats = this.view!.beats!;
+    this.until = once ? stepsOf(beats).find((i) => i > at) ?? beats.length : null;
+    this.held = false;
+    this.stretch = at;
+    // Without motion, a step is a still picture of its middle.
+    this.clock = this.calm ? beats[at].seconds * 0.4 : 0;
+    this.sockets.forEach((s, i) => s.light(beats[at].cores(i)));
+    this.traffic.stream(beats[at].flows);
+    this.enter();
+    this.dirty = true;
+    this.playing = !this.calm;
+    this.onPlaying(this.playing);
+    if (this.calm) this.traffic.settle();
+    this.onMoment(this.moment);
   }
 
   /** Back to the chapter's own viewpoint. */
@@ -466,6 +545,13 @@ export class Stage {
     let next = this.stretch;
     let { clock } = this;
     while (clock >= stretches[next].seconds) {
+      if (next + 1 === this.until) {
+        clock = stretches[next].seconds;
+        this.playing = false;
+        this.held = true;
+        this.until = null;
+        break;
+      }
       clock -= stretches[next].seconds;
       next = (next + 1) % stretches.length;
       if (next === 0 && this.view!.pass) this.onToken();
@@ -473,11 +559,16 @@ export class Stage {
     this.clock = clock;
     const beat = this.view!.beats?.[next];
     if (beat) this.traffic.cue(beat.signals, clock);
-    if (next === this.stretch) return;
-    this.stretch = next;
-    this.sockets.forEach((s, i) => s.light(stretches[next].cores(i)));
-    this.traffic.stream(stretches[next].flows);
-    this.enter();
+    if (next !== this.stretch) {
+      this.stretch = next;
+      this.sockets.forEach((s, i) => s.light(stretches[next].cores(i)));
+      this.traffic.stream(stretches[next].flows);
+      this.enter();
+    }
+    if (this.held) {
+      this.onMoment(this.moment);
+      this.onPlaying(false);
+    }
   }
 
   /** What runs on the clock: the stretches of a token, or the beats of a script. */
@@ -491,6 +582,12 @@ export class Stage {
     if (!beat) return;
     this.vectors.pour(beat.sums);
     this.traffic.cue(beat.signals, this.clock);
+    if (beat.deck) {
+      this.decks.set(beat.deck);
+      this.homes.set(beat.deck);
+    }
+    if (beat.holds) this.sockets.forEach((s, i) => s.set({ ...this.view!.look(i), holds: beat.holds, cores: beat.cores(i) }));
+    if (beat.labels) this.setLabels(beat.labels);
   }
 
   /** The links light up while data cross them. */
@@ -502,16 +599,25 @@ export class Stage {
   }
 
   get moment(): Moment {
-    return { seconds: this.watched, ns: this.traffic.elapsed, layer: this.layerNow(), stretch: this.stretch };
+    const now = this.run?.[this.stretch];
+    return {
+      seconds: this.watched, ns: this.traffic.elapsed, layer: this.layerNow(), stretch: this.stretch,
+      share: now ? Math.min(1, this.clock / now.seconds) : 0,
+    };
   }
 
   private layerNow() {
+    const beat = this.view!.beats?.[this.stretch];
+    // A little time at the end, to see the last layer.
+    if (beat?.sweep) return Math.min(1, this.clock / (beat.seconds * 0.9)) * beat.deck!.layers;
     const now = this.view!.pass?.stretches[this.stretch];
     return now ? now.from + (this.clock / now.seconds) * (now.to - now.from) : null;
   }
 
   private frame(now: number) {
-    const dt = Math.min(0.05, (now - this.last) / 1000);
+    // Short steps keep the motion of the model smooth when frames are lost.  The race runs in real time, so there
+    // a lost frame must not cost any; only a page that was hidden goes on where it stopped.
+    const dt = Math.min(this.view?.board ? 0.5 : 0.05, (now - this.last) / 1000);
     this.last = now;
     if (!this.view) return;
     let moving = this.dirty;
@@ -567,10 +673,11 @@ export class Stage {
     }
     if (this.hovered) this.sockets[this.hovered.socket].glow(this.hovered, Boolean(this.view.pieces));
     if (this.playing && this.due <= 0) {
-      this.due = TICK;
+      // Bars that fill need every frame; numbers that count do not.
+      this.due = this.view.board || this.view.lanes ? 0 : TICK;
       this.onMoment(this.moment);
     }
-    if (!moving) return;
+    if (!moving || this.view.board) return;
     this.tell();
     this.renderer.render(this.scene, this.camera);
     this.labelLayer.render(this.scene, this.camera);

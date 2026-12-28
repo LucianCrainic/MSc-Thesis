@@ -14,11 +14,14 @@ export const CHAPTERS = [
   { id: "distance", part: "hardware", name: "Distance", icon: "distance" },
   { id: "compare", part: "hardware", name: "Side by side", icon: "compare" },
   { id: "token", part: "engine", name: "One token", icon: "write" },
+  { id: "kv", part: "engine", name: "KV cache", icon: "state" },
+  { id: "load", part: "engine", name: "Loading", icon: "load" },
   { id: "placement", part: "engine", name: "Placement", icon: "placement" },
   { id: "together", part: "engine", name: "Both memories", icon: "together" },
   { id: "exchange", part: "engine", name: "Two sockets", icon: "twoSockets" },
   { id: "ranks", part: "engine", name: "Ranks and domains", icon: "snc4" },
   { id: "rank", part: "engine", name: "Inside a rank", icon: "cores" },
+  { id: "race", part: "engine", name: "Race", icon: "race" },
   { id: "results", part: "engine", name: "Try it", icon: "choose" },
 ] as const satisfies readonly { id: string; part?: string; name: string; icon: IconName }[];
 type Chapter = (typeof CHAPTERS)[number];
@@ -72,6 +75,12 @@ export interface State {
   sockets: "1" | "2";
   /** SNC4: a rank is one domain or a whole socket. */
   unit: "domain" | "socket";
+  /** KV cache: with it, or with every word worked out again. */
+  kept: "yes" | "no";
+  /** Loading: by the engine, or by a program that leaves the place to the system. */
+  loader: "engine" | "plain";
+  /** Race: what differs between the runners, after the research questions of the thesis. */
+  race: "tier" | "topology" | "capacity" | "engine";
   /** Inside a rank: one step of a layer, or all of them in a row. */
   step: Step;
 }
@@ -100,17 +109,23 @@ export const initial: State = {
   ddrCores: 0,
   sockets: "1",
   unit: "domain",
+  kept: "yes",
+  loader: "engine",
+  race: "tier",
   step: "wake",
 };
 
 /** Settings a chapter opens with, so that it starts on the case it explains. */
 export const OPENING: Partial<Record<ChapterId, Partial<State>>> = {
   token: { phase: "answer", model: "8b", context: 8192 },
+  kv: { kept: "yes" },
+  load: { loader: "engine" },
   placement: { model: "8b", use: "hbm", context: 8192 },
   together: { model: "70b", use: "layers", context: 8192, cluster: "quad" },
   exchange: { sockets: "2" },
   ranks: { model: "8b", use: "hbm", context: 8192, cluster: "snc4", unit: "domain", sockets: "1" },
   rank: { model: "8b", use: "hbm", context: 8192, cluster: "snc4", unit: "domain", sockets: "2", step: "wake" },
+  race: { race: "tier", phase: "answer" },
   results: { model: "70b", sockets: "1", use: "rows", context: 8192, cluster: "quad", unit: "domain" },
 };
 

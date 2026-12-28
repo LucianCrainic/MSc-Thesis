@@ -26,17 +26,27 @@ npm run build    # static site in dist/
 | `src/data/measurements.json` | Every measured number. Generated, never edited |
 | `src/chapters/` | What each state shows and says, one file per part: one pure function for the 3D view and the text |
 | `src/chapters/rank.ts` | Inside a rank: one layer as a script of beats, from waking the threads to the crossing of the UPI links |
+| `src/chapters/kv.ts`, `load.ts` | The KV cache, word by word, and loading, from the reserved addresses to the checked pages: scripts of beats too |
+| `src/chapters/race.ts` | The answers to the research questions, and the three engines, as a race at the measured speeds |
+| `src/board.ts`, `src/ui/board.ts` | The flat drawings that take the place of the model: the cards of the KV cache, and the race |
 | `src/engine/plan.ts` | What fits where: the engine's planner arithmetic, tested against the plans in the thesis |
 | `src/engine/speed.ts` | Tokens per second: a measured value if there is one, else a placeholder |
 | `src/data/engine-results.json` | Measured engine speeds. Generated, never edited |
 | `src/state.ts` | Parts, chapters and the choices a visitor can make |
 | `src/scene/` | The model: layout, sockets, NUMA domains, request paths, traffic, camera |
 | `src/ui/tokens.ts` | The text above the engine, one chip per token |
-| `src/ui/timeline.ts` | Above that script: the part of the layer, a caption, and whether the UPI links are in use |
+| `src/ui/timeline.ts` | Above a script: its parts, which can be clicked, a caption, and whether the UPI links are in use |
+| `src/ui/lanes.ts` | Above “Both memories”: when each memory is read during one token, and which one waits |
 | `src/live.ts` | What the moving picture says: rates, totals and what the part under the pointer does |
 | `src/links.ts` | The four repositories in the header; a menu on narrow windows |
 | `src/ui/` | Panel, controls, charts and icons |
 | `src/theme.ts` | Light or dark: the reader’s choice, else the system’s |
+
+## Playing and stepping
+
+Every scripted view (KV cache, Loading, Inside a rank, Race) has three buttons: step back, play or pause, next step.
+A step plays once and then holds, so there is time to talk; play goes on from there. On the keyboard: the space bar and
+the left and right arrows, unless a control has the focus.
 
 ## Data
 
@@ -52,6 +62,10 @@ thesis. `--check` reports whether the committed file is out of date.
 tokens, by length of the prompt. A key names model, sockets, clustering (`quad`, `snc4-domain`,
 `snc4-socket`), use of memory (`hbm`, `ddr`, `layers`, `rows-auto`, or `rows-c` and the DDR5 cores of a
 socket) and filled context, for example `70b-1s-quad-rows-auto-d8192`.
+
+The `race` section of the same file has the runners of the race: the time to the first token of a prompt of 2,048 tokens
+and the decode rate over 128 tokens, also in Cache mode and for vLLM and llama.cpp. They are two separate workloads, so
+the race shows one at a time. It runs in real time, or a stated number of times faster.
 
 A cell in the file is shown as measured and paces the animation. Every other configuration keeps a
 placeholder: the bytes read per token over the read rates of part 1, or the measured rate of HBM alone

@@ -4,9 +4,9 @@
  * Quadrant is one box around four tiles, SNC4 is four boxes.
  */
 import {
-  ArrowLeft, ArrowRight, BookOpen, Box, ChartColumn, CircleDashed, Cog, Combine, Cpu, FileText, Gauge, Grid3x3,
-  History, LayoutGrid, Lightbulb, MapPin, MemoryStick, Moon, Pause, PenLine, Play, RotateCcw, Route, Ruler,
-  SlidersHorizontal, Sun, Target, Timer, TriangleAlert, type IconNode,
+  ArrowLeft, ArrowRight, BookOpen, Box, ChartColumn, CircleDashed, Cog, Combine, Cpu, FileText, Flag, Gauge, Grid3x3,
+  HardDriveDownload, History, LayoutGrid, Lightbulb, MapPin, MemoryStick, Moon, Pause, PenLine, Play, RotateCcw, Route, Ruler,
+  SlidersHorizontal, StepBack, StepForward, Sun, Target, Timer, TriangleAlert, type IconNode,
 } from "lucide";
 import { svg } from "./dom";
 
@@ -45,6 +45,8 @@ const ICONS = {
   read: BookOpen,
   placement: MapPin,
   together: Combine,
+  load: HardDriveDownload,
+  race: Flag,
   choose: SlidersHorizontal,
   state: History,
   hit: Target,
@@ -58,6 +60,8 @@ const ICONS = {
   moon: Moon,
   pause: Pause,
   play: Play,
+  stepBack: StepBack,
+  stepForward: StepForward,
   reset: RotateCcw,
   follow: Route,
 } satisfies Record<string, IconNode | Shape[]>;
