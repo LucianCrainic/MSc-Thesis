@@ -1,7 +1,7 @@
 \section{Platform, nodes and software}
 \label{sec:method-platform}
 
-% STATE: DRAFT. Compiler and kernel versions are open (they are in the build records of the runs).
+% STATE: DRAFT.
 % Sources read: K:docs/hardware.md@22d3aef l.19-40, 95-134, 194; K:configs/engines/tinyllama.yaml@22d3aef,
 %   llamacpp.yaml, vllm.yaml, vllm-hbm.yaml; K:docs/setup.md@22d3aef l.255-280; K:tools/repack_q8.py@22d3aef;
 %   K:docs/engines/vllm.md@22d3aef l.231-235; K:src/bench/engines/tinyllama.py@22d3aef l.40-62, 243-250;
@@ -23,8 +23,10 @@ are.
 unchanged source, and vLLM at release 0.34.0 in the project's CPU container image, pinned by its
 % src: K:configs/engines/vllm.yaml@22d3aef l.8-14, job -, derived, tree -
 digest (\secref{sec:method-baselines}).
-\phtodo[DATA]{compiler and Linux kernel versions of the runs: take them from the build and
-  environment records of the campaign}
+\enginename{} and \lcpp{} are compiled with GCC 14.2.1; vLLM comes compiled in its image.  Both
+% src: build records of the main campaign on both nodes (cc and c++ "14.2.1 20240801 (Red Hat 14.2.1-1)"; none recorded for vLLM), job -, measured, tree -
+nodes run Linux 5.14.0.
+% src: environment records of every run of the main campaign (5.14.0-427.13.1.cresco.el9.x86_64), job -, measured, tree -
 
 \subsection{Checkpoints}
 \label{sec:method-checkpoints}

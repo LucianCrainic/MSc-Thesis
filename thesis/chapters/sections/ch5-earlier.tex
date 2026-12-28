@@ -40,6 +40,7 @@ worker team where the plan put them, in a sample of 16384 pages per region, and 
 % src: E:docs/results/hybrid-memory.md@5ddb243 (Validation record sections 2 and 3: LLAMA_VERIFY_SAMPLES=16384, --allow-sampled); E:docs/configuration.md@b227bf5 (LLAMA_VERIFY_SAMPLES, Planned placement), job 5950120, derived, tree 5bdaa80
 of one model, socket count and kernel set produced the same token sequence.
 % E:docs/results/hybrid-memory.md@5ddb243 (Validation record section 3, Token traces)
-% jobs 5968583 and 5962597
-\phtodo[RUN]{two correctness jobs have no recorded result; record or rerun (numbers in the
-  source comment)}
+The full test suite of the engine ran twice on the cluster during the campaign and passed both
+times.
+% src: logs of the correctness jobs 5962597 (tree e73408d) and 5968583 (tree 8574370), both "make-test rc=0",
+%  3389 s and 3372 s, error files empty, read on 28 December 2026, job 5962597;5968583, measured, tree e73408d and 8574370

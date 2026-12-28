@@ -104,14 +104,12 @@ The sizes decide which case applies.  The packed copies of the 70B model with Q8
 % recheck: C11
 the classifier and the KV state at the context lengths measured: the share \(f\) is zero and
 decode reads its weights from HBM only.  The same
-% recheck: C13
 holds for the eight ranks of two SNC4 sockets.  This placement is still a plan over both tiers,
 because the original copies lie in DDR5; the engine has no HBM-only run of this model.  On one
-socket the packed copies exceed the budget, and a little more than a quarter of their rows must
-move to DDR5 for a prompt of 8192 tokens.
-% src: derived, (71.7 + 1.1 classifier + 2.5 KV state at 8192 positions in BF16 - 56) / 71.7 = 0.27, working memory neglected; the exact share is in the plan of each run, job -, derived, tree -
-\phtodo[DATA]{replace ``a little more than a quarter'' with the share that the plan of the 70B
-one-socket runs reports}
+socket the packed copies exceed the budget, and for a prompt of 8192 tokens the plan moves
+% src: K:docs/workloads.md@22d3aef l.31-38 (longest 70B workload), job -, derived, tree -
+27.7\,\% of their rows to DDR5 on the Quadrant node and 28.6\,\% on the SNC4 node.
+% src: ddr_fraction in the plan of the 70B Q8_0 one-socket runs of the main campaign at 8192 prompt tokens (0.277 Quadrant, 0.286 SNC4; 0.239 and 0.246 at 128, 0.250 and 0.262 at 2048); check: (71.7 + 1.1 classifier + 2.5 KV state - 56) / 71.7 = 0.27, job -, measured, tree 4339eb0
 The FP32 checkpoint of the 70B model fits in neither HBM configuration and runs in DDR5 on two
 sockets; the 1B and 8B models fit in HBM in every configuration.  The sizes here are those of
 the engine's checkpoint, which stores an FP32 scale for every 32 weights and is therefore slightly

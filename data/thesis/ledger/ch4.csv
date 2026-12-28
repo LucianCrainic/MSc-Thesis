@@ -40,3 +40,5 @@ value,unit,file,source,job,kind,tree,note
 2,%,thesis/chapters/sections/ch4-placement-planner.tex,T:03c-hardware-measurements.tex l.182-187 (Chapter 3),-,measured,-,"rise of the node read rate with 14 of 56 readers per socket on DDR (1,163 to 1,187 GB/s)"
 256,positions,thesis/chapters/sections/ch4-prefill.tex,T:03c-hardware-measurements.tex l.657-658 (Chapter 3),-,measured,-,batch at which the INT8 product crosses the HBM ridge
 4096,positions,thesis/chapters/sections/ch4-prefill.tex,T:03c-hardware-measurements.tex l.654-658 (Chapter 3),-,measured,-,largest batch measured; INT8 stays below the DDR ridge
+27.7,%,thesis/chapters/sections/ch4-placement-planner.tex,ddr_fraction in the plan of the 70B Q8_0 one-socket runs of the main campaign,6240361,measured,4339eb0,"share of the packed rows in DDR5 at 8192 prompt tokens, Quadrant node"
+28.6,%,thesis/chapters/sections/ch4-placement-planner.tex,ddr_fraction in the plan of the 70B Q8_0 one-socket runs of the main campaign,6240375,measured,4339eb0,"share of the packed rows in DDR5 at 8192 prompt tokens, SNC4 node"
