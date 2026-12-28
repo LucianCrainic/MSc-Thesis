@@ -1,14 +1,40 @@
 \section{What the platform limits}
 \label{sec:concl-platform}
 
-% STATE: SKELETON
-% Outline (comments only), updated by plan v2:
-% - Power-capped socket: HBM read rate is limited by the uncore clock under the package power cap
-%   (hypothesis in Chapter 3, additional exploratory evidence in plan v2 section 8).
-% - Fraction of the measured HBM read rate that the engine reaches; the reference rate is open
-%   (consistency item 1).
-% - Prefill reaches a fraction of the AMX peak.
+% STATE: DRAFT (27 December 2026).  Every value is restated from Chapters 3, 6 and 7; none is new.
+% The one HBM speed is 553 GB/s and the one power value 350 W (decision D65).
 
-\phtodo[DECIDE]{%
-  Platform limits restated from Chapters 3 and 6; written after the reference rate (item 1) is
-  settled.}
+Four properties of the nodes bound every result, whatever the engine does.
+
+\begin{enumerate}
+  \item \textbf{HBM bandwidth.}  A socket reads HBM at 553\,GB/s, 34\,\% of the interface peak, and
+    % src: T:03c-hardware-measurements.tex (sec:measured-local-memory), job -, measured, tree -
+    DDR5 at 261\,GB/s, 85\,\% of its peak (\secref{sec:measured-local-memory}).  The faster tier is
+    % src: T:03c-hardware-measurements.tex (sec:measured-local-memory), job -, measured, tree -
+    therefore 2.1 times as fast and not 5.3 times as the interfaces suggest, and 2.6 times on the
+    % src: T:03c-hardware-measurements.tex (sec:measured-local-memory, sec:snc4-measurements), job -, derived, tree -
+    SNC4 node (\secref{sec:snc4-measurements}).  An engine that reads each tier at its limit gains no
+    more than this ratio from HBM.  The socket runs at its power limit of 350\,W during these reads
+    % src: T:03c-hardware-measurements.tex (sec:measured-local-memory), job -, measured, tree -
+    and lowers the clock of the mesh, which is the likely cause.  It remains an interpretation,
+    because the power limit could not be changed and the processor ignored a higher minimum clock
+    under load (\secref{sec:hbm-limit}).
+  \item \textbf{No added bandwidth.}  No mixed read of HBM and DDR5 was clearly faster than HBM alone
+    (\secref{sec:hybrid-bandwidth}).  DDR5 therefore adds capacity to HBM and not speed: a model
+    divided over both tiers can approach the rate of HBM, but not pass it.
+  \item \textbf{HBM capacity.}  A socket has 64\,GiB of HBM, of which the engine plans with 56.  The
+    % src: T:ch4-placement-planner.tex (sec:eng-plan), job -, derived, tree -
+    70B model in Q8\_0 needs both sockets, and in FP32 it exceeds the HBM of the whole node.  Cache
+    mode does not remove this limit.  Once the weights exceed HBM it decodes more slowly than DDR5
+    alone (\secref{sec:tiers-cache}).
+  \item \textbf{Locality.}  The cores of a socket read the HBM of the other socket at 46.5\,GB/s on
+    % src: T:03c-hardware-measurements.tex (tab:quadrant-snc4-references), job -, measured, tree -
+    the Quadrant node and at 116\,GB/s on the SNC4 node, less than their own DDR5.  A second socket
+    % src: T:03c-hardware-measurements.tex (tab:quadrant-snc4-references), job -, measured, tree -
+    or a finer clustering mode helps only an engine whose cores read their own memory
+    (\secref{sec:tiers-snc4}).
+\end{enumerate}
+
+These limits hold for decode.  Prefill asks for at most 14\,\% of the HBM limit
+% src: T:ch6-efficiency.tex (sec:tiers-efficiency), job -, derived, tree -
+(\secref{sec:tiers-efficiency}), so a faster memory would not shorten it much.

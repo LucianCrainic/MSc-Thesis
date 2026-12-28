@@ -1,18 +1,164 @@
 \section{Future work}
 \label{sec:concl-future}
 
-% STATE: SKELETON
-% Outline (comments only), updated by plan v2:
-% - MoE with hot experts in HBM: position against chen2025ktransformers, Fiddler and MoE-Infinity
-%   (bib entries for the last two are missing).
-% - BF16 or INT8 KV and the capacity they free; re-derive with the three-arena planner.
-% - Position-granular KV tiering and page migration (TPP, fang2025kvplacement).
-% - Batched decode (E6) and serving.
-% - SNC4: KV-spill regime at contexts above those run; higher power limit as a counterfactual
-%   for the power-cap mechanism.
-% - Closing the AMX prefill gap (re-reads of the packed copy).
-% - CXL-tiered memory as the next tier (jang2026itme, jang2026hymcache).
+% STATE: DRAFT (27 December 2026).  The break-even count and the model sizes are derived here; nothing in
+% this section was measured with a mixture-of-experts model.
+% Literature read for this section, 27 December 2026 (arXiv HTML, passages checked in the text):
+%   jiang2024mixtral v1 (Table 1, Table 5, Section 5), deepseek2024v3 v2 (abstract, Section 4.2),
+%   kamahori2025fiddler v3 (Section 3.4, Appendix C), xue2025moeinfinity v3 (Sections 1, 4.1, 4.2),
+%   zhu2026dali v1 (Section 3.3 with Figure 8, Section 6.4.3).
 
-\phtodo[DECIDE]{Future work written from the final results; literature entries still missing.}
+The main proposal of this section is to study models that read only a part of their weights for each
+token, with a placement that follows this part while the engine runs.  It starts from a limit that
+neither the platform nor the engine sets.
 
-\phtodo[SNC4]{ref sec:snc4-measurements}
+\subsection{The limit of a dense model}
+\label{sec:concl-dense}
+
+The models of this thesis are \textbf{dense}: every token passes through all layers and reads all
+their weights, and attention reads the whole KV state.  The number of bytes per token is then given
+by the model and the context, and the bandwidth divided by this number bounds the decode rate
+(\eqnref{eq:token-bound}).  A placement chooses from which tier the bytes come, but not how many
+there are.
+
+It follows that no part of a dense model is \textbf{hotter}, that is, read more often, than another.
+Apart from the input embedding, each stored byte is read once per token.  Moving data between the
+tiers during decode would gain nothing, because whatever enters HBM displaces something that the next
+token needs just as much.  A placement fixed before loading was therefore enough here, and
+\chapref{chap:hybrid-placement} shows how far it goes.  When the weights exceed HBM, the best
+division decodes about twice as fast as DDR5 alone, but it does not reach the speed of HBM, since a
+part of every token still comes from DDR5.  This limit belongs to the architecture of the model.
+
+\subsection{Mixture-of-experts models}
+\label{sec:concl-moe}
+
+A \textbf{mixture-of-experts (MoE)} model relaxes it.  The feed-forward weights of a layer are
+replaced by several alternatives, the \textbf{experts}, and a small \textbf{router} chooses a few of
+them for each token (\figref{fig:moe-placement}b).  Mixtral 8x7B has eight experts per layer and uses
+two, which makes 13 of its 47 billion parameters per token~\cite{jiang2024mixtral}.  DeepSeek-V3 uses
+% src: public, jiang2024mixtral abstract and Table 1, job -, derived, tree -
+37 of 671 billion~\cite{deepseek2024v3}.  In Q8\_0 it would take about 660\,GiB, five times the HBM of
+% src: public, deepseek2024v3 abstract; size derived as 671e9 x 8.5 / 8 bytes, job -, derived, tree -
+a node but within its DDR5, and one token would read about 37\,GiB of weights, half of what the 70B
+% src: public, deepseek2024v3 abstract; size derived as 37e9 x 8.5 / 8 bytes = 36.6 GiB against 69.8 GiB, job -, derived, tree -
+model reads.  Such models need the capacity of DDR5, and they gain from HBM in a way that
+dense models cannot.
+
+Two things change and one does not.  A token reads fewer bytes, which helps in either tier.  The
+experts are no longer equally hot, so it matters which of them lie in HBM.  Attention, however, stays
+as it is: its weights and the whole KV state are still read for every token.  The KV state then makes
+up a larger share of the bytes read, and with the attention weights it has the first claim on HBM.
+The experts compete for the space that remains.
+
+Let \(D_0\) be the bytes that every token reads, held in HBM, \(D_E\) the bytes of the experts chosen
+for one token, and \(h\) the share of \(D_E\) that is found in HBM.  If the tiers are read one after
+the other, as in \eqnref{eq:two-tier-rate}, the time per token is about
+\begin{equation}
+\label{eq:moe-token-time}
+  t_{\text{token}} \approx \frac{D_0 + h\,D_E}{B_{\mathrm{HBM}}} + \frac{(1-h)\,D_E}{B_{\mathrm{DDR}}} .
+\end{equation}
+\eqcaption{Estimated decode time per token of an MoE model with a share \(h\) of its expert reads
+served by HBM.}
+If all experts are used equally often, \(h\) is the share of the experts that fits in HBM, and the
+choice of experts does not matter, as in a dense model.  Only an uneven use lets a good choice raise
+\(h\) above this share.  The gain has a ceiling: even with \(h=1\) the experts are read only as much
+faster as HBM is than DDR5, 2.1 times on the Quadrant node.
+% src: T:03c-hardware-measurements.tex (sec:measured-local-memory), job -, derived, tree -
+
+\begin{figure}[tbp]
+  \centering
+  \input{figures/hybrid/moe-placement}
+  \caption[Dense and mixture-of-experts models, static and dynamic placement]{What eight successive
+    tokens read in one layer.  (a)~A dense model reads everything, every time.  (b)~An MoE model reads
+    the attention weights, the KV state and two of its eight experts.  (c), (d)~The same reads as
+    in~(b) when HBM has room for three experts.  A static placement keeps the three it started with.
+    A dynamic placement copies an expert to HBM when it is needed and gives up another.  The sequence
+    is invented to show the principle; its counts predict nothing.}
+  \label{fig:moe-placement}
+\end{figure}
+
+\subsection{Static or dynamic placement}
+\label{sec:concl-dynamic}
+
+\paragraph{Are the hot experts known in advance?} Only in part, by what is published.
+Fiddler ranks the experts of Mixtral by their use in a profile made beforehand and keeps the most used
+ones in the faster memory.  With room for 56 of the 256 experts this serves 25.2\,\% of the uses, against
+% src: public, kamahori2025fiddler v3 Appendix C, job -, derived, tree -
+21.9\,\% for a random choice~\cite{kamahori2025fiddler}.  The authors of MoE-Infinity find the use
+% src: public, kamahori2025fiddler v3 Appendix C, job -, derived, tree -
+uneven within one request, but nearly even over more than a thousand of
+them~\cite{xue2025moeinfinity}.  Neighbouring tokens also resemble each other.  In two of the
+three layers examined in Mixtral, a token has the same first expert as the one before it in 20 to 28\,\% of the cases, where
+% src: public, jiang2024mixtral Table 5 (layers 15 and 31: 19.7 to 28.4 %), job -, derived, tree -
+chance would give 12.5\,\%~\cite{jiang2024mixtral}, and DALI observes that the busiest experts of one
+% src: public, jiang2024mixtral Table 5 caption, job -, derived, tree -
+token tend to stay busy for the next~\cite{zhu2026dali}.  A static placement is thus a reasonable
+start, but the request itself seems to be the better guide.  This is the case for a \textbf{dynamic
+placement}, which moves experts between the tiers during decode (\figref{fig:moe-placement}d).
+
+\paragraph{The price of a move.} A move costs bandwidth, as does a read from the other socket.  If an expert
+is copied from DDR5 to HBM in advance, the copy takes at least the time of one read from DDR5.  Each
+later use then saves the difference between a read from DDR5 and one from HBM.  The size of the expert
+cancels, and the copy pays off after \(n\) uses, with
+\begin{equation}
+\label{eq:moe-break-even}
+  n > \frac{B_{\mathrm{HBM}}}{B_{\mathrm{HBM}} - B_{\mathrm{DDR}}}
+\end{equation}
+\eqcaption{Smallest number of uses after which copying an expert to HBM pays off, with the write to
+HBM neglected.}
+\noindent This bound is 1.9 on the Quadrant node and 1.6 on the SNC4 node with the read limits of
+% src: derived from T:03c-hardware-measurements.tex (tab:quadrant-snc4-references): 553/(553-261) and 687/(687-266), job -, derived, tree -
+\tabref{tab:quadrant-snc4-references}.  An expert must therefore be used at least twice before it is
+displaced.  This is a lower bound, because the write to HBM is left out, and because the tiers do not
+add their bandwidths (\secref{sec:hybrid-bandwidth}), so that a copy in the background slows down the
+decode beside it.  Two things lower the price.  An expert that is needed now is read from DDR5 anyway
+and can be copied during this read.  And weights do not change, so if DDR5 keeps all experts, one that
+leaves HBM is simply dropped and never written back.
+
+\paragraph{Why the answer is open here.} Fiddler, MoE-Infinity and DALI keep the hot experts in the
+memory of a GPU and the others in the memory of its host, and other systems for MoE models also divide
+the work between the two~\cite{chen2025ktransformers,cao2025moelightning}.  There a miss means a transfer over a slow
+link or a computation on another processor.  On the Xeon Max the same cores read both tiers, and DDR5 is
+only about half as fast.  A miss is cheap, which leaves a move less to win.  DALI already reports that
+frequent replacement raises the hit rate but adds a delay that can use up the gain~\cite{zhu2026dali}.
+Migration between HBM and DDR5 has been studied on a Xeon Max for HPC codes~\cite{asiminakis2026shambles},
+but no study known to the author does it for the experts of a language model.
+
+\paragraph{A plan for the study.} Four steps would settle whether moving experts is worth its price.
+\begin{enumerate}
+  \item \textbf{Trace.}  Record which experts each layer chooses for each token, over prompts of
+    different kinds.  This shows how uneven the use is and for how many tokens it lasts, before any
+    placement is built.
+  \item \textbf{Static placement.}  Compare three choices: a random set of experts, the most used
+    ones of a profile, and the split of \chapref{chap:hybrid-placement}, which divides the rows of
+    every expert and needs no knowledge of their use.
+  \item \textbf{Dynamic placement.}  Start from the best static choice and copy experts during decode.
+    Vary how many are moved and how often, and count the bytes that the moves add.
+  \item \textbf{References.}  DDR5 alone is the lower reference.  The upper one is a model that fits
+    in HBM, such as Mixtral 8x7B in Q8\_0 with less than 50\,GiB, for which the HBM budget can then be
+    % src: derived from public, jiang2024mixtral (47e9 x 8.5 / 8 bytes = 46.5 GiB), job -, derived, tree -
+    reduced step by step.  Cache mode belongs here too, since it is a dynamic placement made by the
+    hardware.  It fails for dense models larger than HBM (\secref{sec:tiers-cache}), but an MoE model
+    reads less of its weights in a short time.
+\end{enumerate}
+A dynamic placement is worth having only if it beats the best static one with the cost of its moves
+included.  \enginename{} would need the router and the expert layers, and a planner that treats an
+expert as the unit of placement.  Its verified placement and its counters could be used as they are.
+
+\subsection{Further steps}
+\label{sec:concl-further}
+
+Five smaller steps continue the measurements of this thesis.
+\begin{enumerate}
+  \item \textbf{Several requests.}  Batched decode shares each read of the weights among the requests,
+    while each request brings its own KV state.  This moves the balance between the two, and with it
+    the best use of HBM.
+  \item \textbf{A smaller KV state.}  Keys and values in 8-bit integers would about halve the BF16 KV
+    state, and with it both its traffic and the space it takes in HBM.
+  \item \textbf{SNC4.}  The DDR5 cores of the split could be spread over each domain, which raw reads
+    favour (\secref{sec:hybrid-snc4}), and the spill of the KV state alone remains to be measured there.
+  \item \textbf{Power.}  Repeating the read tests with another power limit would show whether power is
+    what holds HBM at a third of its peak.  This needs administrator rights on the node.
+  \item \textbf{CXL memory.}  Memory attached over CXL would add a third tier, larger and slower than DDR5, to
+    which the same questions apply~\cite{jang2026itme,jang2026hymcache}.
+\end{enumerate}

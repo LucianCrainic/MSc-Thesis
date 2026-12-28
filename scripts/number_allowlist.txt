@@ -4,10 +4,13 @@
 # '\,' read as a space, '\_' read as '_'), guarded so that it cannot start or
 # end inside a longer word or number.
 Llama 3(\.\d)?
+Mixtral 8x7B
+DeepSeek-V3
 \d+B\b
 Xeon (CPU )?Max \d+
 W8A8
 Q8_0
+Q4_K_M
 gs(32|64)
 BF16
 FP32
