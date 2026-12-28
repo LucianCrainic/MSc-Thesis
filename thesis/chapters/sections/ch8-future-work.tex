@@ -62,7 +62,7 @@ served by HBM.}
 If all experts are used equally often, \(h\) is the share of the experts that fits in HBM, and the
 choice of experts does not matter, as in a dense model.  Only an uneven use lets a good choice raise
 \(h\) above this share.  The gain has a ceiling: even with \(h=1\) the experts are read only as much
-faster as HBM is than DDR5, 2.1 times on the Quadrant node.
+faster as HBM is than DDR5, 2.1 times under Quadrant.
 % src: T:03c-hardware-measurements.tex (sec:measured-local-memory), job -, derived, tree -
 
 \begin{figure}[tbp]
@@ -106,7 +106,7 @@ cancels, and the copy pays off after \(n\) uses, with
 \end{equation}
 \eqcaption{Smallest number of uses after which copying an expert to HBM pays off, with the write to
 HBM neglected.}
-\noindent This bound is 1.9 on the Quadrant node and 1.6 on the SNC4 node with the read limits of
+\noindent This bound is 1.9 under Quadrant and 1.6 under SNC4 with the read limits of
 % src: derived from T:03c-hardware-measurements.tex (tab:quadrant-snc4-references): 553/(553-261) and 687/(687-266), job -, derived, tree -
 \tabref{tab:quadrant-snc4-references}.  An expert must therefore be used at least twice before it is
 displaced.  This is a lower bound, because the write to HBM is left out, and because the tiers do not

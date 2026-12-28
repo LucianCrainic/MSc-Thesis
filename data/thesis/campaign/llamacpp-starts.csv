@@ -1,0 +1,25 @@
+# source: benchmark harness results, campaigns 2026-12-llamacpp-extra-quadrant-p1 and -p2 and 2026-12-llamacpp-extra-snc4-p1 to -p3 (one row per valid start; all 16 are valid)
+# commit: 22d3aef (benchmark harness, configuration of the main campaign); llama.cpp as in the main campaign
+# kind: measured
+# job: column job (Slurm)
+# node: column node: the Flat Quadrant node and the Flat SNC4 node of the main campaign
+# note: two sets. (1) quadrant: 8B from HBM on two sockets, two more starts; with the first start in cells.csv they form the Flat side in ../ch6/cache-mode-cells.csv. (2) snc4: 1B from HBM on one socket, three more starts of the cells whose two starts in cells.csv differ most, and of the same cells after a prompt of 128
+# note: kept apart from cells.csv, so that the counts of starts and pairs that the text derives from cells.csv do not change
+# units: ttft in s, decode in tokens/s; median, lowest and highest of the measured requests of one start
+node,engine,model,weights,tier,sockets,suite,prompt,output,ttft,ttft_min,ttft_max,decode,decode_min,decode_max,requests,start,job
+quadrant,llama.cpp,8B,q8,hbm,2,decode,128,128,0.407309,0.403405,0.433718,19.9534,19.922,20.043,6,1,6277214
+quadrant,llama.cpp,8B,fp32,hbm,2,decode,128,128,0.719082,0.684871,0.79855,7.86935,7.86562,7.90281,6,1,6277214
+quadrant,llama.cpp,8B,fp32,hbm,2,decode,128,128,0.735389,0.695178,0.745756,7.89568,7.87019,7.90954,6,2,6277214
+quadrant,llama.cpp,8B,q8,hbm,2,decode,128,128,0.399485,0.398219,0.408614,19.728,19.6448,19.7751,6,2,6277214
+snc4,llama.cpp,1B,q8,hbm,1,decode,128,128,0.0770689,0.0763817,0.105965,143.346,138.966,144.187,6,1,6277215
+snc4,llama.cpp,1B,q8,hbm,1,depth,2048,128,1.01826,1.00098,1.02271,130.517,126.94,132.017,6,1,6277215
+snc4,llama.cpp,1B,fp32,hbm,1,decode,128,128,0.168485,0.165536,0.237631,55.2399,54.8615,55.3044,6,1,6277215
+snc4,llama.cpp,1B,fp32,hbm,1,depth,2048,128,2.57014,2.56082,2.73642,48.1496,47.4019,48.3394,6,1,6277215
+snc4,llama.cpp,1B,fp32,hbm,1,depth,2048,128,2.56911,2.55792,2.59417,53.8025,53.7042,53.9044,6,2,6277215
+snc4,llama.cpp,1B,fp32,hbm,1,decode,128,128,0.168816,0.166032,0.219214,55.4647,54.9136,55.5751,6,2,6277215
+snc4,llama.cpp,1B,q8,hbm,1,depth,2048,128,0.951691,0.941756,0.977728,129.821,128.742,131.583,6,2,6277215
+snc4,llama.cpp,1B,q8,hbm,1,decode,128,128,0.082672,0.0777223,0.118973,141.271,139.397,145.476,6,2,6277215
+snc4,llama.cpp,1B,fp32,hbm,1,depth,2048,128,2.57183,2.56939,2.62125,48.4814,48.2543,48.5979,6,3,6277215
+snc4,llama.cpp,1B,fp32,hbm,1,decode,128,128,0.169823,0.168305,0.187129,55.2769,54.9114,55.5619,6,3,6277215
+snc4,llama.cpp,1B,q8,hbm,1,depth,2048,128,1.01304,0.999812,1.13096,127.94,122.679,128.687,6,3,6277215
+snc4,llama.cpp,1B,q8,hbm,1,decode,128,128,0.0774199,0.0761296,0.114986,143.052,140.115,144.306,6,3,6277215

@@ -4,13 +4,14 @@
 # job: columns cache_jobs, ddr_job, best_job (Slurm)
 # node: Cache mode: two Cache nodes with Quadrant clustering (8B on one; 70B on the other, the decode cells of TinyLlama.c and llama.cpp on both); Flat mode: the Flat Quadrant node
 # note: Cache values are the median, lowest and highest of the start medians (cache_starts starts). Flat values: with one start (ddr_starts, best_starts = 1) the median, lowest and highest measured request; with three starts the median, lowest and highest of the start medians. ddr = Flat mode, everything in DDR5, unchanged engine; empty = not run. best = the best Flat placement that ran. decode_tps in tokens/s, ttft_s in seconds
-# outcome: rule of sec:method-differences (ranges do not overlap and medians differ by at least 2 per cent; for ttft_s by at least 11 per cent of the Flat value where the Flat side is a single start), otherwise tie
+# outcome: rule of sec:method-differences (ranges do not overlap and medians differ by at least 2 per cent; for decode_tps by at least 4 per cent where the Flat side is a single start; for ttft_s by at least 11 per cent of the Flat value where the Flat side is a single start), otherwise tie
+# note: the decode cells of llama.cpp with the 8B model on two sockets have three Flat starts: the first in data/thesis/campaign/cells.csv, two more in data/thesis/campaign/llamacpp-starts.csv
 # note: vLLM leaves one core per socket free (r1d) in every cell of this file
 model,weights,shape,engine,sockets,metric,cache_median,cache_min,cache_max,cache_starts,cache_jobs,ddr_median,ddr_min,ddr_max,ddr_starts,ddr_job,best_placement,best_median,best_min,best_max,best_starts,best_job,outcome
 8B,q8,128x128,llamacpp,1,decode_tps,33.5548,33.2659,34.0461,3,6249443;6249465;6249690,,,,,,hbm-1s,40.7453,40.5334,40.8352,1,6240360,cache worse
 8B,q8,128x128,tinyllama,1,decode_tps,47.1326,46.8352,47.3676,3,6249443;6249469,28.1127,28.0689,28.1571,1,6240360,hbm-1s,52.9457,52.6257,53.1512,1,6240358,cache worse
 8B,q8,128x128,vllm,1,decode_tps,31.9936,30.4303,32.4333,3,6267751;6267832,24.98,24.9367,25.0141,3,6267720;6267850;6267851,hbm-1s-r1d,40.6305,40.4498,40.7939,1,6240360,cache worse
-8B,q8,128x128,llamacpp,2,decode_tps,19.5529,19.3055,19.6216,3,6249443;6249469;6249680,,,,,,hbm-2s,20.101,20.028,20.2504,1,6240360,cache worse
+8B,q8,128x128,llamacpp,2,decode_tps,19.5529,19.3055,19.6216,3,6249443;6249469;6249680,,,,,,hbm-2s,19.9534,19.728,20.101,3,6240360;6277214,cache worse
 8B,q8,128x128,tinyllama,2,decode_tps,83.8532,83.2836,85.1144,3,6249443;6249469;6249680,52.6403,52.1153,52.9017,1,6240358,hbm-2s,95.7932,95.1108,96.6548,1,6240358,cache worse
 8B,q8,128x128,vllm,2,decode_tps,49.6944,49.5171,49.9165,3,6267751;6267832,41.7007,41.5817,41.7052,3,6267720;6267850;6267851,hbm-2s-r1d,61.2776,61.0986,61.5056,1,6240360,cache worse
 8B,q8,8192x128,tinyllama,1,decode_tps,41.6988,41.1872,42.09,3,6249451;6249465;6249469,25.3117,25.2898,25.3195,1,6240360,hbm-1s,47.4604,47.037,47.6043,1,6240360,cache worse
@@ -28,7 +29,7 @@ model,weights,shape,engine,sockets,metric,cache_median,cache_min,cache_max,cache
 8B,fp32,128x128,llamacpp,1,decode_tps,10.7346,10.6153,10.8381,3,6249451;6249463;6249674,,,,,,hbm-1s,15.7436,15.715,15.7686,1,6240360,cache worse
 8B,fp32,128x128,tinyllama,1,decode_tps,10.8562,10.7005,10.8867,3,6249451;6249456;6249680,8.41122,8.40604,8.41859,1,6240360,hbm-1s,15.918,15.8875,15.9365,1,6240360,cache worse
 8B,fp32,128x128,vllm,1,decode_tps,7.83811,7.70799,7.86915,3,6267751,7.24897,7.24534,7.25189,3,6267720;6267850;6267851,hbm-1s-r1d,11.6346,11.6299,11.6402,1,6240360,cache worse
-8B,fp32,128x128,llamacpp,2,decode_tps,7.65297,7.61514,7.66311,3,6249451;6249463;6249680,,,,,,hbm-2s,7.88561,7.86654,7.91068,1,6240360,cache worse
+8B,fp32,128x128,llamacpp,2,decode_tps,7.65297,7.61514,7.66311,3,6249451;6249463;6249680,,,,,,hbm-2s,7.88561,7.86935,7.89568,3,6240360;6277214,cache worse
 8B,fp32,128x128,tinyllama,2,decode_tps,25.2597,25.228,25.6601,3,6249443;6249463;6249690,16.3754,16.3525,16.4065,1,6240360,hbm-2s,30.8813,30.7827,30.9116,1,6240360,cache worse
 8B,fp32,128x128,vllm,2,decode_tps,15.5583,15.5453,15.7495,3,6267751;6267832,13.2453,13.2391,13.2954,3,6267720;6267850;6267851,hbm-2s-r1d,19.6295,19.6037,19.7294,1,6240360,cache worse
 8B,fp32,8192x128,tinyllama,1,decode_tps,9.7646,9.71483,9.78429,3,6249453;6249460;6249690,7.75961,7.75429,7.76727,1,6240360,hbm-1s,14.9162,14.9055,14.9561,1,6240360,cache worse

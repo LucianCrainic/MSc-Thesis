@@ -41,3 +41,31 @@ value,unit,file,source,job,kind,tree,note
 1.9,uses,thesis/chapters/sections/ch8-future-work.tex,T:03c-hardware-measurements.tex,-,derived,-,553/(553-261) = 1.89
 1.6,uses,thesis/chapters/sections/ch8-future-work.tex,T:03c-hardware-measurements.tex,-,derived,-,687/(687-266) = 1.63
 50,GiB,thesis/chapters/sections/ch8-future-work.tex,public: jiang2024mixtral,-,derived,-,bound above 47e9 x 8.5 / 8 bytes = 46.5 GiB
+1.5,ratio,thesis/chapters/sections/ch8-answers.tex,T:ch6-decode.tex,-,derived,-,"HBM/DDR5 decode, Quadrant, lower end; also vLLM 8B lower end"
+1.9,ratio,thesis/chapters/sections/ch8-answers.tex,T:ch6-decode.tex,-,derived,-,"HBM/DDR5 decode, Quadrant, upper end; also two sockets/one, upper end (ch6-snc4.tex)"
+1.7,ratio,thesis/chapters/sections/ch8-answers.tex,T:ch6-decode.tex,-,derived,-,"HBM/DDR5 decode, SNC4 node, lower end; also vLLM two sockets/one, upper end (ch6-snc4.tex)"
+2.3,ratio,thesis/chapters/sections/ch8-answers.tex,T:ch6-decode.tex,-,derived,-,"HBM/DDR5 decode, SNC4 node, upper end"
+2.1,ratio,thesis/chapters/sections/ch8-answers.tex,T:03c-hardware-measurements.tex,-,derived,-,read limits 553/261
+2.6,ratio,thesis/chapters/sections/ch8-answers.tex,T:03c-hardware-measurements.tex,-,derived,-,read limits 687/266
+1.88,ratio,thesis/chapters/sections/ch8-answers.tex,T:ch6-decode.tex,-,derived,-,"8B Q8_0, one Quadrant socket, 128 tokens"
+1.83,ratio,thesis/chapters/sections/ch8-answers.tex,T:ch6-decode.tex,-,derived,-,"8B Q8_0, one Quadrant socket, 65536 tokens"
+128,tokens,thesis/chapters/sections/ch8-answers.tex,T:ch6-decode.tex,-,derived,-,prompt length
+65536,tokens,thesis/chapters/sections/ch8-answers.tex,T:ch6-decode.tex,-,derived,-,prompt length
+0.99,ratio,thesis/chapters/sections/ch8-answers.tex,T:ch6-prefill.tex,-,derived,-,"prefill HBM/DDR5, lowest median (Quadrant)"
+1.11,ratio,thesis/chapters/sections/ch8-answers.tex,T:ch6-prefill.tex,-,derived,-,"prefill HBM/DDR5, highest median (SNC4 node)"
+11,%,thesis/chapters/sections/ch8-answers.tex,T:ch6-cache.tex,-,derived,-,"Cache below Flat HBM, 8B, lower end"
+32,%,thesis/chapters/sections/ch8-answers.tex,T:ch6-cache.tex,-,derived,-,"Cache below Flat HBM, 8B, upper end"
+1.6,ratio,thesis/chapters/sections/ch8-answers.tex,T:ch6-snc4.tex,-,derived,-,"two sockets/one, lower end; also vLLM 8B HBM/DDR5, upper end (ch6-decode.tex)"
+1.2,ratio,thesis/chapters/sections/ch8-answers.tex,T:ch6-snc4.tex,-,derived,-,"vLLM two sockets/one, lower end"
+0.30,ratio,thesis/chapters/sections/ch8-answers.tex,T:ch6-snc4.tex,-,derived,-,"llama.cpp two sockets/one, lower end"
+0.73,ratio,thesis/chapters/sections/ch8-answers.tex,T:ch6-snc4.tex,-,derived,-,"llama.cpp two sockets/one, upper end"
+1.17,ratio,thesis/chapters/sections/ch8-answers.tex,T:ch6-snc4.tex,-,derived,-,"SNC4/Quadrant node, decode from HBM, lower end"
+1.25,ratio,thesis/chapters/sections/ch8-answers.tex,T:ch6-snc4.tex,-,derived,-,"SNC4/Quadrant node, upper end; also KV spill at d130816 over DDR5 (ch7-kv-spill.tex)"
+0.61,ratio,thesis/chapters/sections/ch8-answers.tex,T:ch6-snc4.tex,-,derived,-,"ranks per socket/per domain, lower end"
+0.70,ratio,thesis/chapters/sections/ch8-answers.tex,T:ch6-snc4.tex,-,derived,-,"ranks per socket/per domain, upper end"
+1.95,ratio,thesis/chapters/sections/ch8-answers.tex,T:ch7-weight-spill.tex,-,derived,-,"packed split over DDR5, Quadrant node"
+2.05,ratio,thesis/chapters/sections/ch8-answers.tex,T:ch7-weight-spill.tex,-,derived,-,"packed split over DDR5, SNC4 node"
+1.28,ratio,thesis/chapters/sections/ch8-answers.tex,T:ch7-weight-spill.tex,-,derived,-,"packed split over whole layers, short prompt"
+1.14,ratio,thesis/chapters/sections/ch8-answers.tex,T:ch7-weight-spill.tex,-,derived,-,"packed split over whole layers, 32768 tokens"
+1.89,ratio,thesis/chapters/sections/ch8-answers.tex,T:ch6-decode.tex,-,derived,-,"8B FP32, one Quadrant socket, 128 tokens"
+1.69,ratio,thesis/chapters/sections/ch8-answers.tex,T:ch6-decode.tex,-,derived,-,"8B FP32, one Quadrant socket, 65536 tokens"

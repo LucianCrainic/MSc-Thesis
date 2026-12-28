@@ -36,7 +36,7 @@ better choice of data could win back (\secref{sec:concl-dense}).  For a model th
 of its weights per token it might.
 
 \paragraph{Settings of the split.} The number of cores that read DDR5 follows a line fitted to one
-model on two nodes (\secref{sec:eng-packed-split}).  On the SNC4 node the engine gives this work to
+model on two nodes (\secref{sec:eng-packed-split}).  Under SNC4 the engine gives this work to
 the last cores of each domain, the slower of the two layouts tested with raw reads
 (\secref{sec:hybrid-snc4}).  The split may therefore gain more than was measured there.
 
@@ -52,8 +52,7 @@ of vLLM (\secref{sec:tiers-prefill}).  The gap lies in the computation and not i
 it does not change the comparison of the tiers, but the times to first token given here are not the
 shortest that the platform allows.
 
-\paragraph{Measurements.} Most cells of the main campaign are single starts, and the two clustering
-modes ran on different nodes, so a difference between them cannot be assigned to the mode alone.  The
-case in which only the KV state spills rests on one model, an earlier state of the engine and the
-Quadrant node (\secref{sec:hybrid-kv-spill}).  \tabref{tab:threats} lists these threats with the
+\paragraph{Measurements.} Most cells of the main campaign are single starts.  The
+case in which only the KV state spills rests on one model, an earlier state of the engine and
+Quadrant clustering (\secref{sec:hybrid-kv-spill}).  \tabref{tab:threats} lists these threats with the
 response to each.

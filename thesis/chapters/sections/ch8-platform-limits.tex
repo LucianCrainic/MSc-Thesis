@@ -11,9 +11,9 @@ Four properties of the nodes bound every result, whatever the engine does.
     % src: T:03c-hardware-measurements.tex (sec:measured-local-memory), job -, measured, tree -
     DDR5 at 261\,GB/s, 85\,\% of its peak (\secref{sec:measured-local-memory}).  The faster tier is
     % src: T:03c-hardware-measurements.tex (sec:measured-local-memory), job -, measured, tree -
-    therefore 2.1 times as fast and not 5.3 times as the interfaces suggest, and 2.6 times on the
+    therefore 2.1 times as fast and not 5.3 times as the interfaces suggest, and 2.6 times under
     % src: T:03c-hardware-measurements.tex (sec:measured-local-memory, sec:snc4-measurements), job -, derived, tree -
-    SNC4 node (\secref{sec:snc4-measurements}).  An engine that reads each tier at its limit gains no
+    SNC4 (\secref{sec:snc4-measurements}).  An engine that reads each tier at its limit gains no
     more than this ratio from HBM.  The socket runs at its power limit of 350\,W during these reads
     % src: T:03c-hardware-measurements.tex (sec:measured-local-memory), job -, measured, tree -
     and lowers the clock of the mesh, which is the likely cause.  It remains an interpretation,
@@ -27,9 +27,9 @@ Four properties of the nodes bound every result, whatever the engine does.
     70B model in Q8\_0 needs both sockets, and in FP32 it exceeds the HBM of the whole node.  Cache
     mode does not remove this limit.  Once the weights exceed HBM it decodes more slowly than DDR5
     alone (\secref{sec:tiers-cache}).
-  \item \textbf{Locality.}  The cores of a socket read the HBM of the other socket at 46.5\,GB/s on
+  \item \textbf{Locality.}  The cores of a socket read the HBM of the other socket at 46.5\,GB/s under
     % src: T:03c-hardware-measurements.tex (tab:quadrant-snc4-references), job -, measured, tree -
-    the Quadrant node and at 116\,GB/s on the SNC4 node, less than their own DDR5.  A second socket
+    Quadrant and at 116\,GB/s under SNC4, less than their own DDR5.  A second socket
     % src: T:03c-hardware-measurements.tex (tab:quadrant-snc4-references), job -, measured, tree -
     or a finer clustering mode helps only an engine whose cores read their own memory
     (\secref{sec:tiers-snc4}).

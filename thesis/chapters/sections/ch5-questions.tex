@@ -97,9 +97,10 @@ serves one request at a time; concurrency is not measured (\secref{sec:concl-lim
   \label{tab:factors}
 \end{table}
 
-The Quadrant and the SNC4 configuration run on two different machines, so their difference mixes
-the clustering mode with the node; the text therefore says ``on the SNC4 node'', not ``under
-SNC4''.
-\phtodo[DECIDE]{author: attribute Quadrant against SNC4 to the node (default used here) or to the
-  mode; Chapter 3 is not touched}
-\tabref{tab:threats} lists this and the other limits of the design.
+The Quadrant and the SNC4 configuration run on two nodes with the same processors, memory, kernel,
+microcode and BIOS version, and their differences are read as the effect of the clustering mode.  A
+comparison on one machine supports this: measured in both modes, it decoded the 8B model from HBM on
+one socket 1.18 times as fast under SNC4, against 1.17 to 1.25 times between the two nodes
+% src: E:docs/results/snc4-quadrant.md@4339eb0 l.31 and l.64 (57.81 against 49.22 tok/s, 1.175; the same machine in Quadrant and in SNC4, engine trees b227bf5 and 3391d46); T:ch6-snc4.tex (1.17 to 1.25), job 6042773 and 6054715-6054719, derived, tree -
+(\secref{sec:tiers-snc4}).
+\tabref{tab:threats} lists the limits of the design.

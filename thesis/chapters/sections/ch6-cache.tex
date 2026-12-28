@@ -5,7 +5,8 @@
 % Added on 26 December 2026 at the author's request: Cache mode as the subject, Flat mode as the
 %   comparison, only the results that carry the argument. All other cells stay in the data file.
 % Under sec:method-differences: 8B cells and prefill are "leads" (one Flat start); the 70B decode cells of
-%   tab:cache-70b have three Flat starts, and so has every vLLM cell in DDR5.
+%   tab:cache-70b have three Flat starts, and so have every vLLM cell in DDR5 and the decode cells of llama.cpp with the
+%   8B model on two sockets (data/thesis/campaign/llamacpp-starts.csv).
 
 \textbf{Cache mode runs any model that fits in the DDR5 without a placement plan, but it decodes
 more slowly than the best placement in Flat mode in every case measured.}  In Cache mode the
@@ -13,13 +14,14 @@ hardware decides what HBM holds, so software uses it without being changed.  Thi
 what that convenience costs.  Cache mode is slower in all 37 decode comparisons with the best
 % src: data/thesis/ch6/cache-mode-cells.csv, job see ledger, derived, tree 4339eb0
 Flat placement that ran, over three engines, both models, both weight formats, one and two
-sockets and prompts of 128 to 32\,768 tokens, though not in every combination.  The section includes the cases in which the weights exceed HBM, because
+sockets and prompts of 128 to 32\,768 tokens, though not in every combination.  The two smallest
 % src: K:docs/workloads.md@22d3aef, job -, derived, tree -
+differences are those of \lcpp{} with the 8B model on two sockets, 3.0\,\% in FP32 and 2.0\,\% in
+% src: data/thesis/ch6/cache-mode-cells.csv, job see ledger, derived, tree 4339eb0
+Q8\_0, which only just reaches the threshold (\secref{sec:method-differences}).  The section includes the cases in which the weights
+exceed HBM, because
 there the two modes differ most; how Flat mode divides such a model is the subject of
 \chapref{chap:hybrid-placement}.
-
-\phtodo[DECIDE]{author: place of this section.  It belongs to \ref{rq:tier}, but two of its
-  seven cases exceed HBM, which is the subject of Chapter 7}
 
 \paragraph{What Cache mode offers.}
 Software sees only the DDR5, so a model may take up to the 512\,GiB of each socket, about
@@ -56,7 +58,7 @@ from DDR5 in Flat mode, without any change (\figref{fig:cache-against-flat}).  I
 % src: data/thesis/ch6/cache-mode-cells.csv, job see ledger, derived, tree 4339eb0
 to 32\,\% below the same engine with its data placed in HBM.  The baseline engines lose as well:
 % src: data/thesis/ch6/cache-mode-cells.csv, job see ledger, derived, tree 4339eb0
-vLLM 19 to 33\,\% and \lcpp{} 3 to 32\,\% against their HBM cells in Flat mode.  Against
+vLLM 19 to 33\,\% and \lcpp{} 2 to 32\,\% against their HBM cells in Flat mode.  Against
 % src: data/thesis/ch6/cache-mode-cells.csv, job see ledger, derived, tree 4339eb0
 DDR5 alone, vLLM is 1.08 to 1.28 times as fast in Cache mode.  The gain of \enginename{} over
 % src: data/thesis/ch6/cache-mode-cells.csv, job see ledger, derived, tree 4339eb0
@@ -105,7 +107,7 @@ the rate.
     \tabbottomrule
   \end{tabularx}
   \caption[Decode of the 70B model in Cache mode and in Flat mode]{Decode rate (tokens/s) of the
-    70B model in Cache mode and in Flat mode on the Quadrant node, 128 output tokens after a
+    70B model in Cache mode and in Flat mode, both under Quadrant, 128 output tokens after a
     prompt of 128.  With HBM: on one socket the weights are divided over HBM and DDR5, by the plan
     of \enginename{} or by alternating pages (vLLM with the changed worker, \lcpp{}); on two
     sockets \enginename{} decodes from HBM and the baseline engines are placed in HBM as a whole.  Cache
@@ -135,8 +137,8 @@ against 261\,GB/s from DDR5 in Flat mode, a ratio of 0.31.  \enginename{} reache
 % src: data/thesis/ch6/cache-mode-cells.csv; thesis Chapter 3, sec:measured-cache, job see ledger, derived/measured, tree 4339eb0
 with 129\,GiB of weights per socket.  vLLM keeps a similar share, and \lcpp{} a larger one, but of a DDR5 rate
 % src: public model dimensions; data/thesis/ch6/cache-against-flat.csv, job -, derived, tree -
-that is little more than half of that of \enginename{}.  The hit rate was not counted in the engine
-runs, so the link to the sweep is an inference.
+that is little more than half of that of \enginename{}.  The hit rate was not counted in these
+runs; the test of the pages at the end of this section supports the link.
 
 \paragraph{The order of the engines changes.}
 Cache mode also hides what an engine can do.  On one socket vLLM decodes the 70B model in Q8\_0
@@ -172,9 +174,45 @@ range of the six starts, 1.69 to 1.95.  They are not part of the values above.  
 placement is verified at every start, and the medians of the three starts lie within 0.7\,\% of each
 % src: data/thesis/ch6/cache-mode-cells.csv, job see ledger, derived, tree 4339eb0
 other.
-\phtodo[NOTE]{the cause of the two early starts is not known.  The state of the free memory after
-  idle days would fit, as for the one launch at 56\,GiB in \secref{sec:measured-cache}, but it was
-  not recorded}
+
+\paragraph{The pages decide the speed.}
+A test on the unmodified engine confirms this cause.  A preloaded library picked the physical pages for the
+weights that decode reads, and measured which of them stay in the cache during repeated passes.
+\tabref{tab:cache-pages} shows the result: with pages chosen to avoid conflicts the same engine
+decodes 2.66 times as fast as with ordinary pages, and with pages chosen to conflict it is slower than in any
+% src: data/thesis/ch6/cache-page-starts.csv, jobs in the file, measured, tree 4339eb0
+ordinary start.  Both early starts lie inside the range that the chosen pages span, so the pages alone can explain them,
+although their own pages were not recorded.  All 21 ordinary starts, on five machines, fall between
+% src: data/thesis/ch6/cache-page-starts.csv, jobs in the file, measured, tree 4339eb0
+the two chosen groups, also after the free memory was shuffled on purpose, so scattered pages are the normal
+state.  Their median, 1.62\,tokens/s, is 10\,\% below the 1.80 of \tabref{tab:cache-70b}, which does not change the
+% src: data/thesis/ch6/cache-page-starts.csv and cache-mode-cells.csv, jobs in the files, derived, tree 4339eb0
+comparison with Flat mode.  Even the chosen pages reach only 0.69 of the
+% src: data/thesis/ch6/cache-page-starts.csv and cache-mode-cells.csv, jobs in the files, derived, tree 4339eb0
+6.19\,tokens/s of the plan in Flat mode, and a program cannot normally choose them.
+% src: data/thesis/ch6/cache-mode-cells.csv, job see ledger, measured, tree 4339eb0
+
+% src (table): data/thesis/ch6/cache-page-starts.csv, jobs in the file, measured
+\begin{table}[htbp]
+  \centering
+  \small
+  \tabsetup
+  \begin{tabularx}{\linewidth}{P{4.6cm}NNN}
+    \tabtoprule
+    \headrow
+    \headcell{Physical pages of the weights} & \headcell{Starts} & \headcell{Pages without conflict (\%)} & \headcell{Decode (tokens/s)} \\[3pt]
+    \tabheadrule
+    Chosen to conflict & 8 & 16 to 30 & 1.02 to 1.31 \\[3pt]
+    Ordinary & 21 & 33 to 42 & \tabkey{1.48 to 1.82} \\[3pt]
+    Chosen to avoid conflicts & 8 & 77 to 79 & \tabkey{4.15 to 4.34} \\[3pt]
+    \tabbottomrule
+  \end{tabularx}
+  \caption[Physical pages and decode rate in Cache mode]{Physical pages and decode rate in Cache mode: the 70B model in
+    Q8\_0 on one socket, unmodified \enginename{}, 48 tokens after a prompt of 128.  A page is without conflict when it is
+    still cached after a pass over all weights in either direction.  Ranges over the starts.
+    Highlighted: the rate with the pages that the system hands out, and with pages chosen to avoid conflicts.}
+  \label{tab:cache-pages}
+\end{table}
 
 \paragraph{Conclusion.}
 Cache mode is the choice when a model has to run without any work on its placement.  It

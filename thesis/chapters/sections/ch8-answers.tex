@@ -1,30 +1,63 @@
 \section{Answers}
 \label{sec:concl-answers}
 
-% STATE: SKELETON
-% Outline (comments only), updated by plan v2:
-% - Tier: size of the decode gain of HBM over DDR, prefill nearly unaffected, share of the HBM
-%   gain that Cache mode keeps for 8B (values from the ledger of Chapter 6).
-% - Sockets: tensor parallelism is needed; NUMA-oblivious engines lose on HBM.
-% - Capacity and placement (plan v2 section 8): a win only for weight spill, largest at short
-%   context and shrinking with context; a tie or small loss when everything fits and when only
-%   KV spills (no split won in the c4g grid); a loss for mismatched layouts. The old 'hybrid
-%   wins' narrative is restricted to weight spill at short context.
-% - Context: KV traffic overtakes weight traffic for 70B at long context.
-% - SNC4: open cell, whether per-tile reading changes the tie (S3) or the weight-spill gain (S4);
-%   stated as measured or as not run.
+% STATE: DRAFT (28 December 2026).  Every value is restated from Chapters 6 and 7; none is new.
+% Order: the research questions of sec:intro-objective, then the engine contrast of sec:method-questions.
 
-% - Mode ladder (\secref{sec:method-questions}): Flat DDR5, Cache, Flat with placement; answered by
-%   fig:cache-against-flat and sec:tiers-cache (decode: Cache below the best Flat placement in all
-%   cells, below DDR5 alone beyond the size of HBM; TTFT mostly tied; Flat values single starts, three for the 70B decode cells).
+\paragraph{\ref{rq:tier}, Tier.}
+HBM speeds up decode and hardly changes prefill.  When decode reads its weights from HBM,
+\enginename{} is 1.5 to 1.9 times as fast as from DDR5 under Quadrant and 1.7 to 2.3 times under
+% src: T:ch6-decode.tex (sec:tiers-decode), job -, derived, tree -
+SNC4.  This is most of what the memory offers, since the read limits of the two tiers
+differ by factors of 2.1 and 2.6.  The advantage appears for every model size and
+% src: T:03c-hardware-measurements.tex (tab:quadrant-snc4-references), job -, derived, tree -
+weight format.  It shrinks as the context grows: from 128 to 65536 tokens the ratio of the 8B model on
+% src: T:ch6-decode.tex (sec:tiers-decode), job -, derived, tree -
+one Quadrant socket falls from 1.88 to 1.83 in Q8\_0 and from 1.89 to 1.69 in FP32.  The prefill rate from HBM
+% src: T:ch6-decode.tex (sec:tiers-decode), job -, derived, tree -
+is 0.99 to 1.11 times that from DDR5, because prefill asks for only a small part of the bandwidth of
+% src: T:ch6-prefill.tex (sec:tiers-prefill), job -, derived, tree -
+either tier.  HBM therefore shortens the time per token and not the wait for the first one.
+Cache mode gives a part of the gain without any placement.  It leaves \enginename{} 11 to 32\,\%
+% src: T:ch6-cache.tex (sec:tiers-cache), job -, derived, tree -
+below explicit placement for the 8B model, and once the weights exceed HBM it is slower than DDR5
+alone.
 
-% Order of the answers (research questions of sec:intro-objective):
-% - RQ1 Tier: the Tier, Context and Mode-ladder points above.
-% - RQ2 Topology: the Sockets and SNC4 points above.
-% - RQ3 Capacity: the Capacity-and-placement point above.
-% - Concurrency is not a question; it is a limitation (sec:concl-limitations).
+\paragraph{\ref{rq:topology}, Topology.}
+A second socket and the finer clustering help only an engine whose cores read their own memory.
+With one rank per socket or memory domain, the second socket raises the decode rate of \enginename{}
+by a factor of 1.6 to 1.9.  vLLM, which also divides the model, gains 1.2 to 1.7 times, and \lcpp{},
+% src: T:ch6-snc4.tex (sec:tiers-snc4), job -, derived, tree -
+one process over both sockets, falls to 0.30 to 0.73 times its rate on one.  From HBM
+% src: T:ch6-snc4.tex (sec:tiers-snc4), job -, derived, tree -
+\enginename{} decodes 1.17 to 1.25 times as fast under SNC4 as under Quadrant, in step
+% src: T:ch6-snc4.tex (sec:tiers-snc4), job -, derived, tree -
+with the higher read limit.  With one rank per socket under SNC4 it keeps only
+0.61 to 0.70 of that rate and falls behind Quadrant.  The layout needed is thus one rank per memory
+% src: T:ch6-snc4.tex (sec:tiers-snc4), job -, derived, tree -
+domain, with its own part of the weights and of the KV state in that domain, so that only sums cross
+a border.
 
-\phtodo[DECIDE]{%
-  One paragraph per research question, \ref{rq:tier} to \ref{rq:capacity}, each written from
-  the contrasts of \secref{sec:method-questions} that answer it and from the final results of
-  Chapters 6 and 7; blocked by every open block of those chapters.}
+\paragraph{\ref{rq:capacity}, Capacity.}
+The best division depends on what does not fit.  HBM is filled first in every case, since no mixed
+read of the two tiers was clearly faster than HBM alone.  When the weights exceed HBM, every weight
+matrix is split and both parts are read at once.  The 70B model in Q8\_0 on one socket then decodes
+1.95 times as fast as from DDR5 alone under Quadrant and 2.05 times under SNC4.  This is
+% src: T:ch7-weight-spill.tex (sec:hybrid-spill-packed), job -, derived, tree -
+also faster than whole layers, page interleave or Cache mode, although the lead over whole layers
+shrinks as the context grows, from 1.28 to 1.14 times under Quadrant.  When only
+% src: T:ch7-weight-spill.tex (tab:split-strategies), job -, derived, tree -
+the KV state exceeds HBM, the weights stay there and the KV layers that do not fit go to DDR5.  At
+the longest context this still decodes 1.25 times as fast as DDR5 alone, and no split improved on
+% src: T:ch7-kv-spill.tex (sec:hybrid-kv-spill), job -, derived, tree -
+it; this case was measured under Quadrant only.  When everything fits, decode should read
+nothing from DDR5.
+
+\paragraph{Platform or engine.}
+The baseline engines show how far these answers reach.  The first belongs to the platform: vLLM
+gains from HBM in decode as well, 1.5 to 1.6 times for the 8B model, and Cache mode falls below DDR5
+% src: T:ch6-decode.tex (sec:tiers-decode), job -, derived, tree -
+for all three engines when the 70B model runs in FP32.  The second belongs to the engine, because
+the same second socket speeds up two engines and slows down the third.  The third needs an engine
+that knows the parts of the model: a placement from outside can only alternate pages between the
+tiers, and the slower tier then sets the pace.

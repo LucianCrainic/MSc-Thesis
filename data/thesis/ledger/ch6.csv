@@ -62,7 +62,7 @@ value,unit,file,source,job,kind,tree,note
 4096,prompt tokens,thesis/chapters/sections/ch6-overview.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 1.9,"ratio of prefill rates, smallest",thesis/chapters/sections/ch6-overview.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 14.0,"ratio of prefill rates, largest",thesis/chapters/sections/ch6-overview.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-18,cells in which vLLM decodes faster,thesis/chapters/sections/ch6-overview.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+17,cells in which vLLM decodes faster,thesis/chapters/sections/ch6-overview.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 22,"cells of llama.cpp per metric, both nodes",thesis/chapters/sections/ch6-overview.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 128,prompt and output tokens,thesis/chapters/sections/ch6-overview.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 50,percentile,thesis/chapters/sections/ch6-overview.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
@@ -231,7 +231,7 @@ value,unit,file,source,job,kind,tree,note
 1.97,ratio HBM/DDR5,thesis/chapters/sections/ch6-decode.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 58,comparisons of the prefill rate with vLLM,thesis/chapters/sections/ch6-prefill.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 90,percentile,thesis/chapters/sections/ch6-decode.tex,docs/planning/DECISIONS.md D56,-,derived,-,experiment design: percentile shown in F6.8 (fig:token-intervals)
-37,comparisons,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,per cell in the source file,derived,4339eb0,decode cells with a Flat counterpart; outcome 'cache worse' in all of them
+37,comparisons,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,per cell in the source file,derived,4339eb0,decode cells with a Flat counterpart; all slower in Cache mode (D80)
 128,tokens,thesis/chapters/sections/ch6-cache.tex,K:docs/workloads.md@22d3aef,-,derived,-,"shortest prompt of the decode cells; also output length, and working set of 128 GiB in the read sweep (thesis Chapter 3, sec:measured-cache)"
 32768,tokens,thesis/chapters/sections/ch6-cache.tex,K:docs/workloads.md@22d3aef,-,derived,-,"longest prompt of the decode cells (depth cell, 8B, TinyLlama.c)"
 512,GiB,thesis/chapters/sections/ch6-cache.tex,"thesis Chapter 2, sec:cache-mode",-,derived,-,installed DDR5 per socket (503 GiB visible to Linux)
@@ -244,7 +244,7 @@ value,unit,file,source,job,kind,tree,note
 32,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6240361;6249451;6249456;6249457;6249463;6249674;6249680;6249687;6256980;6258145;6258160;6258358;6258376;6258377,derived,4339eb0,"8B FP32 1S: Cache below Flat HBM, TinyLlama.c 31.8 and llama.cpp 31.8; also share of the Flat DDR5 rate kept by TinyLlama.c, 70B FP32 2S (32.1)"
 19,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6267751;6267832,derived,-,vLLM 8B Q8_0 2S: Cache below Flat HBM (18.9)
 33,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6267751,derived,-,vLLM 8B FP32 1S: Cache below Flat HBM (32.6)
-3,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6249443;6249469;6249680,derived,4339eb0,llama.cpp 8B Q8_0 2S: Cache below Flat HBM (2.7)
+2,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6249443;6249469;6249680;6277214,derived,-,llama.cpp 8B Q8_0 2S: Cache below Flat HBM (2.007)
 36,GiB,thesis/chapters/sections/ch6-cache.tex,public model dimensions; data/thesis/ch6/cache-against-flat.csv,-,derived,-,"weights read per decode step and socket, 70B Q8_0 2S (36.41)"
 6,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6249444;6249464;6250050;6255416;6258085;6258227;6258376;6258377,derived,4339eb0,TinyLlama.c 70B Q8_0 2S: Cache above Flat DDR5 (5.6)
 1.93,x,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6258376;6258377,derived,4339eb0,TinyLlama.c 70B Q8_0 2S: Flat plan over both tiers against Flat DDR5
@@ -277,7 +277,7 @@ value,unit,file,source,job,kind,tree,note
 83.9,tok/s,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6249443;6249469;6249680,measured,4339eb0,"TinyLlama.c 8B Q8_0 2S decode, Cache"
 40.7,tok/s,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6240360,measured,4339eb0,"llama.cpp 8B Q8_0 1S decode, Flat HBM"
 33.6,tok/s,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6249443;6249465;6249690,measured,4339eb0,"llama.cpp 8B Q8_0 1S decode, Cache"
-20.1,tok/s,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6240360,measured,4339eb0,"llama.cpp 8B Q8_0 2S decode, Flat HBM"
+20.0,tok/s,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6277214,measured,4339eb0,"llama.cpp 8B Q8_0 2S decode, Flat HBM, median of three starts (19.95)"
 19.6,tok/s,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6249443;6249469;6249680,measured,4339eb0,"llama.cpp 8B Q8_0 2S decode, Cache"
 40.6,tok/s,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6240360,measured,4339eb0,"vLLM 8B Q8_0 1S decode, Flat HBM"
 32.0,tok/s,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/cache-mode-cells.csv,6267751;6267832,measured,-,"vLLM 8B Q8_0 1S decode, Cache"
@@ -360,3 +360,45 @@ value,unit,file,source,job,kind,tree,note
 0.78,x,thesis/chapters/sections/ch6-snc4.tex,T:data/thesis/campaign/settings-cells.csv@2284e35,6240525;6240526;6240527;6240529;6240530;6240531,derived,4339eb0,"decode, SNC4 node with ranks per socket over Quadrant node: highest (8B 2S 8192, 0.784)"
 340,GB/s,thesis/chapters/sections/ch6-snc4.tex,T:data/thesis/campaign/settings-cells.csv@2284e35,6240529;6240530;6240531,measured,4339eb0,"HBM read rate in decode, 8B Q8_0 1S, ranks per socket"
 540,GB/s,thesis/chapters/sections/ch6-snc4.tex,T:data/thesis/campaign/settings-cells.csv@2284e35,6240529;6240530;6240531,measured,4339eb0,"HBM read rate in decode, 8B Q8_0 1S, ranks per domain"
+4,% threshold for the decode rate,thesis/chapters/sections/ch6-overview.tex,docs/planning/DECISIONS.md D74,-,derived,-,one of the two cells is a single start
+3.3,% largest difference between two starts in ten of twelve configurations,thesis/chapters/sections/ch6-overview.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,-,"llama.cpp, 1B, 2048 prompt and 128 output tokens, rows with in_plan=0"
+6.3,% difference between two starts,thesis/chapters/sections/ch6-overview.tex,T:data/thesis/campaign/cells.csv@22d3aef,6240372,derived,-,"llama.cpp, 1B, 2048 prompt and 128 output tokens, rows with in_plan=0; Q8_0, HBM, one socket, SNC4 node"
+12.6,% difference between two starts,thesis/chapters/sections/ch6-overview.tex,T:data/thesis/campaign/cells.csv@22d3aef,6240373,derived,-,"llama.cpp, 1B, 2048 prompt and 128 output tokens, rows with in_plan=0; FP32, HBM, one socket, SNC4 node"
+48,tok/s,thesis/chapters/sections/ch6-overview.tex,T:data/thesis/campaign/llamacpp-starts.csv@22d3aef; T:data/thesis/campaign/cells.csv@22d3aef,6240373;6277215,measured,-,"llama.cpp 1B FP32 HBM 1S SNC4, prompt 2048: lower rate (48.10, 48.15, 48.48)"
+54,tok/s,thesis/chapters/sections/ch6-overview.tex,T:data/thesis/campaign/llamacpp-starts.csv@22d3aef; T:data/thesis/campaign/cells.csv@22d3aef,6240373;6277215,measured,-,"llama.cpp 1B FP32 HBM 1S SNC4, prompt 2048: higher rate (54.14, 53.80)"
+55,tok/s,thesis/chapters/sections/ch6-overview.tex,T:data/thesis/campaign/llamacpp-starts.csv@22d3aef; T:data/thesis/campaign/cells.csv@22d3aef,6277215,measured,-,"llama.cpp 1B FP32 HBM 1S SNC4, prompt 128: lower rate (55.24, 55.46, 55.28)"
+63,tok/s,thesis/chapters/sections/ch6-overview.tex,T:data/thesis/campaign/llamacpp-starts.csv@22d3aef; T:data/thesis/campaign/cells.csv@22d3aef,6240372,measured,-,"llama.cpp 1B FP32 HBM 1S SNC4, prompt 128: higher rate (62.58)"
+5.5,%,thesis/chapters/sections/ch6-overview.tex,T:data/thesis/campaign/llamacpp-starts.csv@22d3aef; T:data/thesis/campaign/cells.csv@22d3aef,6240372;6277215,derived,-,"llama.cpp 1B Q8_0 HBM 1S SNC4, prompt 2048: 120.92 against 127.94; the other eight starts of the two prompts agree within 2.0 per cent per prompt"
+2.0,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6249443;6249469;6249680;6277214,derived,-,llama.cpp 8B Q8_0 2S: Cache below Flat HBM (2.007)
+3.0,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-mode-cells.csv,6240360;6249451;6249463;6249680;6277214,derived,-,llama.cpp 8B FP32 2S: Cache below Flat HBM (2.95)
+10.00,s,thesis/chapters/sections/ch6-decode.tex,jitter records of the probe,6277200;6277201,measured,-,period of the interrupt balancer
+7.5,ms,thesis/chapters/sections/ch6-decode.tex,jitter records of the probe,6277200;6277201,measured,-,median hole of one core; 7.4 to 7.9
+10.24,s,thesis/chapters/sections/ch6-decode.tex,jitter records of the probe,6277200;6277201,measured,-,period of the interruption of all cores
+13,ms,thesis/chapters/sections/ch6-decode.tex,jitter records of the probe,6277200;6277201,measured,-,longest hole of a core in such an event (13.4)
+203,intervals,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/long-intervals.csv,6277200;6277201,derived,4339eb0,longer than 3x the median and in one of the two series
+224,intervals,thesis/chapters/sections/ch6-decode.tex,data/thesis/ch6/long-intervals.csv,6277200;6277201,derived,4339eb0,"longer than 3x the median, twelve runs"
+80,%,thesis/chapters/sections/ch6-decode.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,"pauses above 5 ms in one of the two series; 80.1, 80.7 and 84.4 by group; from the raw time stamps"
+5,ms,thesis/chapters/sections/ch6-decode.tex,definition,-,derived,-,least pause counted
+12,ms,thesis/chapters/sections/ch6-decode.tex,definition,-,derived,-,cells with a median interval below this
+0.3,%,thesis/chapters/sections/ch6-decode.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,"0.10, 0.23 and 0.29 by group; from the raw time stamps"
+46,intervals,thesis/chapters/sections/ch6-decode.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,"assigned to the 10.00 s or 10.24 s series, TinyLlama.c, 110 shared cells; from the raw time stamps"
+106,intervals,thesis/chapters/sections/ch6-decode.tex,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,"all intervals above twice the median, TinyLlama.c, 110 shared cells; from the raw time stamps"
+2.66,x,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-page-starts.csv,6277202;6277206;6277207;6277208;6277210;6277211;6277212;6277213,derived,4339eb0,"decode, pages chosen to avoid conflicts over ordinary pages, medians"
+0.69,x,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-page-starts.csv,6277202;6277206;6277207;6277208;6277210;6277211;6277212;6277213,derived,4339eb0,median with chosen pages over 6.19 tok/s of the Flat plan
+21,starts,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-page-starts.csv,6277202;6277206;6277207;6277208;6277210;6277211;6277212;6277213,measured,4339eb0,ordinary
+33,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-page-starts.csv,6277202;6277206;6277207;6277208;6277210;6277211;6277212;6277213,measured,4339eb0,"ordinary, share of conflict-free pages"
+42,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-page-starts.csv,6277202;6277206;6277207;6277208;6277210;6277211;6277212;6277213,measured,4339eb0,"ordinary, share of conflict-free pages"
+1.48,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-page-starts.csv,6277202;6277206;6277207;6277208;6277210;6277211;6277212;6277213,measured,4339eb0,"ordinary, decode"
+1.82,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-page-starts.csv,6277202;6277206;6277207;6277208;6277210;6277211;6277212;6277213,measured,4339eb0,"ordinary, decode"
+8,starts,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-page-starts.csv,6277202;6277206;6277207;6277208;6277210;6277211;6277212;6277213,measured,4339eb0,few conflicts
+77,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-page-starts.csv,6277202;6277206;6277207;6277208;6277210;6277211;6277212;6277213,measured,4339eb0,"few conflicts, share of conflict-free pages"
+79,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-page-starts.csv,6277202;6277206;6277207;6277208;6277210;6277211;6277212;6277213,measured,4339eb0,"few conflicts, share of conflict-free pages"
+4.15,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-page-starts.csv,6277202;6277206;6277207;6277208;6277210;6277211;6277212;6277213,measured,4339eb0,"few conflicts, decode"
+4.34,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-page-starts.csv,6277202;6277206;6277207;6277208;6277210;6277211;6277212;6277213,measured,4339eb0,"few conflicts, decode"
+16,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-page-starts.csv,6277202;6277206;6277207;6277208;6277210;6277211;6277212;6277213,measured,4339eb0,"many conflicts, share of conflict-free pages"
+30,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-page-starts.csv,6277202;6277206;6277207;6277208;6277210;6277211;6277212;6277213,measured,4339eb0,"many conflicts, share of conflict-free pages"
+1.02,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-page-starts.csv,6277202;6277206;6277207;6277208;6277210;6277211;6277212;6277213,measured,4339eb0,"many conflicts, decode"
+1.31,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-page-starts.csv,6277202;6277206;6277207;6277208;6277210;6277211;6277212;6277213,measured,4339eb0,"many conflicts, decode"
+48,tokens,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-page-starts.csv,6277202;6277206;6277207;6277208;6277210;6277211;6277212;6277213,measured,4339eb0,output tokens of the page test
+1.62,tok/s,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-page-starts.csv,6277202;6277206;6277207;6277208;6277210;6277211;6277212;6277213,measured,4339eb0,median decode of the 21 ordinary starts (1.615)
+10,%,thesis/chapters/sections/ch6-cache.tex,data/thesis/ch6/cache-page-starts.csv,6277202;6277206;6277207;6277208;6277210;6277211;6277212;6277213,derived,4339eb0,ordinary median below the 1.80 of the campaign (10.3)

@@ -44,7 +44,7 @@ region of the same kind, which is within the spread of 3\,\% that the reference 
 % src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (section 1, item 1; the spread also in section 9), job 5916195 (inferred), derived, tree 5968de4
 to run.  In the terms of \secref{sec:method-differences} every mixed form ties with HBM alone or
 loses to it, and the vendor's tuning guide recommends binding an application that fits to
-HBM~\cite{intelmaxtuning}.  The SNC4 node (\figref{fig:concurrent-raw-bandwidth}b) is the subject
+HBM~\cite{intelmaxtuning}.  SNC4 clustering (\figref{fig:concurrent-raw-bandwidth}b) is the subject
 of \secref{sec:hybrid-snc4}.
 
 % F7.1
@@ -53,7 +53,7 @@ of \secref{sec:hybrid-snc4}.
   \input{figures/hybrid/concurrent-raw-bandwidth}
   \caption[Concurrent HBM and DDR5 reads on one socket]{Combined read rate of one socket when
     some of its 56 cores read DDR5 and the others HBM, relative to HBM alone in the same test. % src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (sections 1, 4), job 5916195 (inferred), derived, tree 5968de4
-    (a)~Quadrant node, medians of 7 repetitions. (b)~SNC4 node, medians of 3 to 6 starts of another % src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (section 4) and data/thesis/ch7/snc4-raw-split.csv (launches), job 5916195 (inferred), derived, tree 5968de4
+    (a)~Quadrant, medians of 7 repetitions. (b)~SNC4, medians of 3 to 6 starts of another % src: E:docs/results/concurrent-tier-bandwidth.md@5ddb243 (section 4) and data/thesis/ch7/snc4-raw-split.csv (launches), job 5916195 (inferred), derived, tree 5968de4
     benchmark; the DDR5 readers are the last cores of each domain or every fourth core.
     Bars with caps: lowest to highest run, where they reach beyond the marker.}
   \label{fig:concurrent-raw-bandwidth}

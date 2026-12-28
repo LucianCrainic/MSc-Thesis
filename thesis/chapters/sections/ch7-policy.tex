@@ -26,7 +26,7 @@ In the third case the number of cores on the DDR5 rows matters as much as the sp
 grow with the share of the rows in DDR5, and a split with too few of them falls behind whole layers
 (\secref{sec:hybrid-spill-auto}).
 
-The third case holds on both Flat nodes, the second was measured on the Quadrant node only.  Both
+The third case holds on both Flat nodes, the second was measured under Quadrant only.  Both
 rest on one model, the 70B, and on few contexts: up to 32768 positions when the weights spill, and
 % src: E:docs/results/packed-split.md@4339eb0 (section Decode), jobs 6226605 and 6226606, derived, tree badc154
 three contexts from 65536 on when the KV state spills.

@@ -38,12 +38,10 @@ the engine repeats the prefill of the first 1024 tokens of the prompt, or of the
 if it is shorter, without being timed.  It brings the threads, the clock frequency and the
 memory into their steady state.  It also lets a stall pass that every engine process met once in
 earlier measurements, shortly after its first pass through the model: the whole node waited in
-the operating system for 6.5 to 14\,s with the 70B model, and a timed window that overlapped
+the operating system, for 1 to 2\,s with the 8B model and for 6.5 to 14\,s with the 70B model, and a
 % src: E:docs/results/hbm-ddr-70b.md@5ddb243 (Fidelity correction), jobs 5950121 and 5950963, measured, tree 5bdaa80 and b68b823; restated in E:docs/results/hybrid-memory.md@5ddb243 section 0
-the stall lost up to 46\,\% of its rate.
+timed window that overlapped the stall lost up to 46\,\% of its rate.
 % src: E:docs/results/hbm-ddr-70b.md@5ddb243 (Fidelity correction), job 5950121, measured, tree 5bdaa80
-\phtodo[CONSISTENCY]{stall duration for the 8B: about 1.5 s in the configuration reference,
-  6.5 to 14 s in the campaign ledger}
 The placement is then checked (\secref{sec:method-instrumentation}),
 one complete request is run and discarded, and 6 requests are measured, two in each
 % src: K:configs/campaigns/full.yaml@22d3aef l.12-17 (1 warm-up, 6 measured; counter groups mem, compute, none), job -, derived, tree -
@@ -85,12 +83,13 @@ The block has 58 cells.  All runs of one model stay on one Cache node, so that a
 % src: campaign plan of 24 December 2026 (Cache block: 58 cells, two Cache nodes, three passes), job -, derived, tree -
 repeated on the same node; a comparison of the two models in Cache mode then also compares two
 machines.  The decode cases of the 70B model with \enginename{} and \lcpp{} run three more passes on the
-other Cache node, which makes six starts on two nodes.  Three sets of runs on the Flat Quadrant node complete the
+other Cache node, which makes six starts on two nodes.  Four sets of runs on the Flat Quadrant node complete the
 comparison.  vLLM runs in DDR5 alone with three starts per cell, because the main campaign has it there
 only for the 70B model in FP32 and with every core in use (\secref{sec:method-baselines}).  Its two
 cells for the time to first token from HBM with 8-bit weights on two sockets start two more times.  The decode cells of the 70B model after a prompt of 128 tokens start two
 % src: T:data/thesis/campaign/repeat-starts.csv@22d3aef, job in the file, derived, tree 4339eb0
-more times in Flat mode, so that both modes have at least three starts.  \lcpp{} has no 8B cells in
+more times in Flat mode, so that both modes have at least three starts.  So do the decode cells of \lcpp{} with the
+8B model from HBM on two sockets, where the two modes lie closest.  \lcpp{} has no 8B cells in
 DDR5; for this model the block compares its Cache cells with HBM only.
 
 \subsection{When a difference counts}
@@ -98,7 +97,9 @@ DDR5; for this model the block compares its Cache cells with HBM only.
 
 A cell is \emph{better} than another when its decode rate is higher or its time to first token
 lower.  Two things make a difference count: the ranges of the two cells must not overlap, and
-the medians must differ by at least 2\,\%.  The values that form the ranges depend on the set.
+the medians must differ by at least 2\,\%, or by more where a cell is a single start, as explained
+% src: campaign plan of 24 December 2026; K2:docs/refactor/DECISIONS.md@2284e35 (ADR-052), job -, derived, tree -
+below.  The values that form the ranges depend on the set.
 % src: campaign plan of 24 December 2026 (rule of the settings round; K2:docs/refactor/DECISIONS.md@2284e35, ADR-052), job -, derived, tree -
 In the settings round and the Cache block they are the three pass medians of each cell, so the
 rule tests starts against starts.  In the main campaign they are the measured requests of the
@@ -110,29 +111,26 @@ or on one node only; every difference of the main campaign alone is at most a le
 a \emph{loss} is a win or lead of the other cell, always reported with its size.  A Cache cell
 set against its Flat counterpart compares three starts with one, so such a difference is a lead
 at most.  The exceptions have three starts in Flat mode as well: the decode of the 70B model after a
-prompt of 128 tokens, vLLM in DDR5, and the two repeated cells of vLLM in HBM.
+prompt of 128 tokens, vLLM in DDR5, and the repeated cells of vLLM and \lcpp{} in HBM.
 % src: T:data/thesis/campaign/repeat-starts.csv@22d3aef, job in the file, derived, tree 4339eb0
 
-The time to first token needs a higher threshold where a cell is a single start.  The requests of
-one start agree closely, but the next start can settle elsewhere: under the rule above, two starts
-of the same configuration of \enginename{} would count as different in 28 of 171 pairs at prompts
+The threshold is higher where a cell is a single start.  The requests of one start agree closely,
+but the next start can settle elsewhere: under the rule of 2\,\%, two starts of the same
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
-of 1024 and 2048 tokens, against 3 of 86 pairs for the decode rate.  A difference in time to first
+configuration of \enginename{} would count as different in 3 of 86 pairs for the decode rate, and in
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
-token or prefill rate therefore counts from 11\,\% when one of the two cells is a single start,
+28 of 171 pairs for the time to first token at prompts of 1024 and 2048 tokens.  When one of the
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
-which is just above the largest difference between two starts of \enginename{} for prompts of 1024
+two cells is a single start, a difference therefore counts from 4\,\% in decode rate and from
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
-tokens and more.
+11\,\% in time to first token or prefill rate.  Both values lie just above the largest difference
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+between two starts of \enginename{}, which is 3.2\,\% in decode rate and, for prompts of 1024
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+tokens and more, 10\,\% in time to first token.
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
 The 1B model in Q8\_0 varies more; it is compared only from 4096 tokens.
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
-\phtodo[DECIDE]{author: confirm the rest of this rule; the threshold for the time to first token is
-  settled.  It joins the rule of the earlier campaign (ranges
-  must not overlap; a second node for a win) with the rule planned for the settings round
-  (three pass medians, at least 2 per cent).  Under it the main campaign yields leads only, and so
-  does Cache against Flat.  Chapter 3 treats differences below 5 per cent between sockets as
-  noise; decide whether 2 per cent is right here}
 
 \subsection{Threats to validity}
 \label{sec:method-threats}
@@ -150,8 +148,8 @@ The 1B model in Q8\_0 varies more; it is compared only from 4096 tokens.
     \headcell{Threat} & \headcell{Response} & \headcell{Reported in} \\[3pt]
     \tabheadrule
     \tabstripeRow
-    Two Flat nodes: the clustering modes run on different machines & Results are stated for
-      the node; the rank unit is varied on the SNC4 node itself &
+    The two clustering modes run on two nodes & Same hardware, kernel, microcode and BIOS
+      version; one machine measured in both modes gives the same gain &
       \secref{sec:method-questions}, \secref{sec:tiers-snc4} \\[3pt]
 
     \tabrowsep
