@@ -28,28 +28,28 @@ evenness of the pace.
       \headcell{TPOT (ms)} & \headcell{Decode (tok/s)} & \headcell{TBT p50 (ms)} &
       \headcell{TBT p99 (ms)} \\[3pt]
     \tabheadrule
-    8B, 1S & \enginename{} & 1.41 & 1457 & 18.9 & 52.9 & 18.8 & 20.4 \\[3pt]
+    8B, 1S & \enginename{} & 1.41 & 1457 & 18.9 & \tabkey{52.9} & 18.8 & 20.4 \\[3pt]
 
     \tabrowsep
-     & vLLM & 0.62 & 3291 & 24.6 & 40.6 & 24.8 & 26.3 \\[3pt]
+     & vLLM & \tabkey{0.62} & 3291 & 24.6 & 40.6 & 24.8 & 26.3 \\[3pt]
 
     \tabrowsep
      & \lcpp{} & 4.52 & 453 & 24.5 & 40.7 & 24.9 & 26.9 \\[3pt]
 
     \tabheadrule
-    8B, 2S & \enginename{} & 0.81 & 2517 & 10.4 & 95.8 & 10.3 & 12.3 \\[3pt]
+    8B, 2S & \enginename{} & 0.81 & 2517 & 10.4 & \tabkey{95.8} & 10.3 & 12.3 \\[3pt]
 
     \tabrowsep
-     & vLLM & 0.34 & 5998 & 16.3 & 61.3 & 16.1 & 17.9 \\[3pt]
+     & vLLM & \tabkey{0.34} & 5998 & 16.3 & 61.3 & 16.1 & 17.9 \\[3pt]
 
     \tabrowsep
      & \lcpp{} & 4.03 & 508 & 49.7 & 20.1 & 49.8 & 53.2 \\[3pt]
 
     \tabheadrule
-    70B, 2S & \enginename{} & 6.80 & 301 & 84.1 & 11.9 & 83.9 & 93.2 \\[3pt]
+    70B, 2S & \enginename{} & 6.80 & 301 & 84.1 & \tabkey{11.9} & 83.9 & 93.2 \\[3pt]
 
     \tabrowsep
-     & vLLM & 2.59 & 790 & 93.5 & 10.7 & 93.8 & 100.7 \\[3pt]
+     & vLLM & \tabkey{2.59} & 790 & 93.5 & 10.7 & 93.8 & 100.7 \\[3pt]
 
     \tabrowsep
      & \lcpp{} & 36.23 & 57 & 385.5 & 2.6 & 384.6 & 409.2 \\[3pt]
@@ -61,7 +61,7 @@ evenness of the pace.
     the 99th percentile over the intervals of the six measured requests. 1S and 2S: one and two
     % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
     sockets.
-  }
+    Highlighted: the shortest TTFT and the highest decode rate of each block.}
   \label{tab:metrics-overview}
 \end{table}
 

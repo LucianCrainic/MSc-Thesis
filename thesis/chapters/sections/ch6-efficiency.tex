@@ -70,7 +70,7 @@ other core count or batch is better in either phase, so the main campaign ran at
     setting changed, relative to the setting of the main campaign (grey, left): cores per socket,
     prefill batch in tokens, ranks per socket instead of per domain on the SNC4 node, and BF16 instead
     of FP32 arithmetic in prefill. A point is one configuration of the 8B or the 70B model, the median
-    of three starts, and a line behind it their range. Cores, batch and rank unit: Q8\_0 weights; BF16:
+    of three starts, and a bar with caps their range where it reaches beyond the marker. Cores, batch and rank unit: Q8\_0 weights; BF16:
     the 8B model in FP32, whose prefill gain lies outside the axis. Prompts of 2048 tokens; batch
     % src: T:data/thesis/campaign/settings-cells.csv@2284e35, job in the file, derived, tree 4339eb0
     and rank unit with the 8B model also of 8192.

@@ -124,7 +124,7 @@ HBM-only mode~\cite{dravai2025multigen}.
     bandwidth for an 8\,GiB stream on socket~0.  Dashed: the
     rate of one core times the cores, which both tiers follow up to eight
     cores.  From 28 cores DDR5 gains nothing more, while HBM still does.  Markers: medians of the timed windows.  Vertical
-    lines: lowest to highest window, where longer than the marker.}
+    bars with caps: lowest to highest window, where they reach beyond the marker.}
   \label{fig:flat-read-scaling}
 \end{figure}
 
@@ -390,7 +390,7 @@ differ by up to 3.4\%.
       \headcell{HBM} & \headcell{DDR} \\[3pt]
     \tabheadrule
     \tabstripeRow
-    Counted read, 56 cores (GB/s) & \tabkey{553} & \tabkey{261} & 687 & 266 \\[3pt]
+    Counted read, 56 cores (GB/s) & \tabkey{553} & \tabkey{261} & \tabkey{687} & \tabkey{266} \\[3pt]
     \tabrowsep
     \tabplainRow
     Counted read, cores 0--13 (GB/s) & 226 & 213 & 222 & 67 \\[3pt]
@@ -443,7 +443,7 @@ differ by up to 3.4\%.
     line before it is written.  Lower part: useful
     HBM rates on socket~0 unless stated; in the mixed row every fourth
     core reads DDR, and the two-socket rows use one 112-thread process.  Highlighted:
-    the two ceilings used in the rest of the thesis.}
+    the read ceilings used in the rest of the thesis.}
   \label{tab:quadrant-snc4-references}
   \label{tab:measured-limits}
   \label{tab:flat-memory-references}

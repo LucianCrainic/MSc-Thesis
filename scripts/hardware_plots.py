@@ -30,11 +30,6 @@ class Figure(cp.Figure):
         super().__init__(name, what)
         self.source, self.commit, self.kind = source, commit, kind
 
-    def ranges(self, panel, series, colour, points):
-        """A thin vertical line from the lowest to the highest window of every point."""
-        for x, lo, hi in points:
-            self.plot(panel, f"{series} range", f"{colour}, line width=0.8pt, forget plot", [(x, lo), (x, hi)])
-
     def write(self, root: Path):
         rel = f"data/thesis/ch3/plot-{self.name}.csv"
         with open(root / rel, "w", encoding="utf-8") as f:
@@ -77,7 +72,8 @@ def flat_read_scaling(root: Path) -> Figure:
     f.plot("socket", "one core times the cores", "plotref", [(0, 0), (rnd(600 / one), 600)])
     f.add(note(r"rate of one core \texttimes{} cores", f"axis cs:26,{rnd(26 * one)}", "south east", "xshift=-3pt"))
     for tier, pts, name in (("ddr", ddr, "DDR5"), ("hbm", hbm, "HBM")):
-        f.ranges("socket", name, COLOUR[tier], [(x, lo, hi) for x, _, lo, hi in pts])
+        for x, mid, low, high in pts:
+            f.spread("socket", name, COLOUR[tier], (x, mid), (x, low), (x, high), 133.7 / 640)
         f.plot("socket", name, f"{COLOUR[tier]}, line width=1.2pt, dot={COLOUR[tier]}", [p[:2] for p in pts])
     f.add(label(f"HBM: {hbm[-1][1]:.0f}", "cHBM", hbm[-1][:2], "south east", "xshift=-8pt, yshift=3pt"),
           label(f"DDR5: {ddr[-1][1]:.0f}", "cDDR", ddr[-1][:2], "north east", "yshift=-7pt"),
@@ -112,7 +108,7 @@ def cache_working_set(root: Path) -> Figure:
 
 
 def snc4_read_scaling(root: Path) -> Figure:
-    f = Figure("snc4-read-scaling", "useful read rate of socket 0 by core count on the SNC4 node and on the Quadrant node",
+    f = Figure("snc4-read-scaling", "useful read rate of socket 0 by core count on SNC4 and on Quadrant",
                "data/thesis/ch3/read-scaling.csv", "3865c21 (Quadrant), cfb95f76 (SNC4) (hw-bench)")
     panels = [("(a) One domain", "domain", (1, 14), "xmin=0, xmax=14.6, ymin=0, ymax=250, xtick={1,4,7,10,14}, ytick={0,50,100,150,200,250}, ylabel={Useful read rate (GB/s)}"),
               ("(b) The whole socket", "socket", (14, 56), "xmin=10, xmax=58, ymin=0, ymax=750, xtick={14,28,42,56}, ytick={0,150,300,450,600,750}")]
@@ -138,8 +134,8 @@ def snc4_read_scaling(root: Path) -> Figure:
         if not i:
             f.add(label("HBM, and DDR5 in Quadrant", "plotink", (1, 222), "west", "xshift=-3pt"))
         f.add(r"  \end{axis}")
-    f.add(*key_row([(line_key("plotink", "dot=plotink"), 0.62, "Quadrant node"),
-                    (rf"\draw[plotink, line width=1.2pt, {DASH}] (0,0) -- (0.5,0); \draw plot[open dot=plotink, only marks, samples at={{0}}] (0.25,0);", 0.62, "SNC4 node")], CENTRE))
+    f.add(*key_row([(line_key("plotink", "dot=plotink"), 0.62, "Quadrant"),
+                    (rf"\draw[plotink, line width=1.2pt, {DASH}] (0,0) -- (0.5,0); \draw plot[open dot=plotink, only marks, samples at={{0}}] (0.25,0);", 0.62, "SNC4")], CENTRE))
     return f
 
 
@@ -164,12 +160,12 @@ def roofline_panel(f: Figure, refs, rows, mode, dtype, i, title, xlabel, series)
         f.add(note(f"{name.removeprefix('AVX-512 ')}: {value:.1f}", f"axis cs:{XMAX},{value}", "north east", "inner xsep=0pt"))
     best = max(p[1] for pts in points.values() for p in pts)
     f.plot(title, "best projection", "plotink!65, line width=0.8pt, densely dotted", [(rnd(best / fastest), best), (XMAX, best)])
-    f.add(note(rf"{best:.1f} ({100 * best / amx:.0f}\,\%)", f"axis cs:{XMAX},{best}", "south east", "inner xsep=0pt"))
     f.plot(title, "AMX", "plotink, line width=1.4pt", [(rnd(amx / fastest), amx), (XMAX, amx)])
     f.add(rf"    \node[plotvalue, anchor=south east, inner xsep=0pt, font=\scriptsize\sffamily\bfseries] at (axis cs:{XMAX},{amx}) {{AMX: {amx:.1f}}};")
     for name, line, mark in series:
         s = slope[name]
         f.plot(title, f"{name} slope", line, [(XMIN, rnd(XMIN * s)), (rnd(amx / s), amx)])
+    f.add(note(rf"{best:.1f} ({100 * best / amx:.0f}\,\%)", f"axis cs:{XMAX},{best}", "south east", "inner xsep=0pt, fill=white, inner ysep=0.5pt, yshift=1.5pt"))
     for name, line, mark in reversed(series):
         f.plot(title, name, f"only marks, {mark}", [p[:2] for p in points[name]])
     marks = {p[2]: p for p in points[series[1][0]]}
@@ -281,7 +277,7 @@ def hbm_limit(root: Path) -> Figure:
     f.plot("clock", "read, 10 ms intervals", "cHBM!45, line width=2.6pt", get("short"))
     f.plot("clock", "read", "cloud=cHBM", get("read"))
     f.plot("clock", "read, higher minimum clock", "only marks, open dot=cHBM", get("minimum"))
-    f.plot("clock", "copy", "only marks, square dot=engvllm", get("copy"))
+    f.plot("clock", "copy", "only marks, square dot=engvllm, mark options={solid, fill=engvllm, draw=none}", get("copy"))
     f.add(r"    \draw[plotink!65, line width=0.8pt] (axis cs:2.5,400) -- (axis cs:2.5,1000);",
           note("highest clock", "axis cs:2.5,404", "south east"),
           note("Intel: up to 1\\,TB/s", "axis cs:1.3,1000", "north west"),

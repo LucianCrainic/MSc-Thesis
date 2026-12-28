@@ -3,11 +3,11 @@
 % src: data/thesis/ch6/decode-70b-context.csv, measured
 % data: data/thesis/ch7/plot-decode-70b-context.csv
 \begin{tikzpicture}
-  \begin{axis}[memlines, name=p0, width=11.8cm, height=5.0cm, xmin=0, xmax=136000, ymin=0, ymax=12,
+  \begin{axis}[memlines, name=p0, width=11.8cm, height=5.0cm, xmin=0, xmax=140000, ymin=0, ymax=12,
     xtick={4096,32768,65536,98304,130816}, xticklabels={4096,32768,65536,98304,130816},
     x tick label style={font=\scriptsize\sffamily}, ytick={0,2,4,6,8,10}, xlabel={Context (positions filled)}, ylabel={Decode rate (tokens/s)}]
     \fill[plotink!5] ({axis cs:49152,0}|-{rel axis cs:0,0}) rectangle (rel axis cs:1,1);
-    \node[plotnote, anchor=north] at ({axis cs:92576,0}|-{rel axis cs:0,0.97}) {the KV state no longer fits in HBM};
+    \node[plotnote, anchor=north] at ({axis cs:94576,0}|-{rel axis cs:0,0.97}) {the KV state no longer fits in HBM};
     \addplot[cHBM, line width=1.2pt, dot=cHBM] coordinates {(4096,10.515) (32768,7.202)};
     \addplot[engtl, line width=1.2pt, open square dot=engtl] coordinates {(65536,5.295) (98304,4.186) (130816,3.42)};
     \addplot[cDDR, line width=1.2pt, dot=cDDR] coordinates {(4096,5.894) (32768,4.655)};

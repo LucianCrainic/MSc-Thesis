@@ -4,7 +4,7 @@
 % data: data/thesis/campaign/decode-by-tier.csv
 \begin{tikzpicture}
   \begin{semilogxaxis}[memrows, name=p0, width=5.2cm, height=5.7cm, xmin=4.2, xmax=1700, ymin=0.4, ymax=10.40,
-    xtick={5,10,20,50,100,200}, title={(a) Quadrant node}, title style={yshift=17pt}, xlabel={Decode rate (tokens/s)}]
+    xtick={5,10,20,50,100,200}, title={(a) Quadrant}, title style={yshift=17pt}, xlabel={Decode rate (tokens/s)}]
     \filldraw[plotcard] (axis cs:4.2,0.53) rectangle (axis cs:1700,4.47);
     \filldraw[plotcard] (axis cs:4.2,4.98) rectangle (axis cs:1700,8.92);
     \filldraw[plotcard] (axis cs:4.2,9.43) rectangle (axis cs:1700,10.37);
@@ -49,7 +49,7 @@
     \node[plotname, anchor=west] at ([xshift=-60pt]axis cs:4.2,9.90) {70B};
   \end{semilogxaxis}
   \begin{semilogxaxis}[memrows, name=p1, at={(p0.south east)}, xshift=0.6cm, width=5.2cm, height=5.7cm, xmin=4.2, xmax=1700, ymin=0.4, ymax=10.40,
-    xtick={5,10,20,50,100,200}, title={(b) SNC4 node}, title style={yshift=17pt}, xlabel={Decode rate (tokens/s)}]
+    xtick={5,10,20,50,100,200}, title={(b) SNC4}, title style={yshift=17pt}, xlabel={Decode rate (tokens/s)}]
     \filldraw[plotcard] (axis cs:4.2,0.53) rectangle (axis cs:1700,4.47);
     \filldraw[plotcard] (axis cs:4.2,4.98) rectangle (axis cs:1700,8.92);
     \filldraw[plotcard] (axis cs:4.2,9.43) rectangle (axis cs:1700,10.37);

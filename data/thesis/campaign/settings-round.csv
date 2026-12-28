@@ -7,250 +7,88 @@
 # printed as a number, not drawn: Prefill rate, BF16 snc4 8B fp32 hbm 1 2048: 4.952
 # printed as a number, not drawn: Prefill rate, BF16 snc4 8B fp32 hbm 2 2048: 4.375
 panel,series,x,y
-Decode rate,52 quadrant 8B q8 hbm 1 2048 range,0.9768,0.82
-Decode rate,52 quadrant 8B q8 hbm 1 2048 range,0.9793,0.82
-Decode rate,52 quadrant 8B q8 hbm 2 2048 range,0.9789,0.82
-Decode rate,52 quadrant 8B q8 hbm 2 2048 range,0.983,0.82
-Decode rate,52 snc4 8B q8 hbm 1 2048 range,0.9743,1.18
-Decode rate,52 snc4 8B q8 hbm 1 2048 range,0.9758,1.18
-Decode rate,52 snc4 8B q8 hbm 2 2048 range,0.9839,1.18
-Decode rate,52 snc4 8B q8 hbm 2 2048 range,0.9854,1.18
-Decode rate,48 quadrant 70B q8 hybrid 1 2048 range,0.9078,1.82
-Decode rate,48 quadrant 70B q8 hybrid 1 2048 range,0.9094,1.82
-Decode rate,48 quadrant 70B q8 hybrid 2 2048 range,0.9368,1.82
-Decode rate,48 quadrant 70B q8 hybrid 2 2048 range,0.938,1.82
-Decode rate,48 quadrant 8B q8 hbm 1 2048 range,0.9296,1.82
-Decode rate,48 quadrant 8B q8 hbm 1 2048 range,0.9326,1.82
-Decode rate,48 quadrant 8B q8 hbm 2 2048 range,0.9558,1.82
-Decode rate,48 quadrant 8B q8 hbm 2 2048 range,0.9566,1.82
-Decode rate,48 snc4 70B q8 hybrid 1 2048 range,0.9771,2.18
-Decode rate,48 snc4 70B q8 hybrid 1 2048 range,0.9775,2.18
-Decode rate,48 snc4 70B q8 hybrid 2 2048 range,0.9463,2.18
-Decode rate,48 snc4 70B q8 hybrid 2 2048 range,0.9471,2.18
-Decode rate,48 snc4 8B q8 hbm 1 2048 range,0.9469,2.18
-Decode rate,48 snc4 8B q8 hbm 1 2048 range,0.948,2.18
-Decode rate,48 snc4 8B q8 hbm 2 2048 range,0.9618,2.18
-Decode rate,48 snc4 8B q8 hbm 2 2048 range,0.9635,2.18
-Decode rate,40 quadrant 70B q8 hybrid 1 2048 range,0.8619,2.82
-Decode rate,40 quadrant 70B q8 hybrid 1 2048 range,0.8634,2.82
-Decode rate,40 quadrant 70B q8 hybrid 2 2048 range,0.8957,2.82
-Decode rate,40 quadrant 70B q8 hybrid 2 2048 range,0.8975,2.82
-Decode rate,40 quadrant 8B q8 ddr 1 2048 range,1.01,2.82
-Decode rate,40 quadrant 8B q8 ddr 1 2048 range,1.011,2.82
-Decode rate,40 quadrant 8B q8 hbm 1 2048 range,0.8777,2.82
-Decode rate,40 quadrant 8B q8 hbm 1 2048 range,0.8801,2.82
-Decode rate,40 quadrant 8B q8 hbm 2 2048 range,0.9056,2.82
-Decode rate,40 quadrant 8B q8 hbm 2 2048 range,0.9069,2.82
-Decode rate,40 snc4 70B q8 hybrid 1 2048 range,0.8956,3.18
-Decode rate,40 snc4 70B q8 hybrid 1 2048 range,0.8962,3.18
-Decode rate,40 snc4 70B q8 hybrid 2 2048 range,0.8611,3.18
-Decode rate,40 snc4 70B q8 hybrid 2 2048 range,0.8628,3.18
-Decode rate,40 snc4 8B q8 ddr 1 2048 range,1.012,3.18
-Decode rate,40 snc4 8B q8 ddr 1 2048 range,1.013,3.18
-Decode rate,40 snc4 8B q8 hbm 1 2048 range,0.8538,3.18
-Decode rate,40 snc4 8B q8 hbm 1 2048 range,0.8559,3.18
-Decode rate,40 snc4 8B q8 hbm 2 2048 range,0.8858,3.18
-Decode rate,40 snc4 8B q8 hbm 2 2048 range,0.8894,3.18
-Decode rate,28 quadrant 8B q8 ddr 1 2048 range,1.007,3.82
-Decode rate,28 quadrant 8B q8 ddr 1 2048 range,1.011,3.82
-Decode rate,28 quadrant 8B q8 hbm 1 2048 range,0.7321,3.82
-Decode rate,28 quadrant 8B q8 hbm 1 2048 range,0.7328,3.82
-Decode rate,28 quadrant 8B q8 hbm 2 2048 range,0.7741,3.82
-Decode rate,28 quadrant 8B q8 hbm 2 2048 range,0.7768,3.82
-Decode rate,28 snc4 8B q8 ddr 1 2048 range,1.012,4.18
-Decode rate,28 snc4 8B q8 ddr 1 2048 range,1.014,4.18
-Decode rate,28 snc4 8B q8 hbm 1 2048 range,0.7041,4.18
-Decode rate,28 snc4 8B q8 hbm 1 2048 range,0.7047,4.18
-Decode rate,28 snc4 8B q8 hbm 2 2048 range,0.7467,4.18
-Decode rate,28 snc4 8B q8 hbm 2 2048 range,0.7495,4.18
-Decode rate,256 quadrant 8B q8 hbm 1 2048 range,0.9987,5.37
-Decode rate,256 quadrant 8B q8 hbm 1 2048 range,1.001,5.37
-Decode rate,256 quadrant 8B q8 hbm 1 8192 range,1.004,5.37
-Decode rate,256 quadrant 8B q8 hbm 1 8192 range,1.005,5.37
-Decode rate,256 quadrant 8B q8 hbm 2 2048 range,0.9926,5.37
-Decode rate,256 quadrant 8B q8 hbm 2 2048 range,0.9991,5.37
-Decode rate,256 quadrant 8B q8 hbm 2 8192 range,0.9996,5.37
-Decode rate,256 quadrant 8B q8 hbm 2 8192 range,1.003,5.37
-Decode rate,256 snc4 8B q8 hbm 1 2048 range,1.007,5.73
-Decode rate,256 snc4 8B q8 hbm 1 2048 range,1.008,5.73
-Decode rate,256 snc4 8B q8 hbm 1 8192 range,1.002,5.73
-Decode rate,256 snc4 8B q8 hbm 1 8192 range,1.004,5.73
-Decode rate,256 snc4 8B q8 hbm 2 2048 range,1.003,5.73
-Decode rate,256 snc4 8B q8 hbm 2 2048 range,1.007,5.73
-Decode rate,256 snc4 8B q8 hbm 2 8192 range,0.9987,5.73
-Decode rate,256 snc4 8B q8 hbm 2 8192 range,1.003,5.73
-Decode rate,512 quadrant 70B q8 hybrid 1 2048 range,1.004,6.37
-Decode rate,512 quadrant 70B q8 hybrid 1 2048 range,1.005,6.37
-Decode rate,512 quadrant 70B q8 hybrid 2 2048 range,1.003,6.37
-Decode rate,512 quadrant 70B q8 hybrid 2 2048 range,1.004,6.37
-Decode rate,512 quadrant 8B q8 hbm 1 2048 range,0.9999,6.37
-Decode rate,512 quadrant 8B q8 hbm 1 2048 range,1.001,6.37
-Decode rate,512 quadrant 8B q8 hbm 1 8192 range,1.001,6.37
-Decode rate,512 quadrant 8B q8 hbm 1 8192 range,1.005,6.37
-Decode rate,512 quadrant 8B q8 hbm 2 2048 range,0.997,6.37
-Decode rate,512 quadrant 8B q8 hbm 2 2048 range,0.9983,6.37
-Decode rate,512 quadrant 8B q8 hbm 2 8192 range,0.9941,6.37
-Decode rate,512 quadrant 8B q8 hbm 2 8192 range,0.9999,6.37
-Decode rate,512 snc4 70B q8 hybrid 1 2048 range,1.001,6.73
-Decode rate,512 snc4 70B q8 hybrid 1 2048 range,1.004,6.73
-Decode rate,512 snc4 70B q8 hybrid 2 2048 range,0.9989,6.73
-Decode rate,512 snc4 70B q8 hybrid 2 2048 range,0.9997,6.73
-Decode rate,512 snc4 8B q8 hbm 1 2048 range,0.9913,6.73
-Decode rate,512 snc4 8B q8 hbm 1 2048 range,0.9971,6.73
-Decode rate,512 snc4 8B q8 hbm 1 8192 range,0.992,6.73
-Decode rate,512 snc4 8B q8 hbm 1 8192 range,0.9947,6.73
-Decode rate,512 snc4 8B q8 hbm 2 2048 range,0.9982,6.73
-Decode rate,512 snc4 8B q8 hbm 2 2048 range,1.011,6.73
-Decode rate,512 snc4 8B q8 hbm 2 8192 range,0.9946,6.73
-Decode rate,512 snc4 8B q8 hbm 2 8192 range,1.003,6.73
-Decode rate,2048 quadrant 70B q8 hybrid 1 2048 range,1.007,7.37
-Decode rate,2048 quadrant 70B q8 hybrid 1 2048 range,1.008,7.37
-Decode rate,2048 quadrant 70B q8 hybrid 2 2048 range,0.9995,7.37
-Decode rate,2048 quadrant 70B q8 hybrid 2 2048 range,1.0,7.37
-Decode rate,2048 quadrant 8B q8 hbm 1 2048 range,0.9962,7.37
-Decode rate,2048 quadrant 8B q8 hbm 1 2048 range,0.9984,7.37
-Decode rate,2048 quadrant 8B q8 hbm 1 8192 range,1.004,7.37
-Decode rate,2048 quadrant 8B q8 hbm 1 8192 range,1.006,7.37
-Decode rate,2048 quadrant 8B q8 hbm 2 2048 range,0.9962,7.37
-Decode rate,2048 quadrant 8B q8 hbm 2 2048 range,1.001,7.37
-Decode rate,2048 quadrant 8B q8 hbm 2 8192 range,0.9991,7.37
-Decode rate,2048 quadrant 8B q8 hbm 2 8192 range,0.9998,7.37
-Decode rate,2048 snc4 70B q8 hybrid 1 2048 range,0.9923,7.73
-Decode rate,2048 snc4 70B q8 hybrid 1 2048 range,0.9941,7.73
-Decode rate,2048 snc4 70B q8 hybrid 2 2048 range,1.001,7.73
-Decode rate,2048 snc4 70B q8 hybrid 2 2048 range,1.003,7.73
-Decode rate,2048 snc4 8B q8 hbm 1 2048 range,1.005,7.73
-Decode rate,2048 snc4 8B q8 hbm 1 2048 range,1.006,7.73
-Decode rate,2048 snc4 8B q8 hbm 1 8192 range,0.9937,7.73
-Decode rate,2048 snc4 8B q8 hbm 1 8192 range,1.001,7.73
-Decode rate,2048 snc4 8B q8 hbm 2 2048 range,1.005,7.73
-Decode rate,2048 snc4 8B q8 hbm 2 2048 range,1.006,7.73
-Decode rate,2048 snc4 8B q8 hbm 2 8192 range,0.9993,7.73
-Decode rate,2048 snc4 8B q8 hbm 2 8192 range,1.004,7.73
-Decode rate,socket snc4 70B q8 hybrid 1 2048 range,0.6948,9.28
-Decode rate,socket snc4 70B q8 hybrid 1 2048 range,0.6987,9.28
-Decode rate,socket snc4 70B q8 hybrid 2 2048 range,0.6049,9.28
-Decode rate,socket snc4 70B q8 hybrid 2 2048 range,0.6051,9.28
-Decode rate,socket snc4 8B q8 hbm 1 2048 range,0.6191,9.28
-Decode rate,socket snc4 8B q8 hbm 1 2048 range,0.6211,9.28
-Decode rate,socket snc4 8B q8 hbm 1 8192 range,0.6249,9.28
-Decode rate,socket snc4 8B q8 hbm 1 8192 range,0.6269,9.28
-Decode rate,socket snc4 8B q8 hbm 2 2048 range,0.6457,9.28
-Decode rate,socket snc4 8B q8 hbm 2 2048 range,0.6495,9.28
-Decode rate,socket snc4 8B q8 hbm 2 8192 range,0.6522,9.28
-Decode rate,socket snc4 8B q8 hbm 2 8192 range,0.655,9.28
-Decode rate,BF16 quadrant 8B fp32 hbm 1 2048 range,0.9975,10.47
-Decode rate,BF16 quadrant 8B fp32 hbm 1 2048 range,1.001,10.47
-Decode rate,BF16 quadrant 8B fp32 hbm 2 2048 range,1.002,10.47
-Decode rate,BF16 quadrant 8B fp32 hbm 2 2048 range,1.005,10.47
-Decode rate,BF16 snc4 8B fp32 hbm 1 2048 range,1.0,10.83
-Decode rate,BF16 snc4 8B fp32 hbm 1 2048 range,1.002,10.83
-Decode rate,BF16 snc4 8B fp32 hbm 2 2048 range,0.9988,10.83
-Decode rate,BF16 snc4 8B fp32 hbm 2 2048 range,1.002,10.83
-Decode rate,Quadrant node cDDR,1.01,2.82
-Decode rate,Quadrant node cDDR,1.01,3.82
-Decode rate,Quadrant node cHBM,0.9782,0.82
-Decode rate,Quadrant node cHBM,0.9796,0.82
-Decode rate,Quadrant node cHBM,0.9376,1.82
-Decode rate,Quadrant node cHBM,0.931,1.82
-Decode rate,Quadrant node cHBM,0.9559,1.82
-Decode rate,Quadrant node cHBM,0.8969,2.82
-Decode rate,Quadrant node cHBM,0.8784,2.82
-Decode rate,Quadrant node cHBM,0.906,2.82
-Decode rate,Quadrant node cHBM,0.7325,3.82
-Decode rate,Quadrant node cHBM,0.7747,3.82
-Decode rate,Quadrant node cHBM,0.9998,5.37
-Decode rate,Quadrant node cHBM,1.005,5.37
-Decode rate,Quadrant node cHBM,0.9958,5.37
-Decode rate,Quadrant node cHBM,1.0,5.37
-Decode rate,Quadrant node cHBM,1.004,6.37
-Decode rate,Quadrant node cHBM,1.0,6.37
-Decode rate,Quadrant node cHBM,1.002,6.37
-Decode rate,Quadrant node cHBM,0.9971,6.37
-Decode rate,Quadrant node cHBM,0.9997,6.37
-Decode rate,Quadrant node cHBM,0.9997,7.37
-Decode rate,Quadrant node cHBM,0.9978,7.37
-Decode rate,Quadrant node cHBM,1.006,7.37
-Decode rate,Quadrant node cHBM,1.001,7.37
-Decode rate,Quadrant node cHBM,0.9997,7.37
-Decode rate,Quadrant node cHBM,0.9999,10.47
-Decode rate,Quadrant node cHBM,1.003,10.47
-Decode rate,Quadrant node plotink,0.9089,1.82
-Decode rate,Quadrant node plotink,0.8629,2.82
-Decode rate,Quadrant node plotink,1.004,6.37
-Decode rate,Quadrant node plotink,1.008,7.37
-Decode rate,SNC4 node cDDR,1.012,3.18
-Decode rate,SNC4 node cDDR,1.013,4.18
-Decode rate,SNC4 node cHBM,0.9747,1.18
-Decode rate,SNC4 node cHBM,0.9852,1.18
-Decode rate,SNC4 node cHBM,0.9466,2.18
-Decode rate,SNC4 node cHBM,0.9473,2.18
-Decode rate,SNC4 node cHBM,0.9632,2.18
-Decode rate,SNC4 node cHBM,0.8618,3.18
-Decode rate,SNC4 node cHBM,0.8539,3.18
-Decode rate,SNC4 node cHBM,0.8889,3.18
-Decode rate,SNC4 node cHBM,0.7044,4.18
-Decode rate,SNC4 node cHBM,0.7473,4.18
-Decode rate,SNC4 node cHBM,1.008,5.73
-Decode rate,SNC4 node cHBM,1.003,5.73
-Decode rate,SNC4 node cHBM,1.006,5.73
-Decode rate,SNC4 node cHBM,1.0,5.73
-Decode rate,SNC4 node cHBM,0.9991,6.73
-Decode rate,SNC4 node cHBM,0.9962,6.73
-Decode rate,SNC4 node cHBM,0.9922,6.73
-Decode rate,SNC4 node cHBM,1.009,6.73
-Decode rate,SNC4 node cHBM,0.9999,6.73
-Decode rate,SNC4 node cHBM,1.002,7.73
-Decode rate,SNC4 node cHBM,1.006,7.73
-Decode rate,SNC4 node cHBM,1.001,7.73
-Decode rate,SNC4 node cHBM,1.006,7.73
-Decode rate,SNC4 node cHBM,1.001,7.73
-Decode rate,SNC4 node cHBM,0.605,9.28
-Decode rate,SNC4 node cHBM,0.6208,9.28
-Decode rate,SNC4 node cHBM,0.6255,9.28
-Decode rate,SNC4 node cHBM,0.6461,9.28
-Decode rate,SNC4 node cHBM,0.6534,9.28
-Decode rate,SNC4 node cHBM,1.001,10.83
-Decode rate,SNC4 node cHBM,1.001,10.83
-Decode rate,SNC4 node plotink,0.9771,2.18
-Decode rate,SNC4 node plotink,0.8958,3.18
-Decode rate,SNC4 node plotink,1.003,6.73
-Decode rate,SNC4 node plotink,0.9937,7.73
-Decode rate,SNC4 node plotink,0.6983,9.28
+Decode rate,Quadrant cDDR,1.01,2.82
+Decode rate,Quadrant cDDR,1.01,3.82
+Decode rate,Quadrant cHBM,0.9782,0.82
+Decode rate,Quadrant cHBM,0.9796,0.82
+Decode rate,Quadrant cHBM,0.9376,1.82
+Decode rate,Quadrant cHBM,0.931,1.82
+Decode rate,Quadrant cHBM,0.9559,1.82
+Decode rate,Quadrant cHBM,0.8969,2.82
+Decode rate,Quadrant cHBM,0.8784,2.82
+Decode rate,Quadrant cHBM,0.906,2.82
+Decode rate,Quadrant cHBM,0.7325,3.82
+Decode rate,Quadrant cHBM,0.7747,3.82
+Decode rate,Quadrant cHBM,0.9998,5.37
+Decode rate,Quadrant cHBM,1.005,5.37
+Decode rate,Quadrant cHBM,0.9958,5.37
+Decode rate,Quadrant cHBM,1.0,5.37
+Decode rate,Quadrant cHBM,1.004,6.37
+Decode rate,Quadrant cHBM,1.0,6.37
+Decode rate,Quadrant cHBM,1.002,6.37
+Decode rate,Quadrant cHBM,0.9971,6.37
+Decode rate,Quadrant cHBM,0.9997,6.37
+Decode rate,Quadrant cHBM,0.9997,7.37
+Decode rate,Quadrant cHBM,0.9978,7.37
+Decode rate,Quadrant cHBM,1.006,7.37
+Decode rate,Quadrant cHBM,1.001,7.37
+Decode rate,Quadrant cHBM,0.9997,7.37
+Decode rate,Quadrant cHBM,0.9999,10.47
+Decode rate,Quadrant cHBM,1.003,10.47
+Decode rate,Quadrant plotink,0.9089,1.82
+Decode rate,Quadrant plotink,0.8629,2.82
+Decode rate,Quadrant plotink,1.004,6.37
+Decode rate,Quadrant plotink,1.008,7.37
+Decode rate,SNC4 cDDR,1.012,3.18
+Decode rate,SNC4 cDDR,1.013,4.18
+Decode rate,SNC4 cHBM,0.9747,1.18
+Decode rate,SNC4 cHBM,0.9852,1.18
+Decode rate,SNC4 cHBM,0.9466,2.18
+Decode rate,SNC4 cHBM,0.9473,2.18
+Decode rate,SNC4 cHBM,0.9632,2.18
+Decode rate,SNC4 cHBM,0.8618,3.18
+Decode rate,SNC4 cHBM,0.8539,3.18
+Decode rate,SNC4 cHBM,0.8889,3.18
+Decode rate,SNC4 cHBM,0.7044,4.18
+Decode rate,SNC4 cHBM,0.7473,4.18
+Decode rate,SNC4 cHBM,1.008,5.73
+Decode rate,SNC4 cHBM,1.003,5.73
+Decode rate,SNC4 cHBM,1.006,5.73
+Decode rate,SNC4 cHBM,1.0,5.73
+Decode rate,SNC4 cHBM,0.9991,6.73
+Decode rate,SNC4 cHBM,0.9962,6.73
+Decode rate,SNC4 cHBM,0.9922,6.73
+Decode rate,SNC4 cHBM,1.009,6.73
+Decode rate,SNC4 cHBM,0.9999,6.73
+Decode rate,SNC4 cHBM,1.002,7.73
+Decode rate,SNC4 cHBM,1.006,7.73
+Decode rate,SNC4 cHBM,1.001,7.73
+Decode rate,SNC4 cHBM,1.006,7.73
+Decode rate,SNC4 cHBM,1.001,7.73
+Decode rate,SNC4 cHBM,0.605,9.28
+Decode rate,SNC4 cHBM,0.6208,9.28
+Decode rate,SNC4 cHBM,0.6255,9.28
+Decode rate,SNC4 cHBM,0.6461,9.28
+Decode rate,SNC4 cHBM,0.6534,9.28
+Decode rate,SNC4 cHBM,1.001,10.83
+Decode rate,SNC4 cHBM,1.001,10.83
+Decode rate,SNC4 plotink,0.9771,2.18
+Decode rate,SNC4 plotink,0.8958,3.18
+Decode rate,SNC4 plotink,1.003,6.73
+Decode rate,SNC4 plotink,0.9937,7.73
+Decode rate,SNC4 plotink,0.6983,9.28
 Prefill rate,52 quadrant 8B q8 hbm 1 2048 range,0.9364,0.82
 Prefill rate,52 quadrant 8B q8 hbm 1 2048 range,0.9671,0.82
-Prefill rate,52 quadrant 8B q8 hbm 2 2048 range,0.9538,0.82
-Prefill rate,52 quadrant 8B q8 hbm 2 2048 range,0.9779,0.82
-Prefill rate,52 snc4 8B q8 hbm 1 2048 range,0.9822,1.18
-Prefill rate,52 snc4 8B q8 hbm 1 2048 range,0.9846,1.18
-Prefill rate,52 snc4 8B q8 hbm 2 2048 range,0.9176,1.18
-Prefill rate,52 snc4 8B q8 hbm 2 2048 range,0.9423,1.18
-Prefill rate,48 quadrant 70B q8 hybrid 1 2048 range,0.9541,1.82
-Prefill rate,48 quadrant 70B q8 hybrid 1 2048 range,0.9577,1.82
-Prefill rate,48 quadrant 70B q8 hybrid 2 2048 range,0.9362,1.82
-Prefill rate,48 quadrant 70B q8 hybrid 2 2048 range,0.9378,1.82
-Prefill rate,48 quadrant 8B q8 hbm 1 2048 range,0.9264,1.82
-Prefill rate,48 quadrant 8B q8 hbm 1 2048 range,0.9302,1.82
-Prefill rate,48 quadrant 8B q8 hbm 2 2048 range,0.9008,1.82
-Prefill rate,48 quadrant 8B q8 hbm 2 2048 range,0.9266,1.82
-Prefill rate,48 snc4 70B q8 hybrid 1 2048 range,0.951,2.18
-Prefill rate,48 snc4 70B q8 hybrid 1 2048 range,0.9549,2.18
 Prefill rate,48 snc4 70B q8 hybrid 2 2048 range,0.9102,2.18
 Prefill rate,48 snc4 70B q8 hybrid 2 2048 range,0.965,2.18
 Prefill rate,48 snc4 8B q8 hbm 1 2048 range,0.8951,2.18
 Prefill rate,48 snc4 8B q8 hbm 1 2048 range,0.9411,2.18
-Prefill rate,48 snc4 8B q8 hbm 2 2048 range,0.897,2.18
-Prefill rate,48 snc4 8B q8 hbm 2 2048 range,0.9139,2.18
 Prefill rate,40 quadrant 70B q8 hybrid 1 2048 range,0.7956,2.82
 Prefill rate,40 quadrant 70B q8 hybrid 1 2048 range,0.8512,2.82
 Prefill rate,40 quadrant 70B q8 hybrid 2 2048 range,0.7925,2.82
 Prefill rate,40 quadrant 70B q8 hybrid 2 2048 range,0.8409,2.82
-Prefill rate,40 quadrant 8B q8 ddr 1 2048 range,0.814,2.82
-Prefill rate,40 quadrant 8B q8 ddr 1 2048 range,0.8218,2.82
 Prefill rate,40 quadrant 8B q8 hbm 1 2048 range,0.7968,2.82
 Prefill rate,40 quadrant 8B q8 hbm 1 2048 range,0.8442,2.82
-Prefill rate,40 quadrant 8B q8 hbm 2 2048 range,0.8434,2.82
-Prefill rate,40 quadrant 8B q8 hbm 2 2048 range,0.8483,2.82
 Prefill rate,40 snc4 70B q8 hybrid 1 2048 range,0.7963,3.18
 Prefill rate,40 snc4 70B q8 hybrid 1 2048 range,0.8483,3.18
 Prefill rate,40 snc4 70B q8 hybrid 2 2048 range,0.8097,3.18
@@ -261,52 +99,20 @@ Prefill rate,40 snc4 8B q8 hbm 1 2048 range,0.7689,3.18
 Prefill rate,40 snc4 8B q8 hbm 1 2048 range,0.837,3.18
 Prefill rate,40 snc4 8B q8 hbm 2 2048 range,0.8213,3.18
 Prefill rate,40 snc4 8B q8 hbm 2 2048 range,0.8743,3.18
-Prefill rate,28 quadrant 8B q8 ddr 1 2048 range,0.6143,3.82
-Prefill rate,28 quadrant 8B q8 ddr 1 2048 range,0.6164,3.82
-Prefill rate,28 quadrant 8B q8 hbm 1 2048 range,0.6308,3.82
-Prefill rate,28 quadrant 8B q8 hbm 1 2048 range,0.6345,3.82
 Prefill rate,28 quadrant 8B q8 hbm 2 2048 range,0.6038,3.82
 Prefill rate,28 quadrant 8B q8 hbm 2 2048 range,0.6452,3.82
-Prefill rate,28 snc4 8B q8 ddr 1 2048 range,0.6101,4.18
-Prefill rate,28 snc4 8B q8 ddr 1 2048 range,0.6208,4.18
 Prefill rate,28 snc4 8B q8 hbm 1 2048 range,0.5759,4.18
 Prefill rate,28 snc4 8B q8 hbm 1 2048 range,0.6216,4.18
 Prefill rate,28 snc4 8B q8 hbm 2 2048 range,0.5925,4.18
 Prefill rate,28 snc4 8B q8 hbm 2 2048 range,0.6215,4.18
-Prefill rate,256 quadrant 8B q8 hbm 1 2048 range,0.8086,5.37
-Prefill rate,256 quadrant 8B q8 hbm 1 2048 range,0.8231,5.37
-Prefill rate,256 quadrant 8B q8 hbm 1 8192 range,0.81,5.37
-Prefill rate,256 quadrant 8B q8 hbm 1 8192 range,0.8129,5.37
-Prefill rate,256 quadrant 8B q8 hbm 2 2048 range,0.8994,5.37
-Prefill rate,256 quadrant 8B q8 hbm 2 2048 range,0.9155,5.37
-Prefill rate,256 quadrant 8B q8 hbm 2 8192 range,0.8942,5.37
-Prefill rate,256 quadrant 8B q8 hbm 2 8192 range,0.9073,5.37
-Prefill rate,256 snc4 8B q8 hbm 1 2048 range,0.894,5.73
-Prefill rate,256 snc4 8B q8 hbm 1 2048 range,0.9114,5.73
 Prefill rate,256 snc4 8B q8 hbm 1 8192 range,0.8497,5.73
 Prefill rate,256 snc4 8B q8 hbm 1 8192 range,0.8743,5.73
 Prefill rate,256 snc4 8B q8 hbm 2 2048 range,0.9257,5.73
 Prefill rate,256 snc4 8B q8 hbm 2 2048 range,1.007,5.73
-Prefill rate,256 snc4 8B q8 hbm 2 8192 range,0.9328,5.73
-Prefill rate,256 snc4 8B q8 hbm 2 8192 range,0.9441,5.73
-Prefill rate,512 quadrant 70B q8 hybrid 1 2048 range,1.01,6.37
-Prefill rate,512 quadrant 70B q8 hybrid 1 2048 range,1.014,6.37
-Prefill rate,512 quadrant 70B q8 hybrid 2 2048 range,0.859,6.37
-Prefill rate,512 quadrant 70B q8 hybrid 2 2048 range,0.8622,6.37
 Prefill rate,512 quadrant 8B q8 hbm 1 2048 range,0.9641,6.37
 Prefill rate,512 quadrant 8B q8 hbm 1 2048 range,0.9961,6.37
-Prefill rate,512 quadrant 8B q8 hbm 1 8192 range,0.9845,6.37
-Prefill rate,512 quadrant 8B q8 hbm 1 8192 range,0.9899,6.37
 Prefill rate,512 quadrant 8B q8 hbm 2 2048 range,0.9637,6.37
 Prefill rate,512 quadrant 8B q8 hbm 2 2048 range,0.9974,6.37
-Prefill rate,512 quadrant 8B q8 hbm 2 8192 range,0.9569,6.37
-Prefill rate,512 quadrant 8B q8 hbm 2 8192 range,0.9689,6.37
-Prefill rate,512 snc4 70B q8 hybrid 1 2048 range,0.9913,6.73
-Prefill rate,512 snc4 70B q8 hybrid 1 2048 range,0.9959,6.73
-Prefill rate,512 snc4 70B q8 hybrid 2 2048 range,0.989,6.73
-Prefill rate,512 snc4 70B q8 hybrid 2 2048 range,1.024,6.73
-Prefill rate,512 snc4 8B q8 hbm 1 2048 range,1.017,6.73
-Prefill rate,512 snc4 8B q8 hbm 1 2048 range,1.02,6.73
 Prefill rate,512 snc4 8B q8 hbm 1 8192 range,0.9485,6.73
 Prefill rate,512 snc4 8B q8 hbm 1 8192 range,0.983,6.73
 Prefill rate,512 snc4 8B q8 hbm 2 2048 range,0.9776,6.73
@@ -317,101 +123,79 @@ Prefill rate,2048 quadrant 70B q8 hybrid 1 2048 range,0.8676,7.37
 Prefill rate,2048 quadrant 70B q8 hybrid 1 2048 range,0.9305,7.37
 Prefill rate,2048 quadrant 70B q8 hybrid 2 2048 range,0.9035,7.37
 Prefill rate,2048 quadrant 70B q8 hybrid 2 2048 range,0.9285,7.37
-Prefill rate,2048 quadrant 8B q8 hbm 1 2048 range,0.93,7.37
-Prefill rate,2048 quadrant 8B q8 hbm 1 2048 range,0.9311,7.37
-Prefill rate,2048 quadrant 8B q8 hbm 1 8192 range,0.944,7.37
-Prefill rate,2048 quadrant 8B q8 hbm 1 8192 range,0.9464,7.37
-Prefill rate,2048 quadrant 8B q8 hbm 2 2048 range,0.9534,7.37
-Prefill rate,2048 quadrant 8B q8 hbm 2 2048 range,0.9596,7.37
 Prefill rate,2048 quadrant 8B q8 hbm 2 8192 range,0.9477,7.37
 Prefill rate,2048 quadrant 8B q8 hbm 2 8192 range,0.9793,7.37
-Prefill rate,2048 snc4 70B q8 hybrid 1 2048 range,0.9306,7.73
-Prefill rate,2048 snc4 70B q8 hybrid 1 2048 range,0.9412,7.73
 Prefill rate,2048 snc4 70B q8 hybrid 2 2048 range,0.9466,7.73
 Prefill rate,2048 snc4 70B q8 hybrid 2 2048 range,0.9778,7.73
 Prefill rate,2048 snc4 8B q8 hbm 1 2048 range,0.9505,7.73
 Prefill rate,2048 snc4 8B q8 hbm 1 2048 range,0.9749,7.73
-Prefill rate,2048 snc4 8B q8 hbm 1 8192 range,0.9522,7.73
-Prefill rate,2048 snc4 8B q8 hbm 1 8192 range,0.9567,7.73
-Prefill rate,2048 snc4 8B q8 hbm 2 2048 range,0.8812,7.73
-Prefill rate,2048 snc4 8B q8 hbm 2 2048 range,0.8932,7.73
-Prefill rate,2048 snc4 8B q8 hbm 2 8192 range,0.8904,7.73
-Prefill rate,2048 snc4 8B q8 hbm 2 8192 range,0.9025,7.73
-Prefill rate,socket snc4 70B q8 hybrid 1 2048 range,0.933,9.28
-Prefill rate,socket snc4 70B q8 hybrid 1 2048 range,0.9405,9.28
 Prefill rate,socket snc4 70B q8 hybrid 2 2048 range,1.032,9.28
 Prefill rate,socket snc4 70B q8 hybrid 2 2048 range,1.056,9.28
-Prefill rate,socket snc4 8B q8 hbm 1 2048 range,0.9696,9.28
-Prefill rate,socket snc4 8B q8 hbm 1 2048 range,0.9858,9.28
 Prefill rate,socket snc4 8B q8 hbm 1 8192 range,0.9454,9.28
 Prefill rate,socket snc4 8B q8 hbm 1 8192 range,0.9731,9.28
-Prefill rate,socket snc4 8B q8 hbm 2 2048 range,1.03,9.28
-Prefill rate,socket snc4 8B q8 hbm 2 2048 range,1.056,9.28
-Prefill rate,socket snc4 8B q8 hbm 2 8192 range,0.9955,9.28
-Prefill rate,socket snc4 8B q8 hbm 2 8192 range,1.002,9.28
-Prefill rate,Quadrant node cDDR,0.8214,2.82
-Prefill rate,Quadrant node cDDR,0.6147,3.82
-Prefill rate,Quadrant node cHBM,0.9645,0.82
-Prefill rate,Quadrant node cHBM,0.9703,0.82
-Prefill rate,Quadrant node cHBM,0.9375,1.82
-Prefill rate,Quadrant node cHBM,0.9292,1.82
-Prefill rate,Quadrant node cHBM,0.9176,1.82
-Prefill rate,Quadrant node cHBM,0.8187,2.82
-Prefill rate,Quadrant node cHBM,0.8372,2.82
-Prefill rate,Quadrant node cHBM,0.8482,2.82
-Prefill rate,Quadrant node cHBM,0.6338,3.82
-Prefill rate,Quadrant node cHBM,0.6092,3.82
-Prefill rate,Quadrant node cHBM,0.8161,5.37
-Prefill rate,Quadrant node cHBM,0.8101,5.37
-Prefill rate,Quadrant node cHBM,0.902,5.37
-Prefill rate,Quadrant node cHBM,0.9045,5.37
-Prefill rate,Quadrant node cHBM,0.8605,6.37
-Prefill rate,Quadrant node cHBM,0.9943,6.37
-Prefill rate,Quadrant node cHBM,0.9897,6.37
-Prefill rate,Quadrant node cHBM,0.9744,6.37
-Prefill rate,Quadrant node cHBM,0.9652,6.37
-Prefill rate,Quadrant node cHBM,0.9259,7.37
-Prefill rate,Quadrant node cHBM,0.9306,7.37
-Prefill rate,Quadrant node cHBM,0.946,7.37
-Prefill rate,Quadrant node cHBM,0.9535,7.37
-Prefill rate,Quadrant node cHBM,0.9738,7.37
-Prefill rate,Quadrant node plotink,0.9556,1.82
-Prefill rate,Quadrant node plotink,0.8476,2.82
-Prefill rate,Quadrant node plotink,1.013,6.37
-Prefill rate,Quadrant node plotink,0.918,7.37
-Prefill rate,SNC4 node cDDR,0.8346,3.18
-Prefill rate,SNC4 node cDDR,0.6113,4.18
-Prefill rate,SNC4 node cHBM,0.9837,1.18
-Prefill rate,SNC4 node cHBM,0.9288,1.18
-Prefill rate,SNC4 node cHBM,0.9543,2.18
-Prefill rate,SNC4 node cHBM,0.9294,2.18
-Prefill rate,SNC4 node cHBM,0.9106,2.18
-Prefill rate,SNC4 node cHBM,0.8641,3.18
-Prefill rate,SNC4 node cHBM,0.817,3.18
-Prefill rate,SNC4 node cHBM,0.8431,3.18
-Prefill rate,SNC4 node cHBM,0.6206,4.18
-Prefill rate,SNC4 node cHBM,0.6193,4.18
-Prefill rate,SNC4 node cHBM,0.909,5.73
-Prefill rate,SNC4 node cHBM,0.8694,5.73
-Prefill rate,SNC4 node cHBM,1.006,5.73
-Prefill rate,SNC4 node cHBM,0.9424,5.73
-Prefill rate,SNC4 node cHBM,1.007,6.73
-Prefill rate,SNC4 node cHBM,1.018,6.73
-Prefill rate,SNC4 node cHBM,0.9817,6.73
-Prefill rate,SNC4 node cHBM,1.004,6.73
-Prefill rate,SNC4 node cHBM,0.9509,6.73
-Prefill rate,SNC4 node cHBM,0.9764,7.73
-Prefill rate,SNC4 node cHBM,0.969,7.73
-Prefill rate,SNC4 node cHBM,0.9559,7.73
-Prefill rate,SNC4 node cHBM,0.8834,7.73
-Prefill rate,SNC4 node cHBM,0.9012,7.73
-Prefill rate,SNC4 node cHBM,1.055,9.28
-Prefill rate,SNC4 node cHBM,0.9786,9.28
-Prefill rate,SNC4 node cHBM,0.9511,9.28
-Prefill rate,SNC4 node cHBM,1.044,9.28
-Prefill rate,SNC4 node cHBM,0.9985,9.28
-Prefill rate,SNC4 node plotink,0.9517,2.18
-Prefill rate,SNC4 node plotink,0.8423,3.18
-Prefill rate,SNC4 node plotink,0.9932,6.73
-Prefill rate,SNC4 node plotink,0.9346,7.73
-Prefill rate,SNC4 node plotink,0.9345,9.28
+Prefill rate,Quadrant cDDR,0.8214,2.82
+Prefill rate,Quadrant cDDR,0.6147,3.82
+Prefill rate,Quadrant cHBM,0.9645,0.82
+Prefill rate,Quadrant cHBM,0.9703,0.82
+Prefill rate,Quadrant cHBM,0.9375,1.82
+Prefill rate,Quadrant cHBM,0.9292,1.82
+Prefill rate,Quadrant cHBM,0.9176,1.82
+Prefill rate,Quadrant cHBM,0.8187,2.82
+Prefill rate,Quadrant cHBM,0.8372,2.82
+Prefill rate,Quadrant cHBM,0.8482,2.82
+Prefill rate,Quadrant cHBM,0.6338,3.82
+Prefill rate,Quadrant cHBM,0.6092,3.82
+Prefill rate,Quadrant cHBM,0.8161,5.37
+Prefill rate,Quadrant cHBM,0.8101,5.37
+Prefill rate,Quadrant cHBM,0.902,5.37
+Prefill rate,Quadrant cHBM,0.9045,5.37
+Prefill rate,Quadrant cHBM,0.8605,6.37
+Prefill rate,Quadrant cHBM,0.9943,6.37
+Prefill rate,Quadrant cHBM,0.9897,6.37
+Prefill rate,Quadrant cHBM,0.9744,6.37
+Prefill rate,Quadrant cHBM,0.9652,6.37
+Prefill rate,Quadrant cHBM,0.9259,7.37
+Prefill rate,Quadrant cHBM,0.9306,7.37
+Prefill rate,Quadrant cHBM,0.946,7.37
+Prefill rate,Quadrant cHBM,0.9535,7.37
+Prefill rate,Quadrant cHBM,0.9738,7.37
+Prefill rate,Quadrant plotink,0.9556,1.82
+Prefill rate,Quadrant plotink,0.8476,2.82
+Prefill rate,Quadrant plotink,1.013,6.37
+Prefill rate,Quadrant plotink,0.918,7.37
+Prefill rate,SNC4 cDDR,0.8346,3.18
+Prefill rate,SNC4 cDDR,0.6113,4.18
+Prefill rate,SNC4 cHBM,0.9837,1.18
+Prefill rate,SNC4 cHBM,0.9288,1.18
+Prefill rate,SNC4 cHBM,0.9543,2.18
+Prefill rate,SNC4 cHBM,0.9294,2.18
+Prefill rate,SNC4 cHBM,0.9106,2.18
+Prefill rate,SNC4 cHBM,0.8641,3.18
+Prefill rate,SNC4 cHBM,0.817,3.18
+Prefill rate,SNC4 cHBM,0.8431,3.18
+Prefill rate,SNC4 cHBM,0.6206,4.18
+Prefill rate,SNC4 cHBM,0.6193,4.18
+Prefill rate,SNC4 cHBM,0.909,5.73
+Prefill rate,SNC4 cHBM,0.8694,5.73
+Prefill rate,SNC4 cHBM,1.006,5.73
+Prefill rate,SNC4 cHBM,0.9424,5.73
+Prefill rate,SNC4 cHBM,1.007,6.73
+Prefill rate,SNC4 cHBM,1.018,6.73
+Prefill rate,SNC4 cHBM,0.9817,6.73
+Prefill rate,SNC4 cHBM,1.004,6.73
+Prefill rate,SNC4 cHBM,0.9509,6.73
+Prefill rate,SNC4 cHBM,0.9764,7.73
+Prefill rate,SNC4 cHBM,0.969,7.73
+Prefill rate,SNC4 cHBM,0.9559,7.73
+Prefill rate,SNC4 cHBM,0.8834,7.73
+Prefill rate,SNC4 cHBM,0.9012,7.73
+Prefill rate,SNC4 cHBM,1.055,9.28
+Prefill rate,SNC4 cHBM,0.9786,9.28
+Prefill rate,SNC4 cHBM,0.9511,9.28
+Prefill rate,SNC4 cHBM,1.044,9.28
+Prefill rate,SNC4 cHBM,0.9985,9.28
+Prefill rate,SNC4 plotink,0.9517,2.18
+Prefill rate,SNC4 plotink,0.8423,3.18
+Prefill rate,SNC4 plotink,0.9932,6.73
+Prefill rate,SNC4 plotink,0.9346,7.73
+Prefill rate,SNC4 plotink,0.9345,9.28

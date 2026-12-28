@@ -110,34 +110,35 @@ for a prompt of 2048 tokens it is 5.6\,\% longer than with whole layers on the Q
       \headcell{Row split} & \headcell{Packed split} & \headcell{Packed split / layers} \\[3pt]
     \tabheadrule
     \tabstripeRow
-    Quadrant, short prompt & 24.3 & 4.88 & 5.61 & 6.22 & 1.28 \\[3pt]
+    Quadrant, short prompt & 24.3 & 4.88 & 5.61 & \tabkey{6.22} & 1.28 \\[3pt]
 
     \tabrowsep
     \tabplainRow
-    Quadrant, 8192 & 27.8 & 4.70 & 5.39 & 5.94 & 1.26 \\[3pt]
+    Quadrant, 8192 & 27.8 & 4.70 & 5.39 & \tabkey{5.94} & 1.26 \\[3pt]
 
     \tabrowsep
     \tabstripeRow
-    Quadrant, 32768 & 52.4 & 4.13 & 4.49 & 4.71 & 1.14 \\[3pt]
+    Quadrant, 32768 & 52.4 & 4.13 & 4.49 & \tabkey{4.71} & 1.14 \\[3pt]
 
     \tabrowsep
     \tabplainRow
-    SNC4, short prompt & 25.0 & 5.49 & 6.10 & 6.69 & 1.22 \\[3pt]
+    SNC4, short prompt & 25.0 & 5.49 & 6.10 & \tabkey{6.69} & 1.22 \\[3pt]
 
     \tabrowsep
     \tabstripeRow
-    SNC4, 8192 & 29.1 & 5.25 & 5.89 & 6.29 & 1.20 \\[3pt]
+    SNC4, 8192 & 29.1 & 5.25 & 5.89 & \tabkey{6.29} & 1.20 \\[3pt]
 
     \tabrowsep
     \tabplainRow
-    SNC4, 32768 & 53.6 & 4.52 & 4.88 & 4.81 & 1.06 \\[3pt]
+    SNC4, 32768 & 53.6 & 4.52 & \tabkey{4.88} & 4.81 & 1.06 \\[3pt]
     \tabbottomrule
   \end{tabularx}
   \caption[Three ways to divide the 70B model on one socket]{The 70B model with 8-bit weights on
     one socket: decode rate (tokens/s, medians of 2 runs) by the way in which the weights are
     divided.  DDR5 share: rows of the packed copies in DDR5.  The row split uses the best of the
     core counts tried by hand, the packed split the count that the engine chooses; three cells of
-    the row split come from neighbouring jobs.  The rows at 32768 reserve a context of 65536.}
+    the row split come from neighbouring jobs.  The rows at 32768 reserve a context of 65536.
+    Highlighted: the fastest division in each row.}
   \label{tab:split-strategies}
 \end{table}
 
@@ -190,7 +191,7 @@ model is slower than from DDR5 alone (\tabref{tab:cache-70b}).
       \headcell{Quadrant node, prompt 8192} & \headcell{SNC4 node, prompt 8192} \\[3pt]
     \tabheadrule
     \tabstripeRow
-    \enginename{}, split of the packed copies & 6.19 & 6.64 & 5.96 & 6.32 \\[3pt]
+    \enginename{}, split of the packed copies & \tabkey{6.19} & \tabkey{6.64} & \tabkey{5.96} & \tabkey{6.32} \\[3pt]
 
     \tabrowsep
     \tabplainRow
@@ -211,6 +212,7 @@ model is slower than from DDR5 alone (\tabref{tab:cache-70b}).
   \end{tabularx}
   \caption[The 70B model on one socket, split, DDR5 and page interleave]{The 70B model with 8-bit
     weights on one socket, where the weights exceed HBM: decode rate by placement on the two
-    Flat nodes in tokens/s, after a short and after a long prompt.  --~not run.}
+    Flat nodes in tokens/s, after a short and after a long prompt.  --~not run.
+    Highlighted: the fastest placement in each column.}
   \label{tab:snc4-weight-spill}
 \end{table}

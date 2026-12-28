@@ -75,8 +75,8 @@
     \foreach \n in {a1,a2,a3} { \draw[pathremote, line width=0.7pt] (\n) -- (a0); }
     \draw[pathupi] (a4) to[bend right=10] (a0);
     \draw[pathupi] (a5) to[bend right=22] (a0);
-    \draw[pathupi] (a6) to[bend left=8] (a0);
-    \draw[pathupi] (a7) to[bend left=20] (a0);
+    \draw[pathupi] (a6) -- (a0);
+    \draw[pathupi] (a7) .. controls (5.2,-0.4) and (2.0,-1.1) .. (a0);
     \node[note, anchor=north west, align=left] at (0,-1.0)
       {\textbf{Direct:} every rank fetches the seven other\\partial sums, four of them over UPI\\(drawn for rank 0).
        Over UPI: \textbf{512\,KiB} per sum.};

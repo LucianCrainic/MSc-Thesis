@@ -40,16 +40,11 @@
     \addplot[plotink!25, line width=3.2pt] coordinates {(1.056,6.0) (1.932,6.0)};
     \addplot[plotink!25, line width=3.2pt] coordinates {(0.568,8.55) (1.961,8.55)};
     \addplot[plotink!25, line width=3.2pt] coordinates {(0.321,9.55) (1.0,9.55)};
-    \addplot[plotink, line width=0.9pt] coordinates {(1.582,2.0) (1.617,2.0)};
-    \addplot[plotink, line width=0.9pt] coordinates {(1.666,3.0) (1.685,3.0)};
-    \addplot[plotink, line width=0.9pt] coordinates {(1.541,4.0) (1.567,4.0)};
-    \addplot[plotink, line width=0.9pt] coordinates {(1.272,5.0) (1.294,5.0)};
-    \addplot[plotink, line width=0.9pt] coordinates {(1.04,6.0) (1.103,6.0)};
-    \addplot[plotink, line width=0.9pt] coordinates {(0.535,8.55) (0.616,8.55)};
-    \addplot[plotink, line width=0.9pt] coordinates {(0.32,9.55) (0.322,9.55)};
+    \addplot[range bar=plotink, forget plot] coordinates {(1.04,6.0) (1.103,6.0)};
+    \addplot[range bar=plotink, forget plot] coordinates {(0.535,8.55) (0.616,8.55)};
     \addplot[only marks, dot=cHBM] coordinates {(1.82,2.0) (1.883,3.0) (1.886,4.0) (1.892,5.0) (1.932,6.0) (1.961,8.55)};
     \addplot[only marks, dot=cDDR] coordinates {(1.0,9.55)};
     \addplot[only marks, dot=plotink] coordinates {(1.593,2.0) (1.677,3.0) (1.543,4.0) (1.291,5.0) (1.056,6.0) (0.568,8.55) (0.321,9.55)};
   \end{axis}
-  \matrix[anchor=north, column sep=11pt, inner sep=0pt, row sep=3pt] at ($(p0.south)+(-1.6,-1.15)$) {\draw plot[dot=plotink, only marks, samples at={0}] (0,0);\node[plotkey] at (0.18,0) {Cache mode}; & \draw plot[dot=cHBM, only marks, samples at={0}] (0,0);\node[plotkey] at (0.18,0) {best Flat placement}; & \draw[plotink!25, line width=3.2pt] (0,0) -- (0.5,0);\node[plotkey] at (0.62,0) {\%: Cache mode against the best placement}; \\};
+  \matrix[anchor=north, column sep=11pt, inner sep=0pt, row sep=3pt] at ($(p0.south)+(-1.6,-1.15)$) {\draw plot[dot=plotink, only marks, samples at={0}] (0,0);\node[plotkey] at (0.18,0) {Cache mode}; & \draw plot[dot=cHBM, only marks, samples at={0}] (0,0);\node[plotkey] at (0.18,0) {best Flat placement}; & \draw[plotink!25, line width=3.2pt] (0,0) -- (0.5,0);\node[plotkey] at (0.62,0) {\%: Cache mode against the best}; & \draw[range bar=plotink] (0,0) -- (0.5,0);\node[plotkey] at (0.62,0) {range of the starts}; \\};
 \end{tikzpicture}

@@ -332,7 +332,7 @@ Local DDR5 read, counted (GB/s) & 261 & 266 &
   \tabref{tab:quadrant-snc4-references} \\[3pt]
 \tabrowsep
 \tabstripeRow
-Ratio of HBM to DDR5 & 2.1 & 2.6 &
+Ratio of HBM to DDR5 & \tabkey{2.1} & \tabkey{2.6} &
   \tabref{tab:quadrant-snc4-references} \\[3pt]
 \tabrowsep
 \tabplainRow
@@ -359,8 +359,9 @@ Cache-mode hits at 16 / 64 / 128\,GiB (\%) & 85 / 45 / 12 &
 \end{tabularx}
 \caption[Measured platform limits]{Measured limits of the platform that
 the following chapters use.  The nominal ratio of HBM to DDR5 is 5.3
-(\tabref{tab:xeon-max-peaks}).}
-\label{tab:platform-limits}
+(\tabref{tab:xeon-max-peaks}).
+    Highlighted: the measured ratio, the most that decode limited by reads can gain from HBM over DDR5.}
+  \label{tab:platform-limits}
 \end{table}
 
 The Quadrant column is the Flat node, except its last row, which is a

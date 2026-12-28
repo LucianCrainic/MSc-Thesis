@@ -12,7 +12,6 @@
     meas/.style={weights, minimum width=0.56cm, minimum height=1.45cm, inner sep=0pt, font=\small\sffamily},
     cell/.style={plain, rounded corners=1.5pt, minimum width=0.34cm, minimum height=0.42cm, inner sep=0pt,
                  font=\scriptsize\sffamily},
-    planned/.style={cell, dash pattern=on 1.8pt off 1.2pt, fill=white},
     flow/.style={req, line width=0.7pt},
     lab/.style={note, anchor=west, align=left}]
 
@@ -81,13 +80,13 @@
   \strip{cell}{2.95cm}{\rowb}{1,2,3,4}
   \strip{cell}{5.25cm}{\rowb}{4,3,2,1}
   \strip{cell}{7.55cm}{\rowb}{3,1,4,2}
-  \node[lab] at ([xshift=9.6cm, yshift=\rowb]tl) {three passes, each in\\new processes};
+  \node[lab] at ([xshift=9.6cm, yshift=\rowb]tl) {three passes, each in new processes};
 
   \node[lab] at ([yshift=\rowc]tl) {Cache block};
-  \strip{planned}{2.95cm}{\rowc}{1,2,3,4}
-  \strip{planned}{5.25cm}{\rowc}{4,3,2,1}
-  \strip{planned}{7.55cm}{\rowc}{3,1,4,2}
-  \node[lab] at ([xshift=9.6cm, yshift=\rowc]tl) {three passes,\\planned, not yet run};
+  \strip{cell}{2.95cm}{\rowc}{1,2,3,4}
+  \strip{cell}{5.25cm}{\rowc}{4,3,2,1}
+  \strip{cell}{7.55cm}{\rowc}{3,1,4,2}
+  \node[lab] at ([xshift=9.6cm, yshift=\rowc]tl) {three passes, each in new processes};
 
   % the strips are excerpts: more configurations follow (or precede)
   \foreach \x/\y in {5.92cm/\rowa, 4.44cm/\rowb, 4.90cm/\rowb, 9.04cm/\rowb,

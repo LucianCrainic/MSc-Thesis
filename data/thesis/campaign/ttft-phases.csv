@@ -1,7 +1,7 @@
 # source: data/thesis/campaign/cells.csv, drawn by scripts/campaign_plots.py
 # commit: 22d3aef (benchmark harness); engine TinyLlama.c 4339eb0
 # kind: measured; ratios and shares derived
-# what: TTFT and prefill rate against prompt length, 8B Q8_0 in HBM, Quadrant node, by engine and socket count
+# what: TTFT and prefill rate against prompt length, 8B Q8_0 in HBM, Quadrant, by engine and socket count
 panel,series,x,y
 Time to first token,llama.cpp 1S,128,0.2765
 Time to first token,llama.cpp 1S,2048,4.522

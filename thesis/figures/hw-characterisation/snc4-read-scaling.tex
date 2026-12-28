@@ -1,4 +1,4 @@
-% fig:snc4-read-scaling -- useful read rate of socket 0 by core count on the SNC4 node and on the Quadrant node
+% fig:snc4-read-scaling -- useful read rate of socket 0 by core count on SNC4 and on Quadrant
 % Written by scripts/hardware_plots.py; edit the script, not this file.
 % src: data/thesis/ch3/read-scaling.csv, measured
 % data: data/thesis/ch3/plot-snc4-read-scaling.csv
@@ -22,5 +22,5 @@
     \node[plotvalue, anchor=north, inner sep=0pt, yshift=-6pt, font=\scriptsize\sffamily\bfseries, text=cHBM!90!black] at (axis cs:56,541.86) {542};
     \node[plotvalue, anchor=north west, inner sep=0pt, xshift=3pt, yshift=-5pt, font=\scriptsize\sffamily\bfseries, text=cHBM!90!black] at (axis cs:28,387.12) {HBM};
   \end{axis}
-  \matrix[anchor=north, column sep=11pt, inner sep=0pt, row sep=3pt] at ($(p0.south west)!0.5!(p1.south east)+(0,-1.15)$) {\draw[plotink, line width=1.2pt] (0,0) -- (0.5,0); \draw plot[dot=plotink, only marks, samples at={0}] (0.25,0);\node[plotkey] at (0.62,0) {Quadrant node}; & \draw[plotink, line width=1.2pt, dash pattern=on 4pt off 2.5pt] (0,0) -- (0.5,0); \draw plot[open dot=plotink, only marks, samples at={0}] (0.25,0);\node[plotkey] at (0.62,0) {SNC4 node}; \\};
+  \matrix[anchor=north, column sep=11pt, inner sep=0pt, row sep=3pt] at ($(p0.south west)!0.5!(p1.south east)+(0,-1.15)$) {\draw[plotink, line width=1.2pt] (0,0) -- (0.5,0); \draw plot[dot=plotink, only marks, samples at={0}] (0.25,0);\node[plotkey] at (0.62,0) {Quadrant}; & \draw[plotink, line width=1.2pt, dash pattern=on 4pt off 2.5pt] (0,0) -- (0.5,0); \draw plot[open dot=plotink, only marks, samples at={0}] (0.25,0);\node[plotkey] at (0.62,0) {SNC4}; \\};
 \end{tikzpicture}

@@ -1,4 +1,4 @@
-% fig:topology-effect -- effect of the second socket and of the SNC4 node on the decode and the prefill rate, one point per workload and model
+% fig:topology-effect -- effect of the second socket and of SNC4 on the decode and the prefill rate, one point per workload and model
 % Written by scripts/campaign_plots.py; edit the script, not this file.
 % src: data/thesis/campaign/cells.csv (cells and job numbers), measured
 % data: data/thesis/campaign/topology-effect.csv
@@ -8,60 +8,60 @@
     \filldraw[plotcard] (axis cs:0.27,0.53) rectangle (axis cs:2.75,5.92);
     \filldraw[plotcard] (axis cs:0.27,6.98) rectangle (axis cs:2.75,12.37);
     \draw[plotref] (axis cs:1,0.4) -- (axis cs:1,12.4); \draw[plotref] (axis cs:2,0.4) -- (axis cs:2,12.4);
-    \node[plotnote, anchor=south, inner sep=1pt] at (axis cs:1,0.4) {no gain}; \node[plotnote, anchor=south, inner sep=1pt] at (axis cs:2,0.4) {double};
+    \node[plotnote, anchor=south, inner sep=1pt] at (axis cs:1,0.4) {\strut no gain}; \node[plotnote, anchor=south, inner sep=1pt] at (axis cs:2,0.4) {\strut double};
     \addplot[cloud=engtl] coordinates {(1.69,1.0) (1.617,1.0) (1.6,1.0) (1.609,1.0) (1.615,1.0) (1.639,1.0) (1.606,1.0) (1.64,1.0) (1.6,1.0) (1.678,1.0) (1.753,1.0) (1.633,1.0) (1.767,1.0) (1.788,1.0) (1.775,1.0) (1.763,1.0) (1.773,1.0) (1.775,1.0) (1.772,1.0) (1.762,1.0) (1.792,1.0) (1.802,1.0) (1.773,1.0) (1.827,1.0) (1.768,1.0) (1.817,1.0) (1.822,1.0) (1.816,1.0) (1.775,1.0) (1.824,1.0) (1.789,1.0) (1.821,1.0) (1.764,1.0) (1.835,1.0) (1.798,1.0) (1.793,1.0) (1.896,1.0) (1.808,1.0) (1.866,1.0) (1.901,1.0) (1.901,1.0) (1.937,1.0) (1.907,1.0) (1.867,1.0) (1.882,1.0) (1.913,1.0) (1.879,1.0) (1.859,1.0) (1.913,1.0) (1.892,1.0) (1.901,1.0) (1.809,1.0) (1.781,1.0) (1.792,1.0) (1.8,1.0) (1.799,1.0) (1.79,1.0) (1.769,1.0) (1.78,1.0) (1.771,1.0) (1.801,1.0) (1.826,1.0) (1.849,1.0) (1.872,1.0) (1.864,1.0) (1.879,1.0) (1.871,1.0) (1.867,1.0) (1.865,1.0) (1.878,1.0) (1.884,1.0) (1.885,1.0) (1.87,1.0) (1.891,1.0) (1.908,1.0) (1.94,1.0) (1.887,1.0) (1.933,1.0) (1.911,1.0) (1.875,1.0) (1.888,1.0) (1.921,1.0) (1.913,1.0) (1.877,1.0) (1.914,1.0) (1.935,1.0) (1.935,1.0) (1.947,1.0) (1.953,1.0) (1.914,1.0) (1.947,1.0) (1.933,1.0) (1.904,1.0) (1.946,1.0) (1.903,1.0) (1.935,1.0) (1.922,1.0) (1.94,1.0) (1.914,1.0) (1.948,1.0) (1.94,1.0) (1.944,1.0) (1.946,1.0) (1.941,1.0)};
     \addplot[median tick=engtl] coordinates {(1.865,1.0)};
     \node[plotrow, anchor=east, text=plotink!70] at ([xshift=-5pt]axis cs:0.27,1.00) {Quadrant};
     \addplot[cloud=engtl] coordinates {(1.496,1.72) (1.578,1.72) (1.566,1.72) (1.561,1.72) (1.569,1.72) (1.603,1.72) (1.559,1.72) (1.609,1.72) (1.567,1.72) (1.687,1.72) (1.737,1.72) (1.585,1.72) (1.798,1.72) (1.811,1.72) (1.798,1.72) (1.789,1.72) (1.803,1.72) (1.778,1.72) (1.771,1.72) (1.803,1.72) (1.779,1.72) (1.853,1.72) (1.815,1.72) (1.853,1.72) (1.804,1.72) (1.857,1.72) (1.772,1.72) (1.763,1.72) (1.809,1.72) (1.766,1.72) (1.779,1.72) (1.765,1.72) (1.776,1.72) (1.824,1.72) (1.792,1.72) (1.783,1.72) (1.851,1.72) (1.798,1.72) (1.891,1.72) (1.925,1.72) (1.924,1.72) (1.936,1.72) (1.921,1.72) (1.887,1.72) (1.907,1.72) (1.929,1.72) (1.915,1.72) (1.906,1.72) (1.926,1.72) (1.913,1.72) (1.931,1.72) (1.754,1.72) (1.74,1.72) (1.741,1.72) (1.744,1.72) (1.76,1.72) (1.743,1.72) (1.747,1.72) (1.766,1.72) (1.745,1.72) (1.777,1.72) (1.806,1.72) (1.855,1.72) (1.895,1.72) (1.886,1.72) (1.888,1.72) (1.891,1.72) (1.894,1.72) (1.888,1.72) (1.889,1.72) (1.903,1.72) (1.9,1.72) (1.891,1.72) (1.917,1.72) (1.93,1.72) (1.873,1.72) (1.861,1.72) (1.888,1.72) (1.873,1.72) (1.865,1.72) (1.861,1.72) (1.866,1.72) (1.883,1.72) (1.873,1.72) (1.867,1.72) (1.896,1.72) (1.913,1.72) (1.951,1.72) (1.95,1.72) (1.956,1.72) (1.948,1.72) (1.939,1.72) (1.949,1.72) (1.945,1.72) (1.952,1.72) (1.946,1.72) (1.949,1.72) (1.944,1.72) (1.951,1.72) (1.949,1.72) (1.949,1.72) (1.946,1.72) (1.95,1.72) (1.944,1.72)};
     \addplot[median tick=engtl] coordinates {(1.863,1.72)};
     \node[plotrow, anchor=east, text=plotink!70] at ([xshift=-5pt]axis cs:0.27,1.72) {SNC4};
-    \node[plotrow, anchor=west] at ([xshift=-86pt]axis cs:0.27,1.36) {\enginename{}};
+    \node[plotrow, anchor=west] at ([xshift=-91pt]axis cs:0.27,1.36) {\enginename{}};
     \addplot[cloud=engvllm] coordinates {(1.16,2.72) (1.163,2.72) (1.211,2.72) (1.169,2.72) (1.18,2.72) (1.457,2.72) (1.489,2.72) (1.488,2.72) (1.451,2.72) (1.47,2.72) (1.508,2.72) (1.482,2.72) (1.468,2.72) (1.49,2.72) (1.479,2.72) (1.687,2.72) (1.697,2.72) (1.715,2.72) (1.694,2.72) (1.683,2.72)};
     \addplot[median tick=engvllm] coordinates {(1.481,2.72)};
     \node[plotrow, anchor=east, text=plotink!70] at ([xshift=-5pt]axis cs:0.27,2.72) {Quadrant};
     \addplot[cloud=engvllm] coordinates {(1.161,3.44) (1.166,3.44) (1.208,3.44) (1.179,3.44) (1.19,3.44) (1.363,3.44) (1.367,3.44) (1.404,3.44) (1.379,3.44) (1.383,3.44) (1.481,3.44) (1.455,3.44) (1.488,3.44) (1.467,3.44) (1.455,3.44) (1.63,3.44) (1.639,3.44) (1.655,3.44) (1.623,3.44) (1.626,3.44)};
     \addplot[median tick=engvllm] coordinates {(1.429,3.44)};
     \node[plotrow, anchor=east, text=plotink!70] at ([xshift=-5pt]axis cs:0.27,3.44) {SNC4};
-    \node[plotrow, anchor=west] at ([xshift=-86pt]axis cs:0.27,3.08) {vLLM};
+    \node[plotrow, anchor=west] at ([xshift=-91pt]axis cs:0.27,3.08) {vLLM};
     \addplot[cloud=englcpp] coordinates {(0.3049,4.44) (0.4884,4.44) (0.4933,4.44) (0.5009,4.44)};
     \addplot[median tick=englcpp] coordinates {(0.4908,4.44)};
     \node[plotrow, anchor=east, text=plotink!70] at ([xshift=-5pt]axis cs:0.27,4.44) {Quadrant};
     \addplot[cloud=englcpp] coordinates {(0.3267,5.16) (0.6188,5.16) (0.6435,5.16) (0.7289,5.16)};
     \addplot[median tick=englcpp] coordinates {(0.6312,5.16)};
     \node[plotrow, anchor=east, text=plotink!70] at ([xshift=-5pt]axis cs:0.27,5.16) {SNC4};
-    \node[plotrow, anchor=west] at ([xshift=-86pt]axis cs:0.27,4.80) {llama.cpp};
-    \node[plotname, rotate=90] at ([xshift=-93pt]axis cs:0.27,3.10) {Decode};
+    \node[plotrow, anchor=west] at ([xshift=-91pt]axis cs:0.27,4.80) {llama.cpp};
+    \node[plotname, rotate=90] at ([xshift=-98pt]axis cs:0.27,3.10) {Decode};
     \addplot[cloud=engtl] coordinates {(1.743,7.45) (1.744,7.45) (1.66,7.45) (1.744,7.45) (1.806,7.45) (1.908,7.45) (1.72,7.45) (1.777,7.45) (1.679,7.45) (1.719,7.45) (1.819,7.45) (1.897,7.45) (1.668,7.45) (1.62,7.45) (1.671,7.45) (1.72,7.45) (1.662,7.45) (1.684,7.45) (1.618,7.45) (1.516,7.45) (1.569,7.45) (1.588,7.45) (1.592,7.45) (1.618,7.45) (1.656,7.45) (1.624,7.45) (1.651,7.45) (1.585,7.45) (1.506,7.45) (1.592,7.45) (1.768,7.45) (1.694,7.45) (1.784,7.45) (1.758,7.45) (1.829,7.45) (1.796,7.45) (1.804,7.45) (1.889,7.45) (2.096,7.45) (1.744,7.45) (1.714,7.45) (1.747,7.45) (1.766,7.45) (1.773,7.45) (1.76,7.45) (1.788,7.45) (1.875,7.45) (2.114,7.45) (1.992,7.45) (1.969,7.45) (1.976,7.45) (1.914,7.45) (1.899,7.45) (1.892,7.45) (1.78,7.45) (1.744,7.45) (2.101,7.45) (1.943,7.45) (1.918,7.45) (1.938,7.45) (1.885,7.45) (1.872,7.45) (1.866,7.45) (1.756,7.45) (1.743,7.45) (2.237,7.45) (1.772,7.45) (1.856,7.45) (1.839,7.45)};
     \addplot[median tick=engtl] coordinates {(1.766,7.45)};
     \node[plotrow, anchor=east, text=plotink!70] at ([xshift=-5pt]axis cs:0.27,7.45) {Quadrant};
     \addplot[cloud=engtl] coordinates {(1.613,8.17) (1.683,8.17) (1.701,8.17) (1.754,8.17) (1.799,8.17) (1.887,8.17) (1.594,8.17) (1.658,8.17) (1.57,8.17) (1.725,8.17) (1.774,8.17) (1.848,8.17) (1.686,8.17) (1.643,8.17) (1.641,8.17) (1.688,8.17) (1.752,8.17) (1.693,8.17) (1.783,8.17) (1.704,8.17) (1.782,8.17) (1.625,8.17) (1.612,8.17) (1.625,8.17) (1.665,8.17) (1.737,8.17) (1.688,8.17) (1.758,8.17) (1.688,8.17) (1.8,8.17) (1.573,8.17) (1.655,8.17) (1.687,8.17) (1.724,8.17) (1.666,8.17) (1.619,8.17) (1.728,8.17) (1.792,8.17) (2.077,8.17) (1.656,8.17) (1.576,8.17) (1.633,8.17) (1.64,8.17) (1.611,8.17) (1.605,8.17) (1.722,8.17) (1.765,8.17) (2.05,8.17) (1.805,8.17) (1.8,8.17) (1.804,8.17) (1.825,8.17) (1.85,8.17) (1.825,8.17) (1.829,8.17) (1.798,8.17) (2.082,8.17) (1.754,8.17) (1.763,8.17) (1.769,8.17) (1.78,8.17) (1.815,8.17) (1.792,8.17) (1.794,8.17) (1.804,8.17) (2.283,8.17) (1.676,8.17) (1.734,8.17) (1.634,8.17)};
     \addplot[median tick=engtl] coordinates {(1.728,8.17)};
     \node[plotrow, anchor=east, text=plotink!70] at ([xshift=-5pt]axis cs:0.27,8.17) {SNC4};
-    \node[plotrow, anchor=west] at ([xshift=-86pt]axis cs:0.27,7.81) {\enginename{}};
+    \node[plotrow, anchor=west] at ([xshift=-91pt]axis cs:0.27,7.81) {\enginename{}};
     \addplot[cloud=engvllm] coordinates {(1.713,9.17) (1.729,9.17) (1.802,9.17) (2.196,9.17) (1.784,9.17) (1.821,9.17) (1.725,9.17) (1.865,9.17) (1.859,9.17) (1.837,9.17)};
     \addplot[median tick=engvllm] coordinates {(1.811,9.17)};
     \node[plotrow, anchor=east, text=plotink!70] at ([xshift=-5pt]axis cs:0.27,9.17) {Quadrant};
     \addplot[cloud=engvllm] coordinates {(1.036,9.89) (1.411,9.89) (1.501,9.89) (1.422,9.89) (0.8993,9.89) (1.006,9.89) (0.9369,9.89) (1.614,9.89) (1.633,9.89) (1.583,9.89)};
     \addplot[median tick=engvllm] coordinates {(1.417,9.89)};
     \node[plotrow, anchor=east, text=plotink!70] at ([xshift=-5pt]axis cs:0.27,9.89) {SNC4};
-    \node[plotrow, anchor=west] at ([xshift=-86pt]axis cs:0.27,9.53) {vLLM};
+    \node[plotrow, anchor=west] at ([xshift=-91pt]axis cs:0.27,9.53) {vLLM};
     \addplot[cloud=englcpp] coordinates {(1.033,10.89) (1.122,10.89) (0.9742,10.89)};
     \addplot[median tick=englcpp] coordinates {(1.033,10.89)};
     \node[plotrow, anchor=east, text=plotink!70] at ([xshift=-5pt]axis cs:0.27,10.89) {Quadrant};
     \addplot[cloud=englcpp] coordinates {(1.149,11.61) (0.9947,11.61) (1.139,11.61)};
     \addplot[median tick=englcpp] coordinates {(1.139,11.61)};
     \node[plotrow, anchor=east, text=plotink!70] at ([xshift=-5pt]axis cs:0.27,11.61) {SNC4};
-    \node[plotrow, anchor=west] at ([xshift=-86pt]axis cs:0.27,11.25) {llama.cpp};
-    \node[plotname, rotate=90] at ([xshift=-93pt]axis cs:0.27,9.55) {Prefill};
+    \node[plotrow, anchor=west] at ([xshift=-91pt]axis cs:0.27,11.25) {llama.cpp};
+    \node[plotname, rotate=90] at ([xshift=-98pt]axis cs:0.27,9.55) {Prefill};
   \end{semilogxaxis}
   \begin{semilogxaxis}[memrows, name=p1, at={(p0.south east)}, xshift=2.95cm, width=3.2cm, height=5.8cm, xmin=0.42, xmax=1.75, ymin=0.4, ymax=12.4,
     xtick={0.5,0.75,1,1.5}, xticklabels={0.5\texttimes,0.75\texttimes,1\texttimes,1.5\texttimes},
-    title={(b) SNC4 node}, xlabel={Rate relative to Quadrant}]
+    title={(b) SNC4}, xlabel={Rate relative to Quadrant}]
     \filldraw[plotcard] (axis cs:0.42,0.53) rectangle (axis cs:1.75,5.92);
     \filldraw[plotcard] (axis cs:0.42,6.98) rectangle (axis cs:1.75,12.37);
     \draw[plotref] (axis cs:1,0.4) -- (axis cs:1,12.4);
     \draw[plotref, cHBM] (axis cs:1.24,0.4) -- (axis cs:1.24,5.9);
-    \node[plotnote, anchor=south, inner sep=1pt] at (axis cs:1.24,0.4) {HBM read limit};
+    \node[plotnote, anchor=south west, inner sep=1pt, xshift=-9pt] at (axis cs:1.24,0.4) {\strut HBM read limit};
     \addplot[cloud=engtl] coordinates {(1.303,1.1) (1.246,1.1) (1.251,1.1) (1.243,1.1) (1.23,1.1) (1.222,1.1) (1.245,1.1) (1.242,1.1) (1.222,1.1) (1.173,1.1) (1.23,1.1) (1.176,1.1) (1.154,1.1) (1.153,1.1) (1.216,1.1) (1.225,1.1) (1.205,1.1) (1.195,1.1) (1.195,1.1) (1.208,1.1) (1.2,1.1) (1.216,1.1) (1.179,1.1) (1.165,1.1) (1.194,1.1) (1.174,1.1) (1.315,1.1) (1.313,1.1) (1.251,1.1) (1.316,1.1) (1.247,1.1) (1.263,1.1) (1.264,1.1) (1.246,1.1) (1.243,1.1) (1.285,1.1) (1.226,1.1) (1.255,1.1) (1.202,1.1) (1.279,1.1) (1.274,1.1) (1.275,1.1) (1.274,1.1) (1.24,1.1) (1.225,1.1) (1.273,1.1) (1.239,1.1) (1.239,1.1) (1.278,1.1) (1.197,1.1) (1.248,1.1) (1.219,1.1) (1.248,1.1) (1.237,1.1) (1.235,1.1) (1.247,1.1) (1.227,1.1) (1.237,1.1) (1.242,1.1) (1.233,1.1) (1.244,1.1) (1.22,1.1) (1.188,1.1) (1.179,1.1) (1.21,1.1) (1.209,1.1) (1.2,1.1) (1.209,1.1) (1.2,1.1) (1.204,1.1) (1.227,1.1) (1.223,1.1) (1.225,1.1) (1.204,1.1) (1.175,1.1) (1.217,1.1) (1.183,1.1) (1.236,1.1) (1.178,1.1) (1.179,1.1) (1.225,1.1) (1.184,1.1) (1.189,1.1) (1.18,1.1) (1.194,1.1) (1.179,1.1) (1.195,1.1) (1.185,1.1) (1.17,1.1) (1.193,1.1) (1.162,1.1) (1.151,1.1) (1.201,1.1) (1.178,1.1) (1.172,1.1) (1.146,1.1) (1.175,1.1) (1.176,1.1) (1.166,1.1) (1.161,1.1) (1.157,1.1)};
     \addplot[median tick=engtl] coordinates {(1.217,1.1)};
     \node[plotrow, anchor=east] at ([xshift=-5pt]axis cs:0.42,1.1) {\enginename{}, HBM};

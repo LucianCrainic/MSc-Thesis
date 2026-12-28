@@ -20,7 +20,7 @@
     \headcell{Engine and metric} & \headcell{HBM 1S} & \headcell{DDR5 1S} & \headcell{Cache 1S} &
       \headcell{HBM 2S} & \headcell{DDR5 2S} & \headcell{Cache 2S} \\[3pt]
     \tabheadrule
-    \enginename{}, decode (tok/s) & 52.9 & 28.1 & 47.1 & 95.8 & 52.6 & 83.9 \\[3pt]
+    \enginename{}, decode (tok/s) & \tabkey{52.9} & 28.1 & 47.1 & \tabkey{95.8} & 52.6 & 83.9 \\[3pt]
 
     \tabrowsep
     \lcpp{}, decode (tok/s) & 40.7 & -- & 33.6 & 20.1 & -- & 19.6 \\[3pt]
@@ -35,7 +35,7 @@
     \lcpp{}, TTFT (s) & 4.52 & -- & 4.61 & 4.03 & -- & 4.16 \\[3pt]
 
     \tabrowsep
-    vLLM, TTFT (s) & 0.62 & 0.69 & 0.65 & 0.35 & 0.41 & 0.38 \\[3pt]
+    vLLM, TTFT (s) & \tabkey{0.62} & 0.69 & 0.65 & \tabkey{0.35} & 0.41 & 0.38 \\[3pt]
     \tabbottomrule
   \end{tabularx}
   \caption[The 8B model by engine, placement and socket count]{The 8B model with Q8\_0 weights
@@ -43,7 +43,8 @@
     first token of a prompt of 2048 tokens.  HBM and DDR5: Flat mode on the Quadrant
     node, one start.  Cache: median of three starts on a Cache node.  vLLM also has three starts in
     DDR5 and for its TTFT from HBM on two sockets; it runs with the changed worker in the HBM columns and
-    reads another 8-bit checkpoint (\secref{sec:method-checkpoints}).  --~not run.}
+    reads another 8-bit checkpoint (\secref{sec:method-checkpoints}).  --~not run.
+    Highlighted: the highest decode rate and the shortest TTFT on one and on two sockets.}
   \label{tab:tier-8b}
 \end{table}
 

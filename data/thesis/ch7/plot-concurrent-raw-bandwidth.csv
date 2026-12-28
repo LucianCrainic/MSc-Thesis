@@ -3,67 +3,29 @@
 # kind: measured; ratios derived
 # what: raw read rate of one socket when some cores read DDR5, relative to HBM alone
 panel,series,x,y
-(a) Quadrant node,split range,0,0.9738
-(a) Quadrant node,split range,0,1.004
-(a) Quadrant node,split range,2,0.9733
-(a) Quadrant node,split range,2,0.9981
-(a) Quadrant node,split range,4,0.9696
-(a) Quadrant node,split range,4,0.9796
-(a) Quadrant node,split range,8,0.9633
-(a) Quadrant node,split range,8,0.9784
-(a) Quadrant node,split range,12,0.9329
-(a) Quadrant node,split range,12,0.9557
-(a) Quadrant node,split range,16,0.9417
-(a) Quadrant node,split range,16,0.9707
-(a) Quadrant node,split range,20,0.9025
-(a) Quadrant node,split range,20,0.9297
-(a) Quadrant node,split range,24,0.7779
-(a) Quadrant node,split range,24,0.8635
-(a) Quadrant node,split range,28,0.8731
-(a) Quadrant node,split range,28,0.8881
-(a) Quadrant node,split range,32,0.7484
-(a) Quadrant node,split range,32,0.777
-(a) Quadrant node,split range,40,0.6551
-(a) Quadrant node,split range,40,0.6698
-(a) Quadrant node,split range,56,0.4606
-(a) Quadrant node,split range,56,0.4618
-(a) Quadrant node,split,0,1.0
-(a) Quadrant node,split,2,0.9882
-(a) Quadrant node,split,4,0.9768
-(a) Quadrant node,split,8,0.9749
-(a) Quadrant node,split,12,0.9438
-(a) Quadrant node,split,16,0.9527
-(a) Quadrant node,split,20,0.9158
-(a) Quadrant node,split,24,0.8494
-(a) Quadrant node,split,28,0.8805
-(a) Quadrant node,split,32,0.7638
-(a) Quadrant node,split,40,0.6591
-(a) Quadrant node,split,56,0.4613
-(a) Quadrant node,HBM alone,0,1.0
-(a) Quadrant node,DDR5 alone,56,0.4613
-(b) SNC4 node,split range,0,0.9909
-(b) SNC4 node,split range,0,1.015
-(b) SNC4 node,split range,4,0.9886
-(b) SNC4 node,split range,4,1.007
-(b) SNC4 node,split range,8,0.9531
-(b) SNC4 node,split range,8,0.9665
-(b) SNC4 node,split range,14,0.7556
-(b) SNC4 node,split range,14,0.7948
-(b) SNC4 node,split range,16,0.7568
-(b) SNC4 node,split range,16,0.7829
-(b) SNC4 node,split range,28,0.7455
-(b) SNC4 node,split range,28,0.7622
-(b) SNC4 node,split range,56,0.3814
-(b) SNC4 node,split range,56,0.3834
-(b) SNC4 node,split range,14,1.034
-(b) SNC4 node,split range,14,1.041
-(b) SNC4 node,split,0,1.0
-(b) SNC4 node,split,4,0.9967
-(b) SNC4 node,split,8,0.9604
-(b) SNC4 node,split,14,0.7748
-(b) SNC4 node,split,16,0.7635
-(b) SNC4 node,split,28,0.7492
-(b) SNC4 node,split,56,0.3829
-(b) SNC4 node,HBM alone,0,1.0
-(b) SNC4 node,DDR5 alone,56,0.3829
-(b) SNC4 node,every fourth core,14,1.039
+(a) Quadrant,split range,24,0.7779
+(a) Quadrant,split range,24,0.8635
+(a) Quadrant,split,0,1.0
+(a) Quadrant,split,2,0.9882
+(a) Quadrant,split,4,0.9768
+(a) Quadrant,split,8,0.9749
+(a) Quadrant,split,12,0.9438
+(a) Quadrant,split,16,0.9527
+(a) Quadrant,split,20,0.9158
+(a) Quadrant,split,24,0.8494
+(a) Quadrant,split,28,0.8805
+(a) Quadrant,split,32,0.7638
+(a) Quadrant,split,40,0.6591
+(a) Quadrant,split,56,0.4613
+(a) Quadrant,HBM alone,0,1.0
+(a) Quadrant,DDR5 alone,56,0.4613
+(b) SNC4,split,0,1.0
+(b) SNC4,split,4,0.9967
+(b) SNC4,split,8,0.9604
+(b) SNC4,split,14,0.7748
+(b) SNC4,split,16,0.7635
+(b) SNC4,split,28,0.7492
+(b) SNC4,split,56,0.3829
+(b) SNC4,HBM alone,0,1.0
+(b) SNC4,DDR5 alone,56,0.3829
+(b) SNC4,every fourth core,14,1.039
