@@ -4,14 +4,16 @@ import { kv } from "./kv";
 import { load } from "./load";
 import { race } from "./race";
 import { rank } from "./rank";
+import { rule, start, summary, writing } from "./story";
 import { ddrTeam, speed, type Speed } from "../engine/speed";
 import { DECK, KV_Z, layerX, type DeckView } from "../scene/deck";
+import { measured } from "../data";
 import { CORES, CORES_PER_TILE, HBM_LAYERS, sideX, sideZ, socketX } from "../scene/layout";
 import type { Tier } from "../scene/routes";
 import type { Content, SocketLook } from "../scene/socket";
 import type { Label, LanesView, Pass, SceneView } from "../scene/stage";
 import { allTiles, type Exchange, type Flow } from "../scene/traffic";
-import { CONTEXT_STOPS, DDR_CORE_STOPS, type EngineId, type State } from "../state";
+import { CONTEXT_STOPS, type EngineId, type State } from "../state";
 import {
   ONE, QUADRANT, S0, V, base, engineBox, engineDirection, idleLook, memoryLabels, pick, range, type Capacity, type Control, type Fact, type Stat, type View,
 } from "../view";
@@ -28,7 +30,7 @@ const MS_PER_SECOND: Record<State["model"], number> = { "8b": 10, "70b": 60 };
 /** Whether any of these speeds is an estimate, because the thesis did not measure that configuration. */
 const estimated = (...list: Speed[]) => list.some((v) => !v.source);
 
-const MODEL_8B: Fact = { icon: "everything", text: "Llama 3.1 8B" };
+const MODEL_8B: Fact = { icon: "everything", text: "Llama 3.1 8B, 8-bit" };
 const SHORT_TEXT: Fact = { icon: "text", text: "8,192 tokens" };
 
 /* ---- Controls ------------------------------------------------------------------ */
@@ -53,14 +55,6 @@ const context = (s: State): Control => ({
   kind: "slider", key: "context", label: "Text so far", stops: CONTEXT_STOPS[s.model],
   text: `${number.format(s.context)} tokens`,
 });
-function ddrCores(s: State): Control {
-  const p = plan(s);
-  const n = ddrTeam(s.ddrCores, p);
-  return {
-    kind: "slider", key: "ddrCores", label: "Cores that read DDR5", stops: DDR_CORE_STOPS,
-    text: (p.layout.perSocket === 1 ? `${n} of 56` : `${n} of 14 per domain`) + (s.ddrCores ? "" : ", the engine’s choice"),
-  };
-}
 
 const USES: Record<State["use"], { label: string; tone: Tier }> = {
   hbm: { label: "HBM only", tone: "hbm" },
@@ -208,7 +202,7 @@ function capacity(p: Plan): Capacity[] {
     const scale = p.layout.perSocket / GIB;
     return [
       { label: "Weights", gib: h.weights * scale }, { label: "KV cache", gib: h.kv * scale },
-      { label: "Second copy", gib: h.packed * scale }, { label: "Working space", gib: h.work * scale },
+      { label: "Working space", gib: (h.packed + h.work) * scale },
     ].filter((x) => x.gib > 0.05);
   };
   const total = (h: Holding) => (sum(h) * p.layout.perSocket) / GIB;
@@ -242,6 +236,13 @@ function contents(p: Plan): SocketLook["holds"] {
 /* ---- 1. One token -------------------------------------------------------------- */
 
 const BATCH = 1024;
+
+/** The bound of the thesis in words: the bytes read per token over the read rate of HBM. */
+function paceOf(p: Plan, v: Speed, tokens: number) {
+  const seconds = (weightBytes(p.model) + kvRead(p.model, tokens)) / (measured("quad.hbm.read56").value * 1e9);
+  return `Fetching that from HBM takes ${number.format(seconds * 1000)} ms, so ${number.format(1 / seconds)} tokens per second is the limit. `
+    + `The engine reaches ${amount(v.tokensPerSecond)}.`;
+}
 
 function token(given: State): View {
   const s: State = { ...given, model: "8b", use: "hbm", sockets: "1", cluster: "quad" };
@@ -291,7 +292,7 @@ function token(given: State): View {
       ],
       finding: s.context > 32768
         ? "A long text costs as much as the model itself: its KV cache is read back for every token."
-        : "Little to compute and a lot to fetch: memory sets the pace.",
+        : paceOf(p, v, s.context),
       placeholder: estimated(v),
       facts: [MODEL_8B, ONE],
     },
@@ -306,9 +307,9 @@ function placementFinding(p: Plan) {
     return `HBM would have to hold ${gib(sum(p.hbm))} GiB, and the engine may use 56. It refuses to start.`;
   }
   if (p.use === "ddr") return "DDR5 has room for everything, and every byte now comes at the slower rate.";
-  if (p.use === "hbm") return "Everything fits in HBM, even a second copy of the weights that only loading needs.";
+  if (p.use === "hbm") return "Everything fits in HBM, so nothing is read from DDR5.";
   if (p.weightLayers === layers && p.kvLayers === layers) {
-    return `The ${name} needs no help from DDR5 to write: only a second copy of the weights, which loading needs, moves there.`;
+    return `The ${name} still writes from HBM alone. Only working space, which writing does not read, is in DDR5.`;
   }
   const state = p.kvLayers ? `then the KV cache of ${count(p.kvLayers, "layer")}` : "and then there is no room for KV cache";
   return `HBM fills in order: the weights of ${p.weightLayers} layers, ${state}. DDR5 takes the rest.`;
@@ -365,12 +366,12 @@ function togetherFinding(s: State, p: Plan) {
   const { coresPerRank, perSocket } = p.layout;
   const nd = ddrTeam(s.ddrCores, p);
   const who = perSocket === 1 ? `${nd} cores read` : `In each domain, ${count(nd, "core")} read${nd === 1 ? "s" : ""}`;
-  return `${Math.round(p.ddrShare * 100)}% of every layer is in DDR5. ${who} it while the other ${coresPerRank - nd} read HBM, `
-    + "so both memories work at once.";
+  return `${Math.round(p.ddrShare * 100)}% of every layer is in DDR5. ${who} it while the other ${coresPerRank - nd} read HBM. `
+    + "That adds room, not speed over HBM.";
 }
 
 function together(given: State): View {
-  const s: State = { ...given, model: "70b", sockets: "1", unit: "domain", use: given.use === "rows" ? "rows" : "layers" };
+  const s: State = { ...given, model: "70b", sockets: "1", cluster: "quad", use: given.use === "rows" ? "rows" : "layers" };
   const { p, v } = outcome(s);
   const shown = (["layers", "rows"] as const).map((use) => outcome({ ...s, use }).v);
   return {
@@ -379,13 +380,12 @@ function together(given: State): View {
       title: s.use === "rows" ? "Both memories at the same time" : "One memory after the other",
       body: "The 70B model outgrows one socket’s HBM. The engine can move whole layers to DDR5, or a slice of every layer.",
       controls: [
-        uses(s, ["layers", "rows"], "Share the model"),
-        ...(s.use === "rows" ? [ddrCores(s)] : []), CLUSTER, context(s),
+        uses(s, ["layers", "rows"], "Share the model"), context(s),
       ],
       stats: [],
       finding: togetherFinding(s, p),
       placeholder: estimated(...shown),
-      facts: [{ icon: "everything", text: "Llama 3.1 70B" }, ONE],
+      facts: [{ icon: "everything", text: "Llama 3.1 70B, 8-bit" }, ONE, QUADRANT],
     },
   };
 }
@@ -396,7 +396,7 @@ function exchange(given: State): View {
   const two = given.sockets === "2";
   // The plan that the thesis measured for each case; the 70B outgrows the HBM of one socket.
   const use = given.model === "8b" ? "hbm" : two ? "layers" : "rows";
-  const s: State = { ...given, cluster: "quad", use, context: 8192, ddrCores: 0 };
+  const s: State = { ...given, cluster: "quad", use, context: 8192 };
   const { p, v } = outcome(s);
   const home = p.read.weightsHbm + p.read.weightsDdr;
   const scene = engineScene(s, p, v);
@@ -472,7 +472,7 @@ function ranks(given: State): View {
         ...writes(p, v),
       ],
       finding: spread
-        ? "Three of every four reads leave the tile. Part 1 measured what that costs."
+        ? "Three of every four reads leave the tile. The engine is then slower than under Quadrant."
         : snc
           ? "No weight leaves its tile. The price: each rank must fit in a quarter of the HBM."
           : "Simple, with all of the HBM in one pool, but reads go to all four tiles.",
@@ -487,13 +487,7 @@ function ranks(given: State): View {
 function results(s: State): View {
   const { p, v } = outcome(s);
   const all: State["use"][] = ["hbm", "ddr", "layers", "rows"];
-  const cell = (use: State["use"], cluster: State["cluster"]) => {
-    const o = outcome({ ...s, use, cluster });
-    return o.p.fits ? `${amount(o.v.tokensPerSecond)}${o.v.source ? "" : "*"}` : "does not fit";
-  };
-  const shown = (["quad", "snc4"] as const).flatMap((cluster) => all.map((use) => outcome({ ...s, use, cluster })))
-    .filter((o) => o.p.fits).map((o) => o.v);
-  const placeholder = estimated(...shown);
+  const placeholder = estimated(...all.map((use) => outcome({ ...s, use })).filter((o) => o.p.fits).map((o) => o.v));
   return {
     scene: engineScene(s, p, v),
     panel: {
@@ -501,15 +495,11 @@ function results(s: State): View {
       body: "Change one thing at a time and watch where the bytes come from.",
       controls: [
         MODEL, SOCKETS, CLUSTER, ...(s.cluster === "snc4" ? [UNIT] : []),
-        uses(s, all, "Use of memory"), ...(splits(p) ? [ddrCores(s)] : []), context(s),
+        uses(s, all, "Use of memory"), context(s),
       ],
       stats: [],
       capacity: capacity(p),
       finding: placementOrSplit(s, p),
-      table: {
-        head: [`Tokens per second${placeholder ? " (* placeholder)" : ""}`, "Quadrant", "SNC4"],
-        rows: all.map((use) => [USES[use].label, cell(use, "quad"), cell(use, "snc4")]),
-      },
       placeholder,
       facts: [{ icon: "flat", text: "Flat mode" }],
     },
@@ -532,6 +522,10 @@ export function describeEngine(s: State, chapter: EngineId): View {
     case "ranks": return ranks(s);
     case "rank": return rank(s);
     case "race": return race(s);
+    case "start": return start();
+    case "writing": return writing();
+    case "rule": return rule(s);
+    case "summary": return summary();
     case "results": return results(s);
   }
 }

@@ -224,6 +224,30 @@
     "8b-2s-snc4-domain-hbm-d8192": {
       "tokensPerSecond": 102.47,
       "src": "Thesis, main measurements: 128 tokens after a prompt of 8,192, SNC4 node; TinyLlama.c 4339eb0, benchmark 22d3aef, job 6240374"
+    },
+    "70b-1s-snc4-socket-rows-auto-d2048": {
+      "tokensPerSecond": 4.59,
+      "src": "Thesis, main measurements, settings round: one rank per socket on the SNC4 node, 128 tokens after a prompt of 2,048; TinyLlama.c 4339eb0, benchmark 2284e35, job 6240529, 6240530, 6240531"
+    },
+    "70b-2s-snc4-socket-layers-d2048": {
+      "tokensPerSecond": 8.74,
+      "src": "Thesis, main measurements, settings round: one rank per socket on the SNC4 node, 128 tokens after a prompt of 2,048; TinyLlama.c 4339eb0, benchmark 2284e35, job 6240529, 6240530, 6240531"
+    },
+    "8b-1s-snc4-socket-hbm-d2048": {
+      "tokensPerSecond": 39.7,
+      "src": "Thesis, main measurements, settings round: one rank per socket on the SNC4 node, 128 tokens after a prompt of 2,048; TinyLlama.c 4339eb0, benchmark 2284e35, job 6240529, 6240530, 6240531"
+    },
+    "8b-1s-snc4-socket-hbm-d8192": {
+      "tokensPerSecond": 36.51,
+      "src": "Thesis, main measurements, settings round: one rank per socket on the SNC4 node, 128 tokens after a prompt of 8,192; TinyLlama.c 4339eb0, benchmark 2284e35, job 6240529, 6240530, 6240531"
+    },
+    "8b-2s-snc4-socket-hbm-d2048": {
+      "tokensPerSecond": 72.16,
+      "src": "Thesis, main measurements, settings round: one rank per socket on the SNC4 node, 128 tokens after a prompt of 2,048; TinyLlama.c 4339eb0, benchmark 2284e35, job 6240529, 6240530, 6240531"
+    },
+    "8b-2s-snc4-socket-hbm-d8192": {
+      "tokensPerSecond": 66.97,
+      "src": "Thesis, main measurements, settings round: one rank per socket on the SNC4 node, 128 tokens after a prompt of 8,192; TinyLlama.c 4339eb0, benchmark 2284e35, job 6240529, 6240530, 6240531"
     }
   },
   "race": {
@@ -280,6 +304,16 @@
     "llamacpp-8b-1s-hbm": {
       "readSeconds": 4.5221,
       "tokensPerSecond": 40.7453,
+      "src": "Thesis, main measurements: Flat mode, quadrant node; llama.cpp, benchmark 22d3aef, job 6240360"
+    },
+    "vllm-8b-2s-hbm": {
+      "readSeconds": 0.3414,
+      "tokensPerSecond": 61.2776,
+      "src": "Thesis, main measurements: Flat mode, quadrant node; vLLM, benchmark 22d3aef, job 6240360"
+    },
+    "llamacpp-8b-2s-hbm": {
+      "readSeconds": 4.0322,
+      "tokensPerSecond": 20.101,
       "src": "Thesis, main measurements: Flat mode, quadrant node; llama.cpp, benchmark 22d3aef, job 6240360"
     }
   }

@@ -4,7 +4,9 @@ import { doing, kindOf, moved, ratesOf } from "./live";
 import { CORES, coreCentre, hbmCentre } from "./scene/layout";
 import { legsOf, pointOn, route, type Device } from "./scene/routes";
 import { Vector3 } from "three";
+import live from "./data/live-run.json";
 import results from "./data/engine-results.json";
+import { cut, meaningOf } from "./ui/words";
 import { stepsOf } from "./scene/stage";
 import { waiting } from "./ui/lanes";
 import { targetOf } from "./chapters/hardware";
@@ -13,7 +15,7 @@ import type { Hit } from "./scene/socket";
 import { FANOUT, PARTS_OF_LAYER, flatRatio, wokenBy } from "./chapters/rank";
 import { crossingBytes, layoutOf, MODELS } from "./engine/plan";
 import { GBS_PER_DOT, MAX_SIGNALS } from "./scene/traffic";
-import { CHAPTERS, CONTEXT_STOPS, CORE_STOPS, DDR_CORE_STOPS, GIB_STOPS, OPENING, STEPS, initial, isHardware, type State } from "./state";
+import { CHAPTERS, CONTEXT_STOPS, CORE_STOPS, GIB_STOPS, OPENING, STEPS, initial, ROUTE, isDeep, isHardware, type State } from "./state";
 import type { View } from "./view";
 import { describe } from "./views";
 
@@ -33,15 +35,18 @@ function* states(): Generator<State> {
     token: { model: ["8b"], phase: ["prompt", "answer"], context: CONTEXT_STOPS["8b"] },
     kv: { kept: ["yes", "no"] },
     load: { loader: ["engine", "plain"] },
-    race: { race: ["tier", "topology", "capacity", "engine"], phase: ["prompt", "answer"] },
+    race: { race: ["tier", "topology", "capacity", "engine"], phase: ["prompt", "answer"], sockets: ["1", "2"] },
+    start: {},
+    writing: {},
+    rule: { spill: ["none", "kv", "weights"] },
+    summary: {},
     placement: { ...models, use: ["hbm", "ddr", "layers"] },
-    together: { use: ["layers", "rows"], ddrCores: DDR_CORE_STOPS, cluster: ["quad", "snc4"],
-      ...models, model: ["70b"] },
+    together: { use: ["layers", "rows"], ...models, model: ["70b"] },
     exchange: { sockets: ["1", "2"], model: ["8b", "70b"] },
     ranks: { cluster: ["quad", "snc4"], unit: ["domain", "socket"], sockets: ["1", "2"], use: ["hbm", "ddr"] },
     rank: { step: STEPS, cluster: ["quad", "snc4"], sockets: ["1", "2"] },
     results: { ...models, cluster: ["quad", "snc4"], unit: ["domain", "socket"], sockets: ["1", "2"],
-      use: ["hbm", "ddr", "layers", "rows"], ddrCores: [0, 4, 14] },
+      use: ["hbm", "ddr", "layers", "rows"] },
   };
   for (const { id } of CHAPTERS) {
     let list: State[] = [{ ...initial, chapter: id }];
@@ -88,7 +93,7 @@ suite("every reachable state", () => {
 suite("the picture carries the measured rate", () => {
   const values = raw.values;
   it.each([
-    ["local", values["quad.hbm.local"]], ["remote", values["quad.hbm.remote"]],
+    ["local", values["quad.hbm.read56"]], ["remote", values["quad.hbm.remote"]],
     ["both", values["quad.hbm.both"]], ["interleaved", values["quad.hbm.interleaved"]],
   ] as const)("two sockets, %s", (place, m) => {
     expect(total(describe({ ...initial, chapter: "node", place }))).toBeCloseTo(m.value, 5);
@@ -491,5 +496,99 @@ suite("one token as time", () => {
     expect([waiting(layers, 0, 0.1), waiting(layers, 0.9, 1)]).toEqual([["ddr"], ["hbm"]]);
     const rows = scene({ use: "rows" }).lanes!;
     expect(waiting(rows, 0, rows.end)).toEqual([]);
+  });
+});
+
+suite("the way through the site", () => {
+  it("starts with the question, ends with something to try, and stays short", () => {
+    expect([ROUTE[0], ROUTE.at(-1)]).toEqual(["start", "results"]);
+    expect(ROUTE.length).toBeLessThanOrEqual(15);
+    expect(ROUTE.some(isDeep)).toBe(false);
+  });
+
+  it("lists the deeper chapters after the main ones of their part", () => {
+    CHAPTERS.forEach((c, i) => {
+      const next = CHAPTERS[i + 1];
+      if (next?.part === c.part && isDeep(c.id)) expect(isDeep(next.id)).toBe(true);
+    });
+  });
+
+  it("keeps the main route easy: three choices at most on a page of the engine", () => {
+    for (const [s, v] of all) {
+      if (isHardware(s.chapter) || isDeep(s.chapter) || s.chapter === "results") continue;
+      expect(v.panel.controls.length, s.chapter).toBeLessThanOrEqual(3);
+    }
+  });
+});
+
+suite("the questions, the answers and the rule", () => {
+  const cards = (chapter: "start" | "summary") => {
+    const { board } = describe({ ...initial, chapter }).scene;
+    return board?.kind === "cards" ? board.cards : [];
+  };
+
+  it("answers in the summary what the start asks, in the same order", () => {
+    expect(cards("summary").map((c) => c.race)).toEqual(cards("start").map((c) => c.race));
+    expect(cards("start").every((c) => !c.value) && cards("summary").every((c) => c.value)).toBe(true);
+    // Chapter 8: about 1.9 (8B, one Quadrant socket, short context) and 1.95 to 2.05 (70B, split against DDR5).
+    expect(cards("summary").map((c) => c.value)).toEqual(["1.9×", "2.2×", "2.0×"]);
+  });
+
+  it("fills HBM first in every case of the rule", () => {
+    const shares = (spill: State["spill"]) => {
+      const { board } = describe({ ...initial, chapter: "rule", spill }).scene;
+      return board?.kind === "rule" ? board.shares : { weights: [], kv: [] };
+    };
+    const whole = (list: number[]) => list.length > 0 && list.every((x) => x === 1);
+    expect([whole(shares("none").weights), whole(shares("none").kv)]).toEqual([true, true]);
+    expect([whole(shares("kv").weights), whole(shares("kv").kv)]).toEqual([true, false]);
+    expect([whole(shares("weights").weights), whole(shares("weights").kv)]).toEqual([false, true]);
+    expect(shares("weights").weights.every((x) => x > 0.5 && x < 1)).toBe(true);
+  });
+
+  it("shows the second socket as the thesis does: a gain for two engines, a loss for the third", () => {
+    const { race } = results;
+    const gain = (a: keyof typeof race, b: keyof typeof race) => race[a].tokensPerSecond / race[b].tokensPerSecond;
+    expect(gain("8b-2s-hbm", "8b-1s-hbm")).toBeGreaterThan(1.6);
+    expect(gain("vllm-8b-2s-hbm", "vllm-8b-1s-hbm")).toBeGreaterThan(1.2);
+    expect(gain("llamacpp-8b-2s-hbm", "llamacpp-8b-1s-hbm")).toBeCloseTo(0.5, 1);
+  });
+
+  it("shows a socket rank under SNC4 as slower than Quadrant", () => {
+    const speeds = (change: Partial<State>) => {
+      const v = describe({ ...initial, ...OPENING.ranks, chapter: "ranks", ...change });
+      const x = v.panel.stats.find((stat) => stat.unit === "tokens/s")!;
+      expect(x.placeholder).toBe(false);
+      return Number(x.value);
+    };
+    for (const sockets of ["1", "2"] as const) {
+      expect(speeds({ cluster: "snc4", unit: "socket", sockets })).toBeLessThan(speeds({ cluster: "quad", sockets }));
+    }
+  });
+});
+
+suite("the recorded text", () => {
+  it("is timed token by token, at the speeds of the race", () => {
+    for (const [run, key] of [["both", "70b-1s-both"], ["ddr", "70b-1s-ddr"]] as const) {
+      const { times } = live.runs[run];
+      expect(times).toHaveLength(live.pieces.length);
+      times.forEach((t, i) => { if (i) expect(t).toBeGreaterThan(times[i - 1]); });
+      expect((times.length - 1) / times.at(-1)!).toBeCloseTo(results.race[key].tokensPerSecond, 1);
+    }
+    expect(JSON.stringify(live)).not.toMatch(/hbm\d\d/);
+  });
+});
+
+suite("words that can be explained", () => {
+  it("cuts a text without losing any of it, and marks each word once", () => {
+    for (const [, v] of all) {
+      const parts = cut(v.panel.body);
+      expect(parts.map((p) => p.text).join("")).toBe(v.panel.body);
+      const marked = parts.filter((p) => p.meaning).map((p) => p.meaning);
+      expect(new Set(marked).size).toBe(marked.length);
+      expect(marked.length).toBeLessThanOrEqual(3);
+    }
+    expect(meaningOf("KV cache")).toMatch(/remembers/);
+    expect(meaningOf("ranks")).toBe(meaningOf("Rank"));
   });
 });

@@ -4,7 +4,8 @@ import { Stage, type Moment, type SceneView } from "./scene/stage";
 import type { Hit } from "./scene/socket";
 import { choose, clicked, zoomIn } from "./chapters/processor";
 import { targetOf } from "./chapters/hardware";
-import { CHAPTERS, OPENING, PARTS, chapterOf, initial, settle, type ChapterId, type State } from "./state";
+import { CHAPTERS, OPENING, PARTS, ROUTE, chapterOf, initial, isDeep, settle, type ChapterId, type State } from "./state";
+import { isFlat } from "./board";
 import { LINKS } from "./links";
 import { doing, kindOf } from "./live";
 import { BoardView } from "./ui/board";
@@ -33,7 +34,7 @@ const live = new Live($("live"));
 const tokens = new Tokens($("tokens"));
 const timeline = new Timeline($("timeline"), (part) => stage?.jump(part));
 const lanes = new Lanes($("lanes"));
-const board = new BoardView($("board"));
+const board = new BoardView($("board"), (race) => enter("race", { race }));
 const tick = (now: Moment) => {
   live.tick(now);
   tokens.tick(now.layer);
@@ -42,9 +43,14 @@ const tick = (now: Moment) => {
   board.tick(now);
 };
 const tabs = CHAPTERS.map((c) => h("a", { href: `#${c.id}` }, icon(c.icon), c.name));
-$("chapters").append(...tabs);
+const deeper = PARTS.map((p) => ({ part: p.id as string, label: h("span", { class: "deeper" }, "Go deeper") }));
+$("chapters").append(...CHAPTERS.flatMap((c, i) => {
+  const opens = isDeep(c.id) && !isDeep(CHAPTERS[i - 1].id);
+  return opens ? [deeper.find((d) => d.part === c.part)!.label, tabs[i]] : [tabs[i]];
+}));
+$("home").addEventListener("click", (e) => { e.preventDefault(); location.hash = "start"; });
 const parts = PARTS.map((p, i) => h("a", { href: `#${CHAPTERS.find((c) => c.part === p.id)!.id}` },
-  icon(p.icon), h("small", {}, `Part ${i + 1}`), p.name));
+  icon(p.icon), i ? h("small", {}, `Part ${i}`) : null, p.name));
 $("parts").append(...parts);
 $("previous").prepend(icon("back"));
 $("next").append(icon("next"));
@@ -92,26 +98,31 @@ function render() {
     if (i === at) tab.setAttribute("aria-current", "step");
     else tab.removeAttribute("aria-current");
   });
+  deeper.forEach((d) => { d.label.hidden = d.part !== part; });
   parts.forEach((link, i) => {
     if (PARTS[i].id === part) link.setAttribute("aria-current", "true");
     else link.removeAttribute("aria-current");
   });
-  document.body.dataset.part = part;
-  const link = (id: string, i: number, hint: string) => {
+  const link = (id: string, to: ChapterId | undefined, hint: string) => {
     const a = $<HTMLAnchorElement>(id);
-    const chapter = CHAPTERS[i];
+    const chapter = to && chapterOf(to);
     a.hidden = !chapter;
     if (chapter) {
       a.href = `#${chapter.id}`;
       const crosses = chapter.part !== part;
-      a.querySelector("small")!.textContent = crosses ? `${hint}: part ${PARTS.findIndex((p) => p.id === chapter.part) + 1}` : hint;
-      a.querySelector("b")!.textContent = crosses ? PARTS.find((p) => p.id === chapter.part)!.name : chapter.name;
+      a.querySelector("small")!.textContent = crosses ? `${hint}: ${PARTS.find((p) => p.id === chapter.part)!.name}` : hint;
+      a.querySelector("b")!.textContent = chapter.name;
     }
   };
-  link("previous", at - 1, "Back");
-  link("next", at + 1, "Next");
+  // The route skips the deeper chapters; from one of those, Next goes on where the route left off.
+  const stop = ROUTE.indexOf(state.chapter);
+  const onward = CHAPTERS.findIndex((c, i) => i > at && !isDeep(c.id));
+  link("previous", stop < 0 ? CHAPTERS[at - 1].id : ROUTE[stop - 1], "Back");
+  link("next", stop < 0 ? CHAPTERS[onward].id : ROUTE[stop + 1], "Next");
+  $("where").textContent = stop < 0 ? "Go deeper" : `${stop + 1} of ${ROUTE.length}`;
   const { pass } = view.scene;
   scene = view.scene;
+  document.body.dataset.dusk = String(Boolean(scene.dusk));
   const scale = `one second is ${pass?.msPerSecond} ms`;
   live.show(scene, !pass?.msPerSecond ? "Motion is an illustration"
     : pass.placeholder ? `Placeholder speed, ${scale}` : `Drawn slowly: ${scale}`);
@@ -119,7 +130,7 @@ function render() {
   $("follow").hidden = !stage || !["flows", "pass"].includes(kindOf(scene));
   for (const id of ["step-back", "step-on"]) $(id).hidden = !stage || !scene.beats;
   $("reset").hidden = Boolean(scene.board);
-  $("stage").classList.toggle("flat", Boolean(scene.board));
+  $("stage").classList.toggle("flat", isFlat(scene.board));
   tokens.show(scene.lanes ? undefined : pass);
   lanes.show(scene);
   timeline.show(scene);
@@ -143,13 +154,24 @@ function showTab() {
   tabs[CHAPTERS.findIndex((c) => c.id === state.chapter)].scrollIntoView({ block: "nearest", inline: "center" });
 }
 
-addEventListener("hashchange", () => {
-  const chapter = fromHash();
-  if (!chapter || chapter === state.chapter) return;
-  update({ metric: "bandwidth", ...OPENING[chapter], chapter });
+/** Opens a chapter on the case it explains, or on the given one. */
+function enter(chapter: ChapterId, change: Partial<State> = {}) {
+  update({ metric: "bandwidth", ...OPENING[chapter], ...change, chapter });
+  location.hash = chapter;
   $("panel").scrollTop = 0;
   showTab();
   panel.focus();
+}
+addEventListener("hashchange", () => {
+  const chapter = fromHash();
+  if (chapter && chapter !== state.chapter) enter(chapter);
+});
+// The two keys of a remote control for slides.
+addEventListener("keydown", (e) => {
+  const link = { PageDown: "next", PageUp: "previous" }[e.key];
+  if (!link || e.altKey || e.ctrlKey || e.metaKey || $("menu").matches(":popover-open")) return;
+  e.preventDefault();
+  if (!$(link).hidden) $(link).click();
 });
 
 const NAMES: Record<Hit["part"], [string, string]> = {

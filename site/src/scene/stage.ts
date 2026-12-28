@@ -8,7 +8,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { CSS2DObject, CSS2DRenderer } from "three/examples/jsm/renderers/CSS2DRenderer.js";
 import { COLOURS, MOODS } from "../palette";
-import type { Board, KvFrame } from "../board";
+import { isFlat, type Board, type KvFrame } from "../board";
 import type { Theme } from "../theme";
 import { Decks, type DeckView } from "./deck";
 import { Columns, Domains, type Clustering } from "./domains";
@@ -617,7 +617,7 @@ export class Stage {
   private frame(now: number) {
     // Short steps keep the motion of the model smooth when frames are lost.  The race runs in real time, so there
     // a lost frame must not cost any; only a page that was hidden goes on where it stopped.
-    const dt = Math.min(this.view?.board ? 0.5 : 0.05, (now - this.last) / 1000);
+    const dt = Math.min(isFlat(this.view?.board) ? 0.5 : 0.05, (now - this.last) / 1000);
     this.last = now;
     if (!this.view) return;
     let moving = this.dirty;
@@ -677,7 +677,7 @@ export class Stage {
       this.due = this.view.board || this.view.lanes ? 0 : TICK;
       this.onMoment(this.moment);
     }
-    if (!moving || this.view.board) return;
+    if (!moving || isFlat(this.view.board)) return;
     this.tell();
     this.renderer.render(this.scene, this.camera);
     this.labelLayer.render(this.scene, this.camera);

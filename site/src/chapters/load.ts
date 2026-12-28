@@ -61,7 +61,7 @@ export function beatsOf(loader: State["loader"]): Beat[] {
     beat(BIND, 3, "The engine binds the whole range to HBM, before anything is written", 0, "Bound to HBM, still empty"),
     ...write,
     beat(CHECK, 5, "Then it asks the system where every page is, layer after layer", 1, "Where is every page?", { sweep: true }),
-    beat(USE, 3.5, "All of them are in HBM: the weights are locked, and the run may start", 1, "Checked, and read-only"),
+    beat(USE, 3.5, "All of them are in HBM, so the run may start", 1, "Checked, and read-only"),
   ];
 }
 

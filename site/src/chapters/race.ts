@@ -25,7 +25,27 @@ const wait = (key: Key) => raw.race[key].readSeconds;
 /** How many times as fast `a` is as `b`. */
 const times = (a: number, b: number) => (a / b).toFixed(1);
 
-const MODEL_8B: Fact = { icon: "everything", text: "Llama 3.1 8B" };
+const MODEL_8B: Fact = { icon: "everything", text: "Llama 3.1 8B, 8-bit" };
+
+/** Its stock version cannot place a model in HBM, and it reads another file of 8-bit weights. */
+const VLLM: Fact[] = [
+  { icon: "warning", text: "vLLM: changed for HBM", warn: true }, { icon: "warning", text: "vLLM: other 8-bit checkpoint", warn: true },
+];
+
+/** The same three engines on two sockets. */
+const ENGINES_ON_TWO: Race = {
+  entries: [
+    { key: "8b-2s-hbm", name: "TinyLlama.c", detail: "one rank per socket", tone: "hbm" },
+    { key: "vllm-8b-2s-hbm", name: "vLLM", detail: "one rank per socket", tone: "hbm" },
+    { key: "llamacpp-8b-2s-hbm", name: "llama.cpp", detail: "one process over both", tone: "hbm" },
+  ],
+  title: "Does a second socket always help?",
+  body: "The same three engines and the same model, now on both sockets.",
+  answer: `No. TinyLlama.c gains ${times(rate("8b-2s-hbm"), rate("8b-1s-hbm"))} times and vLLM ${times(rate("vllm-8b-2s-hbm"), rate("vllm-8b-1s-hbm"))}. `
+    + "llama.cpp, one process over both sockets, drops to half its speed.",
+  prompt: "vLLM is first again. llama.cpp hardly gains from the second socket.",
+  facts: [MODEL_8B, ...VLLM],
+};
 
 export const RACES: Record<State["race"], Race> = {
   tier: {
@@ -63,7 +83,7 @@ export const RACES: Record<State["race"], Race> = {
     body: "The 70B model is larger than one socket’s HBM. So some of it has to come from DDR5.",
     answer: `Reading both at once is ${times(rate("70b-1s-both"), rate("70b-1s-ddr"))} times as fast as DDR5 alone. Cache mode falls behind even that.`,
     prompt: "Again a tie: the prompt takes about as long, wherever the weights are.",
-    facts: [{ icon: "everything", text: "Llama 3.1 70B" }, ONE],
+    facts: [{ icon: "everything", text: "Llama 3.1 70B, 8-bit" }, ONE],
   },
   engine: {
     entries: [
@@ -75,14 +95,14 @@ export const RACES: Record<State["race"], Race> = {
     body: "Three engines run the same model on one socket, all from HBM.",
     answer: `TinyLlama.c writes ${times(rate("8b-1s-hbm"), rate("vllm-8b-1s-hbm"))} times as fast as the other two, which are level.`,
     prompt: `vLLM reads the prompt ${times(wait("8b-1s-hbm"), wait("vllm-8b-1s-hbm"))} times as fast. This points to the computation, not to the placement.`,
-    facts: [MODEL_8B, ONE, { icon: "warning", text: "vLLM: other 8-bit checkpoint", warn: true }],
+    facts: [MODEL_8B, ONE, ...VLLM],
   },
 };
 
 const round = (seconds: number) => [1, 2, 5, 10, 20].find((n) => seconds / n <= PATIENCE)!;
 
 export function race(s: State): View {
-  const { entries, title, body, answer, prompt, facts } = RACES[s.race];
+  const { entries, title, body, answer, prompt, facts } = s.race === "engine" && s.sockets === "2" ? ENGINES_ON_TWO : RACES[s.race];
   const writing = s.phase === "answer";
   const seconds = (key: Key) => (writing ? WRITTEN / rate(key) : wait(key));
   const best = Math.min(...entries.map((e) => seconds(e.key)));
@@ -107,7 +127,10 @@ export function race(s: State): View {
         kind: "choice", key: "race", label: "Question",
         options: [{ value: "tier", label: "Tier", icon: "hbm" }, { value: "topology", label: "Topology", icon: "snc4" },
           { value: "capacity", label: "Capacity", icon: "together" }, { value: "engine", label: "Engines", icon: "engine" }],
-      }, {
+      }, ...(s.race === "engine" ? [{
+        kind: "choice" as const, key: "sockets" as const, label: "Sockets",
+        options: [{ value: "1", label: "One", icon: "oneSocket" as const }, { value: "2", label: "Two", icon: "twoSockets" as const }],
+      }] : []), {
         kind: "choice", key: "phase", label: "Task",
         options: [{ value: "answer", label: "Writing", icon: "write" }, { value: "prompt", label: "Reading", icon: "read" }],
       }],

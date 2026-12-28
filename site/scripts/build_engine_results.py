@@ -26,6 +26,9 @@ CELLS = Path(os.environ.get("CAMPAIGN_CELLS", SITE.parent / "data" / "thesis" / 
 CACHE = SITE.parent / "data" / "thesis" / "ch6" / "cache-mode-cells.csv"
 OUT = SITE / "src" / "data" / "engine-results.json"
 ENGINE_REV, HARNESS_REV = "4339eb0", "22d3aef"
+# The same campaign with one setting changed at a time: here, one rank per socket under SNC4.
+SETTINGS = SITE.parent / "data" / "thesis" / "campaign" / "settings-cells.csv"
+SETTINGS_REV = "2284e35"
 
 ABOUT = ("Measured decode rates of the engine, written by scripts/build_engine_results.py. A cell that is missing here "
          "is shown as a placeholder. Keys come from cellOf() in src/engine/speed.ts.")
@@ -52,6 +55,8 @@ RUNNERS = {
     "70b-1s-ddr": ("TinyLlama.c", "70B", "1", "quadrant", "ddr"),
     "vllm-8b-1s-hbm": ("vLLM", "8B", "1", "quadrant", "hbm"),
     "llamacpp-8b-1s-hbm": ("llama.cpp", "8B", "1", "quadrant", "hbm"),
+    "vllm-8b-2s-hbm": ("vLLM", "8B", "2", "quadrant", "hbm"),
+    "llamacpp-8b-2s-hbm": ("llama.cpp", "8B", "2", "quadrant", "hbm"),
 }
 
 
@@ -111,6 +116,21 @@ def main():
             "tokensPerSecond": round(statistics.median(float(r["decode"]) for r in rows), 2),
             "src": f"Thesis, main measurements: 128 tokens after a prompt of {int(rows[0]['prompt']):,}, {node} node; "
                    f"TinyLlama.c {ENGINE_REV}, benchmark {HARNESS_REV}, job {jobs}",
+        }
+    settings = SETTINGS.read_text()
+    if SETTINGS_REV not in settings or ENGINE_REV not in settings:
+        sys.exit(f"{SETTINGS}: the header does not name revisions {SETTINGS_REV} and {ENGINE_REV}")
+    groups = {}
+    for row in rows_of(settings):
+        if (row["node"], row["setting"], row["rank_unit"], row["weights"]) == ("snc4", "rank unit", "socket", "q8"):
+            key = f"{row['model'].lower()}-{row['sockets']}s-snc4-socket-{use_of(row)}-d{row['prompt']}"
+            groups.setdefault(key, []).append(row)
+    for key, rows in sorted(groups.items()):
+        cells[key] = {
+            "tokensPerSecond": round(statistics.median(float(r["decode"]) for r in rows), 2),
+            "src": f"Thesis, main measurements, settings round: one rank per socket on the SNC4 node, 128 tokens after a prompt of "
+                   f"{int(rows[0]['prompt']):,}; TinyLlama.c {ENGINE_REV}, benchmark {SETTINGS_REV}, "
+                   f"job {', '.join(sorted(r['job'] for r in rows))}",
         }
     out = json.dumps({"about": ABOUT, "cells": cells, "race": runners(rows_of(text))}, indent=2, ensure_ascii=False) + "\n"
     if "--check" in sys.argv:

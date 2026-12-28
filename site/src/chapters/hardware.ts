@@ -19,7 +19,7 @@ import {
 
 const PLACES: Record<State["place"], { label: string; key: Key; finding: string }> = {
   local: {
-    label: "Socket 0 reads its own HBM", key: "quad.hbm.local",
+    label: "Socket 0 reads its own HBM", key: "quad.hbm.read56",
     finding: "All 56 cores read from the four stacks in their own package.",
   },
   remote: {
@@ -187,7 +187,8 @@ function flatMode(s: State): View {
         ],
         marker: s.cores,
       },
-      facts: [ONE, QUADRANT],
+      // The one value of the thesis, 553 GB/s, comes from another run than this curve.
+      facts: [ONE, QUADRANT, ...(s.cores === CORES && s.tier === "hbm" ? [{ icon: "bandwidth" as const, text: "Runs: 542–587 GB/s" }] : [])],
     },
   };
 }
@@ -460,7 +461,7 @@ function compare(s: State): View {
       }] : [])],
       stats: [],
       finding: {
-        quad: "HBM delivers 2.1 times DDR5, not the 5.3 times that the interfaces promise.",
+        quad: "HBM delivers 2.1 times DDR5, not the 5.3 times that the interfaces promise. The likely cause is the power limit.",
         snc4: "The highest HBM rate measured, 2.6 times DDR5, for programs that keep each domain’s data at home.",
         cache: "The easiest to use and the least predictable: the rate depends on how much data is in play.",
       }[s.config],
