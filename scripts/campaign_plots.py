@@ -4,7 +4,8 @@
 Usage: python3 scripts/campaign_plots.py [--root DIR]
 
 Writes thesis/figures/campaign/<name>.tex (pgfplots, values inline) and
-data/thesis/campaign/<name>.csv (the same values, for check_figure_data.py).
+data/thesis/campaign/<name>.csv (the same values, for check_figure_data.py).  The Cache-mode
+figure reads data/thesis/ch6/cache-against-flat.csv and is written to thesis/figures/tiers.
 The look is defined in thesis/plot-styles.tex.  Edit this file, not the output.
 """
 from __future__ import annotations
@@ -95,6 +96,7 @@ class Figure:
     def __init__(self, name: str, what: str, source: str = "cells.csv", commit: str = "22d3aef (benchmark harness)"):
         self.name, self.what, self.code, self.data, self.printed = name, what, [], [], []
         self.source, self.commit = f"data/thesis/campaign/{source}", commit
+        self.data_file, self.figure_file = f"data/thesis/campaign/{name}.csv", f"thesis/figures/campaign/{name}.tex"
 
     def add(self, *lines: str):
         self.code += lines
@@ -106,7 +108,7 @@ class Figure:
         self.add(rf"    \addplot[{style}] coordinates {{{body}}};")
 
     def write(self, root: Path):
-        rel = f"data/thesis/campaign/{self.name}.csv"
+        rel = self.data_file
         with open(root / rel, "w", encoding="utf-8") as f:
             f.write(f"# source: {self.source}, drawn by scripts/campaign_plots.py\n"
                     f"# commit: {self.commit}; engine TinyLlama.c 4339eb0\n"
@@ -116,9 +118,9 @@ class Figure:
             w = csv.writer(f, lineterminator="\n")
             w.writerow(["panel", "series", "x", "y"])
             w.writerows(self.data)
-        out = root / "thesis/figures/campaign"
-        out.mkdir(parents=True, exist_ok=True)
-        (out / f"{self.name}.tex").write_text(
+        out = root / self.figure_file
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(
             f"% fig:{self.name} -- {self.what}\n"
             "% Written by scripts/campaign_plots.py; edit the script, not this file.\n"
             f"% src: {self.source} (cells and job numbers), measured\n"
@@ -545,7 +547,58 @@ def settings_round(c: Campaign) -> Figure:
     return f
 
 
-FIGURES = (decode_by_tier, tier_effect, token_intervals, achieved_bandwidth, topology_effect, one_socket_70b, ttft_phases, decode_context, settings_round)
+def cache_against_flat(c: Campaign) -> Figure:
+    f = Figure("cache-against-flat", "decode rate of TinyLlama.c in Cache mode and with the best Flat placement, relative to Flat mode in DDR5 alone, by case")
+    f.source, f.figure_file = "data/thesis/ch6/cache-against-flat.csv", "thesis/figures/tiers/cache-against-flat.tex"
+    f.data_file = "data/thesis/ch6/plot-cache-against-flat.csv"
+    lines = (c.folder.parent / "ch6/cache-against-flat.csv").read_text(encoding="utf-8").splitlines()
+    cases = list(csv.DictReader(x for x in lines if not x.startswith("#")))
+    lo, hi, y = 0, 2.3, 0.0
+    spans, body, dots = {}, [], defaultdict(list)
+    gaps, starts = [], []
+    for title, inside in (("Weights fit in HBM", True), ("Weights exceed HBM", False)):
+        y += 1
+        top = y
+        body.append(rf"    \node[plotname, anchor=west] at ([xshift=-118pt]axis cs:{lo},{y:.2f}) {{{title}}};")
+        for r in cases:
+            size, cache, best = float(r["weights_gib"]), float(r["cache"]), float(r["flat_best"])
+            if (size <= 64) != inside:
+                continue
+            y += 1
+            at = rnd(y)
+            gaps.append([(cache, at), (best, at)])
+            starts.append([(float(r["cache_min"]), at), (float(r["cache_max"]), at)])
+            dots["Cache mode"].append((cache, at))
+            dots["best with HBM" if r["flat_counterpart"] != "DDR5 only" else "best is DDR5"].append((best, at))
+            name = r["case"].replace("_", r"\_") + (", 1S" if r["sockets"] == "one" else ", 2S")
+            body += [rf"    \node[plotrow, anchor=west] at ([xshift=-118pt]axis cs:{lo},{at}) {{{name}}};",
+                     rf"    \node[plotrow, anchor=east, text=plotink!70] at ([xshift=-7pt]axis cs:{lo},{at}) {{{size:.0f}\,GiB}};",
+                     rf"    \node[plotvalue, anchor=west] at ([xshift=4pt]axis cs:{best},{at}) {{$-${100 * (1 - cache / best):.0f}\,\%}};"]
+        spans[title] = (top, y)
+        y += 0.55
+    ymax = rnd(y + 0.05)
+    f.add(rf"  \begin{{axis}}[memrows, name=p0, width=8.0cm, height=5.6cm, xmin={lo}, xmax={hi}, ymin=0.4, ymax={ymax},",
+          r"    xtick={0,0.5,1,1.5,2}, xticklabels={0,0.5\texttimes,1\texttimes,1.5\texttimes,2\texttimes}, xlabel={Decode rate relative to DDR5 alone in Flat mode}]",
+          *cards(spans, lo, hi),
+          rf"    \draw[cDDR, line width=0.8pt, dash pattern=on 4pt off 2.5pt] (axis cs:1,0.4) -- (axis cs:1,{ymax});",
+          r"    \node[plotnote, anchor=south, inner sep=2pt, text=cDDR!90!black] at (axis cs:1,0.4) {DDR5 alone};",
+          rf"    \node[plotnote, anchor=south east, inner sep=2pt] at ([xshift=-5pt]axis cs:{lo},0.4) {{weights per socket}};", *body)
+    for pair in gaps:
+        f.plot("decode", "gap", "plotink!25, line width=3.2pt", pair)
+    for pair in starts:
+        f.plot("decode", "Cache mode range", "plotink, line width=0.9pt", pair)
+    f.plot("decode", "best Flat placement, with HBM", "only marks, dot=cHBM", dots["best with HBM"])
+    f.plot("decode", "best Flat placement, DDR5 alone", "only marks, dot=cDDR", dots["best is DDR5"])
+    f.plot("decode", "Cache mode", "only marks, dot=plotink", dots["Cache mode"])
+    f.add(r"  \end{axis}")
+    f.add(*key_row([(dot_key("dot=plotink"), 0.18, "Cache mode"), (dot_key("dot=cHBM"), 0.18, "best Flat placement"),
+                    (r"\draw[plotink!25, line width=3.2pt] (0,0) -- (0.5,0);", 0.62, r"\%: Cache mode against the best placement")],
+                   "$(p0.south)+(-1.6,-1.15)$"))
+    return f
+
+
+FIGURES = (decode_by_tier, tier_effect, token_intervals, achieved_bandwidth, topology_effect, one_socket_70b, ttft_phases, decode_context, settings_round,
+           cache_against_flat)
 
 
 def main() -> None:

@@ -1,0 +1,47 @@
+# source: data/thesis/ch6/cache-against-flat.csv, drawn by scripts/campaign_plots.py
+# commit: 22d3aef (benchmark harness); engine TinyLlama.c 4339eb0
+# kind: measured; ratios and shares derived
+# what: decode rate of TinyLlama.c in Cache mode and with the best Flat placement, relative to Flat mode in DDR5 alone, by case
+panel,series,x,y
+decode,gap,1.593,2.0
+decode,gap,1.82,2.0
+decode,gap,1.677,3.0
+decode,gap,1.883,3.0
+decode,gap,1.543,4.0
+decode,gap,1.886,4.0
+decode,gap,1.291,5.0
+decode,gap,1.892,5.0
+decode,gap,1.056,6.0
+decode,gap,1.932,6.0
+decode,gap,0.568,8.55
+decode,gap,1.961,8.55
+decode,gap,0.321,9.55
+decode,gap,1.0,9.55
+decode,Cache mode range,1.582,2.0
+decode,Cache mode range,1.617,2.0
+decode,Cache mode range,1.666,3.0
+decode,Cache mode range,1.685,3.0
+decode,Cache mode range,1.541,4.0
+decode,Cache mode range,1.567,4.0
+decode,Cache mode range,1.272,5.0
+decode,Cache mode range,1.294,5.0
+decode,Cache mode range,1.04,6.0
+decode,Cache mode range,1.103,6.0
+decode,Cache mode range,0.535,8.55
+decode,Cache mode range,0.616,8.55
+decode,Cache mode range,0.32,9.55
+decode,Cache mode range,0.322,9.55
+decode,"best Flat placement, with HBM",1.82,2.0
+decode,"best Flat placement, with HBM",1.883,3.0
+decode,"best Flat placement, with HBM",1.886,4.0
+decode,"best Flat placement, with HBM",1.892,5.0
+decode,"best Flat placement, with HBM",1.932,6.0
+decode,"best Flat placement, with HBM",1.961,8.55
+decode,"best Flat placement, DDR5 alone",1.0,9.55
+decode,Cache mode,1.593,2.0
+decode,Cache mode,1.677,3.0
+decode,Cache mode,1.543,4.0
+decode,Cache mode,1.291,5.0
+decode,Cache mode,1.056,6.0
+decode,Cache mode,0.568,8.55
+decode,Cache mode,0.321,9.55

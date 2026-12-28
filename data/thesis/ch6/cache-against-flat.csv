@@ -4,7 +4,8 @@
 # job: in cache-mode-cells.csv
 # note: weights_gib = weight memory that one decode step of TinyLlama.c reads per socket (layers + classifier, divided by the sockets), in GiB. cache, cache_min, cache_max = median, lowest and highest start median in Cache mode, flat_best = best Flat placement, each divided by the median of Flat mode with everything in DDR5 (the reference line at 1)
 # derivation: 8B: 7,504,658,432 weights (layers 6,979,321,856 + classifier 525,336,576); 70B: 69,501,714,432 weights (layers 68,451,041,280 + classifier 1,050,673,152)
-# caveat: Cache mode runs on other nodes than Flat mode; no case ties the nodes together. The vertical line of the figure is the HBM of one socket (sixty-four GiB, the size of the cache; tab:flat-numa-nodes)
+# note: the Flat medians of the 70B cases are over three starts, those of the 8B cases one start
+# caveat: Cache mode runs on other nodes than Flat mode; no case ties the nodes together. The figure divides the cases at the HBM of one socket (sixty-four GiB, the size of the cache; tab:flat-numa-nodes)
 case,sockets,weights_gib,cache,cache_min,cache_max,flat_best,flat_counterpart
 8B Q8_0,two,3.93,1.593,1.582,1.617,1.820,HBM
 8B Q8_0,one,7.86,1.677,1.666,1.685,1.883,HBM

@@ -12,7 +12,3 @@ The decisions on the main campaign are D58 to D63 in `DECISIONS.md`. This file k
 | TPOT | `fig:decode-by-tier`, `fig:decode-8b-context` |
 | Decode rate | `fig:decode-by-tier`, `fig:tier-effect`, `fig:topology-effect`, `fig:snc4-concurrent-tiers`, `fig:decode-8b-context`, the three tables |
 | TBT | `fig:token-intervals` |
-
-## Older plots that can move to the new look
-
-Replace `hw bench axis` by `memlines` or `memrows` in `figures/tiers/cache-against-flat.tex` and `figures/hw-characterisation/*.tex`, and drop the boxed legends.

@@ -1,52 +1,55 @@
-% fig:cache-against-flat -- decode rate of TinyLlama.c in Cache mode and with the best Flat placement,
-% relative to Flat mode with everything in DDR5 (the dashed line at 1).
-% Horizontal: weight memory that one decode step of TinyLlama.c reads per socket (GiB), derived from
-% the public model dimensions. Error bars: lowest and highest of the start medians in Cache mode.
-% src: data/thesis/ch6/cache-mode-cells.csv (cells and job numbers), measured
-% data: data/thesis/ch6/cache-against-flat.csv
+% fig:cache-against-flat -- decode rate of TinyLlama.c in Cache mode and with the best Flat placement, relative to Flat mode in DDR5 alone, by case
+% Written by scripts/campaign_plots.py; edit the script, not this file.
+% src: data/thesis/ch6/cache-against-flat.csv (cells and job numbers), measured
+% data: data/thesis/ch6/plot-cache-against-flat.csv
 \begin{tikzpicture}
-  \begin{semilogxaxis}[
-    hw bench axis, width=.92\linewidth, height=6.2cm,
-    log basis x=2, xmin=2.8, xmax=190, ymin=0, ymax=2.75,
-    xtick={4,8,16,32,64,128}, xticklabels={4,8,16,32,64,128},
-    ytick distance=0.5,
-    xlabel={Weights read per decode step and socket (GiB)},
-    ylabel={Decode rate relative to Flat DDR5},
-    legend style={at={(0.02,0.04)}, anchor=south west}, legend cell align=left,
-  ]
-    \draw[black!55, dashed] (axis cs:2.8,1) -- (axis cs:190,1);
-    \draw[cHBM, densely dotted, line width=0.9pt] (axis cs:64,0) -- (axis cs:64,2.3);
-    \addplot[black!65, thick, mark=square*, mark size=1.8pt]
-      table[row sep=\\, x=weights, y=flat] {
-        weights flat\\
-        3.93 1.820\\
-        7.86 1.883\\
-        13.98 1.886\\
-        27.96 1.892\\
-        36.41 1.932\\
-        72.82 1.961\\
-        129.46 1.000\\
-      };
-    \addlegendentry{Flat mode, best placement}
-    \addplot[figcol, thick, mark=*, mark size=1.9pt, error bars/.cd, y dir=both, y explicit]
-      table[row sep=\\, x=weights, y=cache,
-        y error plus expr=\thisrow{max}-\thisrow{cache}, y error minus expr=\thisrow{cache}-\thisrow{min}] {
-        weights cache min max\\
-        3.93 1.593 1.582 1.617\\
-        7.86 1.677 1.666 1.685\\
-        13.98 1.543 1.541 1.567\\
-        27.96 1.291 1.272 1.294\\
-        36.41 1.056 1.040 1.103\\
-        72.82 0.568 0.535 0.616\\
-        129.46 0.321 0.320 0.322\\
-      };
-    \addlegendentry{Cache mode}
-    \node[font=\sffamily\tiny, anchor=north, align=center] at (axis cs:3.93,2.70) {8B Q8\_0\\2S};
-    \node[font=\sffamily\tiny, anchor=north, align=center] at (axis cs:7.86,2.70) {8B Q8\_0\\1S};
-    \node[font=\sffamily\tiny, anchor=north, align=center] at (axis cs:13.98,2.70) {8B FP32\\2S};
-    \node[font=\sffamily\tiny, anchor=north, align=center] at (axis cs:26.2,2.70) {8B FP32\\1S};
-    \node[font=\sffamily\tiny, anchor=north, align=center] at (axis cs:39.5,2.70) {70B Q8\_0\\2S};
-    \node[font=\sffamily\tiny, anchor=north, align=center] at (axis cs:74,2.70) {70B Q8\_0\\1S};
-    \node[font=\sffamily\tiny, anchor=north, align=center] at (axis cs:137,2.70) {70B FP32\\2S};
-  \end{semilogxaxis}
+  \begin{axis}[memrows, name=p0, width=8.0cm, height=5.6cm, xmin=0, xmax=2.3, ymin=0.4, ymax=10.15,
+    xtick={0,0.5,1,1.5,2}, xticklabels={0,0.5\texttimes,1\texttimes,1.5\texttimes,2\texttimes}, xlabel={Decode rate relative to DDR5 alone in Flat mode}]
+    \filldraw[plotcard] (axis cs:0,0.53) rectangle (axis cs:2.3,6.47);
+    \filldraw[plotcard] (axis cs:0,7.08) rectangle (axis cs:2.3,10.02);
+    \draw[cDDR, line width=0.8pt, dash pattern=on 4pt off 2.5pt] (axis cs:1,0.4) -- (axis cs:1,10.15);
+    \node[plotnote, anchor=south, inner sep=2pt, text=cDDR!90!black] at (axis cs:1,0.4) {DDR5 alone};
+    \node[plotnote, anchor=south east, inner sep=2pt] at ([xshift=-5pt]axis cs:0,0.4) {weights per socket};
+    \node[plotname, anchor=west] at ([xshift=-118pt]axis cs:0,1.00) {Weights fit in HBM};
+    \node[plotrow, anchor=west] at ([xshift=-118pt]axis cs:0,2.0) {8B Q8\_0, 2S};
+    \node[plotrow, anchor=east, text=plotink!70] at ([xshift=-7pt]axis cs:0,2.0) {4\,GiB};
+    \node[plotvalue, anchor=west] at ([xshift=4pt]axis cs:1.82,2.0) {$-$12\,\%};
+    \node[plotrow, anchor=west] at ([xshift=-118pt]axis cs:0,3.0) {8B Q8\_0, 1S};
+    \node[plotrow, anchor=east, text=plotink!70] at ([xshift=-7pt]axis cs:0,3.0) {8\,GiB};
+    \node[plotvalue, anchor=west] at ([xshift=4pt]axis cs:1.883,3.0) {$-$11\,\%};
+    \node[plotrow, anchor=west] at ([xshift=-118pt]axis cs:0,4.0) {8B FP32, 2S};
+    \node[plotrow, anchor=east, text=plotink!70] at ([xshift=-7pt]axis cs:0,4.0) {14\,GiB};
+    \node[plotvalue, anchor=west] at ([xshift=4pt]axis cs:1.886,4.0) {$-$18\,\%};
+    \node[plotrow, anchor=west] at ([xshift=-118pt]axis cs:0,5.0) {8B FP32, 1S};
+    \node[plotrow, anchor=east, text=plotink!70] at ([xshift=-7pt]axis cs:0,5.0) {28\,GiB};
+    \node[plotvalue, anchor=west] at ([xshift=4pt]axis cs:1.892,5.0) {$-$32\,\%};
+    \node[plotrow, anchor=west] at ([xshift=-118pt]axis cs:0,6.0) {70B Q8\_0, 2S};
+    \node[plotrow, anchor=east, text=plotink!70] at ([xshift=-7pt]axis cs:0,6.0) {36\,GiB};
+    \node[plotvalue, anchor=west] at ([xshift=4pt]axis cs:1.932,6.0) {$-$45\,\%};
+    \node[plotname, anchor=west] at ([xshift=-118pt]axis cs:0,7.55) {Weights exceed HBM};
+    \node[plotrow, anchor=west] at ([xshift=-118pt]axis cs:0,8.55) {70B Q8\_0, 1S};
+    \node[plotrow, anchor=east, text=plotink!70] at ([xshift=-7pt]axis cs:0,8.55) {73\,GiB};
+    \node[plotvalue, anchor=west] at ([xshift=4pt]axis cs:1.961,8.55) {$-$71\,\%};
+    \node[plotrow, anchor=west] at ([xshift=-118pt]axis cs:0,9.55) {70B FP32, 2S};
+    \node[plotrow, anchor=east, text=plotink!70] at ([xshift=-7pt]axis cs:0,9.55) {129\,GiB};
+    \node[plotvalue, anchor=west] at ([xshift=4pt]axis cs:1.0,9.55) {$-$68\,\%};
+    \addplot[plotink!25, line width=3.2pt] coordinates {(1.593,2.0) (1.82,2.0)};
+    \addplot[plotink!25, line width=3.2pt] coordinates {(1.677,3.0) (1.883,3.0)};
+    \addplot[plotink!25, line width=3.2pt] coordinates {(1.543,4.0) (1.886,4.0)};
+    \addplot[plotink!25, line width=3.2pt] coordinates {(1.291,5.0) (1.892,5.0)};
+    \addplot[plotink!25, line width=3.2pt] coordinates {(1.056,6.0) (1.932,6.0)};
+    \addplot[plotink!25, line width=3.2pt] coordinates {(0.568,8.55) (1.961,8.55)};
+    \addplot[plotink!25, line width=3.2pt] coordinates {(0.321,9.55) (1.0,9.55)};
+    \addplot[plotink, line width=0.9pt] coordinates {(1.582,2.0) (1.617,2.0)};
+    \addplot[plotink, line width=0.9pt] coordinates {(1.666,3.0) (1.685,3.0)};
+    \addplot[plotink, line width=0.9pt] coordinates {(1.541,4.0) (1.567,4.0)};
+    \addplot[plotink, line width=0.9pt] coordinates {(1.272,5.0) (1.294,5.0)};
+    \addplot[plotink, line width=0.9pt] coordinates {(1.04,6.0) (1.103,6.0)};
+    \addplot[plotink, line width=0.9pt] coordinates {(0.535,8.55) (0.616,8.55)};
+    \addplot[plotink, line width=0.9pt] coordinates {(0.32,9.55) (0.322,9.55)};
+    \addplot[only marks, dot=cHBM] coordinates {(1.82,2.0) (1.883,3.0) (1.886,4.0) (1.892,5.0) (1.932,6.0) (1.961,8.55)};
+    \addplot[only marks, dot=cDDR] coordinates {(1.0,9.55)};
+    \addplot[only marks, dot=plotink] coordinates {(1.593,2.0) (1.677,3.0) (1.543,4.0) (1.291,5.0) (1.056,6.0) (0.568,8.55) (0.321,9.55)};
+  \end{axis}
+  \matrix[anchor=north, column sep=11pt, inner sep=0pt, row sep=3pt] at ($(p0.south)+(-1.6,-1.15)$) {\draw plot[dot=plotink, only marks, samples at={0}] (0,0);\node[plotkey] at (0.18,0) {Cache mode}; & \draw plot[dot=cHBM, only marks, samples at={0}] (0,0);\node[plotkey] at (0.18,0) {best Flat placement}; & \draw[plotink!25, line width=3.2pt] (0,0) -- (0.5,0);\node[plotkey] at (0.62,0) {\%: Cache mode against the best placement}; \\};
 \end{tikzpicture}
