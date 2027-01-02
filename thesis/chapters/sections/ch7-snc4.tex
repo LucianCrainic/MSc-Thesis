@@ -32,4 +32,5 @@ of 14 per domain in the decode of \figref{fig:snc4-concurrent-tiers}.  Its 519\,
 tiers are close to what the raw readers reach in this layout, 522 to 532\,GB/s with 16 to 28 DDR5 cores.
 % src: data/thesis/ch7/snc4-raw-split.csv (ghybrid h07 and h10), job snc4-twomodes, measured, tree -
 Spreading the DDR5 cores over each domain could lift this limit; it was not tried.
-The spill of the KV state alone was not measured on this node.
+When only the KV state spills, the split needs fewer DDR5 cores than that
+(\secref{sec:hybrid-kv-spill-rows}).

@@ -91,7 +91,8 @@ the two groups of cores finish a product together.  The engine uses a straight l
 team for a rank that spans a socket and \(0.30 + 0.50f\) for a rank that spans one SNC4 domain.
 % src: E:src/model/tp.c@4339eb0 l.2649-2653 (300000 + 0.5 ppm for a domain rank), job -, derived, tree 4339eb0
 The lines were fitted to the fastest core counts found by hand for the 70B model on one socket,
-on one Quadrant and one SNC4 node.  They rest on one model and two nodes.  The settings round of \secref{sec:method-protocol} changes
+on one Quadrant and one SNC4 node.  They rest on one model and two nodes, and
+for shares below those of the fit they give too many cores (\secref{sec:hybrid-kv-spill-rows}).  The settings round of \secref{sec:method-protocol} changes
 the number of cores of a rank, not these lines.
 % recheck: C12
 

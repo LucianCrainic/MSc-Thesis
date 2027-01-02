@@ -124,10 +124,10 @@ export const RULE: Record<State["spill"], Case> = {
     finding: `From HBM the engine writes ${GAINS.tier} times as fast as from DDR5. Reading some of it from DDR5 never clearly helped.`,
   },
   kv: {
-    shares: { weights: all(1), kv: range(LAYERS).map((i) => (i < 3 ? 1 : 0)) }, reading: "HBM first, then DDR5 for the rest of the KV cache",
-    title: "The KV cache does not fit: move some of its layers",
-    body: "All weights stay in HBM, with as much KV cache as fits beside them. Its other layers go to DDR5.",
-    finding: "Still faster than DDR5 alone. Splitting the weights as well brought nothing more.",
+    shares: { weights: all(0.86), kv: all(1) }, reading: "Both are read at the same time",
+    title: "The KV cache does not fit: move some of the weights",
+    body: "The KV cache stays in HBM. Every weight matrix moves a few rows to DDR5 to make room, and both are read together.",
+    finding: "A little faster than moving KV cache layers, once much has to move. For a small excess the two are about equal.",
   },
   weights: {
     shares: { weights: all(0.72), kv: all(1) }, reading: "Both are read at the same time",

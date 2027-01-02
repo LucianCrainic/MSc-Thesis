@@ -5,12 +5,12 @@
 %   fig:decode-70b-context come from the former Section 6.4 (decision D54).
 % Evidence: E:docs/results/hybrid-memory.md@5ddb243 sections 2, 4.2 to 4.4 and 6 (jobs 5950121, 5962577,
 %   5963868, 5963869); data/thesis/ch6/decode-70b-context.csv.
-% Tie/loss below: derived from the printed ranges. d65536 rows-auto-c20 5.284 [5.25-5.29] against
-%   serial-w80 5.295 [5.29-5.30]: the ranges touch at the printed precision; the Validation
-%   record (section 3) gives no more digits, so the cell is not called a tie or a loss. Every
-%   grid cell is disjoint below its anchor, e.g. 4.152 [4.120-4.154] against 4.177 [4.163-4.195]
-%   and 3.406 [3.389-3.407] against 3.430 [3.414-3.437] (loss).
+% Second subsection rewritten on 1 January 2027 (decision D81): data/thesis/ch7/kv-spill-rows.csv, jobs 6277451,
+%   6277452 (engine's core count, references) and 6286372, 6286373 (two core counts per cell).
 % Cell names: the nominal 131072 cell fills 130816 positions (decision D34), named d130816.
+
+\subsection{Whole KV layers against DDR5 alone}
+\label{sec:hybrid-kv-spill-layers}
 
 On two sockets the earlier campaign kept every weight layer of the 70B model in HBM and the
 packed copies in DDR5, which its decode did not read (\secref{sec:eng-earlier-settings}).
@@ -24,7 +24,7 @@ times at d32768, with real KV fills and disjoint ranges over 3 repetitions each
 (\figref{fig:decode-70b-context}).  Both layouts read the same counted bytes per token, so each
 ratio is the ratio of the read rates that the two tiers sustain; both lie below 2.1, the ratio
 % src: T:thesis/chapters/sections/03b-platform-llm.tex (tab:token-bounds, 553 / 261 = 2.12; text 'about 2.1'), job -, derived, tree -
-of the counted read ceilings of the two tiers (\tabref{tab:token-bounds}).  The sizes behind this section are those of
+of the counted read ceilings of the two tiers (\tabref{tab:token-bounds}).  The sizes behind this subsection are those of
 \secref{sec:eng-earlier-settings}, a slightly smaller checkpoint and a larger KV state than in
 \secref{sec:platform-capacity}.
 
@@ -55,43 +55,110 @@ placement, with disjoint ranges over 5 and 3 repetitions.
   \label{fig:decode-70b-context}
 \end{figure}
 
-Row splits were set against the serial layout at these contexts, with 5 repetitions on one
-% src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2), job 5962577, derived, tree 9496baf
-Flat node, and no split beats it (\figref{fig:rows-vs-serial}).
-The best, which keeps every KV layer in HBM with 20 DDR5 cores, is 0.2\,\% below it at d65536,
-% src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2), job 5962577, derived, tree 9496baf
-with ranges that touch at the printed precision (5.284 [5.25--5.29] against
-% src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2, rows-auto-c20 at 65536), job 5962577, measured, tree 9496baf
-5.295 [5.29--5.30]\,tok/s); the same shape loses by 18.9\,\% at d98304, where keeping the KV
-% src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2, serial-w80 at 65536; rows-auto-c20 at 98304), job 5962577, measured (medians), derived (18.9 %), tree 9496baf
-state in HBM moves 71\,\% of the weight rows to DDR5.
+\subsection{Whole KV layers or weight rows}
+\label{sec:hybrid-kv-spill-rows}
+
+Instead of KV layers, weight rows can leave HBM.  In the earlier campaign no such split beat the serial
+layout (\figref{fig:rows-vs-serial}).  The best one keeps every KV layer in HBM and is 0.2\,\% slower at
+% src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2, rows-auto-c20 5.284 [5.25-5.29] against serial-w80 5.295 [5.29-5.30] at 65536), job 5962577, derived, tree 9496baf
+d65536 and 18.9\,\% slower at d98304, where 71\,\% of the rows lie in DDR5.  But it read them with 20
 % src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2, rows-auto-c20, fraction 0.711 from the plan report; section 4.3), job 5962577, derived, tree 9496baf
-
-The two spills differ in what the split can overlap.
-In the serial layout every weight byte is already read from HBM; the bytes in DDR5 are KV
-layers, which attention reads at the DDR5 rate of the whole socket, outside the part of the step
-that the split runs concurrently.
-A split can only add DDR5 bytes of weights, while it takes 20 of the 56 cores away from the HBM
-% src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2), job 5962577, derived, tree 9496baf
-stream.
-When the weights spill (\secref{sec:hybrid-weight-spill}), the DDR5 bytes are weights, and the
-split reads them during the same products as the HBM rows.
-
-One way remains in which a split could help: moving weight rows to DDR5 frees HBM for more KV
-layers.
-Two splits tested it at d98304 and d130816, 16 DDR5 cores at a fraction of 0.28 and 8 at 0.15.
-% src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.4; the cell labelled 131072 fills 130816 positions, E:scripts/hybrid-campaign.sbatch@e6359cb line 73), jobs 5963868 and 5963869, derived, tree 71cef31
-With the most KV layers that the planner then admits they measured 0.6 to 1.0\,\% below the
-% src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.4), job 5963869, derived, tree 71cef31
-serial layout, and none of the eight split cells beat the serial cell in any of the 5
-% src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.4), job 5963869, derived, tree 71cef31
-repetitions.
-
-Two limits apply.  No split used more than 20 DDR5 cores, while 71\,\% of the rows would call for
-% src: E:docs/results/hybrid-memory.md@5ddb243 (section 4.2, cells and rows-auto-c20), job 5962577, derived, tree 9496baf
-about 36 by the line of \secref{sec:eng-packed-split}, so the large loss at d98304 may be one of
+of the 56 cores, where the line of \secref{sec:eng-packed-split} asks for about 36.
 % src: derived, (0.155 + 0.70 x 0.711) x 56 = 36.5 (E:src/model/tp.c@4339eb0 l.2649-2653), job -, derived, tree 4339eb0
-core count (\secref{sec:hybrid-spill-auto}).  And the case itself has moved: with the BF16 KV state
-of the main measurements, a third of the size, weights and KV state of the 70B model together fill
-the HBM of two sockets only close to the model's limit of 131072 positions.
+The comparison was therefore repeated with the engine of the main measurements, which splits the
+packed copies.
+
+\paragraph{Set-up.}
+With the BF16 KV state the 70B model fills the HBM of two sockets only close to its limit of 131072
 % src: derived, (112 GiB budget of two sockets - 71.7 packed copies - 1.1 classifier) / (80 layers x 4 KiB) = 128,000 positions, working memory neglected; sizes as in sec:eng-plan-70b, job -, derived, tree 4339eb0
+positions.  The HBM budget was therefore lowered until the weights still fit but the KV state did not:
+to between 39.4 and 41.9\,GiB per rank under Quadrant and between 10.0 and 10.6\,GiB under SNC4.
+% src: T:data/thesis/ch7/kv-spill-rows.csv@4339eb0, job in the file, derived, tree 4339eb0
+Within the same budget, one layout moves whole KV layers to DDR5 and the other keeps the KV state in
+HBM and moves weight rows, so that both put the same amount of data in DDR5.  The model filled
+32768 or 65536 positions and then decoded 128 tokens, in 3 interleaved starts per cell.  A first job per
+% src: T:data/thesis/ch7/kv-spill-rows.csv@4339eb0, job in the file, derived, tree 4339eb0
+clustering mode used the core count that the engine chooses, a second one two counts set by hand.
+
+% T7.3
+% src (table): T:data/thesis/ch7/kv-spill-rows.csv@4339eb0, job in the file, measured (medians), derived (per cent), tree 4339eb0
+\begin{table}[htbp]
+  \centering
+  \small
+  \tabsetup
+  \begin{tabularx}{\linewidth}{P{2.2cm}NNNNNN}
+    \tabtoprule
+    \headrow
+    \headcell{Mode, tokens before decode} & \headcell{In DDR5 (GiB)} & \headcell{KV layers} &
+      \headcell{Weight rows} & \headcell{DDR5 cores} & \headcell{Rows / layers (\%)} &
+      \headcell{Engine's count (\%)} \\[3pt]
+    \tabheadrule
+    \tabstripeRow
+    Quadrant, 32768 & 5.1 & 10.07 & 10.25 & 6 & $+$1.8 & $-$3.3 \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    Quadrant, 65536 & 10.1 & 8.63 & \tabkey{8.95} & 12 & $+$3.8 & $+$1.1 \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    Quadrant, 65536 & 15.1 & 8.30 & \tabkey{8.73} & 14 & $+$5.2 & $+$7.3 \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    SNC4, 32768 & 5.1 & \tabkey{12.02} & 11.78 & 3 & $-$2.0 & $-$12.6 \\[3pt]
+
+    \tabrowsep
+    \tabstripeRow
+    SNC4, 65536 & 10.1 & 10.13 & \tabkey{10.78} & 3 & $+$6.4 & $-$1.6 \\[3pt]
+
+    \tabrowsep
+    \tabplainRow
+    SNC4, 65536 & 15.1 & 9.70 & \tabkey{10.28} & 5 & $+$6.0 & $+$0.3 \\[3pt]
+    \tabbottomrule
+  \end{tabularx}
+  \caption[Whole KV layers or weight rows in DDR5]{The 70B model in Q8\_0 on two sockets with a lowered
+    HBM budget: decode rate (tokens/s, medians of 3 starts) with whole KV layers or with weight rows in
+    DDR5.  DDR5 cores: the faster of the two counts set by hand, per rank of 56 cores under Quadrant
+    and 14 under SNC4.  Last column: the same difference with the count that the engine chooses,
+    against the KV layers of its own job.  Highlighted: the faster layout where the difference counts.}
+  \label{tab:kv-spill-rows}
+\end{table}
+
+\paragraph{Result.}
+With 10 or 15\,GiB in DDR5, moving weight rows wins: it decodes 3.8 to 6.4\,\% faster than moving KV layers,
+% src: T:data/thesis/ch7/kv-spill-rows.csv@4339eb0, job in the file, derived, tree 4339eb0
+in both clustering modes (\tabref{tab:kv-spill-rows}).  At 5\,GiB neither layout wins.  Under
+% src: T:data/thesis/ch7/kv-spill-rows.csv@4339eb0, job in the file, derived, tree 4339eb0
+Quadrant the two are tied: the medians differ by less than the threshold, and the ranges overlap because
+one of the three starts of the split was slow.  Under SNC4 whole KV layers lead by 2.0\,\%.
+% src: T:data/thesis/ch7/kv-spill-rows.csv@4339eb0, job in the file, derived, tree 4339eb0
+A likely reason is the order of the reads, which was not measured here.  KV layers in DDR5 are read while
+HBM waits, so every layer that leaves HBM adds to that time, whereas the split reads the same amount of
+data beside HBM.  When little is moved there is little to gain, and the cores on DDR5 are missing
+on HBM.
+
+Both layouts stay far ahead of DDR5 alone.  In the first job, where the references ran, they decode 1.8 to
+% src: T:data/thesis/ch7/kv-spill-rows.csv@4339eb0, job in the file, derived, tree 4339eb0
+2.2 times as fast, and whole KV layers are 3 to 9\,\% slower than a run with everything in HBM.
+% src: T:data/thesis/ch7/kv-spill-rows.csv@4339eb0, job in the file, derived, tree 4339eb0
+
+\paragraph{The core count decides.}
+With the count that the engine chooses, the split loses at 5\,GiB in both modes and wins nowhere in both
+% src: T:data/thesis/ch7/kv-spill-rows.csv@4339eb0, job in the file, derived, tree 4339eb0
+(last column of \tabref{tab:kv-spill-rows}).  The line of \secref{sec:eng-packed-split} was fitted to
+larger DDR5 shares, 24 to 54\,\% of the rows, and here the share is 7 to 22\,\%.  It gives 12, 14 and 17
+% src: E:docs/results/packed-split.md@4339eb0 (shares 24.3 to 53.6 %) and T:data/thesis/ch7/kv-spill-rows.csv@4339eb0 (shares 0.072 to 0.219, cores_by engine), job in the file, derived, tree 4339eb0
+cores under Quadrant and 5, 5 and 6 under SNC4.  Only the 17 cores were the fastest count tried; in the
+% src: T:data/thesis/ch7/kv-spill-rows.csv@4339eb0, job in the file, derived, tree 4339eb0
+other five cases fewer were faster.  The lowest count tried under SNC4 was 3, so a still lower one may be
+% src: T:data/thesis/ch7/kv-spill-rows.csv@4339eb0, job in the file, derived, tree 4339eb0
+better.
+
+\paragraph{Limits.}
+The budget was lowered on purpose: the cells compare two uses of the same HBM, and the model would not need
+either at these contexts with all of its HBM.  They cover one model, up to 65536 positions.
+% src: T:data/thesis/ch7/kv-spill-rows.csv@4339eb0, job in the file, derived, tree 4339eb0
+\phtodo[KV RULE]{author: this section replaces the former finding that whole KV layers are best and no
+split improves on them.  Check the new rule here, in \secref{sec:hybrid-policy}, in the abstract and in
+\secref{sec:concl-answers}.}

@@ -13,8 +13,9 @@ memory bandwidth.  Cache mode, in which the hardware manages HBM, needs no place
 part of this gain, and is slower than DDR5 alone once the weights exceed HBM.  A second socket and
 sub-NUMA clustering help only when each group of cores reads its own memory.  When the weights of the
 70B model exceed the HBM of one socket, splitting every weight matrix over both memories decodes
-about twice as fast as DDR5 alone.  When only the key--value state exceeds HBM, it is better to keep
-all weights in HBM and move whole layers of that state to DDR5.  Reading both memories at once was
+about twice as fast as DDR5 alone.  When only the key--value state exceeds HBM, it is likewise
+better to keep that state in HBM and move a share of every weight matrix, once the excess is large
+enough and the number of cores that read DDR5 is set with care.  Reading both memories at once was
 never clearly faster than reading HBM alone: DDR5 adds capacity and not speed.
 
 \phtodo[ABSTRACT]{author: first draft, written from the answers of

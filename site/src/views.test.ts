@@ -541,9 +541,10 @@ suite("the questions, the answers and the rule", () => {
     };
     const whole = (list: number[]) => list.length > 0 && list.every((x) => x === 1);
     expect([whole(shares("none").weights), whole(shares("none").kv)]).toEqual([true, true]);
-    expect([whole(shares("kv").weights), whole(shares("kv").kv)]).toEqual([true, false]);
+    expect([whole(shares("kv").weights), whole(shares("kv").kv)]).toEqual([false, true]);
     expect([whole(shares("weights").weights), whole(shares("weights").kv)]).toEqual([false, true]);
     expect(shares("weights").weights.every((x) => x > 0.5 && x < 1)).toBe(true);
+    expect(shares("kv").weights.every((x) => x > 0.5 && x < 1)).toBe(true);
   });
 
   it("shows the second socket as the thesis does: a gain for two engines, a loss for the third", () => {

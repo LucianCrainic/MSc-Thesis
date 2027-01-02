@@ -47,10 +47,12 @@ matrix is split and both parts are read at once.  The 70B model in Q8\_0 on one 
 also faster than whole layers, page interleave or Cache mode, although the lead over whole layers
 shrinks as the context grows, from 1.28 to 1.14 times under Quadrant.  When only
 % src: T:ch7-weight-spill.tex (tab:split-strategies), job -, derived, tree -
-the KV state exceeds HBM, the weights stay there and the KV layers that do not fit go to DDR5.  At
-the longest context this still decodes 1.25 times as fast as DDR5 alone, and no split improved on
-% src: T:ch7-kv-spill.tex (sec:hybrid-kv-spill), job -, derived, tree -
-it; this case was measured under Quadrant only.  When everything fits, decode should read
+the KV state exceeds HBM, the same layout is best once 10\,GiB or more have to move: the KV state stays
+% src: T:ch7-kv-spill.tex (tab:kv-spill-rows), job -, derived, tree -
+in HBM, and weight rows go to DDR5.  This is 3.8 to 6.4\,\% faster than moving whole KV layers, in both
+% src: T:ch7-kv-spill.tex (tab:kv-spill-rows), job -, derived, tree -
+clustering modes, but only with a core count set by hand.  For a smaller excess the two are close, and
+either is about twice as fast as DDR5 alone.  When everything fits, decode should read
 nothing from DDR5.
 
 \paragraph{Platform or engine.}

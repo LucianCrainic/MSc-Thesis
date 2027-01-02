@@ -13,14 +13,15 @@ compared.  The \emph{serial layout} places whole layers and so reads one tier af
 The answer depends on what does not fit.  When everything fits, HBM alone is best, because the two
 bandwidths do not add up (Sections~\ref{sec:hybrid-bandwidth} and~\ref{sec:hybrid-fits}).  When the
 weights spill, the split is best and decodes the 70B model on one socket about twice as fast as
-DDR5 alone (\secref{sec:hybrid-weight-spill}).  When only the KV state spills, whole KV layers in
-DDR5 are best (\secref{sec:hybrid-kv-spill}).  \secref{sec:hybrid-snc4} shows what is particular to
+DDR5 alone (\secref{sec:hybrid-weight-spill}).  When only the KV state spills, the split is best
+too once enough data has to move; for a small excess, whole KV layers in DDR5 do as well or slightly better
+(\secref{sec:hybrid-kv-spill}).  \secref{sec:hybrid-snc4} shows what is particular to
 SNC4 clustering, and \secref{sec:hybrid-policy} states the result as a rule.
 
 Unless a passage names another source, the measurements are those of the earlier hybrid-memory
 campaign on the Quadrant configuration (\secref{sec:method-hybrid-campaign}), with the engine
-settings of \secref{sec:eng-earlier-settings}.  \secref{sec:hybrid-spill-packed} and
-\secref{sec:hybrid-snc4} use the later settings and both Flat nodes.
+settings of \secref{sec:eng-earlier-settings}.  Sections~\ref{sec:hybrid-spill-packed},
+\ref{sec:hybrid-kv-spill-rows} and~\ref{sec:hybrid-snc4} use the later settings and both Flat nodes.
 
 % Sources read for the chapter introduction: the sections of this chapter.
 
