@@ -3,16 +3,13 @@
 
 Generated with `python3 scripts/todo_register.py`; verified with `python3 scripts/todo_register.py --check`.
 
-1 rows. Items counts individual cells or values for DATA and RUN rows.
+0 rows. Items counts individual cells or values for DATA and RUN rows.
 
 | Tag | Rows | Items |
 | --- | --- | --- |
-| KV RULE | 1 | 1 |
 
 | Chapter | Rows |
 | --- | --- |
-| 7 | 1 |
 
 | id | file:line | tag | what is missing | plan block | blocker | data source |
 | --- | --- | --- | --- | --- | --- | --- |
-| TODO-7-1 | thesis/chapters/sections/ch7-kv-spill.tex:162 | KV RULE | author: this section replaces the former finding that whole KV layers are best and no split improves on them. Check the new rule here, in sec:hybrid-policy,... | — | — | — |

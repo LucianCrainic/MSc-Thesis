@@ -157,8 +157,13 @@ better.
 
 \paragraph{Limits.}
 The budget was lowered on purpose: the cells compare two uses of the same HBM, and the model would not need
-either at these contexts with all of its HBM.  They cover one model, up to 65536 positions.
+either at these contexts with all of its HBM.  At its limit of 131072 positions it would, but then only an
+% src: limit of the model as in the set-up above, public model dimensions, job -, derived, tree -
+estimated 2\,GiB would have to move under Quadrant and 3\,GiB under SNC4.  This is less than the 5\,GiB at
+% src: derived, 71.72 GiB packed copies + 40 GiB KV state (131072 x 80 layers x 4 KiB) + HBM used beside them (1.98-2.10 GiB Quadrant, 3.16-3.41 SNC4, from the budgets and the rows moved in T:data/thesis/ch7/kv-spill-rows.csv@4339eb0) - 112 GiB = 1.7-1.8 and 2.9-3.1 GiB, job in the file, derived, tree 4339eb0
+which the split gained nothing, so on these nodes the gain belongs to a model or a KV state that exceeds HBM
+by more.  The amount moved and the context also changed together: 5\,GiB was measured only at 32768 positions,
 % src: T:data/thesis/ch7/kv-spill-rows.csv@4339eb0, job in the file, derived, tree 4339eb0
-\phtodo[KV RULE]{author: this section replaces the former finding that whole KV layers are best and no
-split improves on them.  Check the new rule here, in \secref{sec:hybrid-policy}, in the abstract and in
-\secref{sec:concl-answers}.}
+10 and 15\,GiB only at 65536.  The data therefore do not separate the effect of the one from that of the
+% src: T:data/thesis/ch7/kv-spill-rows.csv@4339eb0, job in the file, derived, tree 4339eb0
+other, and the amount from which the split wins is not known more closely.  The cells cover one model.

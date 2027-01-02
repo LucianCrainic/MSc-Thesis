@@ -36,5 +36,7 @@ grow with the share of the rows in DDR5.  With too few cores a large share falls
 Both cases hold on both Flat nodes.  They
 rest on one model, the 70B, and on few contexts: up to 32768 positions when the weights spill, and
 % src: E:docs/results/packed-split.md@4339eb0 (section Decode), jobs 6226605 and 6226606, derived, tree badc154
-up to 65536, with a lowered HBM budget, when the KV state spills.
+up to 65536, with a lowered HBM budget, when the KV state spills.  With the whole budget the model
 % src: T:data/thesis/ch7/kv-spill-rows.csv@4339eb0, job in the file, derived, tree 4339eb0
+would reach the second case only near its context limit, with less to move than was measured
+(\secref{sec:hybrid-kv-spill-rows}).
