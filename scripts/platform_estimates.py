@@ -64,6 +64,18 @@ PROJECTION = {
     ("int8", "ddr"): {1: 230.927, 4: 230.297, 16: 226.837, 32: 211.706, 64: 193.381},
 }
 
+#: The same product at m = 1 on the SNC4 node, one process per domain.
+#: hw-bench:data/processed/thesis/projection_snc4.csv, placement split4, column measured_gbs.
+PROJECTION_SNC4 = {
+    ("bf16", "hbm"): 513.714, ("bf16", "ddr"): 252.994,
+    ("int8", "hbm"): 439.922, ("int8", "ddr"): 241.743,
+}
+#: Its throughput, TFLOP/s and TOP/s (column tops).
+PROJECTION_SNC4_TOPS = {
+    ("bf16", "hbm"): 0.52466, ("bf16", "ddr"): 0.258,
+    ("int8", "hbm"): 0.89982, ("int8", "ddr"): 0.49333,
+}
+
 #: Cache-mode sweep, 56 cores on socket 0: working set (GiB) -> (lookups, fills) in GB/s
 #: and measured hit fraction in %.  hw-bench report.cache_capacity_table,
 #: cache-ucapacity-20261031T192305Z (the inline data of cache-working-set.tex).
@@ -203,6 +215,18 @@ def report() -> list[tuple[str, str]]:
                f"{100 * p['bf16', 'hbm'] / B_HBM:.0f}% and {100 * p['int8', 'hbm'] / B_HBM:.0f}%"),
     ]
 
+    s, t = PROJECTION_SNC4, PROJECTION_SNC4_TOPS
+    gain = {d: t[d, "hbm"] / t[d, "ddr"] for d in ("bf16", "int8")}
+    print(f"  SNC4, m = 1: HBM {s['bf16', 'hbm']:.0f} and {s['int8', 'hbm']:.0f}, DDR {s['bf16', 'ddr']:.0f} "
+          f"and {s['int8', 'ddr']:.0f} GB/s; HBM over DDR {gain['bf16']:.2f} and {gain['int8']:.2f}")
+    claims += [
+        (meas, f"reads {s['bf16', 'hbm']:.0f} GB/s from HBM in BF16 and {s['int8', 'hbm']:.0f} GB/s in INT8, "
+               f"{100 * s['bf16', 'hbm'] / SNC4_HBM:.0f}% and {100 * s['int8', 'hbm'] / SNC4_HBM:.0f}%"),
+        (meas, f"on DDR it reads {s['bf16', 'ddr']:.0f} and {s['int8', 'ddr']:.0f} GB/s, "
+               f"{100 * s['bf16', 'ddr'] / SNC4_DDR:.0f}% and {100 * s['int8', 'ddr'] / SNC4_DDR:.0f}%"),
+        (meas, f"throughput by {gain['bf16']:.2f}\\times in BF16 and {gain['int8']:.2f}\\times in INT8"),
+    ]
+
     print("\nWeights and decode bounds of one socket (Table 3.7), tokens/s")
     print("  model, format     GiB    read HBM / DDR5    projection HBM / DDR5")
     for model in MODELS:
@@ -297,15 +321,18 @@ def report() -> list[tuple[str, str]]:
     shares = {t: [100 * PROJECTION[(d, t)][1] / c for d in ("bf16", "int8")]
               for t, c in (("hbm", B_HBM), ("ddr", B_DDR))}
     proj_row = " / ".join(f"{min(v):.0f}--{max(v):.0f}" for v in shares.values())
+    snc4_shares = {t: [100 * PROJECTION_SNC4[(d, t)] / c for d in ("bf16", "int8")]
+                   for t, c in (("hbm", SNC4_HBM), ("ddr", SNC4_DDR))}
+    snc4_row = " / ".join(f"{min(v):.0f}--{max(v):.0f}" for v in snc4_shares.values())
     hits_row = " / ".join(f"{CACHE_SWEEP[g][2]:.0f}" for g in (16, 64, 128))
-    print(f"\nLimits table: projection shares {proj_row}; Cache hits {hits_row}; "
+    print(f"\nLimits table: projection shares {proj_row}, SNC4 {snc4_row}; Cache hits {hits_row}; "
           f"ratios {B_HBM / B_DDR:.1f} and {SNC4_HBM / SNC4_DDR:.1f}")
     claims += [
         (llm, f"Local HBM read, counted (GB/s) & {B_HBM:.0f} & {SNC4_HBM:.0f} &"),
         (llm, f"Local DDR5 read, counted (GB/s) & {B_DDR:.0f} & {SNC4_DDR:.0f} &"),
         (llm, f"Ratio of HBM to DDR5 & {B_HBM / B_DDR:.1f} & {SNC4_HBM / SNC4_DDR:.1f} &"),
         (llm, f"Other socket's HBM, 56 cores (GB/s) & {REMOTE_QUADRANT} & {REMOTE_SNC4:.0f} &"),
-        (llm, f"(% of read ceiling) & {proj_row} &"),
+        (llm, f"(% of read ceiling) & {proj_row} & {snc4_row} &"),
         (llm, f"Cache-mode hits at 16 / 64 / 128 GiB (%) & {hits_row} &"),
     ]
 
@@ -356,6 +383,15 @@ def check_hw_bench(repo: Path) -> int:
                 got, want = PROJECTION[key][m], float(row["measured_gbs"])
                 if abs(got - want) > 0.001:
                     print(f"DIFFERS: projection {key} m={m}: {got} here, {want} in hw-bench")
+                    errors += 1
+    with open(repo / "data/processed/thesis/projection_snc4.csv", newline="") as fh:
+        for row in csv.DictReader(fh):
+            key = (row["dtype"], row["memory"].lower())
+            if row["placement"] != "split4":
+                continue
+            for name, got, tolerance in (("measured_gbs", PROJECTION_SNC4[key], 0.001), ("tops", PROJECTION_SNC4_TOPS[key], 1e-5)):
+                if abs(got - float(row[name])) > tolerance:
+                    print(f"DIFFERS: SNC4 projection {key} {name}: {got} here, {row[name]} in hw-bench")
                     errors += 1
     with open(repo / "data/processed/thesis/principal_memory.csv", newline="") as fh:
         for row in csv.DictReader(fh):

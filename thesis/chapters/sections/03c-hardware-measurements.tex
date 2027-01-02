@@ -736,6 +736,21 @@ calls, and the power-limited uncore clock.
 %  BF16 panel showed the plain layout (principal_gemm.csv@3865c21).
 % Compute ceilings: flat-isa-20261011T225342Z.
 
+Under SNC4 the same product was measured at \(m=1\) with one process per
+domain, each computing a quarter of the output from weights in its own
+domain's memory.  It reads 514\,GB/s from HBM in BF16 and 440\,GB/s in
+INT8, 75\% and 64\% of the SNC4 read ceiling; on DDR it reads 253 and
+242\,GB/s, 95\% and 91\%.  HBM raised throughput by \(2.03\times\) in
+BF16 and \(1.82\times\) in INT8.
+% src: hw-bench:data/processed/thesis/projection_snc4.csv (campaign
+%  snc4-projection-20270102T080615Z, 2 January 2027, rows placement split4;
+%  three launches per cell, within 1%), column measured_gbs, over the counted
+%  SNC4 reads 687 and 266 GB/s (repeated that day: 687 and 266):
+%  HBM 513.7 (BF16) 439.9 (INT8), DDR 253.0 and 241.7 GB/s;
+%  throughput 0.525 / 0.258 TFLOP/s and 0.900 / 0.493 TOP/s.
+%  One process with 56 threads, pages interleaved over the four domains, reads
+%  292 and 238 GB/s from HBM (same file).  Recomputed by scripts/platform_estimates.py.
+
 \textbf{At large \(m\) memory bandwidth no longer sets the limit.}
 On HBM the projections pass the AVX-512 FP32 ceiling from \(m=32\) and
 the VNNI ceiling from \(m=128\), rates that need AMX, but the best of
