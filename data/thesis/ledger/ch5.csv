@@ -73,3 +73,13 @@ value,unit,file,source,job,kind,tree,note
 1.18,ratio,thesis/chapters/sections/ch5-questions.tex,E:docs/results/snc4-quadrant.md@4339eb0,6054715,derived,3391d46,l.31 and l.64; Quadrant reference on engine b227bf5
 1.17,ratio,thesis/chapters/sections/ch5-questions.tex,T:ch6-snc4.tex,-,derived,4339eb0,restated from section 6
 1.25,ratio,thesis/chapters/sections/ch5-questions.tex,T:ch6-snc4.tex,-,derived,4339eb0,restated from section 6
+2048,prompt tokens,thesis/chapters/sections/ch5-platform.tex,experiment design,-,derived,-,passage length of the accuracy check
+16376,predicted tokens,thesis/chapters/sections/ch5-platform.tex,data/thesis/ch6/weight-format-accuracy.csv,6277456,derived,4339eb0,"accuracy check, 8B, batched path"
+18.77,perplexity,thesis/chapters/sections/ch5-platform.tex,data/thesis/ch6/weight-format-accuracy.csv,6277456,derived,4339eb0,"accuracy check, 8B, batched path"
+18.79,perplexity,thesis/chapters/sections/ch5-platform.tex,data/thesis/ch6/weight-format-accuracy.csv,6277456,derived,4339eb0,"accuracy check, 8B, batched path"
+19.04,perplexity,thesis/chapters/sections/ch5-platform.tex,data/thesis/ch6/weight-format-accuracy.csv,6277456,derived,4339eb0,"accuracy check, 8B, batched path"
+98.3,% of positions,thesis/chapters/sections/ch5-platform.tex,data/thesis/ch6/weight-format-accuracy.csv,6277456,derived,4339eb0,"accuracy check, 8B, batched path"
+92.2,% of positions,thesis/chapters/sections/ch5-platform.tex,data/thesis/ch6/weight-format-accuracy.csv,6277456,derived,4339eb0,"accuracy check, 8B, batched path"
+8192,tokens or format constant,thesis/chapters/sections/ch5-protocol.tex,experiment design,-,derived,-,control for the weight format
+127,tokens or format constant,thesis/chapters/sections/ch5-protocol.tex,experiment design,-,derived,-,control for the weight format
+32,tokens or format constant,thesis/chapters/sections/ch5-protocol.tex,experiment design,-,derived,-,control for the weight format

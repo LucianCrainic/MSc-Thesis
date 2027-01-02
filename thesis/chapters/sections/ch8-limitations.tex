@@ -48,9 +48,11 @@ of the rest an engine could still reach is not known.
 
 \paragraph{Prefill.} In the median of each configuration the prefill rate is 0.42 to 0.94 times that
 % src: T:ch6-prefill.tex (sec:tiers-prefill), job -, derived, tree -
-of vLLM (\secref{sec:tiers-prefill}).  The gap lies in the computation and not in the placement, so
-it does not change the comparison of the tiers, but the times to first token given here are not the
-shortest that the platform allows.
+of vLLM (\secref{sec:tiers-prefill}).  With the 8B model in 8-bit form, about half to three quarters of the gap comes from the format of the
+weights in three of four configurations from HBM, and the rest from the computation.  This leaves the
+comparison of the tiers in decode as it is.  The times to first token given here, however, are not the
+shortest that the platform allows, and the small effect of the tier on prefill does not carry over to
+a faster engine: under SNC4 it grows with the prefill speed.
 
 \paragraph{Measurements.} Most cells of the main campaign are single starts.  The
 case in which only the KV state spills rests on one model and on an HBM budget that was lowered to

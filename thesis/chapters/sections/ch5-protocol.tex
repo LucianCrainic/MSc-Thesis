@@ -92,6 +92,24 @@ more times in Flat mode, so that both modes have at least three starts.  So do t
 8B model from HBM on two sockets, where the two modes lie closest.  \lcpp{} has no 8B cells in
 DDR5; for this model the block compares its Cache cells with HBM only.
 
+A \emph{control for the weight format} stands beside the three sets.  It asks how much of the
+distance between \enginename{} and vLLM in 8-bit form comes from the checkpoint.  \enginename{} runs the
+8B model with its own Q8\_0 weights and with the weights of vLLM, from HBM and from DDR5, on one
+socket and on two, on both Flat nodes.  The workloads are prompts of 2048 and 8192 tokens, and decode of
+% src: experiment design, job -, derived, tree -
+128 tokens after a prompt of 128.  The imported weights keep their INT8 values, except that $-128$
+% src: experiment design, job -, derived, tree -
+becomes $-127$, and their one scale per row, where Q8\_0 has one scale per 32 weights.  Two things still
+% src: experiment design, job -, derived, tree -
+differ from vLLM: the output layer and the embedding, which vLLM keeps in BF16, are in INT8, and
+decode uses an earlier kernel without a packed copy, since the packed copy needs small groups of
+weights.  Each case is started three times, in an order that is rotated from pass to pass.  A start
+measures one request after the warm phase, without the benchmark, so the values are compared
+within the control only: with the same weights its times to first token lie 2 to 10\,\% above those
+% src: data/thesis/ch6/weight-format-control.csv; T:data/thesis/campaign/cells.csv@22d3aef (TinyLlama.c), job in the files, derived, tree 4339eb0
+of the main campaign and its decode rates 1 to 3\,\%.
+% src: data/thesis/ch6/weight-format-control.csv; T:data/thesis/campaign/cells.csv@22d3aef (TinyLlama.c), job in the files, derived, tree 4339eb0
+
 \subsection{When a difference counts}
 \label{sec:method-differences}
 
@@ -103,7 +121,7 @@ below.  The values that form the ranges depend on the set.
 % src: campaign plan of 24 December 2026 (rule of the settings round; K2:docs/refactor/DECISIONS.md@2284e35, ADR-052), job -, derived, tree -
 In the settings round and the Cache block they are the three pass medians of each cell, so the
 rule tests starts against starts.  In the main campaign they are the measured requests of the
-one start.  The thesis uses four words for the outcome.  A \emph{win} is a difference that
+one start, and in the control for the weight format the three starts.  The thesis uses four words for the outcome.  A \emph{win} is a difference that
 counts over at least three starts of both cells and has the same direction on both Flat nodes
 where both ran the comparison.  A \emph{lead} is a difference that counts within single starts
 or on one node only; every difference of the main campaign alone is at most a lead.  A
@@ -168,7 +186,8 @@ The 1B model in Q8\_0 varies more; it is compared only from 4096 tokens.
     \tabplainRow
     Baseline engines differ in more than placement: vLLM reads another 8-bit checkpoint and
       leaves one core per group free & Stated per row; the engine contrast is read within
-      one configuration & \secref{sec:method-baselines}, \secref{sec:tiers-decode} \\[3pt]
+      one configuration; a control runs \enginename{} with the weights of vLLM &
+      \secref{sec:method-baselines}, \secref{sec:tiers-decode}, \secref{sec:tiers-prefill} \\[3pt]
 
     \tabrowsep
     % E:docs/results/hybrid-memory.md@5ddb243 sections 0, 0.1, 7; E:docs/results/xengine-8b.md@6be6533

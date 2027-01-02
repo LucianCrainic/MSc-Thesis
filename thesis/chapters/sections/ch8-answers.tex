@@ -5,7 +5,7 @@
 % Order: the research questions of sec:intro-objective, then the engine contrast of sec:method-questions.
 
 \paragraph{\ref{rq:tier}, Tier.}
-HBM speeds up decode and hardly changes prefill.  When decode reads its weights from HBM,
+HBM speeds up decode and hardly changes the prefill of \enginename{}.  When decode reads its weights from HBM,
 \enginename{} is 1.5 to 1.9 times as fast as from DDR5 under Quadrant and 1.7 to 2.3 times under
 % src: T:ch6-decode.tex (sec:tiers-decode), job -, derived, tree -
 SNC4.  This is most of what the memory offers, since the read limits of the two tiers
@@ -17,7 +17,12 @@ one Quadrant socket falls from 1.88 to 1.83 in Q8\_0 and from 1.89 to 1.69 in FP
 % src: T:ch6-decode.tex (sec:tiers-decode), job -, derived, tree -
 is 0.99 to 1.11 times that from DDR5, because prefill asks for only a small part of the bandwidth of
 % src: T:ch6-prefill.tex (sec:tiers-prefill), job -, derived, tree -
-either tier.  HBM therefore shortens the time per token and not the wait for the first one.
+either tier.  HBM therefore shortens the time per token and hardly the wait for the first one.  The second half of
+this answer depends on the speed of the engine.  With the 8-bit weights of vLLM, \enginename{} reads
+the prompt of the 8B model 1.4 to 1.8 times as fast, and the prefill rate from HBM is then 1.04 to 1.06 times
+% src: T:ch6-prefill.tex (sec:tiers-prefill), job -, derived, tree -
+that from DDR5 under Quadrant but 1.14 to 1.30 times under SNC4.  The gain in decode stays close to what it was.
+% src: T:ch6-prefill.tex (sec:tiers-prefill), job -, derived, tree -
 Cache mode gives a part of the gain without any placement.  It leaves \enginename{} 11 to 32\,\%
 % src: T:ch6-cache.tex (sec:tiers-cache), job -, derived, tree -
 below explicit placement for the 8B model, and once the weights exceed HBM it is slower than DDR5

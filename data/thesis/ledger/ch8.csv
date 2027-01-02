@@ -72,3 +72,8 @@ value,unit,file,source,job,kind,tree,note
 10,"GiB in DDR5, rounded",thesis/chapters/sections/ch8-answers.tex,T:ch7-kv-spill.tex (tab:kv-spill-rows),-,derived,-,"KV spill, whole KV layers against weight rows (D81)"
 3.8,% between the two layouts,thesis/chapters/sections/ch8-answers.tex,T:ch7-kv-spill.tex (tab:kv-spill-rows),-,derived,-,"KV spill, whole KV layers against weight rows (D81)"
 6.4,% between the two layouts,thesis/chapters/sections/ch8-answers.tex,T:ch7-kv-spill.tex (tab:kv-spill-rows),-,derived,-,"KV spill, whole KV layers against weight rows (D81)"
+1.4,ratio,thesis/chapters/sections/ch8-answers.tex,T:ch6-prefill.tex,-,derived,-,"control for the weight format, 8B"
+1.8,ratio,thesis/chapters/sections/ch8-answers.tex,T:ch6-prefill.tex,-,derived,-,"control for the weight format, 8B"
+1.04,ratio,thesis/chapters/sections/ch8-answers.tex,T:ch6-prefill.tex,-,derived,-,"control for the weight format, 8B"
+1.06,ratio,thesis/chapters/sections/ch8-answers.tex,T:ch6-prefill.tex,-,derived,-,"control for the weight format, 8B"
+1.30,ratio,thesis/chapters/sections/ch8-answers.tex,T:ch6-prefill.tex,-,derived,-,"control for the weight format, 8B"

@@ -1,0 +1,57 @@
+# repo: TinyLlama.c (probe of the engine, without the benchmark harness)
+# source: logits of the engine for eight passages of 2048 tokens (novel0-4: a novel; unseen0-2: technical documentation)
+# commit: 4339eb0
+# job: 6277456
+# kind: measured
+# note: 8B, two sockets, DDR5; path batched = the prefill path, every position; decode = the last 256 positions, one token at a time
+# note: weights as in weight-format-control.csv; fp32 = the reference; top_as_fp32 = positions at which the most likely token is the one of fp32
+# units: loss = mean negative log-likelihood of the next token, in nats
+passage,path,weights,predictions,loss,positions,top_as_fp32
+novel0,batched,fp32,2047,2.414992,2048,2048
+novel0,batched,q8_0,2047,2.416728,2048,2014
+novel0,batched,w8a8,2047,2.428532,2048,1920
+novel0,decode,fp32,255,3.085952,256,256
+novel0,decode,q8_0,255,3.086854,256,249
+novel0,decode,w8a8,255,3.115457,256,236
+novel30,batched,fp32,2047,2.922848,2048,2048
+novel30,batched,q8_0,2047,2.924487,2048,2009
+novel30,batched,w8a8,2047,2.941317,2048,1885
+novel30,decode,fp32,255,3.024269,256,256
+novel30,decode,q8_0,255,3.026525,256,250
+novel30,decode,w8a8,255,3.057848,256,235
+novel60,batched,fp32,2047,2.605590,2048,2048
+novel60,batched,q8_0,2047,2.604581,2048,2013
+novel60,batched,w8a8,2047,2.622638,2048,1902
+novel60,decode,fp32,255,2.314995,256,256
+novel60,decode,q8_0,255,2.314786,256,253
+novel60,decode,w8a8,255,2.325931,256,237
+novel90,batched,fp32,2047,2.751044,2048,2048
+novel90,batched,q8_0,2047,2.751958,2048,2016
+novel90,batched,w8a8,2047,2.767637,2048,1916
+novel90,decode,fp32,255,2.557820,256,256
+novel90,decode,q8_0,255,2.559881,256,254
+novel90,decode,w8a8,255,2.572230,256,242
+novel120,batched,fp32,2047,3.042298,2048,2048
+novel120,batched,q8_0,2047,3.042438,2048,2015
+novel120,batched,w8a8,2047,3.060235,2048,1896
+novel120,decode,fp32,255,2.958574,256,256
+novel120,decode,q8_0,255,2.958882,256,253
+novel120,decode,w8a8,255,2.973991,256,244
+unseen0,batched,fp32,2047,2.861100,2048,2048
+unseen0,batched,q8_0,2047,2.863366,2048,2017
+unseen0,batched,w8a8,2047,2.865693,2048,1881
+unseen0,decode,fp32,255,3.589032,256,256
+unseen0,decode,q8_0,255,3.595299,256,252
+unseen0,decode,w8a8,255,3.613488,256,230
+unseen1,batched,fp32,2047,3.240111,2048,2048
+unseen1,batched,q8_0,2047,3.240829,2048,2014
+unseen1,batched,w8a8,2047,3.252971,2048,1864
+unseen1,decode,fp32,255,2.910564,256,256
+unseen1,decode,q8_0,255,2.909145,256,250
+unseen1,decode,w8a8,255,2.939585,256,232
+unseen2,batched,fp32,2047,3.621817,2048,2048
+unseen2,batched,q8_0,2047,3.624091,2048,2006
+unseen2,batched,w8a8,2047,3.634338,2048,1838
+unseen2,decode,fp32,255,3.340891,256,256
+unseen2,decode,q8_0,255,3.339866,256,252
+unseen2,decode,w8a8,255,3.352506,256,224

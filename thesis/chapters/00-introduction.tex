@@ -142,8 +142,10 @@ context length alone: concurrent requests are not measured
 Four things are outside the scope:
 
 \begin{enumerate}
-  \item \textbf{Output quality.}  The generated text is not scored, so the
-    thesis says nothing about the accuracy that 8-bit weights cost.
+  \item \textbf{Output quality.}  The generated text is not scored.  A
+    small check compares the predictions of the 8-bit weights with those of
+    FP32 (\secref{sec:method-platform}), but it does not measure what 8-bit
+    weights cost in the quality of the output.
   \item \textbf{Accelerators and other models.}  Accelerators and model
     families other than Llama~3 are not measured.
     \phtodo[GPU]{author: GPU results for a comparison are likely; once they

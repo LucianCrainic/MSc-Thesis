@@ -3,16 +3,16 @@ value,unit,file:line,source,job,kind,tree,note
 6.42,tokens/s,thesis/chapters/sections/ch4-requirements.tex:21,E:docs/results/simd-kernels.md@5ddb243,5621182,measured,117a59e (inferred from E:docs/plans/README.md section 1; not stated in the result document),"8B FP32 decode, 112 threads on both sockets, weights on HBM node 2 (Other configurations table; run count not stated); historical measurement of the first AVX-512 build (OpenMP backend since removed), cannot be rerun; also E:docs/plans/README.md@5ddb243 section 1"
 56,GiB,thesis/chapters/sections/ch4-placement-planner.tex:24,E:docs/configuration.md@b227bf5,-,derived,ffab59f,default LLAMA_HBM_BUDGET_GIB per socket; also E:src/model/loader.c@0465d52 placement_hbm_budget ((size_t)56 << 30)
 32,rows,thesis/chapters/sections/ch4-placement-planner.tex:57,E:docs/results/concurrent-tiers.md@5ddb243,-,derived,ffab59f,"row-split granule (SHARD_SPLIT_ALIGN), section 3 'Which rows'; E:src/model/shards.c@c52f2d8 shards_ddr_rows"
-80,layers,thesis/chapters/sections/ch4-placement-planner.tex:138,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,70B layer count; all 80 weight layers in HBM in the serial-w80 cells (section 4.2); appears twice in the sentence
+80,layers,thesis/chapters/sections/ch4-placement-planner.tex:139,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,70B layer count; all 80 weight layers in HBM in the serial-w80 cells (section 4.2); appears twice in the sentence
 56,KV layers in HBM,thesis/chapters/sections/ch4-placement-planner.tex:24,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,"planner's admitted KV layers at 65536 positions, 70B Q8_0 two sockets, weights 80/80 (sections 4.2 note and 4.3)"
-37,KV layers in HBM,thesis/chapters/sections/ch4-placement-planner.tex:140,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,planner's admitted KV layers at 98304 positions (sections 4.2 note and 4.3)
-28,KV layers in HBM,thesis/chapters/sections/ch4-placement-planner.tex:140,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,"planner's admitted KV layers in cell d130816, allocated context 131072 (sections 4.2 note and 4.3)"
+37,KV layers in HBM,thesis/chapters/sections/ch4-placement-planner.tex:141,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,planner's admitted KV layers at 98304 positions (sections 4.2 note and 4.3)
+28,KV layers in HBM,thesis/chapters/sections/ch4-placement-planner.tex:141,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,"planner's admitted KV layers in cell d130816, allocated context 131072 (sections 4.2 note and 4.3)"
 56,cores,thesis/chapters/sections/ch4-configurations.tex:54,T:tab:flat-numa-nodes (Chapter 3),-,derived,-,cores per socket of the Xeon CPU Max 9480; also threads of a socket rank
 64,GiB,thesis/chapters/sections/ch4-configurations.tex:54,T:tab:flat-numa-nodes (Chapter 3),-,derived,-,HBM per socket (four 16 GiB stacks)
 14,cores; GiB,thesis/chapters/sections/ch4-configurations.tex:61,T:tab:snc4-topology (Chapter 3); E:src/model/loader.c@4339eb0 l.42-60,-,derived,4339eb0,"cores per SNC4 domain; and the HBM budget of a domain rank, 7/8 x 16 GiB = 14 GiB"
 16,GiB,thesis/chapters/sections/ch4-configurations.tex:63,T:tab:snc4-topology (Chapter 3),-,derived,-,HBM per SNC4 domain
 16,rows,thesis/chapters/sections/ch4-decode-kernels.tex:30,E:src/kernels/gemm.c@4339eb0 l.363-412; E:src/kernels/gemv.c@4339eb0 l.525-553,-,derived,4339eb0,rows per tile of the packed copy and per panel of the packed decode kernel
-12,KiB,thesis/chapters/sections/ch4-placement-planner.tex:127,E:docs/configuration.md@4339eb0 l.71,-,derived,4339eb0,KV state per position and layer by default for Q8_0 with AMX attention: FP32 keys and values 2 x 8 x 128 x 4 B = 8 KiB plus a BF16 copy of 4 KiB (8B and 70B); three-part KV state of the hybrid-memory campaign (moved to section 4.7.5 on 25 Dec 2026)
+12,KiB,thesis/chapters/sections/ch4-placement-planner.tex:128,E:docs/configuration.md@4339eb0 l.71,-,derived,4339eb0,KV state per position and layer by default for Q8_0 with AMX attention: FP32 keys and values 2 x 8 x 128 x 4 B = 8 KiB plus a BF16 copy of 4 KiB (8B and 70B); three-part KV state of the hybrid-memory campaign (moved to section 4.7.5 on 25 Dec 2026)
 161,jobs,thesis/chapters/sections/ch4-execution.tex:40,E:src/model/tp.c@4339eb0 l.856-913,-,derived,4339eb0,team jobs per token and rank for the 8B model: 5 per layer x 32 layers + 1 classifier job
 64,GiB,thesis/chapters/sections/ch4-placement-planner.tex:24,T:tab:flat-numa-nodes (Chapter 3),-,derived,-,size of the HBM node of a Quadrant socket
 14,GiB,thesis/chapters/sections/ch4-placement-planner.tex:26,E:src/model/loader.c@4339eb0 l.42-60; E:docs/research/snc4-design.md@4339eb0 l.225-227,-,derived,4339eb0,HBM budget of a rank on one SNC4 domain: 7/8 of the 16 GiB node
@@ -21,8 +21,8 @@ value,unit,file:line,source,job,kind,tree,note
 0.70,-,thesis/chapters/sections/ch4-placement-planner.tex:89,E:src/model/tp.c@4339eb0 l.2649-2653,-,derived,4339eb0,"slope of that line, socket rank (7/10 of the DDR share)"
 0.30,share of the team,thesis/chapters/sections/ch4-placement-planner.tex:91,E:src/model/tp.c@4339eb0 l.2649-2653,-,derived,4339eb0,intercept of the line for a memory-domain rank (300000 ppm)
 0.50,-,thesis/chapters/sections/ch4-placement-planner.tex:91,E:src/model/tp.c@4339eb0 l.2649-2653,-,derived,4339eb0,"slope of that line, memory-domain rank (5/10 of the DDR share)"
-71.7,GiB,thesis/chapters/sections/ch4-placement-planner.tex:102,"public model dimensions of Llama 3.1 70B; K:tools/repack_q8.py@22d3aef (groups of 32, FP32 scale)",-,derived,-,"packed copies of the 70B layer matrices with Q8_0 weights: 68,451,041,280 weights x 1.125 B = 77.0 GB = 71.72 GiB (padding neglected)"
-8192,positions,thesis/chapters/sections/ch4-placement-planner.tex:109,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,"context of the longest 70B workload of the main campaign, used for the derived DDR share on one socket"
+71.7,GiB,thesis/chapters/sections/ch4-placement-planner.tex:103,"public model dimensions of Llama 3.1 70B; K:tools/repack_q8.py@22d3aef (groups of 32, FP32 scale)",-,derived,-,"packed copies of the 70B layer matrices with Q8_0 weights: 68,451,041,280 weights x 1.125 B = 77.0 GB = 71.72 GiB (padding neglected)"
+8192,positions,thesis/chapters/sections/ch4-placement-planner.tex:110,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,"context of the longest 70B workload of the main campaign, used for the derived DDR share on one socket"
 1024,tokens,thesis/chapters/sections/ch4-prefill.tex:20,E:src/model/engine.c@4339eb0 l.123-129,-,derived,4339eb0,prompt tokens per pass for W8A8 on AMX-INT8 (default)
 7.85,GB,thesis/chapters/sections/ch4-prefill.tex:22,public model dimensions of Llama 3.1 8B; K:tools/repack_q8.py@22d3aef,-,derived,-,"layer matrices of the 8B model with Q8_0 weights: 6,979,321,856 weights x 1.125 B"
 7.7,MB,thesis/chapters/sections/ch4-prefill.tex:24,derived from the two rows above,-,derived,-,7.85 GB / 1024 tokens = 7.67 MB of weights per prompt token at full batches
@@ -40,8 +40,8 @@ value,unit,file:line,source,job,kind,tree,note
 2,%,thesis/chapters/sections/ch4-placement-planner.tex:53,T:03c-hardware-measurements.tex l.182-187 (Chapter 3),-,measured,-,"rise of the node read rate with 14 of 56 readers per socket on DDR (1,163 to 1,187 GB/s)"
 256,positions,thesis/chapters/sections/ch4-prefill.tex:29,T:03c-hardware-measurements.tex l.657-658 (Chapter 3),-,measured,-,batch at which the INT8 product crosses the HBM ridge
 4096,positions,thesis/chapters/sections/ch4-prefill.tex:31,T:03c-hardware-measurements.tex l.654-658 (Chapter 3),-,measured,-,largest batch measured; INT8 stays below the DDR ridge
-27.7,%,thesis/chapters/sections/ch4-placement-planner.tex:111,ddr_fraction in the plan of the 70B Q8_0 one-socket runs of the main campaign,6240361,measured,4339eb0,"share of the packed rows in DDR5 at 8192 prompt tokens, Quadrant node"
-28.6,%,thesis/chapters/sections/ch4-placement-planner.tex:111,ddr_fraction in the plan of the 70B Q8_0 one-socket runs of the main campaign,6240375,measured,4339eb0,"share of the packed rows in DDR5 at 8192 prompt tokens, SNC4 node"
+27.7,%,thesis/chapters/sections/ch4-placement-planner.tex:112,ddr_fraction in the plan of the 70B Q8_0 one-socket runs of the main campaign,6240361,measured,4339eb0,"share of the packed rows in DDR5 at 8192 prompt tokens, Quadrant node"
+28.6,%,thesis/chapters/sections/ch4-placement-planner.tex:112,ddr_fraction in the plan of the 70B Q8_0 one-socket runs of the main campaign,6240375,measured,4339eb0,"share of the packed rows in DDR5 at 8192 prompt tokens, SNC4 node"
 5,GiB,thesis/chapters/sections/ch4-requirements.tex:49,T:data/thesis/campaign/cells.csv@22d3aef,6240358,derived,4339eb0,upper bound: decode of the 1B model in FP32 reads 4.70 GB = 4.4 GiB per token
 583,cells,thesis/chapters/sections/ch5-questions.tex:38,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
 463,cells,thesis/chapters/sections/ch5-questions.tex:38,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
@@ -50,9 +50,9 @@ value,unit,file:line,source,job,kind,tree,note
 578,cells,thesis/chapters/sections/ch5-questions.tex:40,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
 24,pairs of prompt and output length,thesis/chapters/sections/ch5-questions.tex:87,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
 99,percentile,thesis/chapters/sections/ch5-workloads.tex:81,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
-100,ms perf stat interval (-I 100),thesis/chapters/sections/ch5-earlier.tex:36,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,Validation record section 2 (setting of every hybrid-memory job; first job named)
+100,ms perf stat interval (-I 100),thesis/chapters/sections/ch5-earlier.tex:37,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,Validation record section 2 (setting of every hybrid-memory job; first job named)
 200,ms perf stat interval (-I 200) in the cross-engine campaign,thesis/chapters/sections/ch5-instrumentation.tex:20,E:docs/results/xengine-8b.md@6be6533,5892201;5892202,derived,4432ede,Plan section 6 Instrumentation; Validation record Counter windows (wall-clock markers); in the T5.2 caption
-16384,pages sampled per region by the placement check (LLAMA_VERIFY_SAMPLES),thesis/chapters/sections/ch5-earlier.tex:39,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,experiment design: Validation record section 2 (setup of every cell) and section 3 (check_placement.py --planned --allow-sampled); E:docs/configuration.md@b227bf5 stratified sampling
+16384,pages sampled per region by the placement check (LLAMA_VERIFY_SAMPLES),thesis/chapters/sections/ch5-earlier.tex:40,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,experiment design: Validation record section 2 (setup of every cell) and section 3 (check_placement.py --planned --allow-sampled); E:docs/configuration.md@b227bf5 stratified sampling
 6.5,s duration of the node-wide stall for the 70B (lower end),thesis/chapters/sections/ch5-protocol.tex:41,E:docs/results/hbm-ddr-70b.md@5ddb243,5950121;5950963,measured,5bdaa80;b68b823,Fidelity correction: about 1.5 s at 17 GB (8B) and 6.5 to 14 s at 181 GB (70B); restated as 6 to 14 s in hybrid-memory.md section 0
 14,s duration of the node-wide stall for the 70B (upper end),thesis/chapters/sections/ch5-protocol.tex:41,E:docs/results/hbm-ddr-70b.md@5ddb243,5950121;5950963,measured,5bdaa80;b68b823,Fidelity correction: 14.1 s span in the synthetic run of job 5950121
 46,% rate lost by a window overlapping the stall (up to),thesis/chapters/sections/ch5-protocol.tex:43,E:docs/results/hbm-ddr-70b.md@5ddb243,5950121,measured,5bdaa80,Fidelity correction: synthetic decode 46% lower than real (7.217/7.202/7.150 vs 3.870/3.898/3.688)
@@ -73,8 +73,8 @@ value,unit,file:line,source,job,kind,tree,note
 0.70,share,thesis/chapters/sections/ch5-instrumentation.tex:96,K:configs/campaigns/full.yaml@22d3aef l.19-21; K:docs/metrics.md@22d3aef l.340-347,-,derived,-,threshold of the benchmark's placement check: share of the engine's bytes on the requested tier
 10,%,thesis/chapters/sections/ch5-instrumentation.tex:98,K:src/bench/checks.py@22d3aef l.599-643,-,derived,-,alternating placement over both tiers: each tier must hold at least this share
 0.05,-,thesis/chapters/sections/ch5-instrumentation.tex:108,K:docs/metrics.md@22d3aef l.309-336,-,derived,-,"coefficient of variation above which a cell is marked (warning, not rejection)"
-56,cores,thesis/chapters/sections/ch5-platform.tex:54,T:tab:flat-numa-nodes (Chapter 3),-,derived,-,cores of one socket; threads of llama.cpp on one socket
-112,threads,thesis/chapters/sections/ch5-platform.tex:54,K:configs/engines/llamacpp.yaml@22d3aef l.23; K:docs/hardware.md@22d3aef l.129-134,-,derived,-,"llama.cpp on two sockets: one process, one thread per core"
+56,cores,thesis/chapters/sections/ch5-platform.tex:69,T:tab:flat-numa-nodes (Chapter 3),-,derived,-,cores of one socket; threads of llama.cpp on one socket
+112,threads,thesis/chapters/sections/ch5-platform.tex:69,K:configs/engines/llamacpp.yaml@22d3aef l.23; K:docs/hardware.md@22d3aef l.129-134,-,derived,-,"llama.cpp on two sockets: one process, one thread per core"
 1024,tokens,thesis/chapters/sections/ch5-protocol.tex:35,K:drivers/common/bench.c@22d3aef l.1257-1277,-,derived,-,"the warm phase repeats the prefill of the first min(prompt, 1024) tokens"
 6,requests,thesis/chapters/sections/ch5-protocol.tex:46,K:configs/campaigns/full.yaml@22d3aef l.12-17,-,derived,-,"measured requests per cell, after one discarded request; two per counter form"
 256,tokens,thesis/chapters/sections/ch5-protocol.tex:63,K2:configs/campaigns/config-study.yaml@2284e35,-,derived,4339eb0,smallest prefill batch of the settings round
@@ -97,12 +97,12 @@ value,unit,file:line,source,job,kind,tree,note
 1,tokens,thesis/chapters/sections/ch5-workloads.tex:35,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,output length of the prefill group (tab:workloads)
 30,s,thesis/chapters/sections/ch5-protocol.tex:33,K:configs/campaigns/full.yaml@22d3aef l.12-15,-,derived,-,shortest duration of the warm phase of a cell
 90,percentile,thesis/chapters/sections/ch5-workloads.tex:81,docs/planning/DECISIONS.md D56,-,derived,-,experiment design: percentile reported for the time between tokens
-28,"pairs of starts that the 2 % rule calls different, TTFT",thesis/chapters/sections/ch5-protocol.tex:122,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-171,"pairs of starts, TTFT",thesis/chapters/sections/ch5-protocol.tex:122,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-3,"pairs of starts that the 2 % rule calls different, decode rate",thesis/chapters/sections/ch5-protocol.tex:120,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-86,"pairs of starts, decode rate",thesis/chapters/sections/ch5-protocol.tex:120,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-11,% threshold for TTFT and prefill rate,thesis/chapters/sections/ch5-protocol.tex:126,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-4096,prompt tokens,thesis/chapters/sections/ch5-protocol.tex:132,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+28,"pairs of starts that the 2 % rule calls different, TTFT",thesis/chapters/sections/ch5-protocol.tex:140,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+171,"pairs of starts, TTFT",thesis/chapters/sections/ch5-protocol.tex:140,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+3,"pairs of starts that the 2 % rule calls different, decode rate",thesis/chapters/sections/ch5-protocol.tex:110,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+86,"pairs of starts, decode rate",thesis/chapters/sections/ch5-protocol.tex:138,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+11,% threshold for TTFT and prefill rate,thesis/chapters/sections/ch5-protocol.tex:144,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+4096,prompt tokens,thesis/chapters/sections/ch5-protocol.tex:150,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 128,prompt tokens,thesis/chapters/sections/ch5-protocol.tex:89,T:data/thesis/campaign/repeat-starts.csv@22d3aef,6258376;6258377,derived,4339eb0,experiment design: 70B decode cells with three Flat starts
 3.34,tok/s,thesis/chapters/sections/ch5-baselines.tex:40,T:data/thesis/campaign/repeat-starts.csv@22d3aef,6258376,measured,-,"vLLM 70B Q8_0 decode from DDR5 with every core, 1S (3.338) and 2S (3.343)"
 3.33,tok/s,thesis/chapters/sections/ch5-baselines.tex:40,T:data/thesis/campaign/vllm-free-core-starts.csv@e2d53d2,6267720;6267850;6267851,measured,-,"vLLM 70B Q8_0 decode from DDR5 with one core per socket free, 1S"
@@ -112,11 +112,21 @@ value,unit,file:line,source,job,kind,tree,note
 14,%,thesis/chapters/sections/ch5-baselines.tex:44,T:data/thesis/campaign/vllm-free-core-starts.csv@e2d53d2; T:data/thesis/campaign/repeat-starts.csv@22d3aef; T:data/thesis/campaign/cells.csv@22d3aef,6240361;6258376;6268045;6268046;6268047,derived,-,"TTFT from DDR5, one core per socket free over every core: largest growth (70B FP32 2S, 14.1)"
 1,s duration of the node-wide stall for the 8B (lower end),thesis/chapters/sections/ch5-protocol.tex:41,E:docs/results/hbm-ddr-70b.md@5ddb243,5950126;5950130;5950323,measured,-,"Fidelity correction, 8B checks: 1 to 2 s; the upper end shares the value 2 with the threshold"
 4,% threshold for the decode rate where one cell is a single start,thesis/chapters/sections/ch5-protocol.tex:73,docs/planning/DECISIONS.md D74,-,derived,-,"author, 28 December 2026"
-3.2,"% largest difference between two starts, decode rate",thesis/chapters/sections/ch5-protocol.tex:128,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,86 pairs of TinyLlama.c
-10,"% largest difference between two starts, TTFT",thesis/chapters/sections/ch5-protocol.tex:130,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,"prompts of 1024 tokens and more, without the 1B model in Q8_0"
+3.2,"% largest difference between two starts, decode rate",thesis/chapters/sections/ch5-protocol.tex:146,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,86 pairs of TinyLlama.c
+10,"% largest difference between two starts, TTFT",thesis/chapters/sections/ch5-protocol.tex:108,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,"prompts of 1024 tokens and more, without the 1B model in Q8_0"
 1.18,ratio,thesis/chapters/sections/ch5-questions.tex:103,E:docs/results/snc4-quadrant.md@4339eb0,6054715,derived,3391d46,l.31 and l.64; Quadrant reference on engine b227bf5
 1.17,ratio,thesis/chapters/sections/ch5-questions.tex:103,T:ch6-snc4.tex,-,derived,4339eb0,restated from section 6
 1.25,ratio,thesis/chapters/sections/ch5-questions.tex:103,T:ch6-snc4.tex,-,derived,4339eb0,restated from section 6
+2048,prompt tokens,thesis/chapters/sections/ch5-platform.tex:47,experiment design,-,derived,-,passage length of the accuracy check
+16376,predicted tokens,thesis/chapters/sections/ch5-platform.tex:49,data/thesis/ch6/weight-format-accuracy.csv,6277456,derived,4339eb0,"accuracy check, 8B, batched path"
+18.77,perplexity,thesis/chapters/sections/ch5-platform.tex:51,data/thesis/ch6/weight-format-accuracy.csv,6277456,derived,4339eb0,"accuracy check, 8B, batched path"
+18.79,perplexity,thesis/chapters/sections/ch5-platform.tex:53,data/thesis/ch6/weight-format-accuracy.csv,6277456,derived,4339eb0,"accuracy check, 8B, batched path"
+19.04,perplexity,thesis/chapters/sections/ch5-platform.tex:53,data/thesis/ch6/weight-format-accuracy.csv,6277456,derived,4339eb0,"accuracy check, 8B, batched path"
+98.3,% of positions,thesis/chapters/sections/ch5-platform.tex:55,data/thesis/ch6/weight-format-accuracy.csv,6277456,derived,4339eb0,"accuracy check, 8B, batched path"
+92.2,% of positions,thesis/chapters/sections/ch5-platform.tex:55,data/thesis/ch6/weight-format-accuracy.csv,6277456,derived,4339eb0,"accuracy check, 8B, batched path"
+8192,tokens or format constant,thesis/chapters/sections/ch5-protocol.tex:98,experiment design,-,derived,-,control for the weight format
+127,tokens or format constant,thesis/chapters/sections/ch5-protocol.tex:102,experiment design,-,derived,-,control for the weight format
+32,tokens or format constant,thesis/chapters/sections/ch5-protocol.tex:102,experiment design,-,derived,-,control for the weight format
 1.41,"TTFT s, prefill tok/s, TPOT ms, decode tok/s, TBT ms",thesis/chapters/sections/ch6-overview.tex:31,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
 1457,"TTFT s, prefill tok/s, TPOT ms, decode tok/s, TBT ms",thesis/chapters/sections/ch6-overview.tex:31,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
 18.9,"TTFT s, prefill tok/s, TPOT ms, decode tok/s, TBT ms",thesis/chapters/sections/ch6-overview.tex:31,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
@@ -206,13 +216,13 @@ value,unit,file:line,source,job,kind,tree,note
 0.11,"% of intervals above 1.2 x median, vLLM",thesis/chapters/sections/ch6-decode.tex:113,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 0.042,"% of intervals above 2 x median, TinyLlama.c",thesis/chapters/sections/ch6-decode.tex:115,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 0.006,"% of intervals above 2 x median, vLLM",thesis/chapters/sections/ch6-decode.tex:115,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-0.99,"ratio of prefill rates HBM/DDR5, smallest group median, Quadrant node",thesis/chapters/sections/ch6-prefill.tex:15,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-1.04,"ratio, largest group median, Quadrant node",thesis/chapters/sections/ch6-prefill.tex:15,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-1.02,"ratio, smallest group median, SNC4 node",thesis/chapters/sections/ch6-prefill.tex:17,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-1.11,"ratio, largest group median, SNC4 node",thesis/chapters/sections/ch6-prefill.tex:17,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-69,comparisons on the SNC4 node,thesis/chapters/sections/ch6-prefill.tex:19,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-1024,prompt tokens,thesis/chapters/sections/ch6-prefill.tex:36,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-4096,prompt tokens,thesis/chapters/sections/ch6-prefill.tex:38,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+0.99,"ratio of prefill rates HBM/DDR5, smallest group median, Quadrant node",thesis/chapters/sections/ch6-prefill.tex:16,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.04,"ratio, largest group median, Quadrant node",thesis/chapters/sections/ch6-prefill.tex:16,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.02,"ratio, smallest group median, SNC4 node",thesis/chapters/sections/ch6-prefill.tex:18,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.11,"ratio, largest group median, SNC4 node",thesis/chapters/sections/ch6-prefill.tex:18,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+69,comparisons on the SNC4 node,thesis/chapters/sections/ch6-prefill.tex:20,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1024,prompt tokens,thesis/chapters/sections/ch6-prefill.tex:37,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+4096,prompt tokens,thesis/chapters/sections/ch6-prefill.tex:39,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 11.89,"decode tok/s (two values), TTFT s (two values)",thesis/chapters/sections/ch6-70b.tex:41,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
 14.69,"decode tok/s (two values), TTFT s (two values)",thesis/chapters/sections/ch6-70b.tex:41,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
 6.80,"decode tok/s (two values), TTFT s (two values)",thesis/chapters/sections/ch6-70b.tex:41,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
@@ -310,29 +320,29 @@ value,unit,file:line,source,job,kind,tree,note
 350,W design power of the processor (Chapter 3),thesis/chapters/sections/ch6-efficiency.tex:29,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 2048,prompt tokens of the TTFT rows,thesis/chapters/sections/ch6-decode.tex:43,experiment design; E:docs/results/xengine-8b.md@6be6533,5892201;5892202;5892196,derived,4432ede,Headline: TTFT in seconds (2048-token prompt); row labels and caption
 2048,tokens,thesis/chapters/sections/ch6-snc4.tex:124,K:docs/workloads.md@22d3aef l.31-38,-,derived,-,prompt length of the TTFT cell named in the caption of the table shell
-9,comparisons on the SNC4 node at or above 11 %,thesis/chapters/sections/ch6-prefill.tex:19,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+9,comparisons on the SNC4 node at or above 11 %,thesis/chapters/sections/ch6-prefill.tex:20,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 40,FP32 comparisons at or above 11 %,thesis/chapters/sections/ch6-snc4.tex:31,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 75,FP32 comparisons of the prefill rate,thesis/chapters/sections/ch6-snc4.tex:31,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 62,Q8_0 comparisons below 11 %,thesis/chapters/sections/ch6-snc4.tex:35,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 72,Q8_0 comparisons of the prefill rate,thesis/chapters/sections/ch6-snc4.tex:35,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-0.68,s TTFT,thesis/chapters/sections/ch6-prefill.tex:46,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-184,s TTFT,thesis/chapters/sections/ch6-prefill.tex:46,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-65536,prompt tokens,thesis/chapters/sections/ch6-prefill.tex:46,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-270,ratio of TTFT,thesis/chapters/sections/ch6-prefill.tex:46,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-64,ratio of prompt lengths,thesis/chapters/sections/ch6-prefill.tex:46,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-1506,tokens/s prefill,thesis/chapters/sections/ch6-prefill.tex:48,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-356,tokens/s prefill,thesis/chapters/sections/ch6-prefill.tex:48,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-1.8,"ratio 1S/2S TTFT, smallest",thesis/chapters/sections/ch6-prefill.tex:50,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-2.1,"ratio 1S/2S TTFT, largest",thesis/chapters/sections/ch6-prefill.tex:50,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-0.42,"ratio of prefill rates TinyLlama.c/vLLM, smallest group median, Quadrant node",thesis/chapters/sections/ch6-prefill.tex:65,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-0.63,"ratio, largest group median, Quadrant node",thesis/chapters/sections/ch6-prefill.tex:65,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-0.43,"ratio, smallest group median, SNC4 node",thesis/chapters/sections/ch6-prefill.tex:65,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-0.94,"ratio, largest group median, SNC4 node",thesis/chapters/sections/ch6-prefill.tex:65,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-1.2,"ratio of prefill rates TinyLlama.c/llama.cpp, smallest",thesis/chapters/sections/ch6-prefill.tex:69,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-5.4,"ratio of prefill rates TinyLlama.c/llama.cpp, largest",thesis/chapters/sections/ch6-prefill.tex:69,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-8192,prompt tokens,thesis/chapters/sections/ch6-prefill.tex:58,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-128,prompt tokens,thesis/chapters/sections/ch6-prefill.tex:58,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-2048,prompt tokens,thesis/chapters/sections/ch6-prefill.tex:24,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+0.68,s TTFT,thesis/chapters/sections/ch6-prefill.tex:47,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+184,s TTFT,thesis/chapters/sections/ch6-prefill.tex:47,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+65536,prompt tokens,thesis/chapters/sections/ch6-prefill.tex:47,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+270,ratio of TTFT,thesis/chapters/sections/ch6-prefill.tex:47,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+64,ratio of prompt lengths,thesis/chapters/sections/ch6-prefill.tex:47,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1506,tokens/s prefill,thesis/chapters/sections/ch6-prefill.tex:49,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+356,tokens/s prefill,thesis/chapters/sections/ch6-prefill.tex:49,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.8,"ratio 1S/2S TTFT, smallest",thesis/chapters/sections/ch6-prefill.tex:51,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+2.1,"ratio 1S/2S TTFT, largest",thesis/chapters/sections/ch6-prefill.tex:51,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+0.42,"ratio of prefill rates TinyLlama.c/vLLM, smallest group median, Quadrant node",thesis/chapters/sections/ch6-prefill.tex:66,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+0.63,"ratio, largest group median, Quadrant node",thesis/chapters/sections/ch6-prefill.tex:66,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+0.43,"ratio, smallest group median, SNC4 node",thesis/chapters/sections/ch6-prefill.tex:66,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+0.94,"ratio, largest group median, SNC4 node",thesis/chapters/sections/ch6-prefill.tex:66,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+1.2,"ratio of prefill rates TinyLlama.c/llama.cpp, smallest",thesis/chapters/sections/ch6-prefill.tex:70,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+5.4,"ratio of prefill rates TinyLlama.c/llama.cpp, largest",thesis/chapters/sections/ch6-prefill.tex:70,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+8192,prompt tokens,thesis/chapters/sections/ch6-prefill.tex:59,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+128,prompt tokens,thesis/chapters/sections/ch6-prefill.tex:59,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+2048,prompt tokens,thesis/chapters/sections/ch6-prefill.tex:25,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 52.9,tokens/s,thesis/chapters/sections/ch6-decode.tex:23,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 128,prompt tokens,thesis/chapters/sections/ch6-decode.tex:42,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 26.7,tokens/s,thesis/chapters/sections/ch6-decode.tex:78,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
@@ -347,7 +357,7 @@ value,unit,file:line,source,job,kind,tree,note
 2.12,ratio HBM/DDR5,thesis/chapters/sections/ch6-decode.tex:83,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 2.36,ratio HBM/DDR5,thesis/chapters/sections/ch6-decode.tex:83,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 1.97,ratio HBM/DDR5,thesis/chapters/sections/ch6-decode.tex:83,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
-58,comparisons of the prefill rate with vLLM,thesis/chapters/sections/ch6-prefill.tex:67,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
+58,comparisons of the prefill rate with vLLM,thesis/chapters/sections/ch6-prefill.tex:68,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,derived,4339eb0,main campaign
 90,percentile,thesis/chapters/sections/ch6-decode.tex:109,docs/planning/DECISIONS.md D56,-,derived,-,experiment design: percentile shown in F6.8 (fig:token-intervals)
 37,comparisons,thesis/chapters/sections/ch6-cache.tex:14,data/thesis/ch6/cache-mode-cells.csv,per cell in the source file,derived,4339eb0,decode cells with a Flat counterpart; all slower in Cache mode (D80)
 128,tokens,thesis/chapters/sections/ch6-cache.tex:17,K:docs/workloads.md@22d3aef,-,derived,-,"shortest prompt of the decode cells; also output length, and working set of 128 GiB in the read sweep (thesis Chapter 3, sec:measured-cache)"
@@ -464,14 +474,14 @@ value,unit,file:line,source,job,kind,tree,note
 256,tok,thesis/chapters/sections/ch6-efficiency.tex:58,T:data/thesis/campaign/settings-cells.csv@2284e35,6240525;6240526;6240527;6240529;6240530;6240531,measured,4339eb0,smallest prefill batch
 2048,tok,thesis/chapters/sections/ch6-efficiency.tex:58,T:data/thesis/campaign/settings-cells.csv@2284e35,6240525;6240526;6240527;6240529;6240530;6240531,measured,4339eb0,largest prefill batch; prompt length of the settings round
 1024,tok,thesis/chapters/sections/ch6-efficiency.tex:58,T:data/thesis/campaign/settings-cells.csv@2284e35,6240525;6240526;6240527;6240529;6240530;6240531,measured,4339eb0,prefill batch of the main campaign (Q8_0)
-3,%,thesis/chapters/sections/ch6-prefill.tex:24,T:data/thesis/campaign/settings-cells.csv@2284e35,6240525;6240526;6240527,derived,4339eb0,"8B Q8_0 1S, 2048 tokens: prefill HBM over DDR5 on the Quadrant node, three starts each (1.034)"
-11,%,thesis/chapters/sections/ch6-prefill.tex:26,T:data/thesis/campaign/settings-cells.csv@2284e35,6240529;6240530;6240531,derived,4339eb0,"8B Q8_0 1S, 2048 tokens: prefill HBM over DDR5 on the SNC4 node, three starts each (1.105)"
-4.1,x,thesis/chapters/sections/ch6-prefill.tex:76,T:data/thesis/campaign/settings-cells.csv@2284e35,6240525;6240526;6240527;6240529;6240530;6240531,derived,4339eb0,"8B FP32: prefill rate with BF16 over FP32, lowest (Quadrant 2S, 4.085)"
-5.0,x,thesis/chapters/sections/ch6-prefill.tex:76,T:data/thesis/campaign/settings-cells.csv@2284e35,6240525;6240526;6240527;6240529;6240530;6240531,derived,4339eb0,"8B FP32: prefill rate with BF16 over FP32, highest (SNC4 1S, 4.952)"
-2.17,s,thesis/chapters/sections/ch6-prefill.tex:78,T:data/thesis/campaign/settings-cells.csv@2284e35,6240525;6240526;6240527,measured,4339eb0,"TTFT of 8B FP32 with BF16 prefill, Quadrant HBM 1S, 2048 tokens"
-9.54,s,thesis/chapters/sections/ch6-prefill.tex:80,T:data/thesis/campaign/settings-cells.csv@2284e35,6240525;6240526;6240527,measured,4339eb0,"TTFT of 8B FP32 with FP32 prefill, Quadrant HBM 1S, 2048 tokens"
-6.08,s,thesis/chapters/sections/ch6-prefill.tex:80,T:data/thesis/campaign/cells.csv@22d3aef,6240360,measured,4339eb0,"TTFT of vLLM 8B FP32, Quadrant HBM 1S, 2048 tokens (depth cell)"
-38,tok,thesis/chapters/sections/ch6-prefill.tex:83,T:data/thesis/campaign/settings-cells.csv@2284e35,6240525;6240526;6240527;6240529;6240530;6240531,derived,4339eb0,output tokens equal between BF16 and FP32 prefill (note in the file)
+3,%,thesis/chapters/sections/ch6-prefill.tex:25,T:data/thesis/campaign/settings-cells.csv@2284e35,6240525;6240526;6240527,derived,4339eb0,"8B Q8_0 1S, 2048 tokens: prefill HBM over DDR5 on the Quadrant node, three starts each (1.034)"
+11,%,thesis/chapters/sections/ch6-prefill.tex:27,T:data/thesis/campaign/settings-cells.csv@2284e35,6240529;6240530;6240531,derived,4339eb0,"8B Q8_0 1S, 2048 tokens: prefill HBM over DDR5 on the SNC4 node, three starts each (1.105)"
+4.1,x,thesis/chapters/sections/ch6-prefill.tex:149,T:data/thesis/campaign/settings-cells.csv@2284e35,6240525;6240526;6240527;6240529;6240530;6240531,derived,4339eb0,"8B FP32: prefill rate with BF16 over FP32, lowest (Quadrant 2S, 4.085)"
+5.0,x,thesis/chapters/sections/ch6-prefill.tex:149,T:data/thesis/campaign/settings-cells.csv@2284e35,6240525;6240526;6240527;6240529;6240530;6240531,derived,4339eb0,"8B FP32: prefill rate with BF16 over FP32, highest (SNC4 1S, 4.952)"
+2.17,s,thesis/chapters/sections/ch6-prefill.tex:151,T:data/thesis/campaign/settings-cells.csv@2284e35,6240525;6240526;6240527,measured,4339eb0,"TTFT of 8B FP32 with BF16 prefill, Quadrant HBM 1S, 2048 tokens"
+9.54,s,thesis/chapters/sections/ch6-prefill.tex:153,T:data/thesis/campaign/settings-cells.csv@2284e35,6240525;6240526;6240527,measured,4339eb0,"TTFT of 8B FP32 with FP32 prefill, Quadrant HBM 1S, 2048 tokens"
+6.08,s,thesis/chapters/sections/ch6-prefill.tex:153,T:data/thesis/campaign/cells.csv@22d3aef,6240360,measured,4339eb0,"TTFT of vLLM 8B FP32, Quadrant HBM 1S, 2048 tokens (depth cell)"
+38,tok,thesis/chapters/sections/ch6-prefill.tex:156,T:data/thesis/campaign/settings-cells.csv@2284e35,6240525;6240526;6240527;6240529;6240530;6240531,derived,4339eb0,output tokens equal between BF16 and FP32 prefill (note in the file)
 0.61,x,thesis/chapters/sections/ch6-snc4.tex:39,T:data/thesis/campaign/settings-cells.csv@2284e35,6240529;6240530;6240531,derived,4339eb0,"decode with ranks per socket over ranks per domain: lowest (70B 2S, 0.605)"
 0.70,x,thesis/chapters/sections/ch6-snc4.tex:39,T:data/thesis/campaign/settings-cells.csv@2284e35,6240529;6240530;6240531,derived,4339eb0,"decode with ranks per socket over ranks per domain: highest (70B 1S, 0.698)"
 0.75,x,thesis/chapters/sections/ch6-snc4.tex:41,T:data/thesis/campaign/settings-cells.csv@2284e35,6240525;6240526;6240527;6240529;6240530;6240531,derived,4339eb0,"decode, SNC4 node with ranks per socket over Quadrant node: lowest (70B 2S, 0.746)"
@@ -520,6 +530,57 @@ value,unit,file:line,source,job,kind,tree,note
 48,tokens,thesis/chapters/sections/ch6-cache.tex:211,data/thesis/ch6/cache-page-starts.csv,6277202;6277206;6277207;6277208;6277210;6277211;6277212;6277213,measured,4339eb0,output tokens of the page test
 1.62,tok/s,thesis/chapters/sections/ch6-cache.tex:188,data/thesis/ch6/cache-page-starts.csv,6277202;6277206;6277207;6277208;6277210;6277211;6277212;6277213,measured,4339eb0,median decode of the 21 ordinary starts (1.615)
 10,%,thesis/chapters/sections/ch6-cache.tex:188,data/thesis/ch6/cache-page-starts.csv,6277202;6277206;6277207;6277208;6277210;6277211;6277212;6277213,derived,4339eb0,ordinary median below the 1.80 of the campaign (10.3)
+1.4,ratio or %,thesis/chapters/sections/ch6-prefill.tex:77,data/thesis/ch6/weight-format-control.csv,6277468;6277469,derived,4339eb0,"control for the weight format, 8B"
+32,weights per scale,thesis/chapters/sections/ch6-prefill.tex:82,experiment design,-,derived,-,Q8_0 format
+1.3,ratio of prefill rates,thesis/chapters/sections/ch6-prefill.tex:84,T:data/thesis/campaign/cells.csv@22d3aef; data/thesis/ch6/weight-format-control.csv,column job of the files,derived,4339eb0,"vLLM over TinyLlama.c, FP32 or with the weights of vLLM"
+1.7,ratio of prefill rates,thesis/chapters/sections/ch6-prefill.tex:84,T:data/thesis/campaign/cells.csv@22d3aef; data/thesis/ch6/weight-format-control.csv,column job of the files,derived,4339eb0,vLLM over TinyLlama.c with the weights of vLLM
+1.6,ratio of prefill rates,thesis/chapters/sections/ch6-prefill.tex:88,T:data/thesis/campaign/cells.csv@22d3aef; data/thesis/ch6/weight-format-control.csv,column job of the files,derived,4339eb0,"vLLM over TinyLlama.c, FP32 or with the weights of vLLM"
+1.47,s or tokens/s,thesis/chapters/sections/ch6-prefill.tex:104,data/thesis/ch6/weight-format-control.csv,6277468;6277469,measured,4339eb0,"tab:weight-format, median of three starts"
+0.85,s or tokens/s,thesis/chapters/sections/ch6-prefill.tex:104,data/thesis/ch6/weight-format-control.csv,6277468;6277469,measured,4339eb0,"tab:weight-format, median of three starts"
+1.48,s or tokens/s,thesis/chapters/sections/ch6-prefill.tex:104,data/thesis/ch6/weight-format-control.csv,6277468;6277469,measured,4339eb0,"tab:weight-format, median of three starts"
+0.92,s or tokens/s,thesis/chapters/sections/ch6-prefill.tex:104,data/thesis/ch6/weight-format-control.csv,6277468;6277469,measured,4339eb0,"tab:weight-format, median of three starts"
+0.88,s or tokens/s,thesis/chapters/sections/ch6-prefill.tex:105,data/thesis/ch6/weight-format-control.csv,6277468;6277469,measured,4339eb0,"tab:weight-format, median of three starts"
+0.56,s or tokens/s,thesis/chapters/sections/ch6-prefill.tex:105,data/thesis/ch6/weight-format-control.csv,6277468;6277469,measured,4339eb0,"tab:weight-format, median of three starts"
+0.83,s or tokens/s,thesis/chapters/sections/ch6-prefill.tex:105,data/thesis/ch6/weight-format-control.csv,6277468;6277469,measured,4339eb0,"tab:weight-format, median of three starts"
+0.62,s or tokens/s,thesis/chapters/sections/ch6-prefill.tex:106,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,"tab:weight-format, vLLM, one start"
+0.34,s or tokens/s,thesis/chapters/sections/ch6-prefill.tex:106,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,"tab:weight-format, vLLM, one start"
+0.69,s or tokens/s,thesis/chapters/sections/ch6-prefill.tex:106,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,"tab:weight-format, vLLM, one start"
+54.2,s or tokens/s,thesis/chapters/sections/ch6-prefill.tex:108,data/thesis/ch6/weight-format-control.csv,6277468;6277469,measured,4339eb0,"tab:weight-format, median of three starts"
+99.0,s or tokens/s,thesis/chapters/sections/ch6-prefill.tex:108,data/thesis/ch6/weight-format-control.csv,6277468;6277469,measured,4339eb0,"tab:weight-format, median of three starts"
+67.4,s or tokens/s,thesis/chapters/sections/ch6-prefill.tex:108,data/thesis/ch6/weight-format-control.csv,6277468;6277469,measured,4339eb0,"tab:weight-format, median of three starts"
+119.9,s or tokens/s,thesis/chapters/sections/ch6-prefill.tex:108,data/thesis/ch6/weight-format-control.csv,6277468;6277469,measured,4339eb0,"tab:weight-format, median of three starts"
+61.1,s or tokens/s,thesis/chapters/sections/ch6-prefill.tex:109,data/thesis/ch6/weight-format-control.csv,6277468;6277469,measured,4339eb0,"tab:weight-format, median of three starts"
+110.7,s or tokens/s,thesis/chapters/sections/ch6-prefill.tex:109,data/thesis/ch6/weight-format-control.csv,6277468;6277469,measured,4339eb0,"tab:weight-format, median of three starts"
+72.2,s or tokens/s,thesis/chapters/sections/ch6-prefill.tex:109,data/thesis/ch6/weight-format-control.csv,6277468;6277469,measured,4339eb0,"tab:weight-format, median of three starts"
+130.2,s or tokens/s,thesis/chapters/sections/ch6-prefill.tex:109,data/thesis/ch6/weight-format-control.csv,6277468;6277469,measured,4339eb0,"tab:weight-format, median of three starts"
+40.6,s or tokens/s,thesis/chapters/sections/ch6-prefill.tex:110,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,"tab:weight-format, vLLM, one start"
+61.3,s or tokens/s,thesis/chapters/sections/ch6-prefill.tex:110,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,"tab:weight-format, vLLM, one start"
+49.5,s or tokens/s,thesis/chapters/sections/ch6-prefill.tex:110,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,"tab:weight-format, vLLM, one start"
+73.3,s or tokens/s,thesis/chapters/sections/ch6-prefill.tex:110,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,"tab:weight-format, vLLM, one start"
+1.03,ratio or %,thesis/chapters/sections/ch6-prefill.tex:112,data/thesis/ch6/weight-format-control.csv,6277468;6277469,derived,4339eb0,"control for the weight format, 8B"
+1.06,ratio or %,thesis/chapters/sections/ch6-prefill.tex:112,data/thesis/ch6/weight-format-control.csv,6277468;6277469,derived,4339eb0,"control for the weight format, 8B"
+1.10,ratio or %,thesis/chapters/sections/ch6-prefill.tex:112,data/thesis/ch6/weight-format-control.csv,6277468;6277469,derived,4339eb0,"control for the weight format, 8B"
+1.16,ratio or %,thesis/chapters/sections/ch6-prefill.tex:112,data/thesis/ch6/weight-format-control.csv,6277468;6277469,derived,4339eb0,"control for the weight format, 8B"
+1.05,ratio or %,thesis/chapters/sections/ch6-prefill.tex:113,data/thesis/ch6/weight-format-control.csv,6277468;6277469,derived,4339eb0,"control for the weight format, 8B"
+1.19,ratio or %,thesis/chapters/sections/ch6-prefill.tex:113,data/thesis/ch6/weight-format-control.csv,6277468;6277469,derived,4339eb0,"control for the weight format, 8B"
+1.30,ratio or %,thesis/chapters/sections/ch6-prefill.tex:113,data/thesis/ch6/weight-format-control.csv,6277468;6277469,derived,4339eb0,"control for the weight format, 8B"
+1.91,ratio or %,thesis/chapters/sections/ch6-prefill.tex:115,data/thesis/ch6/weight-format-control.csv,6277468;6277469,derived,4339eb0,"control for the weight format, 8B"
+1.84,ratio or %,thesis/chapters/sections/ch6-prefill.tex:115,data/thesis/ch6/weight-format-control.csv,6277468;6277469,derived,4339eb0,"control for the weight format, 8B"
+2.30,ratio or %,thesis/chapters/sections/ch6-prefill.tex:115,data/thesis/ch6/weight-format-control.csv,6277468;6277469,derived,4339eb0,"control for the weight format, 8B"
+2.15,ratio or %,thesis/chapters/sections/ch6-prefill.tex:115,data/thesis/ch6/weight-format-control.csv,6277468;6277469,derived,4339eb0,"control for the weight format, 8B"
+1.90,ratio of decode rates HBM/DDR5,thesis/chapters/sections/ch6-prefill.tex:116,data/thesis/ch6/weight-format-control.csv,6277468;6277469,derived,4339eb0,"control for the weight format, 8B"
+1.80,ratio of decode rates HBM/DDR5,thesis/chapters/sections/ch6-prefill.tex:116,data/thesis/ch6/weight-format-control.csv,6277468;6277469,derived,4339eb0,"control for the weight format, 8B"
+2.03,ratio or %,thesis/chapters/sections/ch6-prefill.tex:116,data/thesis/ch6/weight-format-control.csv,6277468;6277469,derived,4339eb0,"control for the weight format, 8B"
+7,ratio or %,thesis/chapters/sections/ch6-prefill.tex:129,data/thesis/ch6/weight-format-control.csv,6277468;6277469,derived,4339eb0,"control for the weight format, 8B"
+15,ratio or %,thesis/chapters/sections/ch6-prefill.tex:129,data/thesis/ch6/weight-format-control.csv,6277468;6277469,derived,4339eb0,"control for the weight format, 8B"
+1.125,"B per weight, Q8_0",thesis/chapters/sections/ch6-prefill.tex:131,public model format: 32 INT8 values and one FP32 scale,-,derived,-,same constant as in ch4-prefill.tex
+6,ratio or %,thesis/chapters/sections/ch6-prefill.tex:135,data/thesis/ch6/weight-format-control.csv,6277468;6277469,derived,4339eb0,"control for the weight format, 8B"
+1.08,ratio or %,thesis/chapters/sections/ch6-prefill.tex:137,data/thesis/ch6/weight-format-control.csv,6277468;6277469,derived,4339eb0,"control for the weight format, 8B"
+1.14,ratio or %,thesis/chapters/sections/ch6-prefill.tex:137,data/thesis/ch6/weight-format-control.csv,6277468;6277469,derived,4339eb0,"control for the weight format, 8B"
+0.93,ratio or %,thesis/chapters/sections/ch6-prefill.tex:139,data/thesis/ch6/weight-format-control.csv,6277468;6277469,derived,4339eb0,"control for the weight format, 8B"
+1.00,ratio or %,thesis/chapters/sections/ch6-prefill.tex:139,data/thesis/ch6/weight-format-control.csv,6277468;6277469,derived,4339eb0,"control for the weight format, 8B"
+1.01,ratio or %,thesis/chapters/sections/ch6-prefill.tex:141,data/thesis/ch6/weight-format-control.csv,6277468;6277469,derived,4339eb0,"control for the weight format, 8B"
+1.07,ratio or %,thesis/chapters/sections/ch6-prefill.tex:141,data/thesis/ch6/weight-format-control.csv,6277468;6277469,derived,4339eb0,"control for the weight format, 8B"
 6.19,decode tok/s,thesis/chapters/sections/ch7-weight-spill.tex:194,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
 6.64,decode tok/s,thesis/chapters/sections/ch7-weight-spill.tex:194,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
 5.96,decode tok/s,thesis/chapters/sections/ch7-weight-spill.tex:194,T:data/thesis/campaign/cells.csv@22d3aef,column job of the file,measured,4339eb0,main campaign
@@ -586,27 +647,16 @@ value,unit,file:line,source,job,kind,tree,note
 38,"% DDR share of the bytes, serial d32768",thesis/chapters/sections/ch7-weight-spill.tex:64,E:docs/results/hybrid-memory.md@5ddb243,5962626,measured,c26a7b9,section 5 Reading (37.6% in table)
 2.6,"% serial-kv80 below serial, d4096",thesis/chapters/sections/ch7-weight-spill.tex:69,E:docs/results/hybrid-memory.md@5ddb243,5962626,derived,c26a7b9,section 5
 14.1,"% serial-kv80 below serial, d32768",thesis/chapters/sections/ch7-weight-spill.tex:69,E:docs/results/hybrid-memory.md@5ddb243,5962626,derived,c26a7b9,section 5
-56,cores per socket,thesis/chapters/sections/ch7-kv-spill.tex:74,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,Validation record section 2 (LLAMA_THREADS=56)
+56,cores per socket,thesis/chapters/sections/ch7-kv-spill.tex:66,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,Validation record section 2 (LLAMA_THREADS=56)
 5,"repetitions per cell (C3/C4, grid)",thesis/chapters/sections/ch7-kv-spill.tex:40,E:docs/results/hybrid-memory.md@5ddb243,5962577; 5963869,derived,9496baf; 71cef31,"experiment design: sections 4.2, 4.4"
-20,DDR cores of rows-auto-c20 and rows-kvmatch-c20,thesis/chapters/sections/ch7-kv-spill.tex:61,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,experiment design: section 4.2 cells
-0.2,"% rows-auto-c20 below serial-w80, d65536",thesis/chapters/sections/ch7-kv-spill.tex:61,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,section 4.2: 5.284 [5.25-5.29] against 5.295 [5.29-5.30]; the ranges touch at the printed precision
-18.9,"% rows-auto-c20 below serial-w80, d98304",thesis/chapters/sections/ch7-kv-spill.tex:65,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,section 4.2
-71,"% weight rows in DDR, rows-auto-c20 d98304",thesis/chapters/sections/ch7-kv-spill.tex:67,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,section 4.2 Reading; fraction 0.711 from the plan report (section 4.3)
-16,DDR cores of the grid split f0.28,thesis/chapters/sections/ch7-kv-spill.tex:82,E:docs/results/hybrid-memory.md@5ddb243,5963868; 5963869,derived,71cef31,experiment design: section 4.4
-0.28,DDR fraction of the grid split with 16 cores,thesis/chapters/sections/ch7-kv-spill.tex:82,E:docs/results/hybrid-memory.md@5ddb243,5963868; 5963869,derived,71cef31,experiment design: section 4.4
-8,DDR cores of the grid split f0.15,thesis/chapters/sections/ch7-kv-spill.tex:82,E:docs/results/hybrid-memory.md@5ddb243,5963868; 5963869,derived,71cef31,experiment design: section 4.4
-0.15,DDR fraction of the grid split with 8 cores,thesis/chapters/sections/ch7-kv-spill.tex:82,E:docs/results/hybrid-memory.md@5ddb243,5963868; 5963869,derived,71cef31,experiment design: section 4.4
-0.6,% grid kvfit cells below serial-w80 (best),thesis/chapters/sections/ch7-kv-spill.tex:84,E:docs/results/hybrid-memory.md@5ddb243,5963869,derived,71cef31,"section 4.4: -0.7, -0.6, -0.7, -1.0"
-1.0,% grid kvfit cells below serial-w80 (worst),thesis/chapters/sections/ch7-kv-spill.tex:84,E:docs/results/hybrid-memory.md@5ddb243,5963869,derived,71cef31,section 4.4
+20,DDR cores of rows-auto-c20 and rows-kvmatch-c20,thesis/chapters/sections/ch7-kv-spill.tex:64,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,experiment design: section 4.2 cells
+0.2,"% rows-auto-c20 below serial-w80, d65536",thesis/chapters/sections/ch7-kv-spill.tex:62,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,section 4.2: 5.284 [5.25-5.29] against 5.295 [5.29-5.30]; the ranges touch at the printed precision
+18.9,"% rows-auto-c20 below serial-w80, d98304",thesis/chapters/sections/ch7-kv-spill.tex:64,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,section 4.2
+71,"% weight rows in DDR, rows-auto-c20 d98304",thesis/chapters/sections/ch7-kv-spill.tex:64,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,section 4.2 Reading; fraction 0.711 from the plan report (section 4.3)
 11,splits per scan of the E5 row split (best of 11),thesis/chapters/sections/ch7-bandwidth.tex:65,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5923181; 5924010; 5924011 (inferred),derived,fb50e13; 6c24146,section 1 item 2: best-of-11 caveat
 1.3,% best 2 MiB-page split within +-1.3% of the best all-HBM point,thesis/chapters/sections/ch7-bandwidth.tex:67,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5923181; 5924010; 5924011 (inferred),derived,fb50e13; 6c24146,section 5.2
 1.17,GHz lowest core clock of a split window with HBM readers (24+32),thesis/chapters/sections/ch7-bandwidth.tex:74,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5916195 (inferred),measured,5968de4,section 4 E1 core GHz column
 1.75,GHz highest core clock of a split window with HBM readers (16+40),thesis/chapters/sections/ch7-bandwidth.tex:76,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5916195 (inferred),measured,5968de4,section 4 E1 core GHz column
-5.284,"tok/s rows-auto-c20, d65536 (median)",thesis/chapters/sections/ch7-kv-spill.tex:63,E:docs/results/hybrid-memory.md@5ddb243,5962577,measured,9496baf,section 4.2; the ranges touch at the printed precision
-5.25,"tok/s min of rows-auto-c20, d65536",thesis/chapters/sections/ch7-kv-spill.tex:63,E:docs/results/hybrid-memory.md@5ddb243,5962577,measured,9496baf,section 4.2; the ranges touch at the printed precision
-5.29,"tok/s max of rows-auto-c20 and min of serial-w80, d65536",thesis/chapters/sections/ch7-kv-spill.tex:63,E:docs/results/hybrid-memory.md@5ddb243,5962577,measured,9496baf,section 4.2; the ranges touch at the printed precision
-5.295,"tok/s serial-w80, d65536 (median)",thesis/chapters/sections/ch7-kv-spill.tex:65,E:docs/results/hybrid-memory.md@5ddb243,5962577,measured,9496baf,section 4.2; the ranges touch at the printed precision
-5.30,"tok/s max of serial-w80, d65536",thesis/chapters/sections/ch7-kv-spill.tex:65,E:docs/results/hybrid-memory.md@5ddb243,5962577,measured,9496baf,section 4.2; the ranges touch at the printed precision
 1.7,"ms per token attention grows under the 14-core split, d4096",thesis/chapters/sections/ch7-weight-spill.tex:55,E:docs/results/hybrid-memory.md@5ddb243,5962626,derived,c26a7b9,"section 5 Reading: 22.7 to 24.4 ms (profile, one run per cell)"
 15.6,"ms per token attention grows under the 14-core split, d32768",thesis/chapters/sections/ch7-weight-spill.tex:55,E:docs/results/hybrid-memory.md@5ddb243,5962626,derived,c26a7b9,"section 5 Reading: 114.4 to 130.0 ms (profile, one run per cell)"
 0,layers in HBM (hyb-0),thesis/chapters/sections/ch7-fits.tex:17,E:docs/results/hybrid-memory.md@5ddb243,5950120,derived,5bdaa80,experiment design: section 1 cells
@@ -630,11 +680,10 @@ value,unit,file:line,source,job,kind,tree,note
 553,GB/s HBM read limit of the thesis (counted),thesis/chapters/sections/ch7-bandwidth.tex:32,T:thesis/chapters/sections/03c-hardware-measurements.tex,-,measured,-,tab:flat-memory-references
 6,starts of a 42 + 14 case (upper end),thesis/chapters/sections/ch7-bandwidth.tex:56,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5916195 (inferred),derived,5968de4,section 4) and data/thesis/ch7/snc4-raw-split.csv (launches
 2,% largest distance of the package power from 350 W,thesis/chapters/sections/ch7-bandwidth.tex:72,E:docs/results/concurrent-tier-bandwidth.md@5ddb243,5916195 (inferred),derived,5968de4,"section 6, item 1: 348 to 355 W in every window; the part's TDP is 350 W"
-36,DDR5 cores that the line gives for a share of 71 %,thesis/chapters/sections/ch7-kv-spill.tex:92,"derived, (0.155 + 0.70 x 0.711) x 56 = 36.5 (E:src/model/tp.c@4339eb0 l.2649-2653)",-,derived,4339eb0,see the src comment in the text
-131072,"positions, limit of the model",thesis/chapters/sections/ch7-kv-spill.tex:96,"derived, (112 GiB budget of two sockets - 71.7 packed copies - 1.1 classifier) / (80 layers x 4 KiB) = 128,000 positions, working memory neglected; sizes as in sec:eng-plan-70b",-,derived,4339eb0,see the src comment in the text
-1.25,"ratio serial layout over DDR5, d130816",thesis/chapters/sections/ch7-policy.tex:17,derived from E:docs/results/hybrid-memory.md@5ddb243 sections 2 and 4.2 (3.420/2.739),5962577,derived,9496baf,see the src comment in the text
-32768,"positions, longest weight-spill context",thesis/chapters/sections/ch7-policy.tex:30,E:docs/results/packed-split.md@4339eb0,6226605 and 6226606,derived,badc154,section Decode
-65536,"positions, first KV-spill context",thesis/chapters/sections/ch7-policy.tex:32,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,"section 4.2: d65536, d98304 and d130816 on two sockets"
+36,DDR5 cores that the line gives for a share of 71 %,thesis/chapters/sections/ch7-kv-spill.tex:66,"derived, (0.155 + 0.70 x 0.711) x 56 = 36.5 (E:src/model/tp.c@4339eb0 l.2649-2653)",-,derived,4339eb0,see the src comment in the text
+131072,"positions, limit of the model",thesis/chapters/sections/ch7-kv-spill.tex:72,"derived, (112 GiB budget of two sockets - 71.7 packed copies - 1.1 classifier) / (80 layers x 4 KiB) = 128,000 positions, working memory neglected; sizes as in sec:eng-plan-70b",-,derived,4339eb0,see the src comment in the text
+32768,"positions, longest weight-spill context",thesis/chapters/sections/ch7-policy.tex:37,E:docs/results/packed-split.md@4339eb0,6226605 and 6226606,derived,badc154,section Decode
+65536,"positions, first KV-spill context",thesis/chapters/sections/ch7-policy.tex:39,E:docs/results/hybrid-memory.md@5ddb243,5962577,derived,9496baf,"section 4.2: d65536, d98304 and d130816 on two sockets"
 32768,tokens before decode,thesis/chapters/sections/ch7-snc4.tex:12,E:docs/results/packed-split.md@4339eb0,6226588 and 6226606,measured,03edc06 and badc154,"section Decode, SNC4 after 32768: 4.88 against 4.81"
 1.5,% packed split below row split,thesis/chapters/sections/ch7-snc4.tex:14,E:docs/results/packed-split.md@4339eb0,6226588 and 6226606,derived,03edc06 and badc154,"section Decode, SNC4 after 32768: -1.5 %"
 16,"cores on DDR5, four per domain",thesis/chapters/sections/ch7-snc4.tex:18,data/thesis/ch7/snc4-raw-split.csv,snc4-twomodes,derived,-,ghybrid h10: 531.71/696.37 = 0.764
@@ -690,6 +739,55 @@ value,unit,file:line,source,job,kind,tree,note
 2048,"tokens, prompt of the TTFT comparison",thesis/chapters/sections/ch7-weight-spill.tex:95,E:docs/results/packed-split.md@4339eb0,6226562; 6226563,derived,03edc06,section Time to first token
 5.6,"% longer TTFT, packed split against whole layers, Quadrant",thesis/chapters/sections/ch7-weight-spill.tex:95,E:docs/results/packed-split.md@4339eb0,6226562,derived,03edc06,13.27 against 12.56 s; a second job +3.0 %
 0.9,"% longer TTFT, packed split against whole layers, SNC4",thesis/chapters/sections/ch7-weight-spill.tex:97,E:docs/results/packed-split.md@4339eb0,6226563,derived,03edc06,12.50 against 12.39 s
+39.4,"GiB, lowest HBM budget per rank, Quadrant",thesis/chapters/sections/ch7-kv-spill.tex:75,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+41.9,"GiB, highest HBM budget per rank, Quadrant",thesis/chapters/sections/ch7-kv-spill.tex:75,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+10.0,"GiB, lowest HBM budget per rank, SNC4",thesis/chapters/sections/ch7-kv-spill.tex:75,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+10.6,"GiB, highest HBM budget per rank, SNC4",thesis/chapters/sections/ch7-kv-spill.tex:75,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+32768,positions filled,thesis/chapters/sections/ch7-kv-spill.tex:79,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+128,tokens decoded,thesis/chapters/sections/ch7-kv-spill.tex:79,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+5.1,GiB in DDR5,thesis/chapters/sections/ch7-kv-spill.tex:97,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+10.07,"decode tok/s, median of 3 starts",thesis/chapters/sections/ch7-kv-spill.tex:97,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,measured,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+10.25,"decode tok/s, median of 3 starts",thesis/chapters/sections/ch7-kv-spill.tex:97,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,measured,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+6,DDR5 cores per rank,thesis/chapters/sections/ch7-kv-spill.tex:97,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+1.8,"% between the two layouts; ratio to DDR5 alone, lowest",thesis/chapters/sections/ch7-kv-spill.tex:97,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+3.3,% between the two layouts,thesis/chapters/sections/ch7-kv-spill.tex:97,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+10.1,GiB in DDR5,thesis/chapters/sections/ch7-kv-spill.tex:101,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+8.63,"decode tok/s, median of 3 starts",thesis/chapters/sections/ch7-kv-spill.tex:101,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,measured,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+8.95,"decode tok/s, median of 3 starts",thesis/chapters/sections/ch7-kv-spill.tex:101,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,measured,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+12,DDR5 cores per rank,thesis/chapters/sections/ch7-kv-spill.tex:101,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+3.8,% between the two layouts,thesis/chapters/sections/ch7-kv-spill.tex:101,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+1.1,% between the two layouts,thesis/chapters/sections/ch7-kv-spill.tex:101,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+15.1,GiB in DDR5,thesis/chapters/sections/ch7-kv-spill.tex:105,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+8.30,"decode tok/s, median of 3 starts",thesis/chapters/sections/ch7-kv-spill.tex:105,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,measured,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+8.73,"decode tok/s, median of 3 starts",thesis/chapters/sections/ch7-kv-spill.tex:105,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,measured,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+14,DDR5 cores per rank; cores of an SNC4 domain,thesis/chapters/sections/ch7-kv-spill.tex:105,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+5.2,% between the two layouts,thesis/chapters/sections/ch7-kv-spill.tex:105,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+7.3,% between the two layouts,thesis/chapters/sections/ch7-kv-spill.tex:105,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+12.02,"decode tok/s, median of 3 starts",thesis/chapters/sections/ch7-kv-spill.tex:109,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,measured,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+11.78,"decode tok/s, median of 3 starts",thesis/chapters/sections/ch7-kv-spill.tex:109,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,measured,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+2.0,% between the two layouts,thesis/chapters/sections/ch7-kv-spill.tex:109,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+12.6,"decode tok/s, median of 3 starts",thesis/chapters/sections/ch7-kv-spill.tex:109,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,measured,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+10.13,"decode tok/s, median of 3 starts",thesis/chapters/sections/ch7-kv-spill.tex:113,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,measured,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+10.78,"decode tok/s, median of 3 starts",thesis/chapters/sections/ch7-kv-spill.tex:113,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,measured,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+6.4,% between the two layouts,thesis/chapters/sections/ch7-kv-spill.tex:113,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+1.6,% between the two layouts,thesis/chapters/sections/ch7-kv-spill.tex:113,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+9.70,"decode tok/s, median of 3 starts",thesis/chapters/sections/ch7-kv-spill.tex:117,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,measured,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+10.28,"decode tok/s, median of 3 starts",thesis/chapters/sections/ch7-kv-spill.tex:117,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,measured,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+6.0,% between the two layouts,thesis/chapters/sections/ch7-kv-spill.tex:117,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+0.3,% between the two layouts,thesis/chapters/sections/ch7-kv-spill.tex:117,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+10,"GiB in DDR5, rounded",thesis/chapters/sections/ch7-kv-spill.tex:129,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+15,"GiB in DDR5, rounded",thesis/chapters/sections/ch7-kv-spill.tex:129,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+2.2,"ratio to DDR5 alone, highest",thesis/chapters/sections/ch7-kv-spill.tex:143,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+9,"% below everything in HBM, largest",thesis/chapters/sections/ch7-kv-spill.tex:143,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+24,"% of the rows in DDR5, smallest share of the fit",thesis/chapters/sections/ch7-kv-spill.tex:150,E:docs/results/packed-split.md@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+54,"% of the rows in DDR5, largest share of the fit",thesis/chapters/sections/ch7-kv-spill.tex:150,E:docs/results/packed-split.md@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+7,"% of the rows in DDR5, smallest",thesis/chapters/sections/ch7-kv-spill.tex:150,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+22,"% of the rows in DDR5, largest",thesis/chapters/sections/ch7-kv-spill.tex:150,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+17,DDR5 cores per rank,thesis/chapters/sections/ch7-kv-spill.tex:150,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+10,"GiB in DDR5, rounded",thesis/chapters/sections/ch7-policy.tex:17,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+3.8,% between the two layouts,thesis/chapters/sections/ch7-policy.tex:19,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+6.4,% between the two layouts,thesis/chapters/sections/ch7-policy.tex:19,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
+5,"GiB in DDR5, rounded",thesis/chapters/sections/ch7-policy.tex:21,T:data/thesis/ch7/kv-spill-rows.csv@4339eb0,column job of the file,derived,4339eb0,"KV spill, whole KV layers against weight rows (D81)"
 2048,prompt tokens,thesis/chapters/sections/ch8-limitations.tex:15,E:docs/research/batched-decode-design.md@6be6533,5875687,derived,-,experiment design: context of the modelled case
 2.2,"ratio of the total decode rate, 8 requests to 1, AVX-512",thesis/chapters/sections/ch8-limitations.tex:15,E:docs/research/batched-decode-design.md@6be6533,5875687,modelled,-,section 3.3: 97.4/44.5
 2.9,"ratio of the total decode rate, 8 requests to 1, AMX-INT8",thesis/chapters/sections/ch8-limitations.tex:15,E:docs/research/batched-decode-design.md@6be6533,5875687,modelled,-,section 3.3: 131.9/44.8
@@ -744,19 +842,27 @@ value,unit,file:line,source,job,kind,tree,note
 65536,tokens,thesis/chapters/sections/ch8-answers.tex:14,T:ch6-decode.tex,-,derived,-,prompt length
 0.99,ratio,thesis/chapters/sections/ch8-answers.tex:18,T:ch6-prefill.tex,-,derived,-,"prefill HBM/DDR5, lowest median (Quadrant)"
 1.11,ratio,thesis/chapters/sections/ch8-answers.tex:18,T:ch6-prefill.tex,-,derived,-,"prefill HBM/DDR5, highest median (SNC4 node)"
-11,%,thesis/chapters/sections/ch8-answers.tex:21,T:ch6-cache.tex,-,derived,-,"Cache below Flat HBM, 8B, lower end"
-32,%,thesis/chapters/sections/ch8-answers.tex:21,T:ch6-cache.tex,-,derived,-,"Cache below Flat HBM, 8B, upper end"
-1.6,ratio,thesis/chapters/sections/ch8-answers.tex:29,T:ch6-snc4.tex,-,derived,-,"two sockets/one, lower end; also vLLM 8B HBM/DDR5, upper end (ch6-decode.tex)"
-1.2,ratio,thesis/chapters/sections/ch8-answers.tex:29,T:ch6-snc4.tex,-,derived,-,"vLLM two sockets/one, lower end"
-0.30,ratio,thesis/chapters/sections/ch8-answers.tex:31,T:ch6-snc4.tex,-,derived,-,"llama.cpp two sockets/one, lower end"
-0.73,ratio,thesis/chapters/sections/ch8-answers.tex:31,T:ch6-snc4.tex,-,derived,-,"llama.cpp two sockets/one, upper end"
-1.17,ratio,thesis/chapters/sections/ch8-answers.tex:33,T:ch6-snc4.tex,-,derived,-,"SNC4/Quadrant node, decode from HBM, lower end"
-1.25,ratio,thesis/chapters/sections/ch8-answers.tex:33,T:ch6-snc4.tex,-,derived,-,"SNC4/Quadrant node, upper end; also KV spill at d130816 over DDR5 (ch7-kv-spill.tex)"
-0.61,ratio,thesis/chapters/sections/ch8-answers.tex:36,T:ch6-snc4.tex,-,derived,-,"ranks per socket/per domain, lower end"
-0.70,ratio,thesis/chapters/sections/ch8-answers.tex:36,T:ch6-snc4.tex,-,derived,-,"ranks per socket/per domain, upper end"
-1.95,ratio,thesis/chapters/sections/ch8-answers.tex:45,T:ch7-weight-spill.tex,-,derived,-,"packed split over DDR5, Quadrant node"
-2.05,ratio,thesis/chapters/sections/ch8-answers.tex:45,T:ch7-weight-spill.tex,-,derived,-,"packed split over DDR5, SNC4 node"
-1.28,ratio,thesis/chapters/sections/ch8-answers.tex:48,T:ch7-weight-spill.tex,-,derived,-,"packed split over whole layers, short prompt"
-1.14,ratio,thesis/chapters/sections/ch8-answers.tex:48,T:ch7-weight-spill.tex,-,derived,-,"packed split over whole layers, 32768 tokens"
+11,%,thesis/chapters/sections/ch8-answers.tex:26,T:ch6-cache.tex,-,derived,-,"Cache below Flat HBM, 8B, lower end"
+32,%,thesis/chapters/sections/ch8-answers.tex:26,T:ch6-cache.tex,-,derived,-,"Cache below Flat HBM, 8B, upper end"
+1.6,ratio,thesis/chapters/sections/ch8-answers.tex:34,T:ch6-snc4.tex,-,derived,-,"two sockets/one, lower end; also vLLM 8B HBM/DDR5, upper end (ch6-decode.tex)"
+1.2,ratio,thesis/chapters/sections/ch8-answers.tex:34,T:ch6-snc4.tex,-,derived,-,"vLLM two sockets/one, lower end"
+0.30,ratio,thesis/chapters/sections/ch8-answers.tex:36,T:ch6-snc4.tex,-,derived,-,"llama.cpp two sockets/one, lower end"
+0.73,ratio,thesis/chapters/sections/ch8-answers.tex:36,T:ch6-snc4.tex,-,derived,-,"llama.cpp two sockets/one, upper end"
+1.17,ratio,thesis/chapters/sections/ch8-answers.tex:38,T:ch6-snc4.tex,-,derived,-,"SNC4/Quadrant node, decode from HBM, lower end"
+1.25,ratio,thesis/chapters/sections/ch8-answers.tex:38,T:ch6-snc4.tex,-,derived,-,"SNC4/Quadrant node, upper end"
+0.61,ratio,thesis/chapters/sections/ch8-answers.tex:41,T:ch6-snc4.tex,-,derived,-,"ranks per socket/per domain, lower end"
+0.70,ratio,thesis/chapters/sections/ch8-answers.tex:41,T:ch6-snc4.tex,-,derived,-,"ranks per socket/per domain, upper end"
+1.95,ratio,thesis/chapters/sections/ch8-answers.tex:50,T:ch7-weight-spill.tex,-,derived,-,"packed split over DDR5, Quadrant node"
+2.05,ratio,thesis/chapters/sections/ch8-answers.tex:50,T:ch7-weight-spill.tex,-,derived,-,"packed split over DDR5, SNC4 node"
+1.28,ratio,thesis/chapters/sections/ch8-answers.tex:53,T:ch7-weight-spill.tex,-,derived,-,"packed split over whole layers, short prompt"
+1.14,ratio,thesis/chapters/sections/ch8-answers.tex:24,T:ch7-weight-spill.tex,-,derived,-,"packed split over whole layers, 32768 tokens"
 1.89,ratio,thesis/chapters/sections/ch8-answers.tex:16,T:ch6-decode.tex,-,derived,-,"8B FP32, one Quadrant socket, 128 tokens"
 1.69,ratio,thesis/chapters/sections/ch8-answers.tex:16,T:ch6-decode.tex,-,derived,-,"8B FP32, one Quadrant socket, 65536 tokens"
+10,"GiB in DDR5, rounded",thesis/chapters/sections/ch8-answers.tex:55,T:ch7-kv-spill.tex (tab:kv-spill-rows),-,derived,-,"KV spill, whole KV layers against weight rows (D81)"
+3.8,% between the two layouts,thesis/chapters/sections/ch8-answers.tex:57,T:ch7-kv-spill.tex (tab:kv-spill-rows),-,derived,-,"KV spill, whole KV layers against weight rows (D81)"
+6.4,% between the two layouts,thesis/chapters/sections/ch8-answers.tex:57,T:ch7-kv-spill.tex (tab:kv-spill-rows),-,derived,-,"KV spill, whole KV layers against weight rows (D81)"
+1.4,ratio,thesis/chapters/sections/ch8-answers.tex:22,T:ch6-prefill.tex,-,derived,-,"control for the weight format, 8B"
+1.8,ratio,thesis/chapters/sections/ch8-answers.tex:22,T:ch6-prefill.tex,-,derived,-,"control for the weight format, 8B"
+1.04,ratio,thesis/chapters/sections/ch8-answers.tex:22,T:ch6-prefill.tex,-,derived,-,"control for the weight format, 8B"
+1.06,ratio,thesis/chapters/sections/ch8-answers.tex:22,T:ch6-prefill.tex,-,derived,-,"control for the weight format, 8B"
+1.30,ratio,thesis/chapters/sections/ch8-answers.tex:24,T:ch6-prefill.tex,-,derived,-,"control for the weight format, 8B"

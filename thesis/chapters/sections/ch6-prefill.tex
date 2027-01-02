@@ -6,11 +6,12 @@
 %   Settings round: data/thesis/campaign/settings-cells.csv (three starts per cell).
 %   The benchmark records TTFT as one value; a split into phases needs the engine's own profile
 %   and is not part of the campaigns.
+%   Control for the weight format: data/thesis/ch6/weight-format-control.csv (three starts per cell, decision D82).
 % Removed on 25 December 2026 (decision D54): the prose on the earlier campaigns
 %   (E:docs/results/hybrid-memory.md@5ddb243 sections 1.3 and 3, jobs 5950120 and 5963862;
 %   E:docs/results/bimodality.md@6568c4f section 5; E:docs/results/xengine-8b.md@6be6533).
 
-\paragraph{HBM against DDR5.} The tier hardly matters for the prompt. \figref{fig:tier-effect} sets the two phases side by
+\paragraph{HBM against DDR5.} The tier hardly matters for the prompt in \enginename{}. \figref{fig:tier-effect} sets the two phases side by
 side: from HBM the decode rate nearly doubles, while the prefill rate stays where it is. Under
 Quadrant the prefill rate from HBM is 0.99 to 1.04 times the rate from DDR5, in the median
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
@@ -70,6 +71,78 @@ model in Q8\_0 on two sockets under SNC4. Against \lcpp{} the rate is 1.2 to 5.4
 % src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
 high. The tier does not close the gap to vLLM, since it hardly changes the prefill rate and prefill
 is not limited by memory bandwidth (\secref{sec:tiers-efficiency}). This points to the computation and not to the placement.
+
+\paragraph{The part of the weight format.} A part of this gap comes from the 8-bit checkpoint.
+\tabref{tab:weight-format} shows the 8B model in \enginename{} with the weights of vLLM, the control of
+\secref{sec:method-sets}. With them \enginename{} reads the prompt 1.4 to 1.8 times as fast, over
+% src: data/thesis/ch6/weight-format-control.csv, job in the file, derived, tree 4339eb0
+both tiers, both nodes and prompts of 2048 and 8192 tokens. These weights have one scale per row, so
+% src: experiment design, job -, derived, tree -
+the integer sums can run over a whole row before a scale is applied, where Q8\_0 needs a scale for every
+32 weights. From HBM this removes about half to three quarters of the difference to vLLM in the time to first token in
+% src: data/thesis/ch6/weight-format-control.csv; T:data/thesis/campaign/cells.csv@22d3aef (vLLM, one start), job in the files, derived, tree 4339eb0
+three of the four configurations, and vLLM stays 1.3 to 1.7 times as fast. In the fourth, two sockets
+% src: data/thesis/ch6/weight-format-control.csv; T:data/thesis/campaign/cells.csv@22d3aef (vLLM, one start), job in the files, derived, tree 4339eb0
+under SNC4, \enginename{} then leads with 2048 tokens and ties with 8192. What remains is about the gap
+% src: data/thesis/ch6/weight-format-control.csv; T:data/thesis/campaign/cells.csv@22d3aef (vLLM, one start), job in the files, derived, tree 4339eb0
+in FP32, where both engines read the same weights and vLLM is 1.3 to 1.6 times as fast with these
+% src: T:data/thesis/campaign/cells.csv@22d3aef, job in the file, derived, tree 4339eb0
+prompts. The weight format is thus a large part of the reason and not the whole of it; the rest
+lies in how the engines compute.
+
+% src (table): data/thesis/ch6/weight-format-control.csv (medians of three starts); vLLM: T:data/thesis/campaign/cells.csv@22d3aef (suites decode and prefill-sweep, one start), job in the files, measured, tree 4339eb0
+\begin{table}[tbp]
+  \centering
+  \small
+  \tabsetup
+  \begin{tabularx}{\linewidth}{P{2.3cm}P{3.7cm}NNNN}
+    \tabtoprule
+    \headrow
+    & & & \makebox[0pt][r]{\headcell{Quadrant}\hspace{4mm}} & & \makebox[0pt][r]{\headcell{SNC4}\hspace{7mm}} \\
+    \headcell{From HBM} & \headcell{Engine and weights} & \headcell{1S} & \headcell{2S} & \headcell{1S} & \headcell{2S} \\[3pt]
+    \tabheadrule
+    TTFT (s) & \enginename{}, Q8\_0 & 1.47 & 0.85 & 1.48 & 0.92 \\[3pt]
+    & with the weights of vLLM & 0.88 & 0.56 & 0.83 & \tabkey{0.56} \\[3pt]
+    & vLLM & \tabkey{0.62} & \tabkey{0.34} & \tabkey{0.62} & 0.69 \\[3pt]
+    \tabrowsep
+    Decode (tok/s) & \enginename{}, Q8\_0 & 54.2 & 99.0 & 67.4 & 119.9 \\[3pt]
+    & with the weights of vLLM & \tabkey{61.1} & \tabkey{110.7} & \tabkey{72.2} & \tabkey{130.2} \\[3pt]
+    & vLLM & 40.6 & 61.3 & 49.5 & 73.3 \\[3pt]
+    \tabrowsep
+    Prefill, HBM/DDR5 & \enginename{}, Q8\_0 & 1.03 & 1.06 & 1.10 & 1.16 \\[3pt]
+    & with the weights of vLLM & 1.06 & 1.05 & 1.19 & 1.30 \\[3pt]
+    \tabrowsep
+    Decode, HBM/DDR5 & \enginename{}, Q8\_0 & 1.91 & 1.84 & 2.30 & 2.15 \\[3pt]
+    & with the weights of vLLM & 1.90 & 1.80 & 2.15 & 2.03 \\[3pt]
+    \tabbottomrule
+  \end{tabularx}
+  \caption[The 8B model with the 8-bit weights of vLLM]{The 8B model in \enginename{} with its own 8-bit
+    weights and with those of vLLM, beside vLLM itself. TTFT and prefill: a prompt of 2048 tokens; decode: 128 tokens after a prompt of 128.
+    % src: experiment design, job -, derived, tree -
+    HBM/DDR5 is the rate from HBM relative to that from DDR5.
+    \enginename{}: median of three starts; vLLM: one start of the main campaign.
+    Highlighted: the shortest time to first token and the highest decode rate of each column.}
+  \label{tab:weight-format}
+\end{table}
+
+\paragraph{What the weight format changes for the tiers.} For decode it changes the speed but hardly the advantage of HBM. The weights of vLLM make
+\enginename{} 7 to 15\,\% faster, although they run without the packed copy; they also take one byte per weight
+% src: data/thesis/ch6/weight-format-control.csv, job in the file, derived, tree 4339eb0
+instead of 1.125. HBM keeps its advantage, 1.80 to 1.90 times the rate from DDR5 under
+% src: data/thesis/ch6/weight-format-control.csv, job in the file, derived, tree 4339eb0
+Quadrant, against 1.84 to 1.91 with Q8\_0, and 2.03 to 2.15 times under SNC4, against 2.15 to 2.30.
+% src: data/thesis/ch6/weight-format-control.csv, job in the file, derived, tree 4339eb0
+In prefill the answer depends on the node. Under Quadrant HBM is ahead by 3 to 6\,\% with either
+% src: data/thesis/ch6/weight-format-control.csv, job in the file, derived, tree 4339eb0
+format. Under SNC4 its ratio over both prompt lengths grows from 1.08 to 1.16 with Q8\_0 to 1.14 to
+% src: data/thesis/ch6/weight-format-control.csv, job in the file, derived, tree 4339eb0
+1.30 with the weights of vLLM. From HBM the change also moves SNC4 from 0.93 to 1.00 times the
+% src: data/thesis/ch6/weight-format-control.csv, job in the file, derived, tree 4339eb0
+prefill rate under Quadrant to 1.01 to 1.07 times. That the tier hardly matters for the prompt is therefore a
+% src: data/thesis/ch6/weight-format-control.csv, job in the file, derived, tree 4339eb0
+result for the prefill speed of \enginename{} with Q8\_0, and under SNC4 a faster prefill gains more from HBM.
+The measurements keep Q8\_0, which gives \enginename{} and \lcpp{} the same weights and lies closer to FP32
+(\secref{sec:method-checkpoints}). The control covers the 8B model only.
 
 \paragraph{BF16 arithmetic for FP32 checkpoints.} With FP32 weights the gap to vLLM closes when
 \enginename{} reads the prompt in BF16 on the matrix registers (\secref{sec:eng-prefill}). For

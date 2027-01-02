@@ -37,10 +37,25 @@ and 70B.  In FP32 every engine loads the same weights in its own file format.  I
 INT8 values (\secref{sec:eng-requirements}), so these two compute with the same weights.  vLLM
 cannot read this format and loads a published W8A8 checkpoint of the same model, which was
 quantised by another method.  Its 8-bit rows are therefore a comparison between engines with
-their best available 8-bit weights, not between kernels on equal weights.  The KV state is FP32
+their best available 8-bit weights, not between kernels on equal weights; a control measures how
+much the checkpoint contributes (\secref{sec:method-sets}).  The KV state is FP32
 in all FP32 cells; in the 8-bit cells it is BF16 for \enginename{} and vLLM and a 16-bit float
 % src: K:configs/engines/llamacpp.yaml@22d3aef l.19 (KV type f16 for Q8_0 cells); K:configs/engines/vllm.yaml@22d3aef l.21-25, job -, derived, tree -
 format for \lcpp{}.
+
+How far the two 8-bit checkpoints lie from FP32 was checked with the 8B model inside one engine.
+\enginename{} read eight passages of 2048 tokens, five from a novel and three from technical
+% src: experiment design, job -, derived, tree -
+documentation, in FP32, with its Q8\_0 weights and with the weights of vLLM.  Over the 16{,}376
+% src: data/thesis/ch6/weight-format-accuracy.csv, job 6277456, derived, tree 4339eb0
+predicted tokens the perplexity, the exponential of the mean loss per token, is 18.77 in FP32,
+% src: data/thesis/ch6/weight-format-accuracy.csv, job 6277456, derived, tree 4339eb0
+18.79 with Q8\_0 and 19.04 with the weights of vLLM.  The most likely next token is that of FP32 at
+% src: data/thesis/ch6/weight-format-accuracy.csv, job 6277456, derived, tree 4339eb0
+98.3\,\% of the positions with Q8\_0 and at 92.2\,\% with the weights of vLLM.  Both 8-bit forms thus
+% src: data/thesis/ch6/weight-format-accuracy.csv, job 6277456, derived, tree 4339eb0
+stay close to FP32, and Q8\_0 is the closer of the two.  This checks the arithmetic on a small text and is
+no benchmark of the quality of the output.
 
 \subsection{Division into ranks}
 \label{sec:method-snc4-ranks}
